@@ -13,6 +13,22 @@
 </br>
 </div>
 
+### Clone
+
+新 clone：
+
+```bash
+git config --global core.symlinks true
+git clone --recurse-submodules https://github.com/nearaura/OASX.git
+cd OASX
+```
+
+已 clone：
+
+```bash
+git config --global core.symlinks true
+git submodule update --init --recursive
+```
 
 ### 关于OAS
 
