@@ -10,7 +10,7 @@ def sync_version(new_version: str = None):
     输入不带 v 三个数字的版本号，例如 1.0.0
     """
 
-    file_name = './pubspec.yaml'
+    file_name = pathlib.Path(__file__).resolve().parents[1] / 'pubspec.yaml'
     with open(file_name, 'r', encoding='utf-8') as file:
         yaml = ruamel.yaml.YAML()
         yaml.preserve_quotes = True

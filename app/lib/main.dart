@@ -1,4 +1,6 @@
-import 'package:flutter/foundation.dart' show kReleaseMode;
+import 'dart:io';
+
+import 'package:flutter/foundation.dart' show kDebugMode, kIsWeb, kReleaseMode;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:device_preview/device_preview.dart';
@@ -73,7 +75,12 @@ class GlobalBehavior extends MaterialScrollBehavior {
 
 Future<void> initService() async {
   await initLogger();
-  await GetStorage.init();
+  if (!kIsWeb && kDebugMode && Platform.isWindows) {
+    final storagePath = '${Directory.current.path}\\.dart_tool\\oasx-storage';
+    await GetStorage('GetStorage', storagePath).initStorage;
+  } else {
+    await GetStorage.init();
+  }
 
   await Future.wait([
     Get.putAsync(() async => LocaleService()),

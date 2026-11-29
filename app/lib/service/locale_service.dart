@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
@@ -51,6 +52,7 @@ mixin DynamicMessages {
   Messages get messages => _messages;
 
   Future<bool> loadMessage() async {
+    if (kIsWeb) return true;
     await _loadLocaleMessage('zh-CN');
     await _loadLocaleMessage('en-US');
     return true;

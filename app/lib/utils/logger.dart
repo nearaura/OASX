@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'package:flutter/foundation.dart' show kIsWeb, kDebugMode;
 import 'dart:async';
 import 'package:path_provider/path_provider.dart';
 import 'package:logger/logger.dart';
@@ -7,21 +8,28 @@ import 'package:logger/logger.dart';
 late Logger logger;
 
 Future<void> initLogger() async {
-  getApplicationCacheDirectory().then((appDocDir) {
-    String logPath = appDocDir.path;
-    Directory logDir = Directory('$logPath/logs');
-    if (!logDir.existsSync()) {
-      logDir.createSync(recursive: true);
-    }
-    String dateTime = DateTime.now().toIso8601String().substring(0, 10);
-    logger = _getLogger(logDir.path, dateTime);
-    logger.i('---------------------------------------------------------------');
-    logger.i('Logger initialized');
-    logger.i('log path: ${logDir.path}/$dateTime.txt');
-    logger.i('App path: ${Directory.current.path}');
+  if (kIsWeb) {
+    logger = Logger(output: ConsoleOutput());
+    logger.i('Logger initialized for Web');
+    return;
+  }
 
-    _cleanupOldLogs(logDir.path);
-  });
+  final appDocDir = !kIsWeb && kDebugMode && Platform.isWindows
+      ? Directory('${Directory.current.path}\\.dart_tool\\oasx-logs')
+      : await getApplicationCacheDirectory();
+  String logPath = appDocDir.path;
+  Directory logDir = Directory('$logPath/logs');
+  if (!logDir.existsSync()) {
+    logDir.createSync(recursive: true);
+  }
+  String dateTime = DateTime.now().toIso8601String().substring(0, 10);
+  logger = _getLogger(logDir.path, dateTime);
+  logger.i('---------------------------------------------------------------');
+  logger.i('Logger initialized');
+  logger.i('log path: ${logDir.path}/$dateTime.txt');
+  logger.i('App path: ${Directory.current.path}');
+
+  _cleanupOldLogs(logDir.path);
 }
 
 class CustomConsoleOutput extends LogOutput {

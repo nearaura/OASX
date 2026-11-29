@@ -2,7 +2,7 @@ import subprocess
 import os
 import re
 
-# Ensure running in Alas root folder
+# Ensure commands run from the Flutter app root
 os.chdir(os.path.join(os.path.dirname(__file__), '../'))
 root_path = os.getcwd()
 print(root_path)

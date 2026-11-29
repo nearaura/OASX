@@ -7,18 +7,21 @@
         {
             "name": "oasx",
             "request": "launch",
-            "type": "dart"
+            "type": "dart",
+            "cwd": "app"
         },
         {
             "name": "oasx (profile mode)",
             "request": "launch",
             "type": "dart",
+            "cwd": "app",
             "flutterMode": "profile"
         },
         {
             "name": "oasx (release mode)",
             "request": "launch",
             "type": "dart",
+            "cwd": "app",
             "flutterMode": "release"
         }
     ]

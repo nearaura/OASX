@@ -8,7 +8,7 @@
 
 <br>
 
-同 [OAS](https://github.com/runhey/OnmyojiAutoScript) 对接的全平台 GUI
+同 [OAS](https://github.com/runhey/OnmyojiAutoScript) 对接的全平台 GUI，Flutter 工程位于 `app/`。
 
 </br>
 </div>
@@ -55,10 +55,10 @@ This project is licensed under the GNU General Public License v3.0.
 
 
 ```
-Flutter 3.27.1 • channel [user-branch] • unknown source
+Flutter 3.50.1 • channel [user-branch] • unknown source
 Framework • revision 17025dd882 (8 months ago) • 2024-12-17 03:23:09 +0900
 Engine • revision cb4b5fff73
-Tools • Dart 3.6.0 • DevTools 2.40.2
+Tools • Dart 3.14.0 • DevTools 2.40.2
 ```
 
 

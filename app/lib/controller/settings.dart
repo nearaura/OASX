@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:oasx/api/api_client.dart';
@@ -27,6 +28,7 @@ class SettingsController extends GetxController {
   void updateTemporaryDirectory() {
     temporaryDirectory = storage.read('temporaryDirectory') ?? './';
     printInfo(info: 'Old TemporaryDirectory : $temporaryDirectory');
+    if (kIsWeb) return;
     getTemporaryDirectory().then((value) {
       temporaryDirectory = value.path;
       printInfo(info: 'New TemporaryDirectory : $temporaryDirectory');

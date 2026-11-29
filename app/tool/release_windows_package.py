@@ -3,6 +3,11 @@ import re
 import os
 import zipfile
 import time
+from pathlib import Path
+
+APP_ROOT = Path(__file__).resolve().parents[1]
+REPO_ROOT = APP_ROOT.parent
+os.chdir(APP_ROOT)
 
 
 if __name__ == "__main__":
@@ -38,7 +43,7 @@ if __name__ == "__main__":
     if args.version:
         release_version = args.version
     else:
-        with open('./CHANGELOG.md', 'r', encoding='utf-8') as file:
+        with open(REPO_ROOT / 'CHANGELOG.md', 'r', encoding='utf-8') as file:
             log = file.read()
             log = re.search(r'v\d+\.\d+\.\d+', log).group(0)
             log = log.replace('\n', '').replace('\r', '').replace(' ', '')

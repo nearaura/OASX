@@ -8,6 +8,9 @@ name: Build-Release[Web]
 jobs:
     build_and_package:
         runs-on: ubuntu-latest
+        defaults:
+          run:
+            working-directory: app
         # 配置环境
         steps:
         - run: echo "🎉 The job was automatically triggered by a ${{ github.event_name }} event."
@@ -20,7 +23,7 @@ jobs:
         - name: Setup Flutter
           uses: subosito/flutter-action@v2
           with:
-            flutter-version: '3.27.1'
+            flutter-version: '3.50.1'
             channel: 'stable'
         - name: List files in the repository
           run: |
@@ -56,7 +59,7 @@ jobs:
         - name: Update version
           uses: fjogeleit/yaml-update-action@main
           with:
-            valueFile: 'pubspec.yaml'
+            valueFile: 'app/pubspec.yaml'
             propertyPath: 'version'
             value: ${{ steps.get_release.outputs.version }}
             commitChange: false
@@ -71,7 +74,7 @@ jobs:
         #   with:
         #     python-version: '3.10'
         # - run: |
-        #     python ./script/release_windows_package.py --version ${{ steps.get_release.outputs.tag_name }}
+        #     python ./tool/release_windows_package.py --version ${{ steps.get_release.outputs.tag_name }}
 
         # 发布到 Release
         - name: Upload Release Web
@@ -79,5 +82,5 @@ jobs:
           with:
             token: ${{ secrets.RELEASE_TOKEN }}
             branch: page
-            folder: build/web # 静态文件的路径
+            folder: app/build/web # 静态文件的路径
 
