@@ -15,19 +15,28 @@
 
 ### Clone
 
-新 clone：
+```bash
+git config --global core.symlinks true
+git clone --recurse-submodules https://github.com/nearaura/OASX.git
+```
+
+### Windows
+
+```powershell
+Start-Process ms-settings:developers
+```
 
 ```bash
 git config --global core.symlinks true
 git clone --recurse-submodules https://github.com/nearaura/OASX.git
-cd OASX
 ```
 
-已 clone：
-
 ```bash
+# 已 clone
 git config --global core.symlinks true
 git submodule update --init --recursive
+rm docs
+git checkout -- docs
 ```
 
 ### 关于OAS
