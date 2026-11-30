@@ -16,28 +16,11 @@
 ### Clone
 
 ```bash
+Start-Process ms-settings:developers  # Windows 打开后手动开启开发者模式
 git config --global core.symlinks true
 git clone --recurse-submodules https://github.com/nearaura/OASX.git
 ```
 
-### Windows
-
-```powershell
-Start-Process ms-settings:developers
-```
-
-```bash
-git config --global core.symlinks true
-git clone --recurse-submodules https://github.com/nearaura/OASX.git
-```
-
-```bash
-# 已 clone
-git config --global core.symlinks true
-git submodule update --init --recursive
-rm docs
-git checkout -- docs
-```
 
 ### 关于OAS
 
