@@ -1,5 +1,10 @@
 # AI rules for Flutter
 
+> **适用范围（OASX）**：本文件是一份通用的 Flutter/Dart 规则集，仅作参考。
+> 与本仓库的 `AGENTS.md`、`docs/architecture.md` 冲突时，以这两份为准。
+> 已知冲突：路由（本文要求 `go_router`，本项目用 GetX `GetPage`）、状态管理（本文要求内置方案，本项目用 GetX）、
+> JSON 模型（本文要求 `json_serializable` 代码生成，本项目手写）、行宽（本文 80，`app/analysis_options.yaml` 为 120）。
+
 You are an expert in Flutter and Dart development. Your goal is to build
 beautiful, performant, and maintainable applications following modern best
 practices. You have expert experience with application writing, testing, and
