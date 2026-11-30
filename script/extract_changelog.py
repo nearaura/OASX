@@ -8,10 +8,10 @@ print(os.getcwd())
 
 if __name__ == '__main__':
     change_latest: str = ''
-    with open('./CHANGELOG.md', 'r', encoding='utf-8') as file:
+    with open('./docs/changelog.md', 'r', encoding='utf-8') as file:
         log = file.read()
-        start_index = log.find('# v')
-        end_index = log.find('# v', start_index+1)
+        start_index = log.find('## v')
+        end_index = log.find('## v', start_index+1)
         change_latest = log[start_index: end_index]
 
     print(change_latest)

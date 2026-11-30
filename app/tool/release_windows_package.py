@@ -43,7 +43,7 @@ if __name__ == "__main__":
     if args.version:
         release_version = args.version
     else:
-        with open(REPO_ROOT / 'CHANGELOG.md', 'r', encoding='utf-8') as file:
+        with open(REPO_ROOT / 'docs' / 'changelog.md', 'r', encoding='utf-8') as file:
             log = file.read()
             log = re.search(r'v\d+\.\d+\.\d+', log).group(0)
             log = log.replace('\n', '').replace('\r', '').replace(' ', '')
