@@ -54,3 +54,6 @@ app.*.map.json
 
 # Local signing credentials
 **/upload-keystore.jks
+
+.workbuddy/
+
