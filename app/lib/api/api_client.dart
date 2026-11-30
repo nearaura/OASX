@@ -67,7 +67,7 @@ class ApiClient {
   }) async {
     try {
       final res = await apiFn();
-      return res.when(
+      return await res.when(
         success: (data) => ApiResult.success(data),
         failure: (msg, code) {
           printError(info: '${I18n.network_error_code}: $msg | $code'.tr);
@@ -173,7 +173,7 @@ class ApiClient {
   Future<bool> putChineseTranslate() async {
     final res = await request(() => put(
           '/home/chinese_translate',
-          data: Messages().all_cn_translate,
+          data: Messages().allCnTranslate,
         ));
     return res.isSuccess && res.data == true;
   }

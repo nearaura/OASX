@@ -8,11 +8,6 @@ class OverviewController extends GetxController with LogMixin {
   OverviewController({required this.name});
 
   @override
-  void onInit() {
-    super.onInit();
-  }
-
-  @override
   Future<void> onClose() async {
     // close log
     super.onClose();

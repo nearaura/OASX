@@ -48,7 +48,7 @@ class Args extends StatelessWidget {
               backgroundColor: Theme.of(context)
                   .colorScheme
                   .secondaryContainer
-                  .withOpacity(0.24),
+                  .withValues(alpha: 0.24),
               borderRadius: const BorderRadius.all(Radius.circular(10)),
               title: Text(name.tr),
               children: _children(name),
