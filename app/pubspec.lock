@@ -76,7 +76,7 @@ packages:
   code_editor:
     dependency: "direct main"
     description:
-      path: "third_party/code_editor"
+      path: "../packages/code_editor"
       relative: true
     source: path
     version: "2.1.0"
