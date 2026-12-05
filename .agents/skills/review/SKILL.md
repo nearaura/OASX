@@ -1,4 +1,4 @@
-﻿---
+---
 name: review
 description: "Review or de-slop concrete changes in nearaura/OASX at maintainer level: commits on solana, commit ranges, patch files, staged or unstaged worktrees, and scoped repository-hygiene requests. Use for evidence-first correctness, contract, repository-rule, process, and behavior-preserving cleanup review, including dead or duplicate code, speculative abstractions, stale comments or tests, and unrelated diff churn. Do not use for abstract designs with no concrete repository artifact; use audit for repository-wide assessments and vuln-check for security-only checks."
 ---
@@ -19,7 +19,7 @@ description: "Review or de-slop concrete changes in nearaura/OASX at maintainer 
 - 取范围：`solana` 上的未暂存/已暂存改动、`A..B` 提交区间，或外部 patch 文件。
 - **merge-base 定改动范围，目标分支最新提交定规则真源**（规则文件以工作树当前内容为准时须说明）。
 - 工作树可能被多个任务共用：不切分支、不 stash、不 reset、不覆盖他人改动；来源标为 `trusted-local`（用户自己的改动）或 `untrusted-fork`。
-- `app/third_party/` 是 vendored 代码，默认不在审查范围；若改动触及它，单列并说明理由。
+- `packages/` 是 vendored 代码，默认不在审查范围；若改动触及它，单列并说明理由。
 **账本**：模式、范围、base/head SHA、信任级别、契约差异表、缺失材料。
 
 ## 阶段 1｜先加载规则

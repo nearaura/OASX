@@ -1,4 +1,4 @@
-﻿# OASX 清理判据与分类
+# OASX 清理判据与分类
 
 本文件定义审查发现的类型、严重度、置信度及删除证明；[报告格式](report-contract.md)负责呈现与最终裁决。仓库约束仍以 [AGENTS.md](../../../../AGENTS.md) 和 [docs/architecture.md](../../../../docs/architecture.md) 为准，不复制或另造项目规则。
 
@@ -40,7 +40,7 @@
 
 - 先保用户可见行为与数据（连接配置、SSH 记录、会话状态），再考虑减少代码；不得以精简为由把真实结果改成客户端猜测。
 - Flutter 界面、GetX 状态、`service/` 与 `api/` 是不同职责；跨层核验按[契约门禁](contract-gates.md)执行，不把分层误判成重复实现。
-- `app/third_party/` 是 vendored 代码，其中的告警默认不作为 finding；除非本次改动引入了新的调用面。
+- `packages/` 是 vendored 代码，其中的告警默认不作为 finding；除非本次改动引入了新的调用面。
 - 测试从聚焦回归开始，是否扩大以改动风险和证据决定；`flutter test` 有已知失败时，如实记录，不用「其他都过」掩盖。
 - 本文件不依赖另一份 checkout 或全局技能目录。部署时保留整个 `.agents/skills/review/`。
 

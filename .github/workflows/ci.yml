@@ -61,7 +61,7 @@ jobs:
           channel: stable
           cache: true
       - run: flutter pub get
-      # third_party 里有 81 条 info（vendored code_editor），不阻塞；error/warning 仍然阻塞。
+      # 旧 vendored code_editor 已迁到 packages/，不再进入 app 包的分析范围；error/warning 仍然阻塞。
       - run: flutter analyze --no-fatal-infos
 
   test:

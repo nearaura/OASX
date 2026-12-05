@@ -1,11 +1,11 @@
-﻿# OASX 验证映射
+# OASX 验证映射
 先读当前 [docs/architecture.md](../../../../docs/architecture.md) 的验证矩阵、[AGENTS.md](../../../../AGENTS.md) 与 `.github/workflows/`；本表仅选择方法，漂移依仓库真源并记报告。
 
 ## 禁止虚构
 只记实跑命令、退出码、SHA 与关键输出；不将应通过写成已通过。缺设备/依赖/平台时写「未运行」及原因。
 
 ## 当前基线（2026-11-30 实测）
-- `flutter analyze`：0 error / 0 warning / 81 info（全部在 `app/third_party/code_editor`），故用 `--no-fatal-infos`。
+- `flutter analyze`：0 error / 0 warning / 81 info（全部在 `packages/code_editor`），故用 `--no-fatal-infos`。
 - `flutter test`：17 通过 / 1 失败，失败为 `app/test/widget_test.dart` 的模板遗留计数器测试。
 
 基线不是"通过"的证明；报告里引用基线时必须说明它含已知失败。
@@ -17,7 +17,7 @@
 | `app/lib/model`、`controller/args` 的解析与 fixture | 聚焦测试 + 手算一组输入/输出对照 fixture 字段 |
 | `app/lib/views/routes.dart`、Binding | 全量 `flutter test`（路由装配无单测时至少手工启动一次） |
 | `app/lib/config`、`service/`（主题、语言、窗口） | `flutter analyze` + 对应平台运行一次 |
-| `app/pubspec.yaml`、`app/third_party/` | `flutter pub get` + `flutter analyze` + 至少一个平台构建 |
+| `app/pubspec.yaml`、`packages/` | `flutter pub get` + `flutter analyze` + 至少一个平台构建 |
 | 平台目录 `app/android`/`ios`/`windows`/`web` | 对应平台构建；真机结论不能由桌面替代 |
 | `.github/workflows/` | 静态复核：触发分支、路径过滤、权限、动作版本、fail-open |
 | `.agents/skills/` | frontmatter 可加载、相对引用存在、无写死的过期路径 |
