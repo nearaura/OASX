@@ -2,7 +2,7 @@
 
 ## 项目结构与模块组织
 
-这是一个面向 Android、iOS、Linux、macOS、Web 和 Windows 的 Flutter 应用。Flutter 应用工程位于 `app/`，应用代码在 `app/lib/`：页面在 `app/lib/views/`，控制器在 `app/lib/controller/`，服务在 `app/lib/service/`，可复用 UI 在 `app/lib/component/`，模型在 `app/lib/model/`，共享配置在 `app/lib/config/`。`app/lib/main.dart` 是入口文件。测试位于 `app/test/`；JSON fixture 位于 `app/lib/controller/args/`。资源位于 `app/assets/`，Web 文件位于 `app/web/`，各平台运行器位于`app/` 下对应平台目录，本地包位于 `app/third_party/`，应用脚本位于 `app/tool/`；根目录 `script/` 保留仓库级发布说明提取脚本。`docs/` 是本仓库自己的文档目录，由 website 单向镜像到站点；它不再是指向 website 的符号链接。
+这是一个面向 Android、iOS、Linux、macOS、Web 和 Windows 的 Flutter 应用。Flutter 应用工程位于 `app/`。`app/lib/` 于 2026-12-05 起清空重建，当前只有空的 `main.dart`；旧实现在 `app/lib-bak/`（随仓库同步，仅作参考）：页面在 `views/`，控制器在 `controller/`，服务在 `service/`，可复用 UI 在 `component/`，模型在 `model/`，共享配置在 `config/`。测试位于 `app/test/`；JSON fixture 旧位置在 `app/lib-bak/controller/args/`。资源位于 `app/assets/`，Web 文件位于 `app/web/`，各平台运行器位于`app/` 下对应平台目录，本地包位于 `packages/`（仓库根，原 `app/third_party/`），应用脚本位于 `app/tool/`；根目录 `script/` 保留仓库级发布说明提取脚本。`docs/` 是本仓库自己的文档目录，由 website 单向镜像到站点；它不再是指向 website 的符号链接。
 
 ## 构建、测试与开发命令
 
@@ -38,7 +38,7 @@ CI 会在 `v*` 标签上构建 Windows、MSIX 和 Android，并从 `master` 构�
 - **接受外部 PR**，但 base 必须是 `solana`。指向 `master` 的请对方改；`master` 半年内冻结。
 - 审查尺度与内部一致：按「代码审查原则」看，不因为作者是外部人就放宽，也不额外加码。
 - 首次贡献者的 CI 需要维护者批准才跑（GitHub 对 fork 的默认行为）。不要为了先跑起来而放宽仓库权限、加 secret，或改用 `pull_request_target` 执行对方代码。
-- 合并前必须看过 diff 与 CI 结果。CI 绿不等于可以合，尤其碰 `app/lib/service`、`app/lib/config`、`third_party`、发布脚本时。
+- 合并前必须看过 diff 与 CI 结果。CI 绿不等于可以合，尤其碰 `app/lib/service`、`app/lib/config`、`packages/`、发布脚本时。
 - 不改写作者历史：需要调整就在分支上追加提交或请对方改，不对对方分支 force push。
 - 不接受含凭据、真实会话数据、设备序列号的内容；发现泄露先私密处理，不在公开评论里复述细节。
 
@@ -56,6 +56,8 @@ CI 会在 `v*` 标签上构建 Windows、MSIX 和 Android，并从 `master` 构�
 
 遵循 `app/analysis_options.yaml` 和 `flutter_lints` 规则。使用两个空格缩进，多行 Dart 表达式保留尾逗号；类型使用 `PascalCase`，成员和变量使用 `camelCase`，文件名使用 `snake_case.dart`（例如 `server_controller.dart`）。将各功能代码放在现有职责目录中。提交前从 `app/` 目录运行 `dart format lib test`。
 
+说明统一写在文档中，其他文件如需添加注释，请简短注明对应的文档路径和章节。
+
 ## 测试规范
 
 使用 `flutter_test`；Widget 测试放在 `app/test/` 中，并为 `testWidgets` 或 `test` 使用清晰的描述性名称。修改行为时应补充或更新测试，然后从 `app/` 目录运行 `flutter test` 和 `flutter analyze`。项目没有规定覆盖率阈值，应优先覆盖用户可见流程以及控制器/模型解析逻辑。
@@ -69,7 +71,7 @@ CI 会在 `v*` 标签上构建 Windows、MSIX 和 Android，并从 `master` 构�
 
 审查改动时，以**不引入新 Bug、最小必要改动、保持代码简洁**为核心：
 
-1. **防止回归**：优先检查新增 Bug、竞态、资源泄漏、性能退化、兼容性问题，特别是共享层（`app/lib/service`、`app/lib/config`、`third_party`）对既有流程的影响。
+1. **防止回归**：优先检查新增 Bug、竞态、资源泄漏、性能退化、兼容性问题，特别是共享层（`app/lib/service`、`app/lib/config`、`packages/`）对既有流程的影响。
 2. **避免过度设计**：识别重复实现、无必要的抽象、冗余封装和过度防御性编程；只在存在更简单等效方案时报告，不误判必要的安全校验和错误处理。
 3. **严格控制范围**：改动应围绕目标，不夹带无关重构、格式化、依赖升级或其他功能修改；必要的测试和文档同步除外。
 4. **保证实质价值**：关注无效代码、重复逻辑、无意义拆分和缺乏有效断言的测试；不以代码行数或提交次数判断贡献。
@@ -108,6 +110,7 @@ CI 会在 `v*` 标签上构建 Windows、MSIX 和 Android，并从 `master` 构�
 - `.agents/skills/pr`：开 PR 的步骤与正文要求。
 - `.agents/skills/review`：审查工序（先加载规则、再独立读码、最后对账）。
 - `.agents/rules/rule.md`：早期引入的 Flutter 通用规则（英文）。它和本文件、`docs/architecture.md` 冲突的地方一律以本文件为准（例如它要求 `go_router`、80 字符行宽、`json_serializable`，本项目实际是 GetX、120 字符、手写模型）。
+- `openspec/`：规范驱动开发目录。`openspec/specs/` 是已归档的能力规范（长期真相），`openspec/changes/` 是进行中的变更（`proposal.md` / `specs/` / `design.md` / `tasks.md`）。用 `/openspec-propose` 起提案、`/openspec-apply-change` 实施、`/openspec-archive-change` 归档；`openspec list` 看进行中的变更。技能由 CLI 生成在 `.agents/skills/openspec-*` 与 `.codebuddy/skills/`，**不要手改**，升级后跑 `openspec update`。
 
 ## 安全与配置提示
 
