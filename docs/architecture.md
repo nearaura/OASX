@@ -52,7 +52,7 @@
 | `app/test/` | Widget 与单元测试 | `server_controller_test.dart` 等 | 5 个文件；仍 import 旧路径，待随新实现重建 |
 | `app/tool/` | 构建/发布脚本 | `release_windows.py` | |
 | `script/` | 发布说明提取 | `extract_changelog.py` | 读 `docs/changelog.md` |
-| `docs/` | 文档本体 | `architecture.md`、`changelog.md`、`testing/`、`openspec/`、`research/` | 文档归属见 §5，OpenSpec 与临时调研保留在本地 |
+| `docs/` | 文档本体 | `architecture.md`、`changelog.md`、`release.md`、`roadmap.md`、`testing/`、`research/`、`openspec/` | 归属见 §5，全部随仓库入库 |
 | `.agents/skills/` | 流程技能 | `pr`、`review`、`audit`、`bug`、`vuln-check`；`openspec-*` 由 CLI 生成 | openspec 生成的技能不要手改，升级后跑 `openspec update` |
 | `openspec` | OpenSpec CLI 入口 | 相对软链接，指向 `docs/openspec/` | 在仓库根运行 `openspec list` 查看进行中的变更 |
 | `.agents/rules/` | 早期引入的 Flutter 通用规则 | `rule.md` | 英文通用建议，与 `AGENTS.md` 冲突时以 `AGENTS.md` 为准 |
@@ -99,8 +99,8 @@ docs/
 ├─ architecture.md              当前代码地图、文档索引和验证命令
 ├─ changelog.md                  按版本记录改动，发版时取对应版本正文
 ├─ testing/                     人工平台验证记录，写法见该目录的 README.md
-├─ research/                    临时调研和复盘，保留在本地
-└─ openspec/                    OpenSpec 文件本体，保留在本地
+├─ research/                    调研与复盘，随仓库入库
+└─ openspec/                    OpenSpec 文件本体，随仓库入库
    ├─ config.yaml               OpenSpec 项目配置
    ├─ 规划/
    │  ├─ 开发方式.md             从准备、提案到实施、验证、归档的流程
