@@ -16,6 +16,8 @@ analyzer:
     - windows/**
     - macos/**
     - linux/**
+    # 旧 lib 的本地备份，不参与分析（迁移完成后删除）
+    - lib-bak/**
 include: package:flutter_lints/flutter.yaml
 
 linter:
