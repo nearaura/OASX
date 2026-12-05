@@ -1,143 +1,358 @@
 # OASX 架构与代码地图
 
-> 给要改这个仓库的人（或 AI）：§0 看全局，§1 找目录，§2 看分层，§4 按「要改什么」找入口，§5 查文档。
-> **代码是事实来源**；本文与源码冲突时以源码为准，发现过时请直接改这里。
-> 重构进行中（2026-11 起）：分层与目录都可能调整，动结构时先改本文对应一节，再改代码。
-> **2026-12-05**：`app/lib` 已清空重建，旧实现移入 `app/lib-bak/`（随仓库同步，仅作参考）；`app/third_party/code_editor` 迁到仓库根 `packages/code_editor`。下文 §0–§4 描述的是**旧实现**，新实现落地后逐节替换。
+> 给要改这个仓库的人（或 AI）：§0 看全局，§1 找目录，§2–§5 看各层（原生在 §3，包在 §4，资产在 §6），
+> §8 按「要改什么」找入口和检查，§9 查专题文档，§10 查验证命令。
+> 代码是事实来源；本文与源码冲突时以源码为准，发现过时请直接改这里。
+>
+> **状态标记**：`现有` 表示代码已存在；`待建` 表示描述的是目标形态。2026-12-05 清空 `app/lib` 之后，
+> 除 `packages/code_editor` 与各平台运行器外，`app/lib` 下的一切都是 `待建`。
 
 ## 0. 一页全貌
 
+OASX 是 OAS 的跨平台 Flutter 客户端。**OAS 是服务端，OASX 是客户端**——OAS 执行与调度任务、持有任务/配置/队列/运行状态，OASX 只负责显示、操作与宿主管理。
+
 ```text
-┌──────────────────── Flutter 应用（Android / iOS / Windows / Linux / macOS / Web）────────────────────┐
-│                                                                                                   │
-│  views/（GetPage）──GetX──▶ controller/ ──▶ service/ ──▶ api/（Dio + 缓存拦截）                  │
-│        │                        │                 │                                               │
-│        │                        │                 └─ websocket_service（日志/事件推送）           │
-│        └─ component/ 复用 UI    └─ model/ 数据模型 + GetStorage 持久化                            │
-│                                                                                                   │
-└──────────────────────────────────────────┬────────────────────────────────────────────────────────┘
-                                           │ HTTP / WebSocket
-                              OAS 服务端（本机进程、远程地址或 SSH）
+┌──────────────── OASX 客户端（一套 Flutter 代码，六端产物）────────────────┐
+│                                                                          │
+│   ui/            界面：页面、布局、组件、主题                              │
+│        │ 读数据视图、发动作                                               │
+│   state/         跨域运行时状态：当前主机、连接状态、布局模式              │
+│        │                                                                 │
+│   ws/            连接：主题订阅、数据镜像、动作、画面流                    │
+│   host/          宿主：安装、启动、探活、守护                              │
+│   platform/      平台桥：能力表、通道、原生对接                            │
+│   store/         本地持久化：主机、凭据、界面偏好                          │
+└──────────────────────────────┬───────────────────────────────────────────┘
+                               │ ① ws  /api/ws       主题事件 + 动作
+                               │ ② ws  /api/preview  裸二进制帧（独立连接）
+                               │ ③ http /api/auth/*  登录与续期
+                               ▼
+┌──────────────── OAS 后端（Python，FastAPI + uvicorn，默认 :22888）────────┐
+│   Supervisor ──spawn──▶ Backend 进程 ──spawn──▶ Worker × N（每配置一个）   │
+│                                                                          │
+│   /api/ws 上挂 15 个主题：ConnState（默认订阅）· ModList · ModHistory       │
+│   ConfigScan · ConfigNav · ConfigArg · Worker · TaskRunning · TaskQueue     │
+│   TaskQueueI18n · Restart · Update · Log · Dashboard · DevAssetsManager     │
+└──────────────────────────────┬───────────────────────────────────────────┘
+                               │ ADB
+                               ▼
+                     安卓模拟器 / 真机
 ```
 
 技术栈：
 
 | 层 | 选型 | 说明 |
 |---|---|---|
-| UI | Flutter 3.50.1（Dart 3.14）+ GetX 4 | 响应式布局用 `responsive_builder`，未用 codegen |
-| 状态 | GetX Controller + Binding | 依赖注入与生命周期由 `Get.put` / `Get.find` 管 |
-| 持久化 | `GetStorage` | key 集中在 `model/const/storage_key.dart` |
-| 网络 | Dio + 自带 `dio_http_cache` | 缓存实现是 vendored 的 `component/dio_http_cache` |
-| 实时 | `web_socket_channel` | 日志与运行状态推送 |
-| 桌面 | `window_manager` | 仅桌面平台初始化 |
-| 本地库 | `sqflite` + `path_provider` | 移动/桌面差异需显式判断 |
+| UI | Flutter 3.50.1（Dart 3.14）+ GetX | 三套布局；状态管理待定（Riverpod 未落地） |
+| 连接 | `web_socket_channel` | 协议见 §5；不自造 RPC 框架 |
+| 宿主 | `process_run` + `dart:io` + `path_provider` | 桌面纯 Dart，不写原生 |
+| 平台 | `window_manager`、`file_picker` 等经 `platform/` 统一封装 | 见 §2.4、§3 |
+| 后端 | OAS `solana` 分支 | 不在本仓库 |
 
-四条主线：
+五条主线：
 
 | 主线 | 一句话 | 入口 |
 |---|---|---|
-| 登录 | 填地址与凭据 → 校验收不到服务就退回去 | `controller/login/login_controller.dart` |
-| 服务器 | 管理服务端连接；Windows 上还可托管 OAS 进程 | `controller/server/server_controller.dart`、`server_runtime.dart` |
-| 参数 | 读取/编辑运行参数，fixture 在 `controller/args/*.json` | `controller/args/args_controller.dart` |
-| 日志与设置 | WS 推送日志；主题、语言、窗口状态持久化 | `service/websocket_service.dart`、`service/theme_service.dart` |
+| 连接 | 一条 ws 订阅主题，后端推全量与增量 | `ws/` |
+| 动作 | 主题下的远程调用，回执不带业务数据 | `ws/rpc.dart` |
+| 托管 | 桌面装 OAS 并起进程，Android 随包内嵌 | `host/` |
+| 平台 | 六端能力不同，缺失即显式失败 | `platform/` |
+| 界面 | 三套布局，域之间不互相引用 | `ui/` |
 
 ## 1. 仓库地图
 
-| 路径 | 是什么 | 关键入口 | 备注 |
+| 路径 | 是什么 | 关键入口 | 状态 | 备注 |
+|---|---|---|---|---|
+| `app/` | Flutter 工程 | `lib/main.dart` | 现有 | 本仓库主体 |
+| `app/lib/` | 新实现，当前只有空的 `main.dart` | `main.dart` | 待建 | 2026-12-05 起清空重建 |
+| `app/lib-bak/` | 旧实现：`views/` `controller/` `service/` `api/` `model/` `config/` `component/` `utils/` | 旧 `main.dart` | 现有 | 随仓库同步；不参与分析；迁移完成后删除 |
+| `app/test/` | 测试，结构镜像 `lib/` | `arch/import_direction_test.dart` | 待建 | 5 个旧文件仍 import 旧路径，待随新实现重建 |
+| `app/tool/` | 应用级脚本 | `import_graph.dart`（待建） | 部分 | `release_windows.py` 现有 |
+| `packages/code_editor/` | vendored 编辑器（原 `app/third_party/`） | `lib/code_editor.dart` | 现有 | 路径依赖 `../packages/code_editor` |
+| `packages/oas_client/` | 连接层抽包（纯 Dart，不依赖 Flutter） | — | 待建 | 见 §4 |
+| `packages/oas_platform/` | 平台桥抽包 | — | 待建 | 见 §4 |
+| `script/` | 发布说明提取 | `extract_changelog.py` | 现有 | 读 `docs/changelog.md` |
+| `docs/` | 文档本体 | `architecture.md`（本文） | 现有 | 索引见 §9 |
+| `docs/openspec/` | 规范驱动开发 | `规划/`、`specs/`、`changes/` | 现有 | 根目录 `openspec` 是指向它的软链接 |
+| `.agents/skills/` | 流程技能 | `pr`、`review`、`audit`、`bug`、`vuln-check` | 现有 | `openspec-*` 由 CLI 生成，不要手改 |
+| `.agents/rules/` | 早期 Flutter 通用规则 | `rule.md` | 现有 | 与 `AGENTS.md` 冲突时以 `AGENTS.md` 为准 |
+| `.github/workflows/` | CI 与发布 | `ci.yml`、`release-*.yml` | 现有 | 发布按 `v*` 标签触发；门禁现状见 §10 |
+
+## 2. App 的 Dart 层
+
+### 2.1 启动与外壳
+
+```text
+main.dart (ProviderScope)
+    └─> app.dart (MaterialApp)
+          └─> RootGate (ui/shell/)
+                ├─ 首次引导 → 引导页
+                ├─ 尚未选择主机 → 主机选择页
+                └─ 已选择主机 → HomeShell
+                                  └─ 导航 + 内容区 + 侧栏／抽屉
+```
+
+| 入口 | 职责 |
+|---|---|
+| `app/lib/main.dart` | 初始化客户端资料与应用级错误出口，在根部装配 Riverpod 的 `ProviderScope`。 |
+| `app/lib/app.dart` | 装配应用根、主题、语言与路由。 |
+| `app/lib/ui/shell/` | 根据当前接入状态展示引导、主机选择或主界面，装配导航、内容区和侧栏。 |
+
+### 2.2 界面目录
+
+`app/lib/ui/` 的页面、弹层和专用组件按职责归组。完整功能清单见[功能结构树](openspec/规划/功能结构树.md)。
+
+| 分组 | 目录 | 说明 |
+|---|---|---|
+| 外壳与布局 | `shell/` `onboarding/` `layout/` | 启动与首次引导、导航与抽屉、窗口与系统栏、跨端布局 |
+| 安装与接入 | `install/` `update/` `connection/` `hosts/` `engine/` `devices/` `remote/` | 安装与更新、登录与连接、主机切换、后端管理与救援、设备探测、远程配对与备份 |
+| 任务与执行 | `overview/` `tasks/` `config/` | 总览负责当前运行、任务启停、队列调整、优先级、中断与续跑、实时画面和日志。任务与实例管理归 `tasks/`，参数与计划归 `config/`。 |
+| 运行观测 | `statistics/` `audit/` `monitor/` | 运行统计、审计时间线、设备与环境状态 |
+| 会话与回放 | `sessions/` `replay/` | 会话列表、详情与产物、归档导出、运行回放与续跑 |
+| AI 与桌宠 | `chat/` `assistant/` `pets/` | AI 对话、全局助手、媒体与语音、桌宠与悬浮窗 |
+| 文件与工具 | `files/` `devtools/` `diagnostics/` | 文件与工作区、资源与识别调试、插件、自检、诊断与恢复 |
+| 通知与社区 | `notifications/` `share/` `community/` | 通知与公告、分享码与托管、活动日历、社区与 Star 提醒 |
+| 设置与平台 | `settings/` `platform/` | 应用设置、搜索与关于、各操作系统专属界面 |
+| 通用界面 | `theme/` `common/` | 品牌与主题、字体与动效、跨页复用的控件、反馈与弹层 |
+
+**加新页面**
+
+- 先找用户从哪里进入、要完成什么，归到已有的 `ui/<域>/`。一个域可以有多个页面，面板、弹层和专用控件也跟着所属页面。形成独立使用场景时再新增一级目录，并更新上表。
+- 新增总览的执行控制、实时画面或日志时，放 `ui/overview/`。手机上的画面全屏页也放这里。文件增多时再在域内加子目录。
+- 多个界面域共用的控件放 `ui/common/`。全局自适应布局放 `ui/layout/`，页面特有的布局留在对应域。各端专属界面按上表归入 `ui/platform/`。
+- 按页面用途接到导航、已有页面或设置入口。跨域跳转通过装配好的导航接口。
+
+### 2.3 `state/` 状态约定
+
+- 新增状态时，先看有哪些页面要读。只有一个页面用的状态留在对应的 `ui/` 目录，多个页面共用的 Riverpod provider 放到 `state/`。
+- 同一份状态只有一个写入方。界面订阅状态，修改时调用所属 provider 的公开方法。
+- 展示同一份数据的页面共用同一来源。已有状态直接订阅，派生值按需计算，避免另存副本。
+
+### 2.4 其余业务目录（app/lib）
+
+| 位置 | 职责 |
+|---|---|
+| `app/lib/platform/` | App 侧平台装配入口。平台专属页面放 `ui/platform/`，能力实现由 `oas_platform` 提供。 |
+| `app/lib/store/` | 保存本机的主机档案、凭据引用和界面偏好。OAS 任务、配置、日志和队列以当前连接为准。 |
+| `app/lib/logs/` | OASX 客户端自身的日志。新增客户端诊断日志时，统一通过这里的日志入口记录。OAS 推送的实时日志由 `oas_client` 接收，在 `ui/overview/` 展示。 |
+| `app/lib/l10n/` | 本地化文案与翻译资源。新增界面文案时，在这里补对应词条。 |
+
+### 2.5 依赖方向与守卫
+
+| 调用方 | 允许的项目内依赖 |
+|---|---|
+| `main.dart`、`app.dart` | App 装配所需的 UI、状态、存储、平台入口和三个包的公开接口。 |
+| `ui/shell/` | 各界面域的入口、布局、共用组件、主题和应用状态。 |
+| `ui/<域>/` | 本域、共用组件、主题、应用状态，以及装配提供的公开接口。跨域导航经壳层入口。 |
+| `ui/common/`、`ui/layout/` | 自身职责所需的共用控件或主题。布局通过参数接收页面和布局所需的状态。 |
+| `state/` | App 持久化与三个包的公开接口。 |
+| `oas_runtime` | `oas_platform` 的公开接口。 |
+| `oas_client`、`oas_platform` | 各自包内的代码。 |
+
+架构检查覆盖 App 和三个包的相对路径、`package:` 路径、条件导入与导出。`state/` 反向引用 `ui/`、界面域直接互引、跨包引用 `lib/src/` 或反转包依赖都应让检查失败，并给出源文件和目标文件。UI 的系统调用走公开平台接口。检查的 CI 接入见第 10 节。
+
+## 3. 原生层
+
+### 3.1 现状
+
+| 端 | 原生代码 | 状态 | 说明 |
 |---|---|---|---|
-| `app/` | Flutter 工程 | `lib/main.dart` | 本仓库主体 |
-| `app/lib/` | 新实现，当前只有空的 `main.dart` | `main.dart` | 2026-12-05 起清空重建 |
-| `app/lib-bak/` | 旧实现备份：`views/` `controller/` `service/` `api/` `model/` `config/` `component/` `utils/` | 旧 `main.dart` | 随仓库同步；不参与分析；迁移完成后删除 |
-| `packages/code_editor/` | vendored 编辑器（原 `app/third_party/`） | — | 路径依赖 `../packages/code_editor` |
-| `app/test/` | Widget 与单元测试 | `server_controller_test.dart` 等 | 5 个文件；仍 import 旧路径，待随新实现重建 |
-| `app/tool/` | 构建/发布脚本 | `release_windows.py` | |
-| `script/` | 发布说明提取 | `extract_changelog.py` | 读 `docs/changelog.md` |
-| `docs/` | 文档本体 | `architecture.md`、`changelog.md`、`release.md`、`roadmap.md`、`testing/`、`research/`、`openspec/` | 归属见 §5，全部随仓库入库 |
-| `.agents/skills/` | 流程技能 | `pr`、`review`、`audit`、`bug`、`vuln-check`；`openspec-*` 由 CLI 生成 | openspec 生成的技能不要手改，升级后跑 `openspec update` |
-| `openspec` | OpenSpec CLI 入口 | 相对软链接，指向 `docs/openspec/` | 在仓库根运行 `openspec list` 查看进行中的变更 |
-| `.agents/rules/` | 早期引入的 Flutter 通用规则 | `rule.md` | 英文通用建议，与 `AGENTS.md` 冲突时以 `AGENTS.md` 为准 |
-| `.github/workflows/` | CI 与发布 | `ci.yml`、`release-*.yml` | 发布按 `v*` 标签触发 |
+| Android | `app/android/app/src/main/kotlin/` | 现有（旧实现） | 待按新结构重建：前台服务、通知、权限、内嵌后端 |
+| iOS | `app/ios/Runner/` | 现有（模板） | 只需通知、权限、后台；无窗口与托盘 |
+| Windows / macOS / Linux | 无自写原生 | — | 窗口与托盘由 `window_manager` 等封装，`platform/desktop/` 只包接口 |
+| Web | 无 | — | 只有下载与存储配额 |
 
-## 2. 分层与依赖方向
+**桌面端不写原生代码**是刻意决定：`process_run` 起进程、`dart:io` 探端口、`path_provider` 定位目录，三件事 Dart 都能做。写原生意味着 Windows/macOS/Linux 三套代码与三套进程信号处理。
 
-依赖只能单向：
+### 3.2 通道对照表
 
+Dart 侧 `xxx_bridge.dart` 对应原生侧同名类，通道名 `oasx/platform/xxx`，常量集中在 `platform/channel.dart`。
+
+| 能力 | Dart | Android | iOS | 桌面 |
+|---|---|---|---|---|
+| 前台服务 | `mobile/foreground_bridge.dart` | `ForegroundBridge.kt` | 不支持 | 不适用 |
+| 通知 | `mobile/notify_bridge.dart` | `NotifyBridge.kt` | `NotifyBridge.swift` | 经 `window_manager`/系统托盘，不支持则显式失败 |
+| 权限 | `mobile/permission_bridge.dart` | `PermissionBridge.kt` | `PermissionBridge.swift` | 不适用 |
+| 分享 | `mobile/share_bridge.dart` | `ShareBridge.kt` | `ShareBridge.swift` | 不适用 |
+| 窗口 | `desktop/window_bridge.dart` | 不适用 | 不适用 | 由 `window_manager` 实现 |
+| 托盘 | `desktop/tray_bridge.dart` | 不适用 | 不适用 | 待定实现 |
+| 文件选择 | `desktop/dialog_bridge.dart` | 移动端用系统选择器 | 同左 | `file_picker` |
+
+`不适用` 表示该端根本不存在这个能力，调用必须抛 `CapabilityMissing`，不返回 `false`、不静默空操作。
+
+## 4. 包
+
+### 4.1 `packages/oas_client`（待建）
+
+连接层抽包的唯一理由：**强制它不依赖 Flutter**。这样协议、数据树、重连语义可以用 `dart test` 单测，不必起 widget 测试；同时 pubspec 会替我们拦住「`ws/` 反向依赖界面」这类错误。
+
+抽取时机：`ws/` 稳定之后（协议结构、订阅、动作、重连都写完并有测试）。抽取时 `app/lib/ws/` 只留一层再导出，不保留两份实现。
+
+### 4.2 `packages/oas_platform`（待建）
+
+平台桥抽包，理由同上：让能力表与通道定义与 Flutter 应用解耦，各端实现作为 plugin 挂在包下。
+
+`host/` 暂不抽包。它依赖 `path_provider`、`process_run` 与前台服务，抽包收益小于前两个；等它稳定再评估。
+
+## 5. 协议与数据流
+
+### 5.1 一条连接承载全部业务
+
+`/api/ws` 是唯一业务通道。**数据只从主题流出，动作只从主题流进**，没有第二套业务接口。
+
+### 5.2 订阅
+
+客户端发 `{t:"Log"}`（`o` 省略即 `sub`），后端立即回一条全量，之后推增量：
+
+| 字段 | 含义 |
+|---|---|
+| `t` | 主题名 |
+| `o` | `full` 全量 · `add` 新增 · `set` 改写 · `del` 删除 |
+| `k` | 数据根下的路径，省略表示在根上操作 |
+| `v` | 值；`del` 时不带 |
+
+客户端按 `o`/`k`/`v` 维护一棵数据树：`full` 整棵替换，`add`/`set` 按路径写入，`del` 按路径删除或整棵清空。
+
+`ConnState` 是默认订阅，连接建立即自动订上，不能手动 `sub` 或 `unsub`。
+
+### 5.3 动作
+
+```text
+客户端  {t:"TaskQueue", o:"rpc", f:"start", v:{...}, i:"abc"}
+后端    {t:"TaskQueue", i:"abc"}                 成功：不带 v
+后端    {t:"TaskQueue", i:"abc", v:"错误信息"}    失败：v 是错误串
 ```
-views/  →  controller/  →  service/ | api/  →  model/
-   └──▶ component/（只依赖 Flutter 与 get）        └──▶ utils/（不依赖业务）
+
+**动作不回业务数据。** 成功只表示服务端收到了；真实结果通过该主题的订阅推送到达。所以业务代码的写法是「订阅 + 发动作 + 等数据变化」，不是「调接口取返回值」。
+
+必须先 `sub` 才能 `rpc`，否则服务端返回 `Cannot do RPC before subscribing topic`。
+
+### 5.4 画面流
+
+`/api/preview` 是第二条 WebSocket，**不是主题协议**：帧是裸二进制，前 7 字节为帧头（`Preview_` / `PreviewS`，对应 normal / realtime 两种速度）。
+
+- 每个连接只缓存最新一帧（丢帧不排队）。
+- **订阅不等于开流**：先 `sub Preview`，再 `rpc preview_start`；`preview_stop` 或取消订阅才停。不开始就收不到任何帧，后端也不编码。
+- 离开需要画面的界面必须停止，否则后端持续截图耗 CPU。
+
+### 5.5 重连与续期
+
+| 场景 | 行为 |
+|---|---|
+| 普通断线（网络、后端重启） | 退避重连；断开期间保留数据并标记陈旧；**重连成功后先清空该主机全部主题数据，再按活跃订阅重发** |
+| 关闭码 4001 + 原因 `alasio:auth-failed` | 凭据被拒，停止重试，转「已拒绝」 |
+| 关闭码 4001 但原因不符 | 只当作这条连接被拒，重连；不跳登录 |
+| 关闭码 4002 | 令牌轮换，直接重连 |
+| 服务端关闭 1001 | 后端退出，按普通断线处理 |
+
+心跳：服务端空闲 30 秒发 `ping`，客户端必须 15 秒内回 `pong`，否则被服务端断开。心跳消息是裸字符串，不是 JSON。
+
+续期：令牌轮换后，客户端 `POST /api/ws/renew` 换一次性凭据，再在连接上发 `{o:"auth", v:code}` 续期。失败不影响连接存活。
+
+### 5.6 一条「开始任务」的完整链路
+
+```text
+1. 进入任务页 → sub TaskQueue、sub Worker、sub ConnState（默认已有）
+2. 页面读到 TaskQueue 的全量，渲染列表
+3. 用户点开始 → rpc TaskQueue.start {configId}，带 i
+4. 后端执行 → 改内部状态
+5. 后端推 Worker add/set，TaskQueue 的项状态变化
+6. 客户端按路径更新数据树，界面跟着变
+7. 后端回 {i} → 客户端把按钮的 pending 状态清掉（不带业务数据）
 ```
 
-- 路由唯一真源是 `views/routes.dart`：`/login`（initial）、`/main`、`/settings`、`/server`。新增页面必须同时加路由与 Binding。
-- 依赖注入写在 `GetPage.binding` 里；页面内不要再 `Get.put` 同一类型，否则出现两个实例。
-- `views/server/server_view.dart` 用 `library server;` + `part` 引入它的控制器；`part` 文件不能被单独 import。
+## 6. 资产与生成物
 
-## 3. 状态与持久化
+| 位置 | 用途 |
+|---|---|
+| `docs/assets/` | 资产真源，包括图标、字体与许可、宠物包、主题、模板、设计稿及 `goldens/<域>/`。 |
+| `app/assets/` | Flutter 打包资源，由真源同步或生成，应可完整重建。 |
+| 各端运行器的资源目录 | 平台要求的资源，由对应工具生成，例如应用图标。 |
 
-- 控制器生命周期由 GetX 管理，`onInit` / `onClose` 要成对释放流与监听。
-- 异步回调不得复活已销毁的控制器（切服务器、退出登录时尤其明显）。
-- 持久化只走 `GetStorage`，key 统一在 `storage_key.dart`；不要在业务代码里散写字符串 key。
+- 目前 `app/assets/` 中的真源待迁。应用图标用 `dart run flutter_launcher_icons` 生成，已跟踪的产物和输入一并提交，构建产物留在 Git 之外。
+- 生成物通过修改输入后重生成维护。资产路径检查待接入 `app/tool/check_assets.py`，已跟踪产物在 CI 重生成后用 `git diff --exit-code` 校验。
 
-## 4. 改哪儿：任务导航
+## 7. 关键约束速查
+
+1. **状态单一写入方**。跨页状态归 `state/`，页面共用同一数据来源。见 §2.3。
+2. **生成物从输入更新**。修改真源，重跑生成器。见 §6。
+3. **依赖方向**。`ui/` 外只允许 App 入口引用 `ui/`，反向依赖由 CI 拦截。见 §2.5。
+4. **敏感操作**。进程控制以托管归属为准，服务端操作以 OAS 的授权与回执为准。失败须显式报告。见 §3、§5。
+5. **协议改动**。同步核对 OAS `solana` 契约、客户端调用方和兼容性。业务状态以主题推送为准。见 §5。
+6. **平台能力**。在装配入口选择实现，缺失能力抛 `CapabilityMissing`。见 §3。
+7. **验证边界**。进程、窗口、权限和后台行为在受影响平台实跑，记录实际验证范围。见 §10。
+
+## 8. 改哪儿：任务导航
+
+新目录尚未落地，下表「主要文件」列的是目标位置。落地前实际改动只能落在 `lib-bak/` 之外的现有文件上。
 
 | 要改什么 | 先读 | 主要文件 | 检查 |
 |---|---|---|---|
-| 新增页面 | §2 | `views/routes.dart`、对应 `views/<x>/` | `flutter analyze --no-fatal-infos`，手工启动到该页 |
-| 登录与凭据 | `controller/login/` | `login_controller.dart`、`api_client.dart`、`storage_key.dart` | 聚焦 `flutter test test/login*`（无则人工） |
-| 服务器进程 | `controller/server/` | `server_controller.dart`、`server_runtime.dart` | Windows 上实跑；其他平台确认不受影响 |
-| 参数配置 | `controller/args/` | `args_controller.dart`、`controller/args/*.json` | 改 fixture 后跑对应测试，验字段解析 |
-| 日志与 WS | `service/websocket_service.dart` | `component/log/` | 连上服务看推送与重连 |
-| 主题/语言 | `config/translation/` | `theme_service.dart`、`locale_service.dart`、`i18n*.dart` | 两套语言各切一次；文案改动手工对照 |
-| 窗口行为 | `service/window_service.dart` | `model/window_state.dart` | 桌面实跑，Web/移动端不可受影响 |
-| 版本检查/更新 | `utils/check_version.dart` | `api/update_info_model.dart` | 构造一次假响应走通分支 |
-| CI | `.github/workflows/ci.yml` | 触发分支 `solana` | 本地无法完整验证，写「交给 CI」 |
-| 发布 | `.github/workflows/release-*.yml` | 标签 `v*` | 本地无法完整验证，写「未运行」 |
+| 新增一个页面 | §2.2、§2.5 | `ui/<域>/<域>_page.dart` | `flutter analyze`；进 CI 的依赖守卫必须过 |
+| 新增一个界面域 | §2.2 | `ui/<域>/`、本节表格 | 表格与守卫的域清单同步，否则守卫判为无归属 |
+| 新增一个订阅 | §5.2 | `ws/event.dart`、`ws/topic.dart` | 主题名与后端注册名逐字一致；单测用后端夹具 |
+| 新增一个动作 | §5.3 | `ws/rpc.dart` | 单测覆盖成功、超时、服务端错误三种结果 |
+| 重连 / 断线行为 | §5.5 | `ws/client.dart` | 手动断网、重启后端各一次 |
+| 画面流 | §5.4 | `ws/preview.dart` | 只订阅不开始 → 无帧；离开界面 → 后端停止编码 |
+| 安装与环境检测 | §2.4、§3.1 | `host/local/detect.dart`、`installer.dart` | 有/无 Python 环境各跑一次 |
+| 进程启动与守护 | §3.1 | `host/local/launcher.dart`、`supervisor.dart` | 端口占用、启动即退出、连续崩溃三种情形 |
+| 新增平台能力 | §3.2 | `platform/*/xxx_bridge.dart`、`platform/channel.dart` | 四端能力表单测；不支持端抛 `CapabilityMissing` |
+| 本地存储键 | §2.4 | `store/` | 白名单检查：只允许主机、凭据、偏好 |
+| 新增资产 | §6 | `docs/assets/`（真源）、`app/assets/`（产物） | `app/tool/check_assets.py`；真源与产物同一个提交 |
+| 依赖方向 | §2.5 | `test/arch/import_direction_test.dart` | `cd app && flutter test test/arch` |
+| CI | §10 | `.github/workflows/ci.yml` | 本地无法完整验证，写「交给 CI」 |
+| 发布 | §10 | `.github/workflows/release-*.yml` | 本地无法完整验证，写「未运行」 |
 
-## 5. 文档目录与归属
+## 9. 文档索引（docs/）
 
 ```text
 docs/
-├─ architecture.md              当前代码地图、文档索引和验证命令
-├─ changelog.md                  按版本记录改动，发版时取对应版本正文
-├─ testing/                     人工平台验证记录，写法见该目录的 README.md
+├─ architecture.md              本文：代码地图、约定、验证矩阵
+├─ changelog.md                 按版本记录改动，发版时取对应版本正文
+├─ release.md / roadmap.md      空占位，首次发版/排期前补
+├─ testing/                     人工平台验证记录，一平台一份
 ├─ research/                    调研与复盘，随仓库入库
-└─ openspec/                    OpenSpec 文件本体，随仓库入库
-   ├─ config.yaml               OpenSpec 项目配置
-   ├─ 规划/
-   │  ├─ 开发方式.md             从准备、提案到实施、验证、归档的流程
-   │  ├─ 功能结构树.md           界面功能目标
-   │  ├─ 基建结构树.md           工程建设目标
-   │  ├─ capability-清单.md     能力拆分和技术方案优先项
-   │  └─ 目标目录结构.md         代码目录的目标形态
-   ├─ specs/                    当前生效的能力要求与验收场景
-   └─ changes/
-      ├─ <change-id>/           单次变更的理由、规范差异、设计、任务
-      └─ archive/               已完成变更的历史
+└─ openspec/                    OpenSpec 文件本体（根目录 openspec 是它的软链接）
+   ├─ config.yaml
+   ├─ 规划/                     功能结构树、基建结构树、capability 清单、目标目录结构、开发方式
+   ├─ specs/                    已归档的能力要求与验收场景（只由 archive 写入）
+   └─ changes/                  进行中的变更 + archive/
 ```
 
 | 位置 | 什么时候读 |
 |---|---|
-| `docs/testing/` | 查哪个提交在哪个设备或平台验过、做了什么、哪些没验和原因 |
-| `docs/research/` | 查临时调研，例如 dsh-Go 的 Logo 做法和 OAS Android 架构；正式结论按内容归入本文或相应规范 |
-| `docs/openspec/规划/` | 从《开发方式》了解一项改动怎么走，从能力清单和目标目录查功能归属 |
-| `docs/openspec/specs/` | 查能力当前应有的行为和可通过或失败的验收场景 |
-| `docs/openspec/changes/` | 查某次变更为什么做、怎么做、做到哪；已经完成的去 `archive/` 查 |
+| `docs/testing/` | 查哪个提交在哪个设备验过、做了什么、哪些没验和原因 |
+| `docs/research/` | 查临时调研；正式结论归入本文或相应规范 |
+| `docs/openspec/规划/` | 从《开发方式》了解改动流程，从功能树与能力清单查归属 |
+| `docs/openspec/specs/` | 查能力**当前**应有的行为与验收场景 |
+| `docs/openspec/changes/` | 查某次变更为什么做、怎么做、做到哪 |
 | `AGENTS.md` | 硬规则：分支、提交粒度、红线 |
-| `CONTRIBUTING.md` | 外部贡献者入口、环境准备和常用命令 |
+| `CONTRIBUTING.md` | 外部贡献者入口、环境准备与常用命令 |
 | `.agents/skills/review/references/` | 审查时的契约门禁、红线、验证映射 |
-| `.agents/rules/rule.md` | 早期引入的 Flutter 通用规则，只作参考；与本仓库约定冲突时以 `AGENTS.md` 为准 |
-| `.github/workflows/` | CI 和发布规则的实际配置 |
+| `.agents/rules/rule.md` | 早期通用规则，只作参考；冲突时以 `AGENTS.md` 为准 |
 
-OpenSpec 的进行中变更一般包含 `proposal.md`、`specs/<capability>/spec.md`、`design.md` 和 `tasks.md`。规范差异随变更维护，归档时合并到 `specs/<capability>/spec.md`，整份变更移入 `changes/archive/`。修改已归档的能力时，从主规范起一个新的变更。变更 ID 用英文动词短语，能力 ID 用英文名词短语，统一用连字符分词。
+OpenSpec 的进行中变更一般含 `proposal.md`、`specs/<capability>/spec.md`、`design.md`、`tasks.md`。归档时差异合并进 `specs/`，整份变更移入 `changes/archive/`。变更 ID 用英文动词短语，能力 ID 用英文名词短语，统一连字符分词。
 
-其他文档按需补齐。首次正式发版前补 `docs/release.md`，记录构建号、签名、渠道、产物校验和回滚。相同缺陷第二次复发时再用 `docs/contracts/` 固化复现、边界和回归测试。有外部用户前补 `docs/guide/`。只对一次提交有用的说明可先放 PR 正文。
+**本文与变更的分工**：目录、规则、协议、验证命令写在本文；变更只写「为什么改、验收什么」，引用本文的章节号，不复述规则。两边冲突时以本文为准。
 
-## 6. 验证
+## 10. 验证与 CI
 
-按 `AGENTS.md` 的验证矩阵选最小充分集。**基线待重建**：2026-12-05 清空 `app/lib` 之后，`app/test/` 仍 import 旧路径，分析与测试都会失败，重建完成前不要引用任何通过数。
+按 `AGENTS.md` 的验证矩阵选最小充分集。**基线待重建**：2026-12-05 清空 `app/lib` 后，`app/test/` 仍 import 旧路径，分析与测试都会失败，重建完成前不要引用任何通过数。
 
 重建前的最后一次记录（仅作对照，不可当现状）：
 
-- `flutter analyze --no-fatal-infos` → 0 error / 0 warning / 81 info（全部来自 `app/third_party/code_editor`，现已迁到 `packages/code_editor`，不再进入 app 包的分析范围）
+- `flutter analyze --no-fatal-infos` → 0 error / 0 warning / 81 info（全部来自 `app/third_party/code_editor`，已迁到 `packages/code_editor`，不再进入 app 包的分析范围）
 - `flutter test` → 17 通过 / 1 失败（`app/test/widget_test.dart` 是模板遗留的计数器测试，未修）
+
+| 改动面 | 命令 |
+|---|---|
+| 应用代码 | `cd app && flutter pub get && flutter analyze && flutter test` |
+| 依赖方向 | `cd app && flutter test test/arch` |
+| 格式 | `cd app && dart format --output=none --set-exit-if-changed lib test` |
+| 桌面构建 | `cd app && flutter build windows`（另 macos / linux） |
+| 移动构建 | `cd app && flutter build apk --release`（iOS 需 macOS） |
+| Web 构建 | `cd app && flutter build web --web-renderer canvaskit --base-href="/OASX/"` |
+
+**CI 现状（必须知道）**：`.github/workflows/ci.yml` 的测试 job 带 `continue-on-error: true`，即测试失败**不拦合并**。在这一行拆掉之前，`flutter test` 是报告不是门禁，任何「测试通过」的说法都无法被复核。拆掉它是独立变更，见 `docs/openspec/changes/`。
 
 引用基线时必须说明口径，不能把「其余通过」写成「测试通过」。
