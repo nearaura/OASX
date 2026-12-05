@@ -58,7 +58,6 @@ app.*.map.json
 .workbuddy/
 .codebuddy/
 
-# OpenSpec 本地工作区（根目录软链接与 docs 内的文件本体）
+# 根目录 openspec 是指向 docs/openspec 的链接，只忽略链接本身，本体随 docs 入库
 /openspec
-/docs/research/
 outputs
