@@ -1,0 +1,6 @@
+# OpenSpec 生成的技能：由 `openspec init` / `openspec update` 产出，不入库。
+# 换机器或升级后重建：npm i -g @fission-ai/openspec@latest && openspec update
+# 同目录下手写的技能（pr / review / audit / bug / vuln-check）仍然要提交。
+openspec
+openspec-*
+.openspec-target
