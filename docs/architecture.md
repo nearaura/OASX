@@ -120,8 +120,11 @@ main.dart (ProviderScope)
 
 - 先找用户从哪里进入、要完成什么，归到已有的 `ui/<域>/`。一个域可以有多个页面，面板、弹层和专用控件也跟着所属页面。形成独立使用场景时再新增一级目录，并更新上表。
 - 新增总览的执行控制、实时画面或日志时，放 `ui/overview/`。手机上的画面全屏页也放这里。文件增多时再在域内加子目录。
-- 多个界面域共用的控件放 `ui/common/`。全局自适应布局放 `ui/skeleton/layout/`，页面特有的布局留在对应域。各端专属界面按上表归入 `ui/platform/`。
-- 主视图导航负责切换主视区的业务目的地。`/menu` 和 `/menu/<分组>` 是窄屏专用路由。一级菜单无左上角返回按钮，二级菜单左上角返回 `/menu`，底栏左侧回到最近选中的业务目的地。独立页通过整页跳转打开，完成后回到发起跳转的目的地，主界面按当前窗口宽高比排布。路由层位于 `ui/skeleton/router/`，计划采用 `go_router`。详见 [骨架设计 · 路由方案](openspec/changes/skeleton/design.md#21-路由方案go_router)。
+- `ui/` 下的业务子域各自维护页面、组件和逻辑，禁止直接导入其他业务子域的实现。跨域共用的组件、数据类型、窗口断点和独立页布局放在 `ui/common/`，骨架自身的布局留在 `ui/skeleton/layout/`。各端专属界面按上表归入 `ui/platform/`。
+- 主视图导航负责切换主视区的业务目的地。`/menu` 和 `/menu/<分组>` 是窄屏专用路由。一级菜单无左上角返回按钮，二级菜单左上角返回 `/menu`，底栏左侧回到最近选中的业务目的地。独立页通过整页跳转打开，完成后回到发起跳转的目的地，主界面按当前窗口宽高比排布。采用 `auto_route`，详见 [骨架设计 · 路由方案](openspec/changes/skeleton/design.md#21-路由方案auto_route)。
+- 一级菜单、二级菜单及目的地分组放在 `ui/common/navigator/`。每个主视图在自己的文件声明菜单分组、菜单文案和可选标题。总路由表引用该页的 `routeMeta`，骨架决定菜单的呈现位置。选择与返回规则见 [navigator](openspec/changes/navigator/design.md)。
+- 页面组件、`@RoutePage()`、路径和该页的路由入口放在同一个源文件。先有页面，再登记路由。`ui/skeleton/router/app_router.dart` 负责导入、注册和组织路由层级。表单、按钮以及页面专属的返回处理归页面文件。共享跳转规则归路由层，页面用生成的类型化入口或回调衔接。
+- 应用内跳转优先使用已登记的路径。当前页可以被替换时优先用 `replacePath`。目标页完成后需要返回原页时用 `pushPath`。
 - 挂载到 `main_area` 的业务主视图，组件类名以 `View` 结尾，文件名以 `_view.dart` 结尾，路由路径末段直接拼接 `view`，无需连字符。业务名已以 `view` 结尾时沿用原名，例如 `/overview`。菜单页、独立页、骨架和面板沿用各自的命名。例如 `OverviewView` 对应 `overview_view.dart` 和 `/overview`。
 
 ### 2.3 `state/` 状态约定
@@ -141,17 +144,27 @@ main.dart (ProviderScope)
 
 ### 2.5 依赖方向与守卫
 
-| 调用方 | 允许的项目内依赖 |
-|---|---|
-| `main.dart`、`app.dart` | App 装配所需的 UI、状态、存储、平台入口和三个包的公开接口。 |
-| `ui/skeleton/` | 各界面域的入口、布局、共用组件、主题和应用状态。 |
-| `ui/<域>/` | 本域、共用组件、页面骨架、主题、应用状态，以及装配提供的公开接口。跨域导航经骨架提供的导航入口。 |
-| `ui/common/`、`ui/skeleton/layout/` | 自身职责所需的共用控件或主题。布局通过参数接收页面和布局所需的状态。 |
-| `state/` | App 持久化与三个包的公开接口。 |
-| `oas_runtime` | `oas_platform` 的公开接口。 |
-| `oas_client`、`oas_platform` | 各自包内的代码。 |
+`ui/` 内部分三层：`skeleton/` 在顶层，业务域在中间，`common/` 和 `themes/` 在最底层。上层可以引下层，下层不能引上层；`common/` 与 `themes/` 同层，可以互引；业务域之间不直接互引，跨域复用放进 `ui/common/`。
 
-架构检查覆盖 App 和三个包的相对路径、`package:` 路径、条件导入与导出。`state/` 反向引用 `ui/`、界面域直接互引、跨包引用 `lib/src/` 或反转包依赖都应让检查失败，并给出源文件和目标文件。UI 的系统调用走公开平台接口。检查的 CI 接入见第 10 节。
+| 调用方 | 允许引用 |
+|---|---|
+| `main.dart`、`app.dart` | 任何目录（App 装配入口） |
+| `ui/skeleton/` | ui 内任意层，以及 `ui/` 外的目录 |
+| `ui/<域>/` | 本域、`ui/common/`、`ui/themes/`，以及 `ui/` 外的目录 |
+| `ui/common/`、`ui/themes/` | 二者互引，以及 `ui/` 外的目录 |
+| `ui/` 以外 | 只能引 `ui/` 以外的目录；`main.dart`、`app.dart` 例外 |
+
+守卫：`app/test/arch/import_direction_test.dart`。它扫描 `lib/` 的相对路径、`package:oasx/` 路径、条件导入和导出。
+
+```bash
+cd app && flutter test test/arch/import_direction_test.dart
+```
+
+- 生成物（`*.gr.dart`、`*.g.dart`、`*.freezed.dart`）不参与分层判断：`app_router.gr.dart` 需要引用所有页面。
+- `ui/` 的一级目录就是层。新增业务域自动纳入规则，不用登记清单；`ui/` 根下的散文件不参与分层。
+- `_allowedExternal` 只记录已经存在的反向边，只减不增。import 消失后要同步删掉，否则测试会报"这条边已经不存在"。
+- 现状：`skeleton/`、`common/` 和 `config/`、`connection/`、`home/`、`onboarding/`、`overview/`、`settings/` 已落地。主题在 `lib/themes/`，`ui/themes/` 尚未建立，规则已为它留位。
+- 跨包规则（`oas_client`、`oas_platform`、`oas_runtime` 之间不得反转、不得引 `lib/src/`）等包落地后并入同一个守卫。
 
 ## 3. 原生层
 
@@ -278,7 +291,7 @@ Dart 侧 `xxx_bridge.dart` 对应原生侧同名类，通道名 `oasx/platform/x
 
 1. **状态单一写入方**。跨页状态归 `state/`，页面共用同一数据来源。见 §2.3。
 2. **生成物从输入更新**。修改真源，重跑生成器。见 §6。
-3. **依赖方向**。`ui/` 外只允许 App 入口引用 `ui/`，反向依赖由 CI 拦截。见 §2.5。
+3. **依赖方向**。`ui/` 内按 skeleton → 业务域 → `common`/`themes` 单向引用；`ui/` 外只允许 App 入口引用 `ui/`。守卫见 §2.5。
 4. **敏感操作**。进程控制以托管归属为准，服务端操作以 OAS 的授权与回执为准。失败须显式报告。见 §3、§5。
 5. **协议改动**。同步核对 OAS `solana` 契约、客户端调用方和兼容性。业务状态以主题推送为准。见 §5。
 6. **平台能力**。在装配入口选择实现，缺失能力抛 `CapabilityMissing`。见 §3。
@@ -291,7 +304,7 @@ Dart 侧 `xxx_bridge.dart` 对应原生侧同名类，通道名 `oasx/platform/x
 | 要改什么 | 先读 | 主要文件 | 检查 |
 |---|---|---|---|
 | 新增一个页面 | §2.2、§2.5 | `ui/<域>/<域>_page.dart` | `flutter analyze`；进 CI 的依赖守卫必须过 |
-| 新增一个界面域 | §2.2 | `ui/<域>/`、本节表格 | 表格与守卫的域清单同步，否则守卫判为无归属 |
+| 新增一个界面域 | §2.2、§2.5 | `ui/<域>/`、本节表格 | 一级目录即层，守卫自动纳入；本表格与守卫规则保持一致 |
 | 新增一个订阅 | §5.2 | `ws/event.dart`、`ws/topic.dart` | 主题名与后端注册名逐字一致；单测用后端夹具 |
 | 新增一个动作 | §5.3 | `ws/rpc.dart` | 单测覆盖成功、超时、服务端错误三种结果 |
 | 重连 / 断线行为 | §5.5 | `ws/client.dart` | 手动断网、重启后端各一次 |

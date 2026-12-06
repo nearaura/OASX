@@ -2,7 +2,7 @@
 
 > **适用范围（OASX）**：本文件是一份通用的 Flutter/Dart 规则集，仅作参考。
 > 与本仓库的 `AGENTS.md`、`docs/architecture.md` 冲突时，以这两份为准。
-> 已知冲突：路由（本文要求 `go_router`，本项目用 GetX `GetPage`）、状态管理（本文要求内置方案，本项目用 GetX）、
+> 已知冲突：状态管理（本文要求内置方案，本项目用 Riverpod）、
 > JSON 模型（本文要求 `json_serializable` 代码生成，本项目手写）、行宽（本文 80，`app/analysis_options.yaml` 为 120）。
 
 You are an expert in Flutter and Dart development. Your goal is to build
@@ -44,7 +44,7 @@ mobile platforms.
   management solution for app state to handle the separation of concerns.
 * **Widgets are for UI:** Everything in Flutter's UI is a widget. Compose
   complex UIs from smaller, reusable widgets.
-* **Navigation:** Use a modern routing package like `auto_route` or `go_router`.
+* **Navigation:** Use `auto_route` and follow the routing conventions in `docs/architecture.md`.
   For more guidelines around navigation, see the section on [routing](#routing).
 
 ## Package Management
@@ -213,43 +213,7 @@ linter:
   operations) using Repositories/Services to promote testability.
 
 ### Routing
-* **GoRouter:** Use the `go_router` package for declarative navigation, deep
-  linking, and web support.
-* **GoRouter Setup:** To use `go_router`, first add it to your `pubspec.yaml`
-  using the `pub` tool's `add` command.
-
-  ```dart
-  // 1. Add the dependency
-  // flutter pub add go_router
-
-  // 2. Configure the router
-  final GoRouter _router = GoRouter(
-    routes: <RouteBase>[
-      GoRoute(
-        path: '/',
-        builder: (context, state) => const HomeScreen(),
-        routes: <RouteBase>[
-          GoRoute(
-            path: 'details/:id', // Route with a path parameter
-            builder: (context, state) {
-              final String id = state.pathParameters['id']!;
-              return DetailScreen(id: id);
-            },
-          ),
-        ],
-      ),
-    ],
-  );
-
-  // 3. Use it in your MaterialApp
-  MaterialApp.router(
-    routerConfig: _router,
-  );
-  ```
-* **Authentication Redirects:** Configure `go_router`'s `redirect` property to
-  handle authentication flows, ensuring users are redirected to the login screen
-  when unauthorized, and back to their intended destination after successful
-  login.
+* **Routes and guards:** Follow `docs/architecture.md` for route registration, typed entries, and navigation policy.
 
 * **Navigator:** Use the built-in `Navigator` for short-lived screens that do
   not need to be deep-linkable, such as dialogs or temporary views.

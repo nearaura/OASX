@@ -109,7 +109,7 @@ CI 会在 `v*` 标签上构建 Windows、MSIX 和 Android，并从 `master` 构�
 - `docs/testing/`：人工验证记录，一份一个平台；没验的也写。
 - `.agents/skills/pr`：开 PR 的步骤与正文要求。
 - `.agents/skills/review`：审查工序（先加载规则、再独立读码、最后对账）。
-- `.agents/rules/rule.md`：早期引入的 Flutter 通用规则（英文）。它和本文件、`docs/architecture.md` 冲突的地方一律以本文件为准（例如它要求 `go_router`、80 字符行宽、`json_serializable`，本项目实际是 GetX、120 字符、手写模型）。
+- `.agents/rules/rule.md`：早期 Flutter 通用规则（英文）。与本文件或 `docs/architecture.md` 冲突时，以本文件和架构文档为准。当前路由使用 `auto_route`，状态管理使用 Riverpod。
 - `docs/openspec/`：规范驱动开发目录。`docs/openspec/specs/` 是已归档的能力规范（长期真相），`docs/openspec/changes/` 是进行中的变更（`proposal.md` / `specs/` / `design.md` / `tasks.md`）。用 `/openspec-propose` 起提案、`/openspec-apply-change` 实施、`/openspec-archive-change` 归档；`openspec list` 看进行中的变更。技能由 CLI 生成在 `.agents/skills/openspec-*` 与 `.codebuddy/skills/`，**不要手改**，升级后跑 `openspec update`。
 
 ## 安全与配置提示
