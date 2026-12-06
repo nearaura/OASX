@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../common/surfaces/theme_surface.dart';
 
 typedef MenuBuilder = Widget Function(VoidCallback? onNavigate);
 
@@ -25,16 +26,19 @@ class MenuColumns extends StatelessWidget {
         children: [
           SizedBox(width: 72, child: menu),
           Expanded(
-            child: Card(
+            child: ThemeSurface(
               margin: const EdgeInsets.only(bottom: 10),
-              child: Align(alignment: Alignment.topLeft, child: submenu),
+              child: Material(
+                type: MaterialType.transparency,
+                child: Align(alignment: Alignment.topLeft, child: submenu),
+              ),
             ),
           ),
         ],
       );
     }
     return Material(
-      color: Theme.of(context).colorScheme.surfaceContainerLow,
+      type: MaterialType.transparency,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

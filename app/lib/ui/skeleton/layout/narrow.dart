@@ -1,4 +1,6 @@
+import '../../common/surfaces/theme_background.dart';
 import 'package:flutter/material.dart';
+import '../../common/surfaces/liquid_surface.dart';
 
 enum NarrowPage { main, menu, submenu }
 
@@ -31,6 +33,7 @@ class NarrowLayout extends StatelessWidget {
       NarrowPage.submenu => submenuTitle,
     };
     return Scaffold(
+      extendBody: true,
       appBar: AppBar(
         title: Text(pageTitle),
         automaticallyImplyLeading: false,
@@ -39,18 +42,23 @@ class NarrowLayout extends StatelessWidget {
             : null,
         actions: showMain && status != null ? [status!] : null,
       ),
-      body: SafeArea(child: mainArea),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: showMain ? 0 : 1,
-        onDestinationSelected: (index) =>
-            index == 0 ? returnToMain() : openMenu(),
-        destinations: const [
-          NavigationDestination(
-            icon: Icon(Icons.dashboard_outlined),
-            label: '主视图',
+      body: ThemeBody(child: SafeArea(child: mainArea)),
+      bottomNavigationBar: Padding(
+        padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
+        child: LiquidSurface.bottomBar(
+          child: NavigationBar(
+            selectedIndex: showMain ? 0 : 1,
+            onDestinationSelected: (index) =>
+                index == 0 ? returnToMain() : openMenu(),
+            destinations: const [
+              NavigationDestination(
+                icon: Icon(Icons.dashboard_outlined),
+                label: '主视图',
+              ),
+              NavigationDestination(icon: Icon(Icons.menu), label: '菜单'),
+            ],
           ),
-          NavigationDestination(icon: Icon(Icons.menu), label: '菜单'),
-        ],
+        ),
       ),
     );
   }

@@ -1,6 +1,8 @@
+import '../../common/surfaces/theme_background.dart';
 import 'package:flutter/material.dart';
 
 import 'menu_columns.dart';
+import '../../common/surfaces/liquid_surface.dart';
 
 class MediumLayout extends StatelessWidget {
   const MediumLayout({
@@ -35,16 +37,18 @@ class MediumLayout extends StatelessWidget {
       ),
       drawer: Drawer(
         width: MenuColumns.preferredWidth,
-        child: SafeArea(
-          child: Builder(
-            builder: (context) => MenuColumns(
-              menu: menu,
-              submenu: submenu(Scaffold.of(context).closeDrawer),
+        child: LiquidSurface.overlay(
+          child: SafeArea(
+            child: Builder(
+              builder: (context) => MenuColumns(
+                menu: menu,
+                submenu: submenu(Scaffold.of(context).closeDrawer),
+              ),
             ),
           ),
         ),
       ),
-      body: SafeArea(child: mainArea),
+      body: ThemeBody(child: SafeArea(child: mainArea)),
     );
   }
 }

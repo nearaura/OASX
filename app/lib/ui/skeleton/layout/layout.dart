@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
 import '../../common/layout/window_layout.dart';
 import 'medium.dart';
@@ -42,32 +43,34 @@ class _LayoutState extends State<Layout> {
   Widget build(BuildContext context) {
     final layout = WindowLayout.forSize(MediaQuery.sizeOf(context));
     final mainArea = KeyedSubtree(key: _mainAreaKey, child: widget.mainArea);
-    return switch (layout) {
-      WindowLayout.wide => WideLayout(
-        title: widget.title,
-        status: widget.status,
-        menu: widget.menu,
-        submenu: widget.submenu(null),
-        mainArea: mainArea,
-        menusVisible: _menusVisible,
-        onToggleMenus: () => setState(() => _menusVisible = !_menusVisible),
-      ),
-      WindowLayout.medium => MediumLayout(
-        title: widget.title,
-        status: widget.status,
-        menu: widget.menu,
-        submenu: widget.submenu,
-        mainArea: mainArea,
-      ),
-      WindowLayout.narrow => NarrowLayout(
-        title: widget.title,
-        submenuTitle: widget.submenuTitle,
-        status: widget.status,
-        mainArea: mainArea,
-        page: widget.narrowPage,
-        openMenu: widget.openMenu,
-        returnToMain: widget.returnToMain,
-      ),
-    };
+    return LiquidGlassScope(
+      child: switch (layout) {
+        WindowLayout.wide => WideLayout(
+          title: widget.title,
+          status: widget.status,
+          menu: widget.menu,
+          submenu: widget.submenu(null),
+          mainArea: mainArea,
+          menusVisible: _menusVisible,
+          onToggleMenus: () => setState(() => _menusVisible = !_menusVisible),
+        ),
+        WindowLayout.medium => MediumLayout(
+          title: widget.title,
+          status: widget.status,
+          menu: widget.menu,
+          submenu: widget.submenu,
+          mainArea: mainArea,
+        ),
+        WindowLayout.narrow => NarrowLayout(
+          title: widget.title,
+          submenuTitle: widget.submenuTitle,
+          status: widget.status,
+          mainArea: mainArea,
+          page: widget.narrowPage,
+          openMenu: widget.openMenu,
+          returnToMain: widget.returnToMain,
+        ),
+      },
+    );
   }
 }

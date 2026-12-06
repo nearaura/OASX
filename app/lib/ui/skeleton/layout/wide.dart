@@ -1,3 +1,4 @@
+import '../../common/surfaces/theme_background.dart';
 import 'package:chinese_font_library/chinese_font_library.dart';
 import 'package:flutter/foundation.dart';
 import 'dart:math' as math;
@@ -33,14 +34,9 @@ class WideLayout extends StatelessWidget {
       fontFamily: 'LatoLato',
       fontFamilyFallback: const ['sans-serif'],
     );
-    final colors = ColorScheme.fromSeed(
-      seedColor: const Color(0xff6750a4),
-      brightness: theme.brightness,
-    );
     return Theme(
       data: theme.copyWith(
-        colorScheme: colors,
-        scaffoldBackgroundColor: colors.surface,
+        scaffoldBackgroundColor: Colors.transparent,
         textTheme: kIsWeb
             ? textTheme
             : textTheme.useSystemChineseFont(theme.brightness),
@@ -58,24 +54,30 @@ class WideLayout extends StatelessWidget {
           ),
           actions: status == null ? null : [status!],
         ),
-        body: SafeArea(
-          child: LayoutBuilder(
-            builder: (context, constraints) => Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                SizedBox(
-                  width: menusVisible
-                      ? math.min(
-                          MenuColumns.compactWidth,
-                          constraints.maxWidth / 2,
-                        )
-                      : 0,
-                  child: menusVisible
-                      ? MenuColumns(menu: menu, submenu: submenu, compact: true)
-                      : null,
-                ),
-                Expanded(child: mainArea),
-              ],
+        body: ThemeBody(
+          child: SafeArea(
+            child: LayoutBuilder(
+              builder: (context, constraints) => Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  SizedBox(
+                    width: menusVisible
+                        ? math.min(
+                            MenuColumns.compactWidth,
+                            constraints.maxWidth / 2,
+                          )
+                        : 0,
+                    child: menusVisible
+                        ? MenuColumns(
+                            menu: menu,
+                            submenu: submenu,
+                            compact: true,
+                          )
+                        : null,
+                  ),
+                  Expanded(child: mainArea),
+                ],
+              ),
             ),
           ),
         ),
