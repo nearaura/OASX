@@ -1,10 +1,21 @@
+import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../common/navigator/menu_destination.dart';
 import '../../state/appearance_state.dart';
 
+@RoutePage(name: 'AppearanceRoute')
 class AppearancePage extends ConsumerWidget {
   const AppearancePage({super.key});
+
+  static const path = 'settings/appearanceview';
+  static const routeMeta = {
+    MainDestination.metaKey: MainDestination(
+      section: MenuSection.settings,
+      label: '外观',
+    ),
+  };
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

@@ -10,7 +10,6 @@ class MediumLayout extends StatelessWidget {
     required this.menu,
     required this.submenu,
     required this.mainArea,
-    required this.onDestinationSelected,
   });
 
   final String title;
@@ -18,7 +17,6 @@ class MediumLayout extends StatelessWidget {
   final Widget menu;
   final MenuBuilder submenu;
   final Widget mainArea;
-  final VoidCallback onDestinationSelected;
 
   @override
   Widget build(BuildContext context) {
@@ -41,10 +39,7 @@ class MediumLayout extends StatelessWidget {
           child: Builder(
             builder: (context) => MenuColumns(
               menu: menu,
-              submenu: submenu(() {
-                Scaffold.of(context).closeDrawer();
-                onDestinationSelected();
-              }),
+              submenu: submenu(Scaffold.of(context).closeDrawer),
             ),
           ),
         ),

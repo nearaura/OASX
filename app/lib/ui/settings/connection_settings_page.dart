@@ -1,9 +1,20 @@
+import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 
-class ConnectionSettingsPage extends StatelessWidget {
-  const ConnectionSettingsPage({super.key, required this.onConfigure});
+import '../common/navigator/menu_destination.dart';
+import '../skeleton/router/app_router.gr.dart';
 
-  final VoidCallback onConfigure;
+@RoutePage(name: 'ConnectionSettingsRoute')
+class ConnectionSettingsPage extends StatelessWidget {
+  const ConnectionSettingsPage({super.key});
+
+  static const path = 'settings/connectionview';
+  static const routeMeta = {
+    MainDestination.metaKey: MainDestination(
+      section: MenuSection.settings,
+      label: '连接',
+    ),
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -13,7 +24,8 @@ class ConnectionSettingsPage extends StatelessWidget {
         ListTile(
           leading: const Icon(Icons.dns_outlined),
           title: const Text('设置 OAS 地址'),
-          onTap: onConfigure,
+          onTap: () =>
+              context.router.root.push(SetupRoute(fromConnection: true)),
           trailing: const Icon(Icons.chevron_right),
         ),
       ],

@@ -1,0 +1,20 @@
+import 'package:auto_route/auto_route.dart';
+import 'package:flutter/widgets.dart';
+
+import '../common/navigator/menu_destination.dart';
+
+@RoutePage(name: 'ToolRoute')
+class ToolView extends StatelessWidget {
+  const ToolView({super.key});
+
+  static const path = 'toolview';
+  static const routeMeta = {
+    MainDestination.metaKey: MainDestination(
+      section: MenuSection.home,
+      label: '工具',
+    ),
+  };
+
+  @override
+  Widget build(BuildContext context) => const SizedBox.shrink();
+}

@@ -1,16 +1,25 @@
+import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 
-import '../skeleton/layout/independent_layout.dart';
+import '../common/layout/independent_layout.dart';
+import '../skeleton/router/app_router.gr.dart';
 
+@RoutePage()
 class SetupPage extends StatelessWidget {
-  const SetupPage({
-    super.key,
-    this.actionLabel = '打开演示',
-    required this.onContinue,
-  });
+  const SetupPage({super.key, this.fromConnection = false});
 
-  final String actionLabel;
-  final VoidCallback onContinue;
+  static const path = '/setup';
+
+  final bool fromConnection;
+
+  void _complete(BuildContext context) {
+    final router = context.router.root;
+    if (fromConnection && router.canPop()) {
+      router.pop();
+    } else {
+      router.replaceAll([const SkeletonRoute()]);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -23,7 +32,10 @@ class SetupPage extends StatelessWidget {
           border: OutlineInputBorder(),
         ),
       ),
-      action: FilledButton(onPressed: onContinue, child: Text(actionLabel)),
+      action: FilledButton(
+        onPressed: () => _complete(context),
+        child: Text(fromConnection ? '完成' : '打开演示'),
+      ),
     );
   }
 }

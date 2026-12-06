@@ -1,22 +1,42 @@
+import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../common/navigator/menu_destination.dart';
+import '../common/layout/window_layout.dart';
 
 const _panelCount = 3;
 
-class OverviewPage extends StatefulWidget {
-  const OverviewPage({super.key, required this.narrow});
+final showOverviewDemoProvider = Provider<bool>(
+  (ref) => false,
+  dependencies: [],
+);
 
-  final bool narrow;
+@RoutePage(name: 'OverviewRoute')
+class OverviewView extends ConsumerStatefulWidget {
+  const OverviewView({super.key});
+
+  static const path = 'overview';
+  static const routeMeta = {
+    MainDestination.metaKey: MainDestination(
+      section: MenuSection.overview,
+      label: '当前运行',
+      title: '总览',
+    ),
+  };
 
   @override
-  State<OverviewPage> createState() => _OverviewPageState();
+  ConsumerState<OverviewView> createState() => _OverviewViewState();
 }
 
-class _OverviewPageState extends State<OverviewPage> {
+class _OverviewViewState extends ConsumerState<OverviewView> {
   int _panel = 0;
   bool _running = true;
 
   @override
   Widget build(BuildContext context) {
+    if (!ref.watch(showOverviewDemoProvider)) return const SizedBox.shrink();
+    final layout = WindowLayout.forSize(MediaQuery.sizeOf(context));
     final panels = <Widget>[
       _Panel(
         title: '当前运行与队列',
@@ -76,7 +96,7 @@ class _OverviewPageState extends State<OverviewPage> {
         ],
       ),
     ];
-    if (widget.narrow) {
+    if (layout == WindowLayout.narrow) {
       return _PanelPager(
         initialPanel: _panel,
         onChanged: (value) => setState(() => _panel = value),

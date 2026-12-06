@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:oasx/ui/skeleton/router/app_router.dart';
 import 'package:oasx/app.dart';
 import 'package:oasx/ui/skeleton/root_gate.dart';
 
@@ -14,12 +15,49 @@ Future<void> openApp(
   addTearDown(tester.view.resetPhysicalSize);
   addTearDown(tester.view.resetDevicePixelRatio);
   await tester.pumpWidget(
-    ProviderScope(child: OasxApp(home: RootGate(initialScreen: initialScreen))),
+    ProviderScope(
+      child: OasxApp(initialScreen: initialScreen, showOverviewDemo: true),
+    ),
   );
   await tester.pumpAndSettle();
 }
 
+AppRouter appRouter(WidgetTester tester) {
+  final context = tester.element(find.byType(OasxApp));
+  return ProviderScope.containerOf(context).read(appRouterProvider);
+}
+
 void main() {
+  testWidgets('narrow menu routes preserve the last destination', (
+    tester,
+  ) async {
+    await openApp(tester, const Size(390, 844));
+    final router = appRouter(tester);
+    router.navigatePath('/argsview');
+    await tester.pumpAndSettle();
+    final menu = find.widgetWithText(NavigationDestination, '菜单');
+    await tester.tap(menu);
+    await tester.pumpAndSettle();
+    expect(router.currentPath, '/menu');
+    expect(find.byType(BackButton), findsNothing);
+    await tester.tap(find.text('设置'));
+    await tester.pumpAndSettle();
+    expect(router.currentPath, '/menu/settings');
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    expect(router.currentPath, '/menu');
+    await tester.tap(find.widgetWithText(NavigationDestination, '主视图'));
+    await tester.pumpAndSettle();
+    expect(router.currentPath, '/argsview');
+
+    router.navigatePath('/menu/settings');
+    await tester.pumpAndSettle();
+    tester.view.physicalSize = const Size(1440, 900);
+    await tester.pumpAndSettle();
+    expect(router.currentPath, '/argsview');
+    expect(find.byType(NavigationBar), findsNothing);
+  });
+
   testWidgets('layout selection depends on aspect ratio alone', (tester) async {
     await openApp(tester, const Size(1440, 900));
     expect(find.byTooltip('收起菜单'), findsOneWidget);
@@ -64,7 +102,9 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('OASX · 连接'), findsOneWidget);
     expect(
-        tester.state<ScaffoldState>(find.byType(Scaffold)).isDrawerOpen, false);
+      tester.state<ScaffoldState>(find.byType(Scaffold)).isDrawerOpen,
+      false,
+    );
   });
 
   testWidgets('narrow menu resets to the first level after a selection', (
@@ -130,14 +170,16 @@ void main() {
     tester.view.physicalSize = const Size(390, 844);
     await tester.pumpAndSettle();
     expect(
-        tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex,
-        0);
+      tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex,
+      0,
+    );
     expect(find.text('OASX · 外观'), findsOneWidget);
     expect(tester.widget<SwitchListTile>(setting).value, isFalse);
   });
 
-  testWidgets('resizing the setup page keeps the address draft',
-      (tester) async {
+  testWidgets('resizing the setup page keeps the address draft', (
+    tester,
+  ) async {
     await openApp(
       tester,
       const Size(1440, 900),
@@ -169,6 +211,11 @@ void main() {
     await tester.tap(find.text('更换主机'));
     await tester.pumpAndSettle();
     expect(find.text('首次配置'), findsOneWidget);
+    expect(appRouter(tester).currentPath, '/setup');
+    await tester.tap(find.text('打开演示'));
+    await tester.pumpAndSettle();
+    expect(appRouter(tester).currentPath, '/overview');
+    expect(find.byType(NavigationBar), findsOneWidget);
   });
 
   testWidgets('closing configuration returns to the existing home skeleton', (
