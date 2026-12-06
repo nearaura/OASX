@@ -10,7 +10,6 @@
 | 路由与内容 | 登录、主界面、设置和服务器管理是命名路由。首页、更新、工具、总览和参数由主界面里的选择切换。 | [路由表](../../../../app/lib-bak/views/routes.dart) · [内容分发](../../../../app/lib-bak/views/layout/content.dart) |
 | 运行工作台 | 调度器、运行中、排队、等待和实时日志集中在总览。代码按布局分支安排同一批内容。 | [总览](../../../../app/lib-bak/views/overview/overview_view.dart) |
 | 次级页面 | 登录是居中的连接表单，设置采用顶栏与纵向分组，参数页是在主壳中显示的分组表单，服务器管理有自己的顶栏与内容。 | [登录](../../../../app/lib-bak/views/login/login_view.dart) · [设置](../../../../app/lib-bak/views/settings/settings_view.dart) · [参数](../../../../app/lib-bak/views/args/args_view.dart) · [服务器](../../../../app/lib-bak/views/server/server_view.dart) |
-| 视觉节奏 | 总览卡片多用 8 的内边距，参数容器用 10 的圆角，登录用 24 的标题和多处 20 的表单间距，设置分组用 5 的内边距。视觉节奏主要由各页面自己的数值和排布形成。 | [总览](../../../../app/lib-bak/views/overview/overview_view.dart) · [参数](../../../../app/lib-bak/views/args/args_view.dart) · [登录](../../../../app/lib-bak/views/login/login_view.dart) · [设置](../../../../app/lib-bak/views/settings/settings_view.dart) |
 
 ## Goals / Non-Goals
 
@@ -107,26 +106,11 @@
 - **设置**：一级入口下提供外观、语言和通知等子项。选中子项后，主视区展示该组设置。
 - **参数编辑**：对象、字段、校验错误和保存状态在同一流程中看清。跨宽度变化时保留正在编辑的内容。
 
-### 4. 视觉节奏
+### 4. 视觉职责边界
 
 统一同类页面的标题、动作、正文和反馈的顺序。总览允许较紧凑地并排显示工作信息，设置和表单通过分组留白区分阅读层次。颜色、字号、间距值、圆角与状态色使用 `theme` 定义的语义令牌。
 
-#### 旧版样式数值
-
-以下为旧 OASX 源码中的实际取值，供新版设计对照。尺寸、间距和字号均为 Flutter 逻辑像素。新版配色、字体与尺寸令牌由同级 `theme` 变更定稿。
-
-| 位置 | 旧版取值 | 源码 |
-|---|---|---|
-| 全局配色 | Material 3。明暗主题共用种子色 `#6750A4`。页面与导航轨浅色背景 `#FFFBFF`，深色背景 `#313033`。 | [全局主题](../../../../app/lib-bak/config/theme.dart#L34) |
-| 全局字体 | `Lato-Regular.ttf`，注册名 `LatoLato`。原生端通过 `useSystemChineseFont` 处理中文，Web 使用 `sans-serif` 回退。 | [字体注册](../../../../app/pubspec.yaml#L124) · [字体策略](../../../../app/lib-bak/config/theme.dart#L79) |
-| 桌面骨架 | 初始窗口 `1200 × 800`，Windows 自绘标题栏高 `50`，二级树菜单宽 `180`。 | [窗口](../../../../app/lib-bak/service/window_service.dart#L18) · [标题栏](../../../../app/lib-bak/views/layout/appbar.dart#L30) · [树菜单](../../../../app/lib-bak/views/nav/tree_menu_view.dart#L25) |
-| 总览栏位 | 并排布局的运行与队列栏宽 `300`。单列布局的等待区最高 `200`，日志区最高 `500`。排队列表高 `140`。 | [总览布局](../../../../app/lib-bak/views/overview/overview_view.dart#L25) · [排队列表](../../../../app/lib-bak/views/overview/overview_view.dart#L107) |
-| 总览卡片 | 常用左右内边距 `8`，左右与底部外边距 `10`，顶部外边距 `0`。调度器控制条高 `48`。 | [卡片间距](../../../../app/lib-bak/views/overview/overview_view.dart#L78) · [调度器控制条](../../../../app/lib-bak/views/overview/overview_view.dart#L188) |
-| 日志面板 | 标题栏高 `48`、内边距 `8`，分隔线占高 `1`。日志正文内边距 `10`，每行上下各留 `1`。时间戳使用等宽数字。 | [标题栏](../../../../app/lib-bak/component/log/log_widget.dart#L180) · [正文与时间戳](../../../../app/lib-bak/component/log/log_widget.dart#L261) |
-| 参数表单 | 内容最大宽 `700`，外层左右及底部内边距 `10`，容器圆角 `10`，单项底部间距 `8`。 | [参数容器](../../../../app/lib-bak/views/args/args_view.dart#L28) · [参数行](../../../../app/lib-bak/views/args/args_view.dart#L104) |
-| 登录表单 | 标题字号 `24`、粗体。左右留白 `20`，首字段上方 `5`，后续字段上方各 `20`，提交按钮上方 `40`。 | [登录标题与表单](../../../../app/lib-bak/views/login/login_view.dart#L63) |
-| 设置页 | 主题和语言分组内边距 `5`，部分入口最小宽 `180`。语言选择器圆角 `10`、最大高 `40`。 | [设置分组](../../../../app/lib-bak/views/settings/settings_view.dart#L15) · [语言选择器](../../../../app/lib-bak/views/settings/settings_view.dart#L80) |
-| 后端管理页 | 内容左右内边距 `10`、纵向项间距 `6`，表单容器圆角 `10`。 | [页面间距](../../../../app/lib-bak/views/server/server_view.dart#L36) · [表单容器](../../../../app/lib-bak/views/server/server_view.dart#L95) |
+旧版样式数值已迁到 [theme 讨论记录](../theme/notes.md#从-skeleton-迁入的旧版样式参考)，由 theme 集中维护；对应旧页的尺寸、间距与文字层级沿用旧版基线。
 
 ### 5. 动效与反馈
 
