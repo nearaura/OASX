@@ -289,6 +289,7 @@ Dart 侧 `xxx_bridge.dart` 对应原生侧同名类，通道名 `oasx/platform/x
 
 ## 7. 关键约束速查
 
+- 新增主视图时在对应 `_view.dart` 声明 `@RoutePage`、`path` 和 `routeMeta`，并在 `Skeleton` 子路由注册一次，实例和任务复用带稳定 ID 的路径模板。
 1. **状态单一写入方**。跨页状态归 `state/`，页面共用同一数据来源。见 §2.3。
 2. **生成物从输入更新**。修改真源，重跑生成器。见 §6。
 3. **依赖方向**。`ui/` 内按 skeleton → 业务域 → `common`/`themes` 单向引用；`ui/` 外只允许 App 入口引用 `ui/`。守卫见 §2.5。

@@ -64,11 +64,13 @@
 
 修改页面声明后，在 `app/` 运行 `dart run build_runner build` 生成类型化入口。
 
-应用内跳转优先使用已登记的路径。可替换当前栈顶时使用 `replacePath`，例如从 `/disconnected` 进入 `/setup`。需要保留原页供返回时使用 `pushPath`，例如从连接设置打开独立配置页，完成后回到连接设置。主视图切换沿用 `AutoTabsRouter` 保留页面状态。
+应用内跳转优先使用已登记的路径。可替换当前栈顶时使用 `replacePath`，例如从 `/login` 进入 `/setup`。需要保留原页供返回时使用 `pushPath`，例如从连接设置打开独立配置页，完成后回到连接设置。骨架使用一个路由出口装配当前主视图，移除 `AutoTabsRouter` 缓存。需要跨主视图切换保留的数据和状态由 Riverpod 管理，见 [导航与状态 API](../navigator/design.md#状态-api)。
 
 **主视图命名**
 
-挂载到 `main_area` 的业务主视图，组件类名以 `View` 结尾，文件名以 `_view.dart` 结尾，路由路径末段直接拼接 `view`，无需连字符。业务名已以 `view` 结尾时沿用原名，例如 `/overview`。菜单页、独立页、骨架和面板沿用各自的命名。窄屏菜单路由使用 `/menu` 和 `/menu/<分组>`。
+挂载到 `main_area` 的业务主视图，组件类名以 `View` 结尾，文件名以 `_view.dart` 结尾，路由路径末段直接拼接 `view`，无需连字符。业务名已以 `view` 结尾时沿用原名，例如 `/instances/:instanceId/overview`。任务参数的 `view` 后缀放在页面段，例如 `/instances/:instanceId/argsview/:taskId`。菜单页、独立页、骨架和面板沿用各自的命名。窄屏菜单路由使用 `/menu` 和 `/menu/<分组>`。
+
+登录使用独立路由 `/login`，替换原有 `/disconnected` 入口。`/setup` 继续用于首次配置。登录沿用旧版居中表单的布局，以服务器地址、用户名、密码和登录按钮为参照，使用现有独立页骨架，无主菜单、底栏或左上角返回按钮。连接与登录凭据由表单处理，URL 只记录页面位置。[旧版登录页](../../../../app/lib-bak/views/login/login_view.dart)
 
 | 主视图 | Dart 类名 | 文件名 | 路由示例 |
 |---|---|---|---|
