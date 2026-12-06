@@ -37,3 +37,12 @@ linter:
 
 # Additional information about this file can be found at
 # https://dart.dev/guides/language/analysis-options
+
+plugins:
+  mix_lint:
+    version: ^2.0.1
+    diagnostics:
+      token_reference_outside_mix: error
+      base_style_after_variant: true
+      inline_token_definition: true
+      variants_without_base_style: true
