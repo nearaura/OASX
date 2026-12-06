@@ -80,15 +80,15 @@ OASX 是 OAS 的跨平台 Flutter 客户端。**OAS 是服务端，OASX 是客�
 
 ## 2. App 的 Dart 层
 
-### 2.1 启动与外壳
+### 2.1 启动与骨架
 
 ```text
 main.dart (ProviderScope)
     └─> app.dart (MaterialApp)
-          └─> RootGate (ui/shell/)
+          └─> RootGate (ui/skeleton/)
                 ├─ 首次引导 → 引导页
                 ├─ 尚未选择主机 → 主机选择页
-                └─ 已选择主机 → HomeShell
+                └─ 已选择主机 → HomeSkeleton
                                   └─ 导航 + 内容区 + 侧栏／抽屉
 ```
 
@@ -96,7 +96,8 @@ main.dart (ProviderScope)
 |---|---|
 | `app/lib/main.dart` | 初始化客户端资料与应用级错误出口，在根部装配 Riverpod 的 `ProviderScope`。 |
 | `app/lib/app.dart` | 装配应用根、主题、语言与路由。 |
-| `app/lib/ui/shell/` | 根据当前接入状态展示引导、主机选择或主界面，装配导航、内容区和侧栏。 |
+| `app/lib/ui/skeleton/` | 根据当前接入状态展示引导、主机选择或主界面，装配导航、内容区和侧栏。 |
+| `app/lib/ui/skeleton/layout/` | `layout.dart` 按窗口宽高比选择 `wide.dart`、`medium.dart` 或 `narrow.dart`。`independent_layout.dart` 接收独立页的标题、正文和操作。 |
 
 ### 2.2 界面目录
 
@@ -104,7 +105,7 @@ main.dart (ProviderScope)
 
 | 分组 | 目录 | 说明 |
 |---|---|---|
-| 外壳与布局 | `shell/` `onboarding/` `layout/` | 启动与首次引导、导航与抽屉、窗口与系统栏、跨端布局 |
+| 骨架与布局 | `skeleton/` `skeleton/layout/` `onboarding/` | 启动与首次引导、导航与抽屉、窗口与系统栏、跨端布局 |
 | 安装与接入 | `install/` `update/` `connection/` `hosts/` `engine/` `devices/` `remote/` | 安装与更新、登录与连接、主机切换、后端管理与救援、设备探测、远程配对与备份 |
 | 任务与执行 | `overview/` `tasks/` `config/` | 总览负责当前运行、任务启停、队列调整、优先级、中断与续跑、实时画面和日志。任务与实例管理归 `tasks/`，参数与计划归 `config/`。 |
 | 运行观测 | `statistics/` `audit/` `monitor/` | 运行统计、审计时间线、设备与环境状态 |
@@ -119,8 +120,9 @@ main.dart (ProviderScope)
 
 - 先找用户从哪里进入、要完成什么，归到已有的 `ui/<域>/`。一个域可以有多个页面，面板、弹层和专用控件也跟着所属页面。形成独立使用场景时再新增一级目录，并更新上表。
 - 新增总览的执行控制、实时画面或日志时，放 `ui/overview/`。手机上的画面全屏页也放这里。文件增多时再在域内加子目录。
-- 多个界面域共用的控件放 `ui/common/`。全局自适应布局放 `ui/layout/`，页面特有的布局留在对应域。各端专属界面按上表归入 `ui/platform/`。
-- 按页面用途接到导航、已有页面或设置入口。跨域跳转通过装配好的导航接口。
+- 多个界面域共用的控件放 `ui/common/`。全局自适应布局放 `ui/skeleton/layout/`，页面特有的布局留在对应域。各端专属界面按上表归入 `ui/platform/`。
+- 主视图导航负责切换主视区的业务目的地。`/menu` 和 `/menu/<分组>` 是窄屏专用路由。一级菜单无左上角返回按钮，二级菜单左上角返回 `/menu`，底栏左侧回到最近选中的业务目的地。独立页通过整页跳转打开，完成后回到发起跳转的目的地，主界面按当前窗口宽高比排布。路由层位于 `ui/skeleton/router/`，计划采用 `go_router`。详见 [骨架设计 · 路由方案](openspec/changes/skeleton/design.md#21-路由方案go_router)。
+- 挂载到 `main_area` 的业务主视图，组件类名以 `View` 结尾，文件名以 `_view.dart` 结尾，路由路径末段直接拼接 `view`，无需连字符。业务名已以 `view` 结尾时沿用原名，例如 `/overview`。菜单页、独立页、骨架和面板沿用各自的命名。例如 `OverviewView` 对应 `overview_view.dart` 和 `/overview`。
 
 ### 2.3 `state/` 状态约定
 
@@ -142,9 +144,9 @@ main.dart (ProviderScope)
 | 调用方 | 允许的项目内依赖 |
 |---|---|
 | `main.dart`、`app.dart` | App 装配所需的 UI、状态、存储、平台入口和三个包的公开接口。 |
-| `ui/shell/` | 各界面域的入口、布局、共用组件、主题和应用状态。 |
-| `ui/<域>/` | 本域、共用组件、主题、应用状态，以及装配提供的公开接口。跨域导航经壳层入口。 |
-| `ui/common/`、`ui/layout/` | 自身职责所需的共用控件或主题。布局通过参数接收页面和布局所需的状态。 |
+| `ui/skeleton/` | 各界面域的入口、布局、共用组件、主题和应用状态。 |
+| `ui/<域>/` | 本域、共用组件、页面骨架、主题、应用状态，以及装配提供的公开接口。跨域导航经骨架提供的导航入口。 |
+| `ui/common/`、`ui/skeleton/layout/` | 自身职责所需的共用控件或主题。布局通过参数接收页面和布局所需的状态。 |
 | `state/` | App 持久化与三个包的公开接口。 |
 | `oas_runtime` | `oas_platform` 的公开接口。 |
 | `oas_client`、`oas_platform` | 各自包内的代码。 |
