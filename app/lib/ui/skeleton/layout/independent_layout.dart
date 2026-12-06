@@ -1,18 +1,19 @@
 import 'package:flutter/material.dart';
 
-class IndependentPage extends StatelessWidget {
-  const IndependentPage({
+class IndependentLayout extends StatelessWidget {
+  const IndependentLayout({
     super.key,
-    this.disconnected = false,
-    required this.onContinue,
+    required this.title,
+    required this.content,
+    required this.action,
   });
 
-  final bool disconnected;
-  final VoidCallback onContinue;
+  final String title;
+  final Widget content;
+  final Widget action;
 
   @override
   Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
     return Scaffold(
       body: SafeArea(
         child: Center(
@@ -33,25 +34,13 @@ class IndependentPage extends StatelessWidget {
                   ),
                   const SizedBox(height: 24),
                   Text(
-                    disconnected ? '无法连接 OAS' : '首次配置',
-                    style: text.headlineMedium,
+                    title,
+                    style: Theme.of(context).textTheme.headlineMedium,
                   ),
                   const SizedBox(height: 16),
-                  if (disconnected)
-                    const Text('检查主机是否在线，或更换连接地址。')
-                  else
-                    const TextField(
-                      keyboardType: TextInputType.url,
-                      decoration: InputDecoration(
-                        labelText: 'OAS 地址',
-                        border: OutlineInputBorder(),
-                      ),
-                    ),
+                  content,
                   const SizedBox(height: 24),
-                  FilledButton(
-                    onPressed: onContinue,
-                    child: Text(disconnected ? '更换主机' : '打开演示'),
-                  ),
+                  action,
                 ],
               ),
             ),

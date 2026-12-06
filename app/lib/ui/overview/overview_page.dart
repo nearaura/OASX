@@ -2,21 +2,18 @@ import 'package:flutter/material.dart';
 
 const _panelCount = 3;
 
-class OverviewPage extends StatelessWidget {
-  const OverviewPage({
-    super.key,
-    required this.narrow,
-    required this.panel,
-    required this.onPanelChanged,
-    required this.running,
-    required this.onToggle,
-  });
+class OverviewPage extends StatefulWidget {
+  const OverviewPage({super.key, required this.narrow});
 
   final bool narrow;
-  final int panel;
-  final ValueChanged<int> onPanelChanged;
-  final bool running;
-  final VoidCallback onToggle;
+
+  @override
+  State<OverviewPage> createState() => _OverviewPageState();
+}
+
+class _OverviewPageState extends State<OverviewPage> {
+  int _panel = 0;
+  bool _running = true;
 
   @override
   Widget build(BuildContext context) {
@@ -26,16 +23,16 @@ class OverviewPage extends StatelessWidget {
         children: [
           ListTile(
             contentPadding: EdgeInsets.zero,
-            leading: Icon(running ? Icons.play_circle : Icons.pause_circle),
+            leading: Icon(_running ? Icons.play_circle : Icons.pause_circle),
             title: const Text('日常任务'),
-            subtitle: Text(running ? '运行中 · 演示实例' : '已停止 · 演示实例'),
+            subtitle: Text(_running ? '运行中 · 演示实例' : '已停止 · 演示实例'),
           ),
           Align(
             alignment: Alignment.centerLeft,
             child: FilledButton.icon(
-              onPressed: onToggle,
-              icon: Icon(running ? Icons.stop : Icons.play_arrow),
-              label: Text(running ? '停止' : '启动'),
+              onPressed: () => setState(() => _running = !_running),
+              icon: Icon(_running ? Icons.stop : Icons.play_arrow),
+              label: Text(_running ? '停止' : '启动'),
             ),
           ),
           const SizedBox(height: 20),
@@ -54,13 +51,16 @@ class OverviewPage extends StatelessWidget {
           AspectRatio(
             aspectRatio: 16 / 9,
             child: Center(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(Icons.videocam_off_outlined, size: 32),
-                  SizedBox(height: 8),
-                  Text('无画面信号'),
-                ],
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(Icons.videocam_off_outlined, size: 32),
+                    SizedBox(height: 8),
+                    Text('无画面信号'),
+                  ],
+                ),
               ),
             ),
           ),
@@ -70,16 +70,16 @@ class OverviewPage extends StatelessWidget {
         title: '实时日志',
         children: [
           Text(
-            running ? '12:00:00  日常任务运行中' : '12:00:00  日常任务已停止',
+            _running ? '12:00:00  日常任务运行中' : '12:00:00  日常任务已停止',
             style: const TextStyle(fontFamily: 'monospace'),
           ),
         ],
       ),
     ];
-    if (narrow) {
+    if (widget.narrow) {
       return _PanelPager(
-        initialPanel: panel,
-        onChanged: onPanelChanged,
+        initialPanel: _panel,
+        onChanged: (value) => setState(() => _panel = value),
         panels: panels,
       );
     }

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oasx/app.dart';
+import 'package:oasx/ui/skeleton/root_gate.dart';
 
 Future<void> openApp(
   WidgetTester tester,
@@ -11,11 +13,30 @@ Future<void> openApp(
   tester.view.physicalSize = size;
   addTearDown(tester.view.resetPhysicalSize);
   addTearDown(tester.view.resetDevicePixelRatio);
-  await tester.pumpWidget(OasxApp(initialScreen: initialScreen));
+  await tester.pumpWidget(
+    ProviderScope(child: OasxApp(home: RootGate(initialScreen: initialScreen))),
+  );
   await tester.pumpAndSettle();
 }
 
 void main() {
+  testWidgets('layout selection depends on aspect ratio alone', (tester) async {
+    await openApp(tester, const Size(1440, 900));
+    expect(find.byTooltip('收起菜单'), findsOneWidget);
+
+    tester.view.physicalSize = const Size(720, 450);
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('收起菜单'), findsOneWidget);
+
+    tester.view.physicalSize = const Size(500, 500);
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('打开菜单抽屉'), findsOneWidget);
+
+    tester.view.physicalSize = const Size(720, 1000);
+    await tester.pumpAndSettle();
+    expect(find.byType(NavigationBar), findsOneWidget);
+  });
+
   testWidgets('wide menu toggle keeps the current destination', (tester) async {
     await openApp(tester, const Size(1440, 900));
     await tester.tap(find.text('设置'));
@@ -80,6 +101,12 @@ void main() {
       ),
     );
     expect(dot, findsOneWidget);
+
+    tester.view.physicalSize = const Size(1440, 900);
+    await tester.pumpAndSettle();
+    tester.view.physicalSize = const Size(390, 844);
+    await tester.pumpAndSettle();
+    expect(dot, findsOneWidget);
   });
 
   testWidgets('resizing keeps the current destination and edited setting', (
@@ -142,5 +169,30 @@ void main() {
     await tester.tap(find.text('更换主机'));
     await tester.pumpAndSettle();
     expect(find.text('首次配置'), findsOneWidget);
+  });
+
+  testWidgets('closing configuration returns to the existing home skeleton', (
+    tester,
+  ) async {
+    await openApp(tester, const Size(1440, 900));
+    await tester.tap(find.text('停止'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('设置'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('连接'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('设置 OAS 地址'));
+    await tester.pumpAndSettle();
+    expect(find.text('首次配置'), findsOneWidget);
+    expect(find.byType(BackButton), findsNothing);
+
+    await tester.tap(find.text('完成'));
+    await tester.pumpAndSettle();
+    expect(find.text('OASX · 连接'), findsOneWidget);
+    await tester.tap(find.text('总览'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('当前运行'));
+    await tester.pumpAndSettle();
+    expect(find.text('已停止 · 演示实例'), findsOneWidget);
   });
 }
