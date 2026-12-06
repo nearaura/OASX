@@ -19,7 +19,7 @@ version: 0.3.2+1
 # of the product and file versions while build-number is used as the build suffix.
 
 environment:
-  sdk: ">=3.5.0 <4.0.0"
+  sdk: ">=3.12.0 <4.0.0" # mix 2.5.0 要求 Dart >=3.12；同时启用 dot-shorthands
 
 # Dependencies specify other packages that your package needs in order to work.
 # To automatically upgrade your package dependencies to the latest versions
@@ -69,6 +69,7 @@ dependencies:
   yaml: ^3.1.2 # yaml文件处理
   logger: ^2.6.2 # 日志
   flutter_riverpod: ^3.5.0
+  mix: ^2.5.0
 
 flutter_launcher_icons:
   android: true
