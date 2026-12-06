@@ -1,0 +1,21 @@
+import 'package:auto_route/auto_route.dart';
+import 'package:flutter/widgets.dart';
+
+import '../common/navigator/menu_destination.dart';
+
+@RoutePage(name: 'UpdaterRoute')
+class UpdaterView extends StatelessWidget {
+  const UpdaterView({super.key});
+
+  static const path = 'updaterview';
+  static const routeMeta = {
+    MainDestination.metaKey: MainDestination(
+      primaryMenuId: 'home',
+      id: 'updater',
+      label: '更新器',
+    ),
+  };
+
+  @override
+  Widget build(BuildContext context) => const Center(child: Text('暂无更新信息'));
+}

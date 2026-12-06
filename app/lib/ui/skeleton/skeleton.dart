@@ -3,9 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../state/appearance_state.dart';
+import '../../state/navigation_state.dart';
 import '../common/layout/window_layout.dart';
-import '../common/navigator/menu_destination.dart';
-import '../common/navigator/menu_page.dart';
+import '../common/navigator/menu_data.dart';
+import '../common/navigator/menu_view.dart';
 import 'layout/layout.dart';
 import 'layout/narrow.dart';
 import 'router/app_router.gr.dart';
@@ -17,108 +18,83 @@ class Skeleton extends StatelessWidget {
   static const path = '/';
 
   @override
-  Widget build(BuildContext context) {
-    return AutoTabsRouter(
-      builder: (context, child) {
-        final tabs = AutoTabsRouter.of(context);
-        final destination = MainDestination.fromTabs(tabs);
-        final inMenu = tabs.currentChild?.name == MenuRoute.name;
-        final section = inMenu
-            ? MenuSection.forSegment(
-                tabs.currentSegments.last.params.optString('section'),
-              )
-            : null;
-        final page = !inMenu
-            ? NarrowPage.main
-            : section == null
-            ? NarrowPage.menu
-            : NarrowPage.submenu;
-        return _HomeFrame(
-          destination: destination,
-          menuSection: section,
-          narrowPage: page,
-          mainArea: child,
-          openDestination: (item) => item.open(tabs),
-          openMenu: () =>
-              tabs.navigate(const MenuRoute(children: [MenuIndexRoute()])),
-          returnToMain: () => destination.open(tabs),
-          leaveMenuOnResize: () {
-            tabs.markUrlStateForReplace();
-            destination.open(tabs);
-          },
-        );
-      },
-    );
-  }
+  Widget build(BuildContext context) =>
+      AutoRouter(builder: (_, child) => _MainFrame(mainArea: child));
 }
 
-class _HomeFrame extends ConsumerStatefulWidget {
-  const _HomeFrame({
-    required this.destination,
-    required this.menuSection,
-    required this.narrowPage,
-    required this.mainArea,
-    required this.openDestination,
-    required this.openMenu,
-    required this.returnToMain,
-    required this.leaveMenuOnResize,
-  });
+class _MainFrame extends ConsumerWidget {
+  const _MainFrame({required this.mainArea});
 
-  final MainDestination destination;
-  final MenuSection? menuSection;
-  final NarrowPage narrowPage;
   final Widget mainArea;
-  final ValueChanged<MainDestination> openDestination;
-  final VoidCallback openMenu;
-  final VoidCallback returnToMain;
-  final VoidCallback leaveMenuOnResize;
 
   @override
-  ConsumerState<_HomeFrame> createState() => _SkeletonState();
-}
+  Widget build(BuildContext context, WidgetRef ref) {
+    final router = AutoRouter.of(context, watch: true);
+    final current = router.current;
+    final navigation = ref.watch(navigationProvider);
+    final active = navigation.active;
+    final submenuId = current.params.optString('section');
+    final submenu = ref
+        .watch(primaryMenuProvider)
+        .where((item) => item.id == submenuId)
+        .firstOrNull;
+    final page = switch (current.name) {
+      MenuRoute.name => NarrowPage.menu,
+      SubmenuRoute.name =>
+        submenu == null ? NarrowPage.menu : NarrowPage.submenu,
+      _ => NarrowPage.main,
+    };
+    final groupId =
+        navigation.browsingGroupId ?? active?.primaryMenuId ?? 'home';
+    final returnPath = active?.path ?? '/homeview';
+    final layout = WindowLayout.forSize(MediaQuery.sizeOf(context));
+    final instanceId = active?.instanceId;
+    final title = active?.title ?? '主页';
 
-class _SkeletonState extends ConsumerState<_HomeFrame> {
-  MenuSection? _browsing;
+    void open(String path) {
+      if (router.currentPath != path) router.replacePath(path.substring(1));
+    }
 
-  @override
-  void didUpdateWidget(_HomeFrame oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.destination != widget.destination) _browsing = null;
-  }
-
-  bool _mustLeaveMenu(BuildContext context) =>
-      widget.narrowPage != NarrowPage.main &&
-      WindowLayout.forSize(MediaQuery.sizeOf(context)) != WindowLayout.narrow;
-
-  @override
-  Widget build(BuildContext context) {
-    final showStatus = ref.watch(showStatusTagProvider);
-    final section = _browsing ?? widget.destination.section;
-    if (_mustLeaveMenu(context)) {
+    if (page != NarrowPage.main &&
+        WindowLayout.forSize(MediaQuery.sizeOf(context)) !=
+            WindowLayout.narrow) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted && _mustLeaveMenu(context)) widget.leaveMenuOnResize();
+        if (context.mounted &&
+            WindowLayout.forSize(MediaQuery.sizeOf(context)) !=
+                WindowLayout.narrow &&
+            (router.current.name == MenuRoute.name ||
+                router.current.name == SubmenuRoute.name)) {
+          open(returnPath);
+        }
       });
     }
+
     return Layout(
-      title: 'OASX · ${widget.destination.title ?? widget.destination.label}',
-      submenuTitle: widget.menuSection?.label ?? section.label,
+      title: layout == WindowLayout.wide && instanceId != null
+          ? 'OASX / ${instanceId.toUpperCase()} / $title'
+          : 'OASX · $title',
+      submenuTitle: submenu?.label ?? '',
       menu: PrimaryMenu(
-        selected: section,
-        onSelect: (value) => setState(() => _browsing = value),
+        selected: groupId,
+        compact: layout == WindowLayout.wide,
+        onSelect: ref.read(navigationProvider.notifier).browse,
       ),
       submenu: (afterSelect) => SecondaryMenu(
-        section: section,
-        destination: widget.destination,
-        onSelect: (value) {
+        primaryMenuId: groupId,
+        onSelect: (path) {
           afterSelect?.call();
-          widget.openDestination(value);
+          if (router.currentPath == path) {
+            ref.read(navigationProvider.notifier).browse(null);
+          } else {
+            open(path);
+          }
         },
       ),
-      mainArea: widget.mainArea,
-      narrowPage: widget.narrowPage,
-      openMenu: widget.openMenu,
-      returnToMain: widget.returnToMain,
-      status: showStatus
+      mainArea: mainArea,
+      narrowPage: page,
+      openMenu: () => open('/menu'),
+      returnToMain: () => open(returnPath),
+      status: ref.watch(showStatusTagProvider)
           ? const Padding(
               padding: EdgeInsets.only(right: 16),
               child: Chip(label: Text('演示数据')),

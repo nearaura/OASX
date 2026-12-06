@@ -10,7 +10,8 @@ class SettingsView extends StatelessWidget {
   static const path = 'settingsview';
   static const routeMeta = {
     MainDestination.metaKey: MainDestination(
-      section: MenuSection.settings,
+      primaryMenuId: 'settings',
+      id: 'general',
       label: '常规',
       title: '设置',
     ),

@@ -10,9 +10,9 @@ class HomeView extends StatelessWidget {
   static const path = 'homeview';
   static const routeMeta = {
     MainDestination.metaKey: MainDestination(
-      section: MenuSection.home,
-      label: '项目首页',
-      title: '首页',
+      primaryMenuId: 'home',
+      id: 'home',
+      label: '主页',
     ),
   };
 

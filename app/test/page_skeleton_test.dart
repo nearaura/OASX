@@ -1,3 +1,4 @@
+import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -9,15 +10,20 @@ Future<void> openApp(
   WidgetTester tester,
   Size size, {
   EntryScreen initialScreen = EntryScreen.main,
+  String? initialPath,
 }) async {
+  if (initialPath != null) {
+    tester.binding.platformDispatcher.defaultRouteNameTestValue = initialPath;
+    addTearDown(
+      tester.binding.platformDispatcher.clearDefaultRouteNameTestValue,
+    );
+  }
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = size;
   addTearDown(tester.view.resetPhysicalSize);
   addTearDown(tester.view.resetDevicePixelRatio);
   await tester.pumpWidget(
-    ProviderScope(
-      child: OasxApp(initialScreen: initialScreen, showOverviewDemo: true),
-    ),
+    ProviderScope(child: OasxApp(initialScreen: initialScreen)),
   );
   await tester.pumpAndSettle();
 }
@@ -28,19 +34,87 @@ AppRouter appRouter(WidgetTester tester) {
 }
 
 void main() {
+  testWidgets('direct task links isolate and restore instance drafts', (
+    tester,
+  ) async {
+    const oas1 = '/instances/oas1/argsview/daily';
+    const oas2 = '/instances/oas2/argsview/daily';
+    await openApp(tester, const Size(1440, 900), initialPath: oas2);
+    final router = appRouter(tester);
+    expect(router.currentPath, oas2);
+    expect(find.text('oas2 · 日常任务'), findsOneWidget);
+    expect(find.text('OASX / OAS2 / 参数'), findsOneWidget);
+    await tester.enterText(find.byType(TextFormField), 'draft for oas2');
+    await tester.tap(find.text('oas1'));
+    await tester.pumpAndSettle();
+    expect(router.currentPath, oas2);
+    await tester.tap(find.text('任务'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('日常任务'));
+    await tester.pumpAndSettle();
+    expect(router.currentPath, oas1);
+    expect(find.text('oas1 · 日常任务'), findsOneWidget);
+    expect(find.text('draft for oas2'), findsNothing);
+    final app = tester.widget<MaterialApp>(find.byType(MaterialApp));
+    final provider =
+        app.routerConfig!.routeInformationProvider
+            as AutoRouteInformationProvider;
+    await provider.didPushRouteInformation(
+      RouteInformation(uri: Uri.parse(oas2)),
+    );
+    await tester.pumpAndSettle();
+    expect(router.currentPath, oas2);
+    expect(find.text('draft for oas2'), findsOneWidget);
+  });
+
+  testWidgets('overview filter survives leaving its instance view', (
+    tester,
+  ) async {
+    await openApp(tester, const Size(1440, 900));
+    final router = appRouter(tester);
+    final filter = find.byWidgetPredicate(
+      (widget) => widget is IconButton && widget.tooltip == '只看等待中的任务',
+    );
+    await tester.tap(filter);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('oas2'));
+    await tester.pumpAndSettle();
+    expect(router.currentPath, '/instances/oas1/overview');
+    await tester.tap(find.text('总览'));
+    await tester.pumpAndSettle();
+    expect(router.currentPath, '/instances/oas2/overview');
+    expect(tester.widget<IconButton>(filter).isSelected, isFalse);
+    await tester.tap(find.text('oas1'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('总览'));
+    await tester.pumpAndSettle();
+    expect(tester.widget<IconButton>(filter).isSelected, isTrue);
+  });
+
+  testWidgets('direct menu links use the home fallback on wide screens', (
+    tester,
+  ) async {
+    await openApp(tester, const Size(1440, 900), initialPath: '/menu/settings');
+    expect(appRouter(tester).currentPath, '/homeview');
+  });
   testWidgets('narrow menu routes preserve the last destination', (
     tester,
   ) async {
     await openApp(tester, const Size(390, 844));
     final router = appRouter(tester);
-    router.navigatePath('/argsview');
+    router.navigatePath('/instances/oas1/argsview/daily');
     await tester.pumpAndSettle();
     final menu = find.widgetWithText(NavigationDestination, '菜单');
     await tester.tap(menu);
     await tester.pumpAndSettle();
     expect(router.currentPath, '/menu');
     expect(find.byType(BackButton), findsNothing);
-    await tester.tap(find.text('设置'));
+    await tester.tap(
+      find.descendant(
+        of: find.byKey(const ValueKey('primary-menu')),
+        matching: find.text('设置'),
+      ),
+    );
     await tester.pumpAndSettle();
     expect(router.currentPath, '/menu/settings');
     await tester.tap(find.byType(BackButton));
@@ -48,13 +122,13 @@ void main() {
     expect(router.currentPath, '/menu');
     await tester.tap(find.widgetWithText(NavigationDestination, '主视图'));
     await tester.pumpAndSettle();
-    expect(router.currentPath, '/argsview');
+    expect(router.currentPath, '/instances/oas1/argsview/daily');
 
     router.navigatePath('/menu/settings');
     await tester.pumpAndSettle();
     tester.view.physicalSize = const Size(1440, 900);
     await tester.pumpAndSettle();
-    expect(router.currentPath, '/argsview');
+    expect(router.currentPath, '/instances/oas1/argsview/daily');
     expect(find.byType(NavigationBar), findsNothing);
   });
 
@@ -77,7 +151,7 @@ void main() {
 
   testWidgets('wide menu toggle keeps the current destination', (tester) async {
     await openApp(tester, const Size(1440, 900));
-    await tester.tap(find.text('设置'));
+    await tester.tap(find.byTooltip('设置'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('外观'));
     await tester.pumpAndSettle();
@@ -96,7 +170,12 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('primary-menu')), findsOneWidget);
     expect(find.byKey(const ValueKey('secondary-menu')), findsOneWidget);
-    await tester.tap(find.text('设置'));
+    await tester.tap(
+      find.descendant(
+        of: find.byKey(const ValueKey('primary-menu')),
+        matching: find.text('设置'),
+      ),
+    );
     await tester.pumpAndSettle();
     await tester.tap(find.text('连接'));
     await tester.pumpAndSettle();
@@ -153,7 +232,7 @@ void main() {
     tester,
   ) async {
     await openApp(tester, const Size(1440, 900));
-    await tester.tap(find.text('设置'));
+    await tester.tap(find.byTooltip('设置'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('外观'));
     await tester.pumpAndSettle();
@@ -203,18 +282,20 @@ void main() {
     await openApp(
       tester,
       const Size(390, 844),
-      initialScreen: EntryScreen.disconnected,
+      initialScreen: EntryScreen.login,
     );
-    expect(find.text('无法连接 OAS'), findsOneWidget);
+    expect(find.text('登录 OAS'), findsOneWidget);
+    expect(appRouter(tester).currentPath, '/login');
+    expect(find.byType(TextFormField), findsNWidgets(3));
     expect(find.byType(BackButton), findsNothing);
     expect(find.byType(NavigationBar), findsNothing);
-    await tester.tap(find.text('更换主机'));
+    await tester.tap(find.text('首次配置'));
     await tester.pumpAndSettle();
     expect(find.text('首次配置'), findsOneWidget);
     expect(appRouter(tester).currentPath, '/setup');
     await tester.tap(find.text('打开演示'));
     await tester.pumpAndSettle();
-    expect(appRouter(tester).currentPath, '/overview');
+    expect(appRouter(tester).currentPath, '/instances/oas1/overview');
     expect(find.byType(NavigationBar), findsOneWidget);
   });
 
@@ -222,9 +303,9 @@ void main() {
     tester,
   ) async {
     await openApp(tester, const Size(1440, 900));
-    await tester.tap(find.text('停止'));
+    await tester.tap(find.byTooltip('停止'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('设置'));
+    await tester.tap(find.byTooltip('设置'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('连接'));
     await tester.pumpAndSettle();
@@ -236,10 +317,10 @@ void main() {
     await tester.tap(find.text('完成'));
     await tester.pumpAndSettle();
     expect(find.text('OASX · 连接'), findsOneWidget);
+    await tester.tap(find.text('oas1'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('总览'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('当前运行'));
-    await tester.pumpAndSettle();
-    expect(find.text('已停止 · 演示实例'), findsOneWidget);
+    expect(find.text('已停止 · oas1'), findsOneWidget);
   });
 }

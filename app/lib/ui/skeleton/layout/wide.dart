@@ -1,3 +1,5 @@
+import 'package:chinese_font_library/chinese_font_library.dart';
+import 'package:flutter/foundation.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -26,35 +28,55 @@ class WideLayout extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(title),
-        automaticallyImplyLeading: false,
-        leading: IconButton(
-          tooltip: menusVisible ? '收起菜单' : '展开菜单',
-          icon: const Icon(Icons.menu),
-          onPressed: onToggleMenus,
-        ),
-        actions: status == null ? null : [status!],
+    final theme = Theme.of(context);
+    final textTheme = theme.textTheme.apply(
+      fontFamily: 'LatoLato',
+      fontFamilyFallback: const ['sans-serif'],
+    );
+    final colors = ColorScheme.fromSeed(
+      seedColor: const Color(0xff6750a4),
+      brightness: theme.brightness,
+    );
+    return Theme(
+      data: theme.copyWith(
+        colorScheme: colors,
+        scaffoldBackgroundColor: colors.surface,
+        textTheme: kIsWeb
+            ? textTheme
+            : textTheme.useSystemChineseFont(theme.brightness),
       ),
-      body: SafeArea(
-        child: LayoutBuilder(
-          builder: (context, constraints) => Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              SizedBox(
-                width: menusVisible
-                    ? math.min(
-                        MenuColumns.preferredWidth,
-                        constraints.maxWidth / 2,
-                      )
-                    : 0,
-                child: menusVisible
-                    ? MenuColumns(menu: menu, submenu: submenu)
-                    : null,
-              ),
-              Expanded(child: mainArea),
-            ],
+      child: Scaffold(
+        appBar: AppBar(
+          toolbarHeight: 50,
+          titleSpacing: 2,
+          title: Text(title, style: const TextStyle(fontSize: 16)),
+          automaticallyImplyLeading: false,
+          leading: IconButton(
+            tooltip: menusVisible ? '收起菜单' : '展开菜单',
+            icon: const Icon(Icons.menu),
+            onPressed: onToggleMenus,
+          ),
+          actions: status == null ? null : [status!],
+        ),
+        body: SafeArea(
+          child: LayoutBuilder(
+            builder: (context, constraints) => Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                SizedBox(
+                  width: menusVisible
+                      ? math.min(
+                          MenuColumns.compactWidth,
+                          constraints.maxWidth / 2,
+                        )
+                      : 0,
+                  child: menusVisible
+                      ? MenuColumns(menu: menu, submenu: submenu, compact: true)
+                      : null,
+                ),
+                Expanded(child: mainArea),
+              ],
+            ),
           ),
         ),
       ),

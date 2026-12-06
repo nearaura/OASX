@@ -1,122 +1,96 @@
+import 'dart:math' as math;
+
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../common/navigator/menu_destination.dart';
+import '../../state/instance_state.dart';
 import '../common/layout/window_layout.dart';
-
-const _panelCount = 3;
-
-final showOverviewDemoProvider = Provider<bool>(
-  (ref) => false,
-  dependencies: [],
-);
+import '../common/navigator/menu_destination.dart';
+import 'overview_log_panel.dart';
+import 'overview_task_panel.dart';
 
 @RoutePage(name: 'OverviewRoute')
-class OverviewView extends ConsumerStatefulWidget {
+class OverviewView extends ConsumerWidget {
   const OverviewView({super.key});
 
-  static const path = 'overview';
+  static const path = 'instances/:instanceId/overview';
   static const routeMeta = {
-    MainDestination.metaKey: MainDestination(
-      section: MenuSection.overview,
-      label: '当前运行',
-      title: '总览',
-    ),
+    MainDestination.metaKey: MainDestination(id: 'overview', label: '总览'),
   };
 
   @override
-  ConsumerState<OverviewView> createState() => _OverviewViewState();
-}
+  Widget build(BuildContext context, WidgetRef ref) {
+    final instanceId = context.routeData.params.getString('instanceId');
+    final tasks = instanceTasks[instanceId];
+    if (tasks == null) return const Center(child: Text('找不到此实例'));
 
-class _OverviewViewState extends ConsumerState<OverviewView> {
-  int _panel = 0;
-  bool _running = true;
-
-  @override
-  Widget build(BuildContext context) {
-    if (!ref.watch(showOverviewDemoProvider)) return const SizedBox.shrink();
-    final layout = WindowLayout.forSize(MediaQuery.sizeOf(context));
-    final panels = <Widget>[
-      _Panel(
-        title: '当前运行与队列',
-        children: [
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            leading: Icon(_running ? Icons.play_circle : Icons.pause_circle),
-            title: const Text('日常任务'),
-            subtitle: Text(_running ? '运行中 · 演示实例' : '已停止 · 演示实例'),
-          ),
-          Align(
-            alignment: Alignment.centerLeft,
-            child: FilledButton.icon(
-              onPressed: () => setState(() => _running = !_running),
-              icon: Icon(_running ? Icons.stop : Icons.play_arrow),
-              label: Text(_running ? '停止' : '启动'),
-            ),
-          ),
-          const SizedBox(height: 20),
-          const Divider(),
-          const ListTile(
-            contentPadding: EdgeInsets.zero,
-            leading: Icon(Icons.schedule),
-            title: Text('队列'),
-            subtitle: Text('庭院巡查 · 等待中'),
-          ),
-        ],
-      ),
-      const _Panel(
-        title: '实时画面',
-        children: [
-          AspectRatio(
-            aspectRatio: 16 / 9,
-            child: Center(
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(Icons.videocam_off_outlined, size: 32),
-                    SizedBox(height: 8),
-                    Text('无画面信号'),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-      _Panel(
-        title: '实时日志',
-        children: [
-          Text(
-            _running ? '12:00:00  日常任务运行中' : '12:00:00  日常任务已停止',
-            style: const TextStyle(fontFamily: 'monospace'),
-          ),
-        ],
-      ),
-    ];
-    if (layout == WindowLayout.narrow) {
+    final provider = instanceOverviewProvider(instanceId);
+    final overview = ref.watch(provider);
+    final actions = ref.read(provider.notifier);
+    final taskPanel = OverviewTaskPanel(
+      instanceId: instanceId,
+      tasks: tasks,
+      overview: overview,
+      actions: actions,
+    );
+    final logs = OverviewLogPanel(
+      instanceId: instanceId,
+      overview: overview,
+      actions: actions,
+    );
+    if (WindowLayout.forSize(MediaQuery.sizeOf(context)) ==
+        WindowLayout.narrow) {
       return _PanelPager(
-        initialPanel: _panel,
-        onChanged: (value) => setState(() => _panel = value),
-        panels: panels,
+        initialPanel: overview.panel,
+        onChanged: actions.selectPanel,
+        panels: [
+          taskPanel,
+          const Card(
+            margin: EdgeInsets.zero,
+            child: Column(
+              children: [
+                Padding(padding: EdgeInsets.all(8), child: Text('实时画面')),
+                Expanded(
+                  child: Center(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.videocam_off_outlined, size: 32),
+                        SizedBox(height: 8),
+                        Text('无画面信号'),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          logs,
+        ],
       );
     }
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(16),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(child: panels[0]),
-          const SizedBox(width: 16),
-          Expanded(
-            child: Column(
-              children: [panels[1], const SizedBox(height: 16), panels[2]],
-            ),
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        return Padding(
+          padding: const EdgeInsets.fromLTRB(8, 0, 10, 10),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              SizedBox(
+                width: math.min(
+                  282,
+                  math.max(0, (constraints.maxWidth - 26) * .46),
+                ),
+                child: taskPanel,
+              ),
+              const SizedBox(width: 8),
+              Expanded(child: logs),
+            ],
           ),
-        ],
-      ),
+        );
+      },
     );
   }
 }
@@ -155,11 +129,11 @@ class _PanelPagerState extends State<_PanelPager> {
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            for (var i = 0; i < _panelCount; i++)
+            for (var i = 0; i < widget.panels.length; i++)
               Semantics(
                 selected: i == widget.initialPanel,
                 child: IconButton(
-                  tooltip: '面板 ${i + 1} / $_panelCount',
+                  tooltip: '面板 ${i + 1} / ${widget.panels.length}',
                   onPressed: () => _controller.jumpToPage(i),
                   icon: Icon(
                     Icons.circle,
@@ -178,41 +152,13 @@ class _PanelPagerState extends State<_PanelPager> {
             controller: _controller,
             onPageChanged: widget.onChanged,
             itemCount: widget.panels.length,
-            itemBuilder: (context, index) => SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+            itemBuilder: (context, index) => Padding(
+              padding: const EdgeInsets.fromLTRB(8, 0, 8, 10),
               child: widget.panels[index],
             ),
           ),
         ),
       ],
-    );
-  }
-}
-
-class _Panel extends StatelessWidget {
-  const _Panel({required this.title, required this.children});
-
-  final String title;
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(title, style: theme.textTheme.titleMedium),
-          const SizedBox(height: 12),
-          ...children,
-        ],
-      ),
     );
   }
 }

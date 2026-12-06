@@ -1,20 +1,41 @@
 import 'package:auto_route/auto_route.dart';
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../state/instance_state.dart';
 import '../common/navigator/menu_destination.dart';
 
 @RoutePage(name: 'ArgsRoute')
-class ArgsView extends StatelessWidget {
+class ArgsView extends ConsumerWidget {
   const ArgsView({super.key});
 
-  static const path = 'argsview';
+  static const path = 'instances/:instanceId/argsview/:taskId';
   static const routeMeta = {
-    MainDestination.metaKey: MainDestination(
-      section: MenuSection.overview,
-      label: '参数',
-    ),
+    MainDestination.metaKey: MainDestination(id: 'args', label: '参数'),
   };
 
   @override
-  Widget build(BuildContext context) => const SizedBox.shrink();
+  Widget build(BuildContext context, WidgetRef ref) {
+    final params = context.routeData.params;
+    final task = (
+      instanceId: params.getString('instanceId'),
+      taskId: params.getString('taskId'),
+    );
+    final title = instanceTasks[task.instanceId]?[task.taskId];
+    if (title == null) return const Center(child: Text('找不到此实例的任务'));
+    final draft = taskArgsProvider(task);
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        Text('${task.instanceId} · $title'),
+        const SizedBox(height: 16),
+        TextFormField(
+          key: ValueKey(task),
+          initialValue: ref.read(draft),
+          onChanged: ref.read(draft.notifier).edit,
+          decoration: const InputDecoration(labelText: '参数草稿'),
+        ),
+      ],
+    );
+  }
 }

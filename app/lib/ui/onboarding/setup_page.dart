@@ -2,7 +2,6 @@ import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 
 import '../common/layout/independent_layout.dart';
-import '../skeleton/router/app_router.gr.dart';
 
 @RoutePage()
 class SetupPage extends StatelessWidget {
@@ -17,7 +16,7 @@ class SetupPage extends StatelessWidget {
     if (fromConnection && router.canPop()) {
       router.pop();
     } else {
-      router.replaceAll([const SkeletonRoute()]);
+      router.replacePath('/');
     }
   }
 
