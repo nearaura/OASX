@@ -114,7 +114,7 @@ main.dart (ProviderScope)
 | 文件与工具 | `files/` `devtools/` `diagnostics/` | 文件与工作区、资源与识别调试、插件、自检、诊断与恢复 |
 | 通知与社区 | `notifications/` `share/` `community/` | 通知与公告、分享码与托管、活动日历、社区与 Star 提醒 |
 | 设置与平台 | `settings/` `platform/` | 应用设置、搜索与关于、各操作系统专属界面 |
-| 通用界面 | `theme/` `common/` | 品牌与主题、字体与动效、跨页复用的控件、反馈与弹层 |
+| 通用界面 | `themes/` `common/` | 品牌与主题、字体与动效、跨页复用的控件、反馈与弹层 |
 
 **加新页面**
 
@@ -144,14 +144,15 @@ main.dart (ProviderScope)
 
 ### 2.5 依赖方向与守卫
 
-`ui/` 内部分三层：`skeleton/` 在顶层，业务域在中间，`common/` 和 `themes/` 在最底层。上层可以引下层，下层不能引上层；`common/` 与 `themes/` 同层，可以互引；业务域之间不直接互引，跨域复用放进 `ui/common/`。
+`ui/` 内部分三层：`skeleton/` 在顶层，业务域在中间，`common/` 和 `themes/` 在最底层。上层可以引下层，下层不能引上层；`common/` 可以引用 `themes/`，`themes/` 不得引用渲染部件；业务域之间不直接互引，跨域复用放进 `ui/common/`。
 
 | 调用方 | 允许引用 |
 |---|---|
 | `main.dart`、`app.dart` | 任何目录（App 装配入口） |
 | `ui/skeleton/` | ui 内任意层，以及 `ui/` 外的目录 |
 | `ui/<域>/` | 本域、`ui/common/`、`ui/themes/`，以及 `ui/` 外的目录 |
-| `ui/common/`、`ui/themes/` | 二者互引，以及 `ui/` 外的目录 |
+| `ui/common/` | 本目录、`ui/themes/`，以及 `ui/` 外的目录 |
+| `ui/themes/` | 本目录及 `ui/` 外的目录，不引用 `common/` 或业务部件 |
 | `ui/` 以外 | 只能引 `ui/` 以外的目录；`main.dart`、`app.dart` 例外 |
 
 守卫：`app/test/arch/import_direction_test.dart`。它扫描 `lib/` 的相对路径、`package:oasx/` 路径、条件导入和导出。
@@ -163,7 +164,7 @@ cd app && flutter test test/arch/import_direction_test.dart
 - 生成物（`*.gr.dart`、`*.g.dart`、`*.freezed.dart`）不参与分层判断：`app_router.gr.dart` 需要引用所有页面。
 - `ui/` 的一级目录就是层。新增业务域自动纳入规则，不用登记清单；`ui/` 根下的散文件不参与分层。
 - `_allowedExternal` 只记录已经存在的反向边，只减不增。import 消失后要同步删掉，否则测试会报"这条边已经不存在"。
-- 现状：`skeleton/`、`common/` 和 `config/`、`connection/`、`home/`、`onboarding/`、`overview/`、`settings/` 已落地。主题在 `lib/themes/`，`ui/themes/` 尚未建立，规则已为它留位。
+- 现状：`skeleton/`、`common/` 和 `config/`、`connection/`、`home/`、`onboarding/`、`overview/`、`settings/` 已落地。主题输入、内置数据、ZIP 校验和存储在 `lib/themes/`；`ui/themes/` 已建立配色、Mix 令牌、共享样式及 ThemeData 映射。渲染适配在 `ui/common/surfaces/`，弹层入口在 `ui/common/app_overlay.dart`。
 - 跨包规则（`oas_client`、`oas_platform`、`oas_runtime` 之间不得反转、不得引 `lib/src/`）等包落地后并入同一个守卫。
 
 ## 3. 原生层

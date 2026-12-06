@@ -2,6 +2,7 @@ import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:oasx/ui/skeleton/router/app_router.dart';
 import 'package:oasx/app.dart';
 import 'package:oasx/ui/skeleton/root_gate.dart';
@@ -34,6 +35,7 @@ AppRouter appRouter(WidgetTester tester) {
 }
 
 void main() {
+  setUp(() => SharedPreferences.setMockInitialValues({}));
   testWidgets('direct task links isolate and restore instance drafts', (
     tester,
   ) async {

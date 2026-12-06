@@ -3,7 +3,7 @@
 // 两条规则：
 //   1. ui/ 以外不引用 ui/（入口 main.dart、app.dart 除外）；
 //   2. ui/ 内按层引用：skeleton（顶层）→ 业务域 → common / themes（底层）。
-//      上层可以引下层，下层不能引上层；common 与 themes 同层，可以互引。
+//      common 可引 themes，themes 不得反向引用渲染部件。
 //
 // 生成物（*.gr.dart、*.g.dart、*.freezed.dart）不参与判断：auto_route 的
 // 路由表需要引用被生成的页面。
@@ -55,7 +55,7 @@ void main() {
       violations,
       isEmpty,
       reason:
-          'ui/ 的分层是 skeleton → 业务域 → common / themes。'
+          'ui/ 的分层是 skeleton → 业务域 → common → themes。'
           '要共享的东西放 ui/common，不要从业务域往 skeleton 引。',
     );
   });
@@ -158,8 +158,8 @@ String? _violation(_Edge edge) {
   final to = _layer(edge.to);
   if (from == null || to == null || from == to) return null;
   if (from == 'skeleton') return null;
-  final allowed =
-      _bottom.contains(to) || (_bottom.contains(from) && _bottom.contains(to));
+  if (from == 'themes') return '${edge.from} -> ${edge.to}';
+  final allowed = _bottom.contains(to);
   return allowed ? null : '${edge.from} -> ${edge.to}';
 }
 
