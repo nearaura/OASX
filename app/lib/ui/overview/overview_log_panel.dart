@@ -1,3 +1,5 @@
+import '../themes/theme_scope.dart';
+import '../common/surfaces/theme_surface.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:mix/mix.dart';
@@ -106,8 +108,8 @@ class _OverviewLogPanelState extends State<OverviewLogPanel> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Card(
-          margin: const EdgeInsets.only(bottom: 8),
+        ThemeSurface(
+          margin: const EdgeInsets.only(bottom: 10),
           child: SizedBox(
             height: 48,
             child: Box(
@@ -159,7 +161,7 @@ class _OverviewLogPanelState extends State<OverviewLogPanel> {
           ),
         ),
         Expanded(
-          child: Card(
+          child: ThemeSurface(
             margin: EdgeInsets.zero,
             child: entries.isEmpty
                 ? const Center(child: Text('暂无日志'))
@@ -184,8 +186,12 @@ class _OverviewLogPanelState extends State<OverviewLogPanel> {
                                     line.level,
                                     style: style?.copyWith(
                                       color: line.level == 'INFO'
-                                          ? const Color(0xff376d88)
-                                          : const Color(0xffb3261e),
+                                          ? AppThemeScope.of(
+                                              context,
+                                            ).palette['info']
+                                          : AppThemeScope.of(
+                                              context,
+                                            ).palette['danger'],
                                     ),
                                   ),
                                 ),
@@ -193,8 +199,10 @@ class _OverviewLogPanelState extends State<OverviewLogPanel> {
                               const TextSpan(text: '| '),
                               TextSpan(
                                 text: line.time,
-                                style: const TextStyle(
-                                  color: Color(0xff007b8d),
+                                style: TextStyle(
+                                  color: AppThemeScope.of(
+                                    context,
+                                  ).palette['link'],
                                 ),
                               ),
                               TextSpan(text: ' | ${line.message}'),

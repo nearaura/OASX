@@ -1,3 +1,4 @@
+import '../common/surfaces/theme_surface.dart';
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 
@@ -79,8 +80,8 @@ class OverviewTaskPanel extends StatelessWidget {
       key: const ValueKey('overview-tasks'),
       padding: EdgeInsets.zero,
       children: [
-        Card(
-          margin: const EdgeInsets.only(bottom: 8),
+        ThemeSurface(
+          margin: const EdgeInsets.only(bottom: 10),
           child: SizedBox(
             height: 48,
             child: Padding(
@@ -123,7 +124,7 @@ class OverviewTaskPanel extends StatelessWidget {
                 _task(context, current, '10:46:31')
               else
                 Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
+                  padding: const EdgeInsets.only(bottom: 10),
                   child: Text('已停止 · $instanceId'),
                 ),
             ],
@@ -166,10 +167,10 @@ class _TaskGroup extends StatelessWidget {
   final Widget? action;
 
   @override
-  Widget build(BuildContext context) => Card(
-    margin: const EdgeInsets.only(bottom: 8),
+  Widget build(BuildContext context) => ThemeSurface(
+    margin: const EdgeInsets.only(bottom: 10),
     child: Padding(
-      padding: const EdgeInsets.fromLTRB(8, 8, 8, 5),
+      padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

@@ -1,3 +1,4 @@
+import '../common/surfaces/theme_surface.dart';
 import 'dart:math' as math;
 
 import 'package:auto_route/auto_route.dart';
@@ -46,7 +47,7 @@ class OverviewView extends ConsumerWidget {
         onChanged: actions.selectPanel,
         panels: [
           taskPanel,
-          const Card(
+          const ThemeSurface(
             margin: EdgeInsets.zero,
             child: Column(
               children: [
@@ -74,18 +75,18 @@ class OverviewView extends ConsumerWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         return Padding(
-          padding: const EdgeInsets.fromLTRB(8, 0, 10, 10),
+          padding: const EdgeInsets.fromLTRB(10, 0, 10, 10),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               SizedBox(
                 width: math.min(
-                  282,
-                  math.max(0, (constraints.maxWidth - 26) * .46),
+                  280,
+                  math.max(0, (constraints.maxWidth - 30) * .46),
                 ),
                 child: taskPanel,
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: 10),
               Expanded(child: logs),
             ],
           ),

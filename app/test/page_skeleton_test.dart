@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
+import 'package:oasx/ui/common/surfaces/liquid_surface.dart';
 import 'package:oasx/ui/skeleton/router/app_router.dart';
 import 'package:oasx/app.dart';
 import 'package:oasx/ui/skeleton/root_gate.dart';
@@ -36,6 +38,46 @@ AppRouter appRouter(WidgetTester tester) {
 
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
+  testWidgets('wide layout uses the global mist theme without liquid glass', (
+    tester,
+  ) async {
+    await openApp(tester, const Size(1200, 800));
+    final context = tester.element(find.text('调度器'));
+    expect(Theme.of(context).colorScheme.primary, const Color(0xff4b67b4));
+    expect(Theme.of(context).colorScheme.surface, const Color(0xfff0f4fd));
+    expect(find.byType(LiquidSurface), findsNothing);
+  });
+
+  testWidgets('narrow menu carries its page background into the glass dialog', (
+    tester,
+  ) async {
+    await openApp(
+      tester,
+      const Size(390, 844),
+      initialPath: '/settings/appearanceview',
+    );
+    expect(find.byType(LiquidSurface), findsOneWidget);
+    final pageContext = tester.element(find.text('配色'));
+    final source = LiquidGlassScope.of(pageContext);
+    expect(source?.currentContext, isNotNull);
+    await tester.tap(find.text('配色'));
+    await tester.pumpAndSettle();
+    final overlay = tester.widget<LiquidSurface>(
+      find.byWidgetPredicate(
+        (widget) => widget is LiquidSurface && widget.backgroundKey != null,
+      ),
+    );
+    expect(overlay.backgroundKey, same(source));
+    await tester.tap(find.text('暮紫'));
+    await tester.pumpAndSettle();
+    expect(find.byType(Dialog), findsNothing);
+    expect(find.byType(LiquidSurface), findsOneWidget);
+    expect(
+      Theme.of(tester.element(find.text('配色'))).colorScheme.primary,
+      isNot(const Color(0xff4b67b4)),
+    );
+  });
+
   testWidgets('direct task links isolate and restore instance drafts', (
     tester,
   ) async {
