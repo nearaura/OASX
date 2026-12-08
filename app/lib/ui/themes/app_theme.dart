@@ -3,7 +3,7 @@
 // See THIRD_PARTY_NOTICES.md.
 
 import 'package:flutter/foundation.dart' show kIsWeb;
-import 'dart:io' show Platform;
+import '../../themes/theme_platform.dart';
 
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/material.dart';
@@ -206,7 +206,7 @@ ThemeData _build(
   return ThemeData(
     useMaterial3: true,
     adaptations: const [_SwitchAdaptation()],
-    platform: kIsWeb ? null : themePlatformFor(Platform.operatingSystem),
+    platform: kIsWeb ? null : themePlatformFor(themeOperatingSystem()),
     colorScheme: scheme,
     scaffoldBackgroundColor: scheme.surface,
     canvasColor: scheme.surface,

@@ -1,11 +1,10 @@
 // Projects a declarative ThemePack onto Flutter's ThemeData, OasxSurfaces,
 // OasxColors, Typography and per-component visual styles.
 
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 
 import '../../l10n/l10n.dart';
+import '../../themes/theme_assets.dart';
 import '../../themes/theme_pack.dart';
 import '../../themes/accent.dart';
 import 'highlight_theme.dart';
@@ -80,9 +79,11 @@ class OasxThemeStyle extends ThemeExtension<OasxThemeStyle> {
       text?.resolve(AppLocale.isEnglish ? 'en' : 'zh');
 
   /// A bundled image, or null for a built-in pack (it has no folder).
-  File? assetFile(String? name) {
+  ThemeAssetFile? assetFile(String? name) {
     final folder = folderPath;
-    return folder == null || name == null ? null : File('$folder/$name');
+    return folder == null || name == null
+        ? null
+        : themeAssetFile('$folder/$name');
   }
 
   /// Changes with the file's content, so a replaced same-name image reloads.

@@ -1,10 +1,12 @@
 // 依赖方向守卫，规则见 docs/architecture.md「依赖方向」。
 //
-// 三条规则：
+// 五条规则：
 //   1. ui/ 以外不引用 ui/（入口 main.dart、app.dart 除外）；
 //   2. ui/ 内按层引用：skeleton（顶层）→ 业务域 → common / themes（底层）。
 //      common 可引 themes，themes 不得反向引用渲染部件。
 //   3. state/ 按域建子目录，域之间不互引；跨域共用的状态放 state/common/。
+//   4. ui/ 下不得引用 dart:io；平台能力经 lib/themes 或 service 的条件导出封装。
+//   5. 禁止只有 export 语句的转发文件；统一出口需登记白名单。
 //
 // 生成物（*.gr.dart、*.g.dart、*.freezed.dart）不参与判断：auto_route 的
 // 路由表需要引用被生成的页面。
@@ -15,6 +17,9 @@ import 'package:path/path.dart' as p;
 
 /// 已存在的反向边。只减不增；import 消失后要同步删掉这里。
 const _allowedExternal = <String>{};
+
+/// 允许只写 export 的统一出口。只减不增。
+const _exportOnlyAllowed = <String>{'ui/themes/theme.dart'};
 
 void main() {
   final edges = _parseLib(Directory('lib'));
@@ -77,6 +82,55 @@ void main() {
     );
   });
 
+  test('ui/ 下的文件不引用 dart:io', () {
+    final lib = Directory('lib');
+    final violations = <String>[];
+    for (final file in _libDartFiles(lib)) {
+      final from = _relativeToLib(file, lib);
+      if (!from.startsWith('ui/')) continue;
+      if (RegExp(
+        r'''^\s*import\s+['"]dart:io['"]''',
+        multiLine: true,
+      ).hasMatch(file.readAsStringSync())) {
+        violations.add(from);
+      }
+    }
+    expect(
+      violations..sort(),
+      isEmpty,
+      reason: 'dart:io 在 Web 上不存在；平台能力放到 lib/themes 或 lib/service，经条件导出封装。',
+    );
+  });
+
+  test('禁止只有 export 语句的转发文件', () {
+    final lib = Directory('lib');
+    final violations = <String>[];
+    for (final file in _libDartFiles(lib)) {
+      final from = _relativeToLib(file, lib);
+      if (_exportOnlyAllowed.contains(from)) continue;
+      final body = file
+          .readAsStringSync()
+          .replaceAll(RegExp(r'/\*[\s\S]*?\*/'), '')
+          .replaceAll(RegExp(r'//[^\n]*'), '')
+          .trim();
+      if (body.isEmpty) continue;
+      final statements = body
+          .split('\n')
+          .map((line) => line.trim())
+          .where((line) => line.isNotEmpty);
+      if (statements.every(
+        (line) => RegExp(r'^export\s+.+;$').hasMatch(line),
+      )) {
+        violations.add(from);
+      }
+    }
+    expect(
+      violations..sort(),
+      isEmpty,
+      reason: '把实现放到最终目录，调用方直接 import 实现文件；统一出口需登记白名单。',
+    );
+  });
+
   test('扫描器能识别相对、package 和条件 import', () {
     final root = Directory.systemTemp.createTempSync('import_direction');
     addTearDown(() => root.deleteSync(recursive: true));
@@ -114,6 +168,16 @@ void main() {
     });
   });
 }
+
+List<File> _libDartFiles(Directory lib) => lib
+    .listSync(recursive: true)
+    .whereType<File>()
+    .where((file) => file.path.endsWith('.dart'))
+    .toList();
+
+String _relativeToLib(File file, Directory lib) => file.absolute.path
+    .replaceAll('\\', '/')
+    .substring(lib.absolute.path.replaceAll('\\', '/').length + 1);
 
 /// 返回 lib 内所有 import / export 边，路径统一成相对 lib 的 POSIX 形式。
 List<_Edge> _parseLib(Directory lib) {
