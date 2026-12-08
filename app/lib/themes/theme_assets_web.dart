@@ -2,6 +2,11 @@ import 'dart:convert';
 import 'dart:typed_data';
 import 'package:shared_preferences/shared_preferences.dart';
 
+/// Web 没有 dart:io 的 File，素材统一走 [readThemeAssetBytes]。
+typedef ThemeAssetFile = Object;
+
+ThemeAssetFile? themeAssetFile(String path) => null;
+
 Future<Uint8List> readThemeAssetBytes(String path) async {
   final uri = Uri.parse(path);
   final id = uri.host;

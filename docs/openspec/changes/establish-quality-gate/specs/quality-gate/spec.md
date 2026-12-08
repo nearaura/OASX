@@ -8,7 +8,7 @@
 
 ### Requirement: 按改动范围运行检查
 
-CI MUST 对目标为 `solana` 的 PR 判定改动范围。应用及 CI 配置改动须运行格式、静态分析和测试检查。明确排除的文档改动可跳过 Flutter 检查。`solana` 的推送和手动触发须运行完整检查。
+CI MUST 对目标为 `solana` 的 PR 判定改动范围。应用及 CI 配置改动须运行格式、lint、静态分析、结构测试和 Flutter 测试检查。明确排除的文档改动可跳过 Flutter 检查。`solana` 的推送和手动触发须运行完整检查。
 
 #### Scenario: 应用改动通过
 
@@ -24,6 +24,29 @@ CI MUST 对目标为 `solana` 的 PR 判定改动范围。应用及 CI 配置改
 
 - **WHEN** 有提交推送到 `solana`，或维护者手动触发 CI
 - **THEN** CI 运行格式、静态分析和测试检查
+
+### Requirement: 架构约束由结构测试守住
+
+CI MUST 运行 `app/test/arch/import_direction_test.dart`，覆盖 `ui/` 外不引 `ui/`、`ui/` 内 skeleton → 业务域 → common/themes 单向引用、`ui/` 不引用 `dart:io`、`state/` 子目录之间不互引，以及禁止只有 `export` 语句的转发文件。统一出口文件 MUST 显式登记为白名单。
+
+#### Scenario: 底层反向引用业务域
+
+- **WHEN** `ui/themes/` 或 `ui/common/` 引用了业务域文件
+- **THEN** 结构测试失败，汇总检查失败
+
+#### Scenario: 纯转发文件
+
+- **WHEN** 新增 Dart 文件除 `export` 外没有任何声明，且不在白名单中
+- **THEN** 结构测试失败，并提示把实现放到最终目录
+
+### Requirement: 纠偏优先固化为 lint
+
+CI MUST 运行 `app/analysis_options.yaml` 中启用的 lint 规则，且 error 与 warning MUST 阻断检查。新增 lint MUST 对应一个已发生过的错误写法；无法用 lint 表达的约束才允许写入结构测试或 prose 文档。
+
+#### Scenario: 已有 lint 覆盖的错误写法
+
+- **WHEN** 代码触发已启用的 lint 规则
+- **THEN** `flutter analyze` 失败，汇总检查失败，报错包含修复方向
 
 ### Requirement: 必跑检查结果决定合并门禁
 

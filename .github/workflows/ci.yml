@@ -28,7 +28,9 @@ jobs:
       contents: read
       pull-requests: read
     outputs:
-      app: ${{ github.event_name != 'pull_request' || steps.filter.outputs.app == 'true' }}
+      app: ${{ github.event_name != 'pull_request' && 'true' || steps.filter.outputs.app }}
+      app_files: ${{ steps.filter.outputs.app_files }}
+      full_format: ${{ github.event_name != 'pull_request' || steps.filter.outputs.ci == 'true' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -37,9 +39,13 @@ jobs:
         if: github.event_name == 'pull_request'
         uses: dorny/paths-filter@v3
         with:
+          list-files: json
           filters: |
             app:
               - 'app/**'
+              - 'packages/**'
+              - '.github/workflows/ci.yml'
+            ci:
               - '.github/workflows/ci.yml'
 
   analyze:
@@ -61,6 +67,26 @@ jobs:
           channel: stable
           cache: true
       - run: flutter pub get
+      - name: Check Dart format
+        env:
+          FULL_FORMAT: ${{ needs.changes.outputs.full_format }}
+          APP_FILES: ${{ needs.changes.outputs.app_files }}
+        run: |
+          if [ "$FULL_FORMAT" = true ]; then
+            dart format --output=none --set-exit-if-changed lib test
+          else
+            files=""
+            for path in $(printf '%s' "$APP_FILES" | jq -r '.[] | select(startswith("app/lib/") or startswith("app/test/")) | select(endswith(".dart"))'); do
+              if [ -f "../$path" ]; then
+                files="$files ${path#app/}"
+              fi
+            done
+            if [ -n "$files" ]; then
+              dart format --output=none --set-exit-if-changed $files
+            fi
+          fi
+      - name: Check architecture guard
+        run: flutter test test/arch
       # 旧 vendored code_editor 已迁到 packages/，不再进入 app 包的分析范围；error/warning 仍然阻塞。
       - run: flutter analyze --no-fatal-infos
 
@@ -70,9 +96,6 @@ jobs:
     if: needs.changes.outputs.app == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    # 重构期间基线未绿：app/test/widget_test.dart 是模板遗留的 Counter 测试，
-    # 当前应用没有计数器，稳定失败。清零后删掉下面这行，让它恢复阻塞。
-    continue-on-error: true
     defaults:
       run:
         working-directory: app
@@ -87,3 +110,25 @@ jobs:
           cache: true
       - run: flutter pub get
       - run: flutter test --reporter expanded
+
+  ci-ok:
+    name: CI OK
+    if: always()
+    needs: [changes, analyze, test]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check required job results
+        env:
+          CHANGES_RESULT: ${{ needs.changes.result }}
+          APP_REQUIRED: ${{ needs.changes.outputs.app }}
+          ANALYZE_RESULT: ${{ needs.analyze.result }}
+          TEST_RESULT: ${{ needs.test.result }}
+        run: |
+          echo "changes=$CHANGES_RESULT app=$APP_REQUIRED analyze=$ANALYZE_RESULT test=$TEST_RESULT"
+          test "$CHANGES_RESULT" = success || exit 1
+          case "$APP_REQUIRED" in
+            true) test "$ANALYZE_RESULT" = success && test "$TEST_RESULT" = success ;;
+            false) test "$ANALYZE_RESULT" = skipped && test "$TEST_RESULT" = skipped ;;
+            *) exit 1 ;;
+          esac

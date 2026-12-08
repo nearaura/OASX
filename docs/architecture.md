@@ -159,7 +159,7 @@ main.dart (ProviderScope)
 
 禁止用只有 `export` 语句的转发文件充当一个目录层：实现放在最终目录，调用方直接 import 实现文件。
 
-守卫：`app/test/arch/import_direction_test.dart`。它扫描 `lib/` 的相对路径、`package:oasx/` 路径、条件导入和导出，覆盖 ui 分层和 `state/` 域间不互引。
+守卫：`app/test/arch/import_direction_test.dart`。它扫描 `lib/` 的相对路径、`package:oasx/` 路径、条件导入和导出，覆盖 ui 分层、`ui/` 不引用 `dart:io`、`state/` 域间不互引，以及禁止纯 `export` 转发文件（统一出口白名单只减不增）。
 
 ```bash
 cd app && flutter test test/arch/import_direction_test.dart
@@ -370,22 +370,18 @@ OpenSpec 的进行中变更一般含 `proposal.md`、`specs/<capability>/spec.md
 
 ## 10. 验证与 CI
 
-按 `AGENTS.md` 的验证矩阵选最小充分集。**基线待重建**：2026-12-05 清空 `app/lib` 后，`app/test/` 仍 import 旧路径，分析与测试都会失败，重建完成前不要引用任何通过数。
-
-重建前的最后一次记录（仅作对照，不可当现状）：
-
-- `flutter analyze --no-fatal-infos` → 0 error / 0 warning / 81 info（全部来自 `app/third_party/code_editor`，已迁到 `packages/code_editor`，不再进入 app 包的分析范围）
-- `flutter test` → 17 通过 / 1 失败（`app/test/widget_test.dart` 是模板遗留的计数器测试，未修）
+按 `AGENTS.md` 的验证矩阵选最小充分集。应用检查在 `app/` 运行，只记录真实执行的命令与退出码。
 
 | 改动面 | 命令 |
 |---|---|
-| 应用代码 | `cd app && flutter pub get && flutter analyze && flutter test` |
+| 应用代码 | `cd app && flutter pub get && dart format --output=none --set-exit-if-changed lib test && flutter test test/arch && flutter analyze --no-fatal-infos && flutter test` |
 | 依赖方向 | `cd app && flutter test test/arch` |
 | 格式 | `cd app && dart format --output=none --set-exit-if-changed lib test` |
+| lint | `cd app && flutter analyze --no-fatal-infos`（`analysis_options.yaml` 中提升为 error 的规则会阻断） |
 | 桌面构建 | `cd app && flutter build windows`（另 macos / linux） |
 | 移动构建 | `cd app && flutter build apk --release`（iOS 需 macOS） |
 | Web 构建 | `cd app && flutter build web --web-renderer canvaskit --base-href="/OASX/"` |
 
-**CI 现状（必须知道）**：`.github/workflows/ci.yml` 的测试 job 带 `continue-on-error: true`，即测试失败**不拦合并**。在这一行拆掉之前，`flutter test` 是报告不是门禁，任何「测试通过」的说法都无法被复核。拆掉它是独立变更，见 `docs/openspec/changes/`。
+**CI 门禁**：`.github/workflows/ci.yml` 的 `ci-ok` job 汇总 `changes`、`analyze`、`test`。应用改动要求格式、结构守卫、lint 与静态分析、测试全部成功；纯文档改动要求这些 job 正确跳过；范围判定失败或必跑检查异常则汇总失败。`CI OK` 需由维护者在 GitHub 登记为 `solana` 的 PR 必需检查，登记前 CI 只是报告。
 
 引用基线时必须说明口径，不能把「其余通过」写成「测试通过」。

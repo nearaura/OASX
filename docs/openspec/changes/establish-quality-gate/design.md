@@ -2,18 +2,19 @@
 
 ## Context
 
-现有 CI 已支持 PR 路径过滤、`solana` 推送全量运行及手动触发。Ubuntu 上最新核对的运行记录（`4fb5208`）为 16 通过、2 失败。模板计数器测试与应用行为不符，参数测试用 Windows 路径打开夹具。该运行的测试 job 失败而 workflow 成功。核对时 `solana` 尚未登记必需检查。
+现有 CI 已支持 PR 路径过滤、`solana` 推送全量运行及手动触发。当时核对的运行记录（`4fb5208`）为 16 通过、2 失败，测试 job 失败而 workflow 成功。此后主题迁移删除了那两个失败测试，本地 `flutter test` 为 192 通过。依赖方向写在 `docs/architecture.md`，守卫测试只覆盖 `ui/` 外不引 `ui/` 和 `state/` 域间不互引；ui 内部分层、`ui/` 禁 `dart:io`、纯 `export` 转发文件都还没有守卫。CI 仍未登记必需检查。
 
 ## Goals / Non-Goals
 
 **Goals**
 
 - 让 CI 汇总结果反映当前提交的实际验证结果。
-- 在当前 workflow 内复用路径过滤和分析、测试任务，并增加格式检查。
+- 让架构约束由测试守住，而不是只写在文档里。
+- 在当前 workflow 内复用路径过滤和分析、测试任务，并增加格式与结构检查。
 
 **Non-Goals**
 
-- 发布流水线、新的结构守卫、仓库级格式清理和新增平台构建各自独立安排。
+- 发布流水线、黄金图、跨端 fixture 和新增平台构建各自独立安排。
 
 ## Decisions
 
@@ -21,6 +22,10 @@
 2. **修复实际测试基线。** 参数测试用跨平台路径读取现有夹具，并断言已知字段的解析结果。模板测试替换为现有应用入口或可独立构建的界面的最小回归，按实际交互选择断言。Ubuntu 全量测试通过后移除测试豁免。
 3. **格式从改动面开始。** PR 校验变更中的现存 `app/lib` 和 `app/test` Dart 文件，沿用 Dart 格式化器。CI 配置改动、`solana` 推送及手动触发使用同一工具完整检查上述目录的基线。若存在历史格式差异，先将处理范围和结果列在实施验证中，格式整理独立提交。分析继续使用现有 info 口径。
 4. **把检查结果接入分支规则。** 在 GitHub 将 `CI OK` 设为 PR 必需检查。配置时核实仓库现有的维护者直接提交流程、外部 PR 审批和检查名实际显示值。若规则会改变既有 Git 流程，先由维护者决定配置范围，再启用。
+5. **结构约束由测试守住。** 在 `test/arch/import_direction_test.dart` 扩展现有扫描器，加入 ui 内部分层、`ui/` 不得引用 `dart:io`，以及 `state/` 子目录之间不互引；共用类型分别放 `ui/common/`、`ui/themes/`、`state/common/`。规则与 `docs/architecture.md` §2.5 保持一致，守卫只减不增历史例外。
+6. **禁止纯 `export` 转发文件。** 同一扫描器检查每个 Dart 文件，若文件除 `export` 与空白/注释外没有任何声明，则判违规；实现必须放在最终目录，调用方直接 import。`ui/themes/theme.dart` 这类统一出口允许存在，作为显式白名单登记，只减不增。
+7. **lint 是纠偏的首选落点。** 能用 lint 表达的约束优先写进 `app/analysis_options.yaml`，不靠 `AGENTS.md` 注释或代码注释；每条新增 lint 必须对应一个已发生过的错误写法，并能在报错时指出修复方向。lint 规则只增不减，例外用 `// ignore` 单点标注并写明原因。
+8. **CI 同步更新。** `changes` 输出 `app_files` 和 `full_format`；`analyze` 增加格式检查、结构测试与 lint；`test` 删除 `continue-on-error`；新增固定名 `CI OK` 的 `always()` 汇总 job，覆盖 `changes` 失败、应用检查失败/跳过/取消与纯文档跳过四条路径。
 
 ## Risks / Trade-offs
 
