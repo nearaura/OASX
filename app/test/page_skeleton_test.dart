@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
+import 'package:oasx/state/appearance_state.dart';
+import 'package:oasx/themes/theme_library.dart';
 import 'package:oasx/ui/common/surfaces/liquid_surface.dart';
 import 'package:oasx/ui/skeleton/router/app_router.dart';
 import 'package:oasx/app.dart';
@@ -14,19 +16,27 @@ Future<void> openApp(
   Size size, {
   EntryScreen initialScreen = EntryScreen.main,
   String? initialPath,
+  Color? wallpaperAccent,
 }) async {
+  final dispatcher = tester.binding.platformDispatcher;
+  dispatcher.localeTestValue = const Locale('zh', 'CN');
+  addTearDown(dispatcher.clearLocaleTestValue);
   if (initialPath != null) {
-    tester.binding.platformDispatcher.defaultRouteNameTestValue = initialPath;
-    addTearDown(
-      tester.binding.platformDispatcher.clearDefaultRouteNameTestValue,
-    );
+    dispatcher.defaultRouteNameTestValue = initialPath;
+    addTearDown(dispatcher.clearDefaultRouteNameTestValue);
   }
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = size;
   addTearDown(tester.view.resetPhysicalSize);
   addTearDown(tester.view.resetDevicePixelRatio);
   await tester.pumpWidget(
-    ProviderScope(child: OasxApp(initialScreen: initialScreen)),
+    ProviderScope(
+      overrides: [
+        userThemesProvider.overrideWith((ref) async => []),
+        wallpaperAccentProvider.overrideWith((ref) async => wallpaperAccent),
+      ],
+      child: OasxApp(initialScreen: initialScreen),
+    ),
   );
   await tester.pumpAndSettle();
 }
@@ -55,13 +65,19 @@ void main() {
       tester,
       const Size(390, 844),
       initialPath: '/settings/appearanceview',
+      wallpaperAccent: const Color(0xff4b67b4),
     );
     expect(find.byType(LiquidSurface), findsOneWidget);
+    expect(
+      tester.widget<NavigationBar>(find.byType(NavigationBar)).backgroundColor,
+      Colors.transparent,
+    );
     final pageContext = tester.element(find.text('配色'));
     final source = LiquidGlassScope.of(pageContext);
     expect(source?.currentContext, isNotNull);
     await tester.tap(find.text('配色'));
     await tester.pumpAndSettle();
+    expect(find.text('壁纸取色'), findsOneWidget);
     final overlay = tester.widget<LiquidSurface>(
       find.byWidgetPredicate(
         (widget) => widget is LiquidSurface && widget.backgroundKey != null,
@@ -109,6 +125,25 @@ void main() {
     await tester.pumpAndSettle();
     expect(router.currentPath, oas2);
     expect(find.text('draft for oas2'), findsOneWidget);
+  });
+
+  testWidgets('appearance explains when a saved theme is unavailable', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({
+      'appearance.theme_pack': 'missing-pack',
+    });
+    await openApp(
+      tester,
+      const Size(1200, 800),
+      initialPath: '/settings/appearanceview',
+    );
+    final fallback = find.widgetWithText(ListTile, '默认玻璃');
+    expect(tester.widget<ListTile>(fallback).selected, isTrue);
+    expect(find.text('原主题已不可用，请重新选择或导入。'), findsOneWidget);
+    await tester.tap(fallback);
+    await tester.pumpAndSettle();
+    expect(find.text('原主题已不可用，请重新选择或导入。'), findsNothing);
   });
 
   testWidgets('overview filter survives leaving its instance view', (
@@ -212,6 +247,11 @@ void main() {
     await openApp(tester, const Size(820, 900));
     await tester.tap(find.byTooltip('打开菜单抽屉'));
     await tester.pumpAndSettle();
+    expect(
+      tester.widget<Drawer>(find.byType(Drawer)).backgroundColor,
+      Colors.transparent,
+    );
+    expect(find.byType(LiquidSurface), findsOneWidget);
     expect(find.byKey(const ValueKey('primary-menu')), findsOneWidget);
     expect(find.byKey(const ValueKey('secondary-menu')), findsOneWidget);
     await tester.tap(

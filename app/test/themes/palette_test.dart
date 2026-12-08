@@ -1,128 +1,239 @@
+// Every palette (the six presets, custom picks across the hue circle, odd
+// picks) keeps the contrast rules of docs/design/polish-guide.md §1.1, in
+// light and dark. Mist stays byte-identical to the original Mist Glass tokens.
+
+import 'package:oasx/ui/themes/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:oasx/themes/theme_pack.dart';
-import 'package:oasx/themes/builtin_themes.dart';
-import 'package:oasx/ui/themes/palette.dart';
+
+/// Everything a palette can be: presets, a custom pick every 15°, and picks
+/// that stress the guard (near white, near black, grey, loud primaries).
+final _palettes = <AppAccent>[
+  ...AppAccent.presets,
+  for (var h = 0; h < 360; h += 15)
+    AppAccent.derive(AppAccent.hueColor(h.toDouble())),
+  for (final c in const [
+    Color(0xFFFFFFFF),
+    Color(0xFFF4E04D),
+    Color(0xFF00FF00),
+    Color(0xFFFF0000),
+    Color(0xFF0000FF),
+    Color(0xFF000000),
+    Color(0xFF808080),
+    Color(0xFF8BE9FD),
+    Color(0xFF3A2A00),
+  ])
+    AppAccent.derive(c, id: AppAccent.wallpaperId),
+];
 
 void main() {
-  test('默认雾蓝与 dsh-go 的明暗基色及表面一致', () {
-    for (final pack in [
-      ThemePack.parse({'schema': 1, 'id': 'accent', 'name': '预设'}),
-      builtInThemes['default']!,
-    ]) {
-      final light = AppPalette.resolve(
-        brightness: Brightness.light,
-        pack: pack,
-        preset: 'mist',
-        hue: 267,
-      );
-      expect(light.scheme.primary, const Color(0xff4b67b4));
-      expect(light.scheme.surface, const Color(0xfff0f4fd));
-      expect(light.scheme.primaryContainer, const Color(0xffdee8ff));
-      expect(light['backdropTop'], const Color(0xffebf1fe));
-      expect(light['backdropBottom'], const Color(0xfff6f7fc));
-      expect(
-        light['glowPrimary'].withValues(alpha: 1),
-        const Color(0xffabc3fc),
-      );
-      expect(light['cardFill'].a, closeTo(.62, .005));
-      final dark = AppPalette.resolve(
-        brightness: Brightness.dark,
-        pack: pack,
-        preset: 'mist',
-        hue: 267,
-      );
-      expect(dark.scheme.primary, const Color(0xff97b1f0));
-      expect(dark.scheme.surface, const Color(0xff1c1f28));
-    }
-  });
-
-  test('明暗预设、色相与极端输入均满足语义色对比度', () {
-    for (final brightness in Brightness.values) {
-      for (final preset in [...accentPresets.keys, 'custom']) {
-        for (double hue = 0; hue < 360; hue += 30) {
-          for (final seed in [
-            '#FFFFFF',
-            '#000000',
-            '#777777',
-            '#FF0000',
-            '#00FF00',
-            '#0000FF',
-          ]) {
-            final pack = ThemePack.parse({
-              'schema': 1,
-              'id': 'contrast',
-              'name': '对比',
-              'palette': {'seed': seed},
-            });
-            final p = AppPalette.resolve(
-              brightness: brightness,
-              pack: pack,
-              preset: preset,
-              hue: hue,
-            );
-            expect(
-              contrast(p['onSurface'], p['surface']),
-              greaterThanOrEqualTo(4.5),
-            );
-            expect(
-              contrast(p['primary'], p['surface']),
-              greaterThanOrEqualTo(3),
-            );
-            expect(
-              contrast(p['onPrimary'], p['primary']),
-              greaterThanOrEqualTo(4.5),
-            );
-            for (final role in [
-              'success',
-              'warning',
-              'danger',
-              'info',
-              'textTertiary',
-              'link',
-            ]) {
-              expect(
-                contrast(p[role], p['surface']),
-                greaterThanOrEqualTo(4.5),
-              );
-            }
-          }
-        }
-      }
-    }
-  });
-  test('透明卡片按合成底色校验文字', () {
-    final p = AppPalette.resolve(
-      brightness: Brightness.light,
-      pack: ThemePack.parse({
-        'schema': 1,
-        'id': 'transparent',
-        'name': '透明',
-        'palette': {
-          'light': {'cardFill': '#88FFFFFF', 'onSurface': '#EEEEEE'},
-        },
-      }),
-      preset: 'plum',
-      hue: 300,
+  final binding = TestWidgetsFlutterBinding.ensureInitialized();
+  test('mist is the original Mist Glass, untouched', () {
+    final light = buildLightTheme();
+    final dark = buildDarkTheme();
+    expect(light.colorScheme.primary, const Color(0xFF4B67B4));
+    expect(light.colorScheme.surface, OasxPalette.mist);
+    expect(light.colorScheme.onSurface, OasxPalette.ink);
+    expect(dark.colorScheme.surface, OasxPalette.night);
+    expect(identical(light.extension<OasxColors>(), OasxColors.light), isTrue);
+    expect(identical(dark.extension<OasxColors>(), OasxColors.dark), isTrue);
+    final s = light.extension<OasxSurfaces>()!;
+    expect(s.backdropTop, OasxPalette.mistTop);
+    expect(s.glowSecondary, const Color(0xFFD5CBEB).withValues(alpha: 0.38));
+    expect(s.accent, AppAccent.mist);
+    expect(
+      identical(NeutralTones.forAccent(AppAccent.mist), NeutralTones.defaults),
+      isTrue,
     );
     expect(
-      contrast(p['onSurface'], Color.alphaBlend(p['cardFill'], p['surface'])),
-      greaterThanOrEqualTo(4.5),
+      dshHighlightTheme(Brightness.light)['root']!.color,
+      const Color(0xFF1E232E),
     );
   });
-  test('六套内置主题明暗配色都可解析', () {
-    for (final pack in builtInThemes.values) {
-      for (final b in Brightness.values) {
+
+  test(
+    'the derivation reproduces mist from its seed (one recipe for every hue)',
+    () {
+      final d = AppAccent.derive(AppAccent.mist.seed);
+      const m = AppAccent.mist;
+      void near(Color a, Color b, String name) {
+        for (final (x, y) in [(a.r, b.r), (a.g, b.g), (a.b, b.b)]) {
+          expect((x - y).abs() * 255, lessThan(3.5), reason: '$name: $a vs $b');
+        }
+      }
+
+      near(d.seed, m.seed, 'seed');
+      near(d.container, m.container, 'container');
+      near(d.onContainer, m.onContainer, 'onContainer');
+      near(d.bubble, m.bubble, 'bubble');
+      near(d.seedDark, m.seedDark, 'seedDark');
+      near(d.containerDark, m.containerDark, 'containerDark');
+      near(d.bubbleDark, m.bubbleDark, 'bubbleDark');
+    },
+  );
+
+  test('presets: unique ids and names, mist first', () {
+    final dispatcher = binding.platformDispatcher;
+    dispatcher.localeTestValue = const Locale('zh', 'CN');
+    addTearDown(dispatcher.clearLocaleTestValue);
+    expect(AppAccent.presets.first, AppAccent.mist);
+    expect(AppAccent.presets.map((p) => p.id).toSet(), hasLength(6));
+    expect(AppAccent.presets.map((p) => p.label), [
+      '雾蓝',
+      '黛青',
+      '暮紫',
+      '松石',
+      '琥珀',
+      '石墨',
+    ]);
+    expect(AppAccent.preset('nope'), AppAccent.mist);
+    expect(AppAccent.preset('amber'), AppAccent.amber);
+  });
+
+  for (final accent in _palettes) {
+    final name = '${accent.id} ${accent.seed}';
+    for (final brightness in Brightness.values) {
+      final dark = brightness == Brightness.dark;
+      test('$name · ${brightness.name}: accent, text and glass contrast', () {
+        final theme = dark
+            ? buildDarkTheme(accent: accent)
+            : buildLightTheme(accent: accent);
+        final scheme = theme.colorScheme;
+        final s = theme.extension<OasxSurfaces>()!;
+        final c = theme.extension<OasxColors>()!;
+        final card = Color.alphaBlend(s.card.fill, s.backdropTop);
+        final grounds = [
+          s.backdropTop,
+          s.backdropBottom,
+          card,
+          scheme.surface,
+          scheme.surfaceContainerHighest,
+        ];
+
+        // The guard: accent ≥ 3:1 on every ground, text on it ≥ 4.5:1.
+        for (final g in grounds) {
+          expect(
+            contrastRatio(scheme.primary, g),
+            greaterThanOrEqualTo(3),
+            reason: 'primary on $g',
+          );
+        }
         expect(
-          AppPalette.resolve(
-            brightness: b,
-            pack: pack,
-            preset: 'plum',
-            hue: 300,
-          ).colors,
-          isNotEmpty,
+          contrastRatio(scheme.onPrimary, scheme.primary),
+          greaterThanOrEqualTo(4.5),
+        );
+        expect(
+          contrastRatio(scheme.onPrimaryContainer, scheme.primaryContainer),
+          greaterThanOrEqualTo(7),
+        );
+        // Text tiers keep their steps on the page whatever the tint.
+        for (final g in [s.backdropTop, s.backdropBottom, card]) {
+          expect(
+            contrastRatio(scheme.onSurface, g),
+            greaterThanOrEqualTo(10),
+            reason: 'onSurface on $g',
+          );
+          expect(
+            contrastRatio(scheme.onSurfaceVariant, g),
+            greaterThanOrEqualTo(6),
+            reason: 'variant on $g',
+          );
+          expect(
+            contrastRatio(c.textTertiary, g),
+            greaterThanOrEqualTo(4.5),
+            reason: 'tertiary on $g',
+          );
+        }
+        expect(
+          contrastRatio(s.onUserBubble, s.userBubble),
+          greaterThanOrEqualTo(7),
+        );
+        expect(
+          contrastRatio(c.codeWellFg, c.codeWellBg),
+          greaterThanOrEqualTo(10),
+        );
+        expect(
+          contrastRatio(c.lineNumberFg, c.codeWellBg),
+          greaterThanOrEqualTo(3),
+        );
+        // The page stays quiet: neutrals are near-grey, not coloured.
+        for (final g in [s.backdropTop, s.backdropBottom, scheme.surface]) {
+          expect(
+            Oklch.fromColor(g).c,
+            lessThan(0.025),
+            reason: 'quiet page $g',
+          );
+        }
+        expect(
+          Oklch.fromColor(scheme.primary).c,
+          lessThanOrEqualTo(AppAccent.maxChroma + 0.005),
+        );
+      });
+
+      test('$name · ${brightness.name}: switch knob reads on both tracks', () {
+        final theme = dark
+            ? buildDarkTheme(accent: accent)
+            : buildLightTheme(accent: accent);
+        final sw = theme.switchTheme;
+        const on = {WidgetState.selected};
+        final knob = sw.thumbColor!.resolve(on)!;
+        final track = sw.trackColor!.resolve(on)!;
+        expect(
+          contrastRatio(knob, track),
+          greaterThanOrEqualTo(1.6),
+          reason: 'knob on the accent track',
+        );
+        expect(
+          contrastRatio(sw.thumbIcon!.resolve(on)!.color!, knob),
+          greaterThan(3),
+          reason: 'check on knob',
+        );
+      });
+    }
+  }
+
+  test('neutrals keep their lightness when re-tinted', () {
+    for (final accent in AppAccent.presets) {
+      final n = NeutralTones.forAccent(accent);
+      const m = NeutralTones.defaults;
+      for (final (a, b) in [
+        (n.mistTop, m.mistTop),
+        (n.ink, m.ink),
+        (n.inkFaint, m.inkFaint),
+        (n.night, m.night),
+        (n.paper, m.paper),
+        (n.codeWell, m.codeWell),
+      ]) {
+        expect(
+          Oklch.fromColor(a).l,
+          closeTo(Oklch.fromColor(b).l, 0.006),
+          reason: '${accent.id}: $a vs $b',
         );
       }
     }
+  });
+
+  test('guard only moves lightness, and only as far as needed', () {
+    // Already fine: returned as is.
+    const ok = Oklch(0.5, 0.1, 250);
+    final kept = AppAccent.guard(
+      ok,
+      brightness: Brightness.light,
+      surface: OasxPalette.mistHighest,
+      onAccent: const Color(0xFFFFFFFF),
+    );
+    expect(kept, ok.toColor());
+    // Too light for white text: darkened to just past 4.5:1, hue kept.
+    const pale = Oklch(0.8, 0.1, 90);
+    final fixed = AppAccent.guard(
+      pale,
+      brightness: Brightness.light,
+      surface: OasxPalette.mistHighest,
+      onAccent: const Color(0xFFFFFFFF),
+    );
+    final ratio = contrastRatio(const Color(0xFFFFFFFF), fixed);
+    expect(ratio, greaterThanOrEqualTo(4.5));
+    expect(ratio, lessThan(4.8));
+    expect(Oklch.fromColor(fixed).h, closeTo(90, 4));
   });
 }

@@ -1,34 +1,50 @@
-import 'dart:typed_data';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:oasx/state/appearance_state.dart';
+import 'package:oasx/state/settings_state.dart';
+import 'package:oasx/themes/theme_pack.dart';
+import 'package:oasx/themes/accent.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUp(() => SharedPreferences.setMockInitialValues({}));
-  test('模式、配色来源与材质选择持久化，重启可恢复', () async {
+  test(
+    'pack owns colors and exiting restores the saved custom selection',
+    () async {
+      final c = ProviderContainer();
+      addTearDown(c.dispose);
+      final a = c.read(appearanceProvider.notifier);
+      await a.selectCustom(0xff22aa44);
+      final original = c.read(accentProvider);
+      await a.selectThemePack('paper');
+      expect(c.read(appearanceProvider).customColor, 0xff22aa44);
+      expect(c.read(activeThemePackProvider), ThemePack.paper);
+      expect(c.read(accentProvider).seed, const Color(0xffa14732));
+      await a.selectThemePack(null);
+      expect(c.read(accentProvider).seed, original.seed);
+      await a.selectThemePack('paper');
+      await a.selectPreset('daiqing');
+      expect(c.read(activeThemePackProvider), isNull);
+      expect(c.read(accentProvider), AppAccent.daiqing);
+      final second = ProviderContainer();
+      addTearDown(second.dispose);
+      second.read(appearanceProvider);
+      await Future<void>.delayed(Duration.zero);
+      expect(second.read(appearanceProvider).presetId, 'daiqing');
+    },
+  );
+  test('mode persists independently from theme pack choice', () async {
     final c = ProviderContainer();
     addTearDown(c.dispose);
-    await c.read(appearanceProvider.future);
-    final actions = c.read(appearanceProvider.notifier);
-    await actions.change(mode: 'dark', themeId: 'paper');
-    await actions.change(preset: 'custom', hue: 120);
-    expect(c.read(appearanceProvider).requireValue.themeId, isNull);
+    await c.read(settingsProvider.notifier).setThemeMode(ThemeMode.dark);
+    await c.read(appearanceProvider.notifier).selectThemePack('paper');
+    expect(c.read(settingsProvider).themeMode, ThemeMode.dark);
     final second = ProviderContainer();
     addTearDown(second.dispose);
-    final state = await second.read(appearanceProvider.future);
-    expect(state.mode, 'dark');
-    expect(state.preset, 'custom');
-    expect(state.hue, 120);
-  });
-  test('导入失败保留当前主题', () async {
-    final c = ProviderContainer();
-    addTearDown(c.dispose);
-    await c.read(appearanceProvider.future);
-    final a = c.read(appearanceProvider.notifier);
-    await a.change(themeId: 'paper');
-    await expectLater(a.importTheme(Uint8List(0)), throwsFormatException);
-    expect(c.read(appearanceProvider).requireValue.themeId, 'paper');
+    second.read(settingsProvider);
+    await Future<void>.delayed(Duration.zero);
+    expect(second.read(settingsProvider).themeMode, ThemeMode.dark);
   });
 }

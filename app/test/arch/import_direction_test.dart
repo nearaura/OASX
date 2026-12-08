@@ -1,9 +1,10 @@
 // 依赖方向守卫，规则见 docs/architecture.md「依赖方向」。
 //
-// 两条规则：
+// 三条规则：
 //   1. ui/ 以外不引用 ui/（入口 main.dart、app.dart 除外）；
 //   2. ui/ 内按层引用：skeleton（顶层）→ 业务域 → common / themes（底层）。
 //      common 可引 themes，themes 不得反向引用渲染部件。
+//   3. state/ 按域建子目录，域之间不互引；跨域共用的状态放 state/common/。
 //
 // 生成物（*.gr.dart、*.g.dart、*.freezed.dart）不参与判断：auto_route 的
 // 路由表需要引用被生成的页面。
@@ -57,6 +58,22 @@ void main() {
       reason:
           'ui/ 的分层是 skeleton → 业务域 → common → themes。'
           '要共享的东西放 ui/common，不要从业务域往 skeleton 引。',
+    );
+  });
+
+  test('state/ 各域之间不互相引用', () {
+    final violations =
+        edges
+            .where((e) => _stateViolation(e) != null)
+            .map((e) => _stateViolation(e)!)
+            .toSet()
+            .toList()
+          ..sort();
+
+    expect(
+      violations,
+      isEmpty,
+      reason: 'state/ 各域之间不直接 import；跨域共用的状态和 provider 放 state/common/。',
     );
   });
 
@@ -161,6 +178,21 @@ String? _violation(_Edge edge) {
   if (from == 'themes') return '${edge.from} -> ${edge.to}';
   final allowed = _bottom.contains(to);
   return allowed ? null : '${edge.from} -> ${edge.to}';
+}
+
+/// state/ 下一级目录即域；state/ 根下的平铺文件不参与判断。
+/// common 是底层，任何域都可以引用。
+String? _stateViolation(_Edge edge) {
+  final from = edge.from;
+  final to = edge.to;
+  if (!from.startsWith('state/') || !to.startsWith('state/')) return null;
+  final fromParts = from.split('/');
+  final toParts = to.split('/');
+  if (fromParts.length < 3 || toParts.length < 3) return null;
+  final fromDomain = fromParts[1];
+  final toDomain = toParts[1];
+  if (fromDomain == toDomain || toDomain == 'common') return null;
+  return '$from -> $to';
 }
 
 class _Edge {
