@@ -8,6 +8,10 @@
 # The following line activates a set of recommended lints for Flutter apps,
 # packages, and plugins designed to encourage good coding practices.
 analyzer:
+  # 纠偏落点：这两条对应主题迁移时的 dynamic 取值与漏写返回类型，提升为 error 让 CI 阻断。
+  errors:
+    always_declare_return_types: error
+    avoid_dynamic_calls: error
   exclude:
     - build/**
     - android/**
@@ -32,6 +36,8 @@ linter:
   # `// ignore_for_file: name_of_lint` syntax on the line or in the file
   # producing the lint.
   rules:
+    always_declare_return_types: true
+    avoid_dynamic_calls: true
     # avoid_print: false  # Uncomment to disable the `avoid_print` rule
     # prefer_single_quotes: true  # Uncomment to enable the `prefer_single_quotes` rule
 
