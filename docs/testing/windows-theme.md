@@ -14,3 +14,7 @@
 冷启动后的路由交互仍出现 Flutter 原生无障碍桥日志：`Failed to update ui::AXTree`（节点 74 不在树中）。窗口可以通过坐标继续操作，但部分 UI Automation 元素索引失效，尚未确定原因；Windows 验证不标记为全部通过。
 
 未验证 Windows 窄屏底栏、主题包文件选择与字体包；macOS、Linux、Android、iOS 本轮未运行，当前没有对应执行环境或设备。
+
+## 2026-12-08 复制迁移复测
+
+在 Flutter 3.50.1 debug 下重新执行 `flutter run -d windows --no-pub`。原生窗口启动成功，渲染后端为 Impeller OpenGLESSDF。普通卡片材质、外观切换和主题字体接入后的代码均执行了热重载。此次记录覆盖启动及热重载，旧版截图对照、实际主题文件导入和系统壁纸变化仍待验证。

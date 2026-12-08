@@ -130,6 +130,8 @@ main.dart (ProviderScope)
 ### 2.3 `state/` 状态约定
 
 - 新增状态时，先看有哪些页面要读。只有一个页面用的状态留在对应的 `ui/` 目录，多个页面共用的 Riverpod provider 放到 `state/`。
+- `state/` 按业务域建子目录，与 `ui/` 的域一一对应：`state/<域>/` 放该域的 provider 与状态类，文件名用 `<域>_state.dart`。
+- `state/` 各域之间禁止相互 import；跨域共用的状态、provider 和类型放到 `state/common/`，由各域引用。这条与 `ui/` 的"业务域之间不直接互引、跨域复用放 `ui/common/`"一致，由 §2.5 的依赖守卫覆盖。
 - 同一份状态只有一个写入方。界面订阅状态，修改时调用所属 provider 的公开方法。
 - 展示同一份数据的页面共用同一来源。已有状态直接订阅，派生值按需计算，避免另存副本。
 
@@ -155,7 +157,9 @@ main.dart (ProviderScope)
 | `ui/themes/` | 本目录及 `ui/` 外的目录，不引用 `common/` 或业务部件 |
 | `ui/` 以外 | 只能引 `ui/` 以外的目录；`main.dart`、`app.dart` 例外 |
 
-守卫：`app/test/arch/import_direction_test.dart`。它扫描 `lib/` 的相对路径、`package:oasx/` 路径、条件导入和导出。
+禁止用只有 `export` 语句的转发文件充当一个目录层：实现放在最终目录，调用方直接 import 实现文件。
+
+守卫：`app/test/arch/import_direction_test.dart`。它扫描 `lib/` 的相对路径、`package:oasx/` 路径、条件导入和导出，覆盖 ui 分层和 `state/` 域间不互引。
 
 ```bash
 cd app && flutter test test/arch/import_direction_test.dart
@@ -164,7 +168,19 @@ cd app && flutter test test/arch/import_direction_test.dart
 - 生成物（`*.gr.dart`、`*.g.dart`、`*.freezed.dart`）不参与分层判断：`app_router.gr.dart` 需要引用所有页面。
 - `ui/` 的一级目录就是层。新增业务域自动纳入规则，不用登记清单；`ui/` 根下的散文件不参与分层。
 - `_allowedExternal` 只记录已经存在的反向边，只减不增。import 消失后要同步删掉，否则测试会报"这条边已经不存在"。
-- 现状：`skeleton/`、`common/` 和 `config/`、`connection/`、`home/`、`onboarding/`、`overview/`、`settings/` 已落地。主题输入、内置数据、ZIP 校验和存储在 `lib/themes/`；`ui/themes/` 已建立配色、Mix 令牌、共享样式及 ThemeData 映射。渲染适配在 `ui/common/surfaces/`，弹层入口在 `ui/common/app_overlay.dart`。
+- 现状：`skeleton/`、`common/` 和 `config/`、`connection/`、`home/`、`onboarding/`、`overview/`、`settings/` 已落地。主题模型与分平台存储在 `lib/themes/`，ZIP 校验依赖放在 `lib/pets/`，主题文案放在 `lib/l10n/`。状态层所需的强调色及其计算依赖直接放在 `lib/themes/`。`lib/workshop/` 保留从 dsh-go 搬入的导出、包模型与安装收据代码。`ui/themes/` 装配 ThemeData、语义色和渲染部件。
+
+### 主题存储的底层机制与后续更新入口
+
+主题库同一套 API（`list` / `load` / `install` / `exportBytes` / `remove`）在两端落在不同介质上，由 `lib/themes/theme_library.dart` 条件导出实现：
+
+- 原生：`theme_library_native.dart` 用 `path_provider` 拿应用支持目录，主题包是真实文件夹（`theme.json` + 图片 + 字体），ZIP 解压在 isolate 里跑。
+- Web：`theme_library_web.dart` 没有文件系统，整个主题包 `jsonEncode` 成一条 `shared_preferences` 记录（键 `oasx.theme.web.<id>`），图片和字体 `base64Encode` 存进去，`folderPath` 是伪 URI `theme://<id>`。
+- 素材读取统一走 `theme_assets.dart` 条件导出的 `readThemeAssetBytes(path)`：原生按文件路径读文件，Web 解析伪 URI 后从那条记录里 `base64Decode`。
+
+结构上一定要有"入口 + 两套实现"的原因是 `dart:io` 在 Web 编译期不存在；换第三方存储库只能替换 Web 那套的介质（Hive、IndexedDB 等），消不掉条件导出。要彻底合成一套，就得让原生也不用文件系统、统一用 KV 存字节，代价是失去文件夹结构和 isolate 解压。
+
+**后续更新存储相关实现时，回到本节和 `docs/openspec/changes/theme/code-structure.md` 的"允许的适配"核对，改完同步更新这里的两套介质说明与 `docs/openspec/changes/theme/file-dependencies.md` 的路径表。**`ui/common/surfaces/` 将材质接到既有页面，弹层通过 `ui/common/app_overlay.dart` 取得背景采样。液态玻璃用于弹层容器和窄屏底栏。见[主题文件与依赖报告](openspec/changes/theme/file-dependencies.md)。
 - 跨包规则（`oas_client`、`oas_platform`、`oas_runtime` 之间不得反转、不得引 `lib/src/`）等包落地后并入同一个守卫。
 
 ## 3. 原生层

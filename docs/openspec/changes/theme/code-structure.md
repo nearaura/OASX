@@ -1,63 +1,71 @@
 # 主题代码结构方案
 
+## 迁移方式
+
+直接复制 `D:/Project/dsh-Go/app/lib/` 中的主题实现，修改 OASX 命名、导入路径、品牌内容及必要的平台接口。不按字段表或功能描述重写。复制范围内暂未使用的类、状态、字段、函数、枚举、背景和渲染部件先保留，不以暂无引用为理由删除。
+
+不使用 Mix。迁移时移除现有 Mix 依赖、mix_lint 配置、MixScope、Mix 令牌及 Styler 接入，用复制来的实现替换；本次文档更新不执行代码或依赖删除。不要将“移除 OASX 现有 Mix 实现”误解为“裁剪复制来的 dsh-go 能力”。
+
+## 复制范围与命名
+
+| dsh-go 来源 | OASX 落点与规则 |
+|---|---|
+| `themes/theme_pack.dart` | 同职责文件完整复制，包含六个 Spec、ThemeColorOverrides、ThemeLocalizedText、辅助函数、枚举和内置主题；不另拆一套简化模型 |
+| `themes/theme_pack_validator.dart`、`theme_library.dart` | 复制校验、安装、加载、导出、素材与字体处理；存储接口适配六平台 |
+| `state/appearance_state.dart` | 保留 AppearanceSettings、AppearanceController、AccentSource 及主题包、字体、壁纸和配色 providers 的字段与切换行为 |
+| `state/settings_state.dart` 等主题相关状态 | 保留明暗模式、主题动效和透明效果等相关状态及更新行为；不搬入无关业务状态 |
+| `ui/theme/` | 迁入 OASX 现有 `ui/themes/`，保持源文件职责与组织，不新增一套 Mix 映射层 |
+| `ui/common/` 中主题依赖的通用部件 | 随相关渲染实现复制，接入 OASX 路由和本地化；不搬入 dsh 的业务页面 |
+
+`DshPalette`、`DshColors`、`DshSurfaces`、`DshThemeStyle` 等品牌类名前缀统一改为 `Oasx`，同步所有引用；ThemePack、ThemePaletteSpec、AppearanceSettings 等通用名称保留。应用品牌文字和素材换为 OASX，不因替换品牌删除原有枚举项或函数。保留源文件的版权和许可声明。
+
+当前落点和逐文件依赖见[主题文件与依赖报告](file-dependencies.md)。`appearance_state.dart` 用到的强调色及其配色、OKLCH、表面扩展依赖直接放在 `lib/themes/`，`ui/themes/` 下同名文件导出这些实现。上游主题库依赖的三个 `workshop_*.dart` 文件沿用 `lib/workshop/`。
+
+ThemeColorOverrides 的 48 个颜色字段保留 `int?` ARGB 类型及 tokenKeys、operator []、isEmpty、withToken、parse、toJson、operator ==、hashCode。六个 Spec 保留非空字段的默认值及 copyWith 的可空字段清除语义。ThemePack 保留元数据、资源引用、运行时资源版本、内置主题查询和继承展开；逐字段、逐函数核对，不能只验证 JSON 能往返。
+
+## 目录与数据流
+
 ```text
 app/lib/
-  themes/                       主题数据和文件，不依赖 ui/ 或 Mix
-    theme_pack.dart             六分区模型、解析与继承
-    builtin_themes.dart          内置主题数据
-    theme_pack_validator.dart   字段、ZIP 与素材校验
-    theme_library.dart          导入、加载、删除、导出
+  themes/
+    theme_pack.dart             完整模型、枚举、解析、复制、相等判断与内置主题
+    theme_pack_validator.dart   主题包与素材校验
+    theme_library.dart          安装、加载、导出及字体处理
   state/
-    appearance_state.dart       Riverpod：模式、配色来源、主题选择和持久化
+    appearance_state.dart       配色来源、主题包、壁纸及生效配色状态
+    settings_state.dart         接入现有设置的主题相关状态
   ui/
-    themes/
-      app_theme.dart            解析结果与应用主题装配入口
-      palette.dart              种子色推导、明暗语义色和对比度
-      typography.dart           字体角色及旧版文字基线
-      tokens.dart               静态命名的 Mix 令牌
-      theme_scope.dart          将解析结果提供给 MixScope
-      material_theme.dart       同一解析结果映射为 ThemeData
-      surfaces.dart             仅定义材质参数，不构造 Widget
-      motion.dart               动效参数与减少动画处理
-      styles/                   跨域复用的卡片、工具栏等基础 Styler
-    common/
-      surfaces/
-        theme_surface.dart      普通表面的 Mix 渲染部件
-        liquid_surface.dart     液态玻璃库适配部件
-      app_overlay.dart          弹层入口，使用 liquid_surface
-    skeleton/                   沿用现有结构；窄屏底栏消费玻璃参数
-    <业务域>/
-      <部件>.dart               组件行为与组合
-      <部件>_style.dart         仅在有业务专属样式时建立，不强制每域一份
-    settings/appearance/        模式、配色、材质和主题包管理界面
+    themes/                     复制 dsh-go ui/theme 的文件组织
+      app_theme.dart            明暗 ThemeData 装配
+      accent.dart               预设、自定义色与主题包强调色
+      palette.dart              明暗配色
+      oklch.dart                色彩计算与对比度处理
+      semantic_colors.dart      OasxColors
+      surfaces.dart             GlassStyle 与 OasxSurfaces 材质参数
+      theme_style.dart          OasxThemeStyle 与主题包视觉应用
+      typography.dart           字体与排版
+      shapes.dart / squircle.dart
+      backdrop.dart / glass.dart
+      …                         其余主题文件按源实现保留
+    common/                     复制来的通用部件及 OASX 弹层适配
+      surfaces/liquid_surface.dart
+      app_overlay.dart
+    skeleton/                   保留 OASX 骨架；窄屏底栏接入液态玻璃
+    settings/appearance/        外观与主题包管理，不提供主题编辑器
 ```
 
-按职责逐步落文件，不预先创建空目录或每种控件一个类。平台存储差异通过 theme_library 的原生／Web 实现处理，不让 UI 判断文件系统。`themes/` 保存主题输入，`ui/themes/` 负责解析为 Flutter 视觉数据；state 不反向依赖业务页面。
+数据流：`主题相关状态 + ThemePack → 强调色与明暗视觉计算 → ThemeData / ThemeExtension → 页面和部件`。默认玻璃沿用 dsh-go 的未选择主题包状态，不通过额外的 default 主题包替代其原有语义。
 
-数据流：`外观选择 + ThemePack → 明暗主题解析结果 → ThemeData / MixScope / 玻璃参数 → 页面组件`。主题解析是无副作用的计算，文件导入与持久化由状态和存储层处理。
+保留 buildLightTheme、buildDarkTheme、applyThemePackScheme、applyThemePackColors、applyThemePackSurfaces、applyThemePackTypography 和 buildDshThemeStyle 的计算及调用关系；含品牌名的函数对应改为 OASX 命名。页面和弹层通过当前 Theme 及扩展读取结果，不再并行维护另一套配色和默认值。
 
-#### Mix 的实际落点
+## 允许的适配
 
-依据项目 package_config 解析的本地 `mix-2.5.0/lib/src/` 源码，而非仅依据技能示例：
+- 平台通道名、系统取色、本地化、素材加载与文件存储接到 OASX；原生与 Web 的接口差异按平台处理，保持主题行为。主题库的底层介质说明与后续更新入口见 `docs/architecture.md`「主题存储的底层机制与后续更新入口」：原生用真实文件夹，Web 用 SharedPreferences 存整包 JSON + base64 素材，入口是 `theme_library.dart` 与 `theme_assets.dart` 的条件导出。
+- 旧页布局、间距、卡片圆角、字号层级和图标在对应页面与部件接入处保留，不把模型字段改成 null，也不改写其解析与默认值。
+- 保留复制来的玻璃及背景渲染能力；液态玻璃只替换所有弹层容器与窄屏底栏的材质，不自动应用到普通控件。
+- 暂未使用的聊天、空态及其他主题能力仍留在对应源文件，不另建待用目录，也不增加新的业务或编辑器入口。
 
-| 源码机制 | OASX 使用方式 |
-|---|---|
-| `theme/mix_theme.dart`：MixScope 是 InheritedModel，支持 colors、textStyles、spaces、radii、borders 等映射 | tokens.dart 只声明稳定名字，theme_scope.dart 提供当前值；主题变化更新 scope，不缓存已解析 Spec |
-| `theme/tokens/mix_token.dart`：普通令牌查最近 scope；ContextToken 可从 context 求默认值 | OASX 语义色和字阶用具名令牌；只有确需桥接框架上下文时用稳定的 ContextToken，不在 build 中新建 resolver |
-| `core/prop.dart`：Prop 延迟解析值、令牌和 Mix 属性，合并不是一律深合并 | Styler 保留令牌引用；局部覆盖显式表达，不把 ThemePack JSON 合并规则与 Mix 属性合并混用 |
-| `core/style_builder.dart`：解析样式、活动变体、交互状态、动画及 modifier | 直接用 Mix 的 hover／press／focus 变体和动画，不自建状态样式分发器 |
-| `specs/box/box_widget.dart`：Box 将 BoxSpec 映射到 Container | Mix 承担普通几何和装饰；液态折射交给玻璃库，不假定 Box 自带玻璃渲染 |
-| `theme/material/material_theme.dart`：Material 映射来自当前 Theme | 以 OASX 解析结果同时生成 Material 和 Mix 值，不让两套默认配色各自生效 |
-
-MaterialApp.router 的 builder 在当前 Theme 下包装 theme_scope，再包住路由 child，使 Navigator 和 Overlay 位于同一应用 scope 内。局部预览或独立 Overlay 若跨出局部 scope，需要显式传递对应令牌；不能依赖 InheritedTheme.captureAll 自动携带 MixScope。局部覆盖使用 MixScope.inherit，避免普通嵌套 scope 丢失祖先令牌。
-
-共享样式放 ui/themes/styles；业务样式留在业务域。样式对象负责外观，Widget 保留输入、焦点、语义和回调。既有 Material 控件通过 ThemeData／组件 Theme 接入；不为了“全部 Mix”重造输入行为。旧列宽和业务专属尺寸保留在对应样式，不把所有数字都升格成全局 token。首次实现使用现成 Styler，无需新增自定义 Spec 或代码生成器。
-
-#### Mix lint
-
-在 analysis_options.yaml 的 plugins 注册 mix_lint ^2.0.1，无需添加开发依赖或 custom_lint。启用 token_reference_outside_mix（error）、base_style_after_variant、inline_token_definition、variants_without_base_style；分别检查令牌误传普通 Flutter API、基础样式与变体顺序、内联令牌和缺少基础样式。不启用链长及写法偏好规则，不添加自制目录扫描。
-
-#### 液态玻璃接入
+## 液态玻璃接入
 
 已接入 pub.dev 的 liquid_glass_widgets 1.16.1，源码参考仍为本地仓库。只通过库的公共入口绘制。支持 Impeller 的后端使用 AdaptiveGlass premium；Web／Skia 使用公开的 LightweightLiquidGlass，并显式绑定页面背景采样键。高对比度请求交由 AdaptiveGlass 使用库的无障碍降级。
 
@@ -65,7 +73,7 @@ MaterialApp.router 的 builder 在当前 Theme 下包装 theme_scope，再包住
 
 | 能力 | 对 OASX 的用法 |
 |---|---|
-| AdaptiveGlass：自定义形状、颜色、厚度、折射、模糊、高光与饱和度 | 作为弹层与底栏的材质表面，内部放 Mix 样式及原有图标 |
+| AdaptiveGlass：自定义形状、颜色、厚度、折射、模糊、高光与饱和度 | 作为弹层与底栏的材质表面，内部沿用复制来的组件样式及 OASX 原有图标 |
 | GlassThemeData／GlassThemeSettings：明暗参数、色彩、圆角和交互设置 | 从 OASX 主题映射，避免库默认苹果蓝、字号与圆角成为第二套主题 |
 | GlassDialog、GlassModalSheet、GlassPopover、GlassMenu | 评估其弹层行为和现有路由的适配；默认尺寸不满足旧版要求时使用自定义内容和容器 |
 | GlassTabBar、GlassScaffold：底栏、合成次序、安全区和边缘渐隐 | 仅在窄屏底栏评估；不得因此改动现有菜单目的地或桌面布局 |
@@ -83,10 +91,6 @@ MaterialApp.router 的 builder 在当前 Theme 下包装 theme_scope，再包住
 
 页面 → 部件 → 样式 → 令牌，依赖只能从上往下，反向一条都不许。
 
-## 样式拆分与复用
+## 样式与部件复用
 
-- 不要求每个业务域都建 style.dart，更不要求每个 Widget 一份样式文件。
-- 通用卡片、文本、工具栏样式在 ui/themes/styles/；同样外观直接使用，不复制到业务域。
-- 只有业务专属几何或状态组合才放本域命名明确的样式文件，例如 overview_style.dart；不把业务执行状态处理塞进样式。
-- 多个业务域确实复用相同样式后，提取到 ui/themes/styles/；共同使用的交互／渲染部件提取到 ui/common/。仅同一数字相同，不足以证明需要抽象。
-- 样式可以依赖同层共享基础样式并向下引用令牌，但不得循环依赖或让共享样式引用业务专属样式。
+沿用复制来的 ThemeData、主题扩展、字体、形状和材质定义；这里的令牌指这些语义值，不是 Mix Token。共享部件放 ui/common，主题参数与计算放 ui/themes，业务布局留在所属页面。不强制每个业务域建立 style.dart，不为替代 Mix 再造样式框架。既有复制文件先保留，不能借整理目录删掉暂未使用的能力。

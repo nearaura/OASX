@@ -14,6 +14,18 @@
 - **WHEN** 导入仅包含必填元数据的合法主题包
 - **THEN** 缺省字段使用应用默认值。
 
+### Requirement: 完整模型与操作契约
+
+系统 SHALL 保留 dsh-go 主题模型的元数据、六分区、颜色覆盖及双语文案类型，包括构造默认值、parse、toJson、copyWith、相等判断和 hashCode；ThemeColorOverrides SHALL 保留 int? ARGB 字段、tokenKeys、operator []、isEmpty 与 withToken。暂未使用的字段和方法不得删除。
+
+#### Scenario: 修改与清除颜色覆盖
+- **WHEN** 调用 withToken 替换颜色或以 null 清除覆盖
+- **THEN** 返回新对象，其他字段及原对象保持不变；相同字段值的对象按值相等。
+
+#### Scenario: 导入包含元数据的主题
+- **WHEN** 合法主题包含 title、description、tags、author、license 或 source
+- **THEN** 按 dsh-go 原规则解析和导出，不因当前界面未显示该信息而拒绝或丢弃。
+
 ### Requirement: 严格校验与安装
 
 系统 SHALL 在安装前校验字段、范围、素材格式、路径和资源上限，拒绝未知字段、越界值、缺失素材及越界解压路径，并显示错误原因。
@@ -33,6 +45,10 @@
 #### Scenario: 导出继承主题
 - **WHEN** 用户导出继承内置主题的包
 - **THEN** 展开继承后导出完整配置及引用素材，重新导入不依赖原安装。
+
+#### Scenario: 双语文案继承
+- **WHEN** 子主题以非空 zh／en 文案对象覆盖父主题文案
+- **THEN** 按 dsh-go 规则整体替换该文案，不递归保留父主题的另一种语言。
 
 ### Requirement: 管理与持久化
 
