@@ -37,6 +37,8 @@ class MediumLayout extends StatelessWidget {
       ),
       drawer: Drawer(
         width: MenuColumns.preferredWidth,
+        backgroundColor: Colors.transparent,
+        elevation: 0,
         child: LiquidSurface.overlay(
           child: SafeArea(
             child: Builder(

@@ -19,7 +19,7 @@ version: 0.3.2+1
 # of the product and file versions while build-number is used as the build suffix.
 
 environment:
-  sdk: ">=3.12.0 <4.0.0" # mix 2.5.0 要求 Dart >=3.12；同时启用 dot-shorthands
+  sdk: ">=3.12.0 <4.0.0"
 
 # Dependencies specify other packages that your package needs in order to work.
 # To automatically upgrade your package dependencies to the latest versions
@@ -69,10 +69,10 @@ dependencies:
   yaml: ^3.1.2 # yaml文件处理
   logger: ^2.6.2 # 日志
   flutter_riverpod: ^3.5.0
-  mix: ^2.5.0
   auto_route: ^11.2.0
   liquid_glass_widgets: 1.16.1
-  archive: 4.0.9
+  image: 4.12.0
+  archive: ^4.7.1
   shared_preferences: 2.5.3
   dynamic_color: ^2.1.0
 
@@ -130,6 +130,18 @@ flutter:
   # list giving the asset and other descriptors for the font. For
   # example:
   fonts:
+    - family: OasxIcons
+      fonts:
+        - asset: assets/fonts/OasxIcons.ttf
+    - family: JetBrainsMono
+      fonts:
+        - asset: assets/fonts/JetBrainsMono-Regular.ttf
+        - asset: assets/fonts/JetBrainsMono-Italic.ttf
+          style: italic
+        - asset: assets/fonts/JetBrainsMono-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/JetBrainsMono-Bold.ttf
+          weight: 700
     - family: LatoLato
       fonts:
         - asset: assets/Lato-Regular.ttf

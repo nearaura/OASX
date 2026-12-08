@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:mix/mix.dart';
-import '../themes/styles/content_style.dart';
-import '../themes/theme_scope.dart';
+import '../themes/theme_style.dart';
+import '../../themes/surfaces.dart';
+import '../themes/semantic_colors.dart';
+import '../../themes/theme_pack.dart';
 
 class ThemedMessage extends StatelessWidget {
   const ThemedMessage({super.key, required this.user, required this.text});
@@ -10,27 +11,32 @@ class ThemedMessage extends StatelessWidget {
   final String text;
   @override
   Widget build(BuildContext context) {
-    final theme = AppThemeScope.of(context);
-    final label =
-        theme.pack.section('components')[user ? 'userLabel' : 'assistantLabel']
-            as Map<String, Object?>?;
-    return Box(
-      style: contentStyle(user ? 'userBubble' : 'assistantBubble'),
+    final style = OasxThemeStyle.of(context);
+    final surface = OasxSurfaces.of(context);
+    final label = user
+        ? style.components.userLabel
+        : style.components.assistantLabel;
+    return Container(
+      padding: EdgeInsets.symmetric(
+        horizontal: style.shapes.bubblePadH,
+        vertical: style.shapes.bubblePadV,
+      ),
+      decoration: ShapeDecoration(
+        color: user ? surface.userBubble : style.assistantBubble,
+        shape: user ? style.bubbleShape() : style.cardShape(),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (label != null)
-            Text(
-              (label[Localizations.localeOf(context).languageCode] ??
-                      label['zh'] ??
-                      label['en'])
-                  as String,
-            ),
-          StyledText(
+            Text(label.resolve(Localizations.localeOf(context).languageCode)!),
+          Text(
             text,
-            style: readingStyle.color(
-              theme.palette[user ? 'onUserBubble' : 'onAssistantBubble'],
-            ),
+            style: style
+                .readingTextStyle(Theme.of(context).textTheme.bodyMedium!)
+                .copyWith(
+                  color: user ? surface.onUserBubble : style.onAssistantBubble,
+                ),
           ),
         ],
       ),
@@ -42,48 +48,62 @@ class ThemedCodeBlock extends StatelessWidget {
   const ThemedCodeBlock({super.key, required this.code, this.language = ''});
   final String code, language;
   @override
-  Widget build(BuildContext context) => Box(
-    style: contentStyle('codeWellBg'),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            Expanded(child: Text(language)),
-            IconButton(
-              tooltip: '复制代码',
-              icon: const Icon(Icons.content_copy_rounded, size: 18),
-              onPressed: () => Clipboard.setData(ClipboardData(text: code)),
-            ),
-          ],
-        ),
-        SelectableText(
-          code,
-          style: Theme.of(context).textTheme.bodyMedium!.copyWith(
-            fontFamily: 'monospace',
-            color: AppThemeScope.of(context).palette['codeWellFg'],
+  Widget build(BuildContext context) {
+    final colors = OasxColors.of(context);
+    final style = OasxThemeStyle.of(context);
+    return Container(
+      padding: const EdgeInsets.all(8),
+      decoration: ShapeDecoration(
+        color: colors.codeWellBg,
+        shape: style.shapeFor(BorderRadius.circular(style.codeRadius)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(child: Text(language)),
+              IconButton(
+                tooltip: '复制代码',
+                icon: const Icon(Icons.content_copy_rounded, size: 18),
+                onPressed: () => Clipboard.setData(ClipboardData(text: code)),
+              ),
+            ],
           ),
-        ),
-      ],
-    ),
-  );
+          SelectableText(
+            code,
+            style: style
+                .applyFontRole(
+                  Theme.of(context).textTheme.bodyMedium!,
+                  style.typography.codeFont,
+                )
+                .copyWith(color: colors.codeWellFg),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 class ThemedEmptyConversation extends StatelessWidget {
   const ThemedEmptyConversation({super.key});
   @override
   Widget build(BuildContext context) {
-    final values = AppThemeScope.of(context).pack.section('emptyState');
-    final greeting = values['greeting'] as Map<String, Object?>?;
+    final values = OasxThemeStyle.of(context).emptyState;
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (values['heroStyle'] != 'hidden')
+        if (values.heroStyle != ThemeHeroStyle.hidden)
           Text(
-            values['heroGlyph'] as String? ?? 'OASX',
+            values.heroGlyph ?? 'OASX',
             style: Theme.of(context).textTheme.headlineMedium,
           ),
-        Text((greeting?['zh'] ?? greeting?['en'] ?? '开始新对话') as String),
+        Text(
+          values.greeting?.resolve(
+                Localizations.localeOf(context).languageCode,
+              ) ??
+              '开始新对话',
+        ),
       ],
     );
   }

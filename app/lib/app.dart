@@ -4,7 +4,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'state/appearance_state.dart';
 import 'ui/themes/app_theme.dart';
-import 'ui/themes/theme_scope.dart';
+import 'state/settings_state.dart';
+import 'ui/themes/legacy_theme.dart';
+import 'ui/themes/motion.dart';
+import 'ui/themes/theme_reveal.dart';
 import 'ui/common/surfaces/theme_background.dart';
 import 'ui/skeleton/root_gate.dart';
 import 'ui/skeleton/router/app_router.dart';
@@ -18,42 +21,44 @@ class OasxApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final router = ref.watch(appRouterProvider);
-    final wallpaper = ref.watch(wallpaperColorProvider).value;
-    final appearance =
-        ref.watch(appearanceProvider).value ?? const AppearanceSettings();
-    AppTheme resolve(Brightness brightness) => AppTheme(
-      pack: appearance.pack,
-      seedOverride: appearance.preset == 'wallpaper' ? wallpaper : null,
-      fonts: appearance.fonts,
-      assets: appearance.installed?.assets ?? const {},
-      brightness: brightness,
-      preset: appearance.preset,
-      hue: appearance.hue,
-      surfaceOverride: appearance.themeId == null ? appearance.material : null,
+    final accent = ref.watch(accentProvider);
+    final pack = ref.watch(activeThemePackProvider);
+    final fonts = ref.watch(activeThemeFontsProvider);
+    final mode = ref.watch(settingsProvider).themeMode;
+    final reduced = AppMotion.reduced(context);
+    final light = buildLightTheme(
+      accent: accent,
+      themePack: pack,
+      loadedFonts: fonts,
+      instantPages: reduced,
+      fluid: !reduced,
     );
-    final light = resolve(Brightness.light);
-    final dark = resolve(Brightness.dark);
+    final dark = buildDarkTheme(
+      accent: accent,
+      themePack: pack,
+      loadedFonts: fonts,
+      instantPages: reduced,
+      fluid: !reduced,
+    );
     return MaterialApp.router(
       title: 'OASX',
       debugShowCheckedModeBanner: false,
-      theme: light.material,
-      darkTheme: dark.material,
-      themeMode: appearance.mode == 'light'
-          ? ThemeMode.light
-          : appearance.mode == 'dark'
-          ? ThemeMode.dark
-          : ThemeMode.system,
-      themeAnimationDuration:
-          MediaQuery.maybeOf(context)?.disableAnimations == true
-          ? Duration.zero
-          : const Duration(milliseconds: 200),
+      theme: light,
+      darkTheme: dark,
+      themeMode: mode,
+      themeAnimationStyle: reduced || ThemeRevealHost.active
+          ? const AnimationStyle(duration: Duration.zero)
+          : const AnimationStyle(
+              duration: AppMotion.standard,
+              curve: AppMotion.std,
+            ),
       builder: (context, child) {
-        final current = Theme.of(context).brightness == Brightness.dark
-            ? dark
-            : light;
-        return ThemeScope(
-          theme: current,
-          child: ThemeBackground(child: child!),
+        return Theme(
+          data: legacyPageTheme(Theme.of(context)),
+          child: AppMotionScope(
+            fluid: !reduced,
+            child: ThemeRevealHost(child: ThemeBackground(child: child!)),
+          ),
         );
       },
       routerConfig: router.config(

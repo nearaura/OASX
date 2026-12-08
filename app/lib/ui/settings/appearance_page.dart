@@ -5,11 +5,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../common/navigator/menu_destination.dart';
 import '../../state/appearance_state.dart';
-import '../../themes/builtin_themes.dart';
 import '../../themes/theme_pack.dart';
-import '../../themes/theme_pack_validator.dart';
 import '../../themes/theme_library.dart';
-import '../themes/palette.dart';
+import '../../themes/accent.dart';
+import '../themes/theme_reveal.dart';
+import '../../state/settings_state.dart';
+import 'dart:convert';
+import 'dart:typed_data';
+import 'package:archive/archive.dart';
 import 'package:file_picker/file_picker.dart';
 
 @RoutePage(name: 'AppearanceRoute')
@@ -42,163 +45,224 @@ class AppearancePage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final value = ref.watch(appearanceProvider);
+    final appearance = ref.watch(appearanceProvider);
     final actions = ref.read(appearanceProvider.notifier);
-    return value.when(
-      loading: () => const Center(child: CircularProgressIndicator()),
-      error: (error, stack) => Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
+    final mode = ref.watch(settingsProvider).themeMode;
+    final installed = ref.watch(userThemesProvider);
+    final wallpaperAvailable = ref.watch(wallpaperAccentProvider).value != null;
+    final selectedId = appearance.themePackId;
+    final selectedPack = selectedId == null
+        ? null
+        : ref.watch(themePackByIdProvider(selectedId));
+    final unavailable =
+        selectedPack is AsyncData<ThemePack?> && selectedPack.value == null;
+    final activePack = ref.watch(activeThemePackProvider);
+    Future<void> selectThemePack(String? id) => _run(
+      context,
+      () => ThemeRevealHost.run(context, () => actions.selectThemePack(id)),
+    );
+    Future<void> refreshLibrary() async {
+      ref.invalidate(userThemesProvider);
+      final id = ref.read(appearanceProvider).themePackId;
+      if (id != null) {
+        ref.invalidate(themePackByIdProvider(id));
+        ref.invalidate(themeLoadedFontsProvider(id));
+      }
+    }
+
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        SwitchListTile(
+          title: const Text('显示状态标签'),
+          value: ref.watch(showStatusTagProvider),
+          onChanged: ref.read(showStatusTagProvider.notifier).setVisible,
+        ),
+        ListTile(
+          title: const Text('外观模式'),
+          subtitle: Text(switch (mode) {
+            ThemeMode.system => '跟随系统',
+            ThemeMode.light => '浅色',
+            ThemeMode.dark => '深色',
+          }),
+          onTap: () => _run(context, () async {
+            final selected = await showAppMenu<ThemeMode>(
+              context: context,
+              items: const [
+                ('跟随系统', ThemeMode.system),
+                ('浅色', ThemeMode.light),
+                ('深色', ThemeMode.dark),
+              ],
+            );
+            if (selected != null && context.mounted) {
+              final settings = ref.read(settingsProvider.notifier);
+              await ThemeRevealHost.run(
+                context,
+                () => settings.setThemeMode(selected),
+              );
+            }
+          }),
+        ),
+        ListTile(
+          title: const Text('配色'),
+          subtitle: Text(
+            activePack == null
+                ? switch (appearance.source) {
+                    AccentSource.preset => AppAccent.preset(
+                      appearance.presetId,
+                    ).label,
+                    AccentSource.custom => '自定义色相',
+                    AccentSource.wallpaper => '壁纸取色',
+                  }
+                : ref.watch(accentProvider).label,
+          ),
+          onTap: () => _run(context, () async {
+            final selected = await showAppMenu<String>(
+              context: context,
+              items: [
+                for (final accent in AppAccent.presets)
+                  (accent.label, accent.id),
+                ('自定义色相', 'custom'),
+                if (wallpaperAvailable) ('壁纸取色', 'wallpaper'),
+              ],
+            );
+            if (selected == null) return;
+            if (selected == 'custom') {
+              await actions.selectCustom();
+            } else if (selected == 'wallpaper') {
+              await actions.selectWallpaper();
+            } else {
+              await actions.selectPreset(selected);
+            }
+          }),
+        ),
+        if (appearance.source == AccentSource.custom &&
+            appearance.themePackId == null)
+          Slider(
+            value: HSVColor.fromColor(Color(appearance.customColor)).hue,
+            min: 0,
+            max: 360,
+            divisions: 360,
+            onChanged: (hue) => _run(
+              context,
+              () => actions.selectCustom(
+                HSVColor.fromAHSV(1, hue, .5, .65).toColor().toARGB32(),
+              ),
+            ),
+          ),
+        const SizedBox(height: 24),
+        Text('主题包', style: Theme.of(context).textTheme.titleMedium),
+        ListTile(
+          title: const Text('默认玻璃'),
+          subtitle: unavailable ? const Text('原主题已不可用，请重新选择或导入。') : null,
+          selected: selectedId == null || unavailable,
+          onTap: () => selectThemePack(null),
+        ),
+        for (final pack in ThemePack.builtIns)
+          ListTile(
+            title: Text(
+              pack.displayName(Localizations.localeOf(context).languageCode),
+            ),
+            selected: appearance.themePackId == pack.id,
+            onTap: () => selectThemePack(pack.id),
+          ),
+        ...installed.when(
+          loading: () => [const LinearProgressIndicator()],
+          error: (error, _) => [
+            ListTile(
+              title: Text('主题加载失败：$error'),
+              trailing: TextButton(
+                onPressed: () => ref.invalidate(userThemesProvider),
+                child: const Text('重试'),
+              ),
+            ),
+          ],
+          data: (packs) => [
+            for (final pack in packs)
+              ListTile(
+                title: Text(
+                  pack.displayName(
+                    Localizations.localeOf(context).languageCode,
+                  ),
+                ),
+                selected: appearance.themePackId == pack.id,
+                onTap: () => selectThemePack(pack.id),
+                trailing: IconButton(
+                  tooltip: '删除主题',
+                  icon: const Icon(Icons.delete_outlined),
+                  onPressed: () => _run(context, () async {
+                    await ref.read(themeLibraryProvider).remove(pack.id);
+                    if (ref.read(appearanceProvider).themePackId == pack.id)
+                      await actions.selectThemePack(null);
+                    await refreshLibrary();
+                  }),
+                ),
+              ),
+          ],
+        ),
+        Wrap(
+          spacing: 8,
           children: [
-            Text('外观加载失败：$error'),
-            TextButton(
-              onPressed: () => ref.invalidate(appearanceProvider),
-              child: const Text('重试'),
+            OutlinedButton.icon(
+              icon: const Icon(Icons.file_open_outlined),
+              label: const Text('导入主题'),
+              onPressed: () => _run(context, () async {
+                final result = await FilePicker.platform.pickFiles(
+                  type: FileType.custom,
+                  allowedExtensions: ['zip'],
+                  withData: true,
+                );
+                if (result == null) return;
+                final bytes = result.files.single.bytes;
+                if (bytes == null) throw const FormatException('无法读取主题文件');
+                final saved = await ref
+                    .read(themeLibraryProvider)
+                    .installBytes(bytes);
+                await actions.selectThemePack(saved.id);
+                await refreshLibrary();
+              }),
+            ),
+            OutlinedButton.icon(
+              icon: const Icon(Icons.file_download_outlined),
+              label: const Text('导出主题'),
+              onPressed: () => _run(context, () async {
+                final library = ref.read(themeLibraryProvider);
+                final id = ref.read(appearanceProvider).themePackId;
+                final Uint8List bytes;
+                if (id != null) {
+                  bytes = await library.exportBytes(id);
+                } else {
+                  final accent = ref.read(accentProvider);
+                  final pack = ThemePack(
+                    id: 'default-glass',
+                    name: 'OASX',
+                    palette: ThemePaletteSpec(
+                      seed: accent.seed.toARGB32(),
+                      seedDark: accent.seedDark.toARGB32(),
+                      tintHue: accent.tintHue,
+                      tintChroma: accent.tintChroma,
+                    ),
+                  );
+                  final archive = Archive()
+                    ..add(
+                      ArchiveFile.bytes(
+                        'theme.json',
+                        utf8.encode(jsonEncode(pack.toJson())),
+                      ),
+                    );
+                  bytes = Uint8List.fromList(ZipEncoder().encode(archive));
+                }
+                await FilePicker.platform.saveFile(
+                  fileName: '${id ?? 'default-glass'}.zip',
+                  type: FileType.custom,
+                  allowedExtensions: ['zip'],
+                  bytes: bytes,
+                );
+              }),
             ),
           ],
         ),
-      ),
-      data: (appearance) => ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          SwitchListTile(
-            title: const Text('显示状态标签'),
-            value: ref.watch(showStatusTagProvider),
-            onChanged: ref.read(showStatusTagProvider.notifier).setVisible,
-          ),
-          if (appearance.problem != null) Text(appearance.problem!),
-          ListTile(
-            title: const Text('外观模式'),
-            subtitle: Text(
-              {'system': '跟随系统', 'light': '浅色', 'dark': '深色'}[appearance.mode]!,
-            ),
-            onTap: () => _run(context, () async {
-              final selected = await showAppMenu<String>(
-                context: context,
-                items: const [
-                  ('跟随系统', 'system'),
-                  ('浅色', 'light'),
-                  ('深色', 'dark'),
-                ],
-              );
-              if (selected != null) await actions.change(mode: selected);
-            }),
-          ),
-          ListTile(
-            title: const Text('配色'),
-            subtitle: Text(
-              accentPresets[appearance.preset]?.$1 ??
-                  (appearance.preset == 'custom' ? '自定义色相' : '壁纸取色'),
-            ),
-            onTap: () => _run(context, () async {
-              final selected = await showAppMenu<String>(
-                context: context,
-                items: [
-                  for (final e in accentPresets.entries) (e.value.$1, e.key),
-                  ('自定义色相', 'custom'),
-                  if (ref.read(wallpaperColorProvider).value != null)
-                    ('壁纸取色', 'wallpaper'),
-                ],
-              );
-              if (selected != null) await actions.change(preset: selected);
-            }),
-          ),
-          if (appearance.preset == 'custom')
-            Slider(
-              value: appearance.hue,
-              min: 0,
-              max: 360,
-              divisions: 360,
-              label: '色相 ${appearance.hue.round()}',
-              onChanged: (v) => _run(context, () => actions.change(hue: v)),
-            ),
-          const SizedBox(height: 16),
-          ListTile(
-            title: const Text('材质'),
-            subtitle: Text(
-              {
-                'glass': '磨砂玻璃',
-                'paper': '纸面',
-                'flat': '平面',
-                'outlined': '线框',
-              }[appearance.material.name]!,
-            ),
-            onTap: () => _run(context, () async {
-              final selected = await showAppMenu<SurfacePreset>(
-                context: context,
-                items: const [
-                  ('磨砂玻璃', SurfacePreset.glass),
-                  ('纸面', SurfacePreset.paper),
-                  ('平面', SurfacePreset.flat),
-                  ('线框', SurfacePreset.outlined),
-                ],
-              );
-              if (selected != null) {
-                await actions.change(material: selected, clearTheme: true);
-              }
-            }),
-          ),
-          const SizedBox(height: 24),
-          Text('主题包', style: Theme.of(context).textTheme.titleMedium),
-          for (final pack in builtInThemes.values)
-            RadioListTile<String>(
-              title: Text(pack.name),
-              value: pack.id,
-              groupValue: appearance.themeId,
-              onChanged: (v) => _run(context, () => actions.change(themeId: v)),
-            ),
-          for (final id in ThemeLibrary(
-            ref.watch(preferencesProvider).requireValue,
-          ).ids)
-            ListTile(
-              title: Text(id),
-              selected: appearance.themeId == 'user:$id',
-              onTap: () =>
-                  _run(context, () => actions.change(themeId: 'user:$id')),
-              trailing: IconButton(
-                tooltip: '删除主题',
-                icon: const Icon(Icons.delete_outlined),
-                onPressed: () => _run(context, () => actions.removeTheme(id)),
-              ),
-            ),
-          Wrap(
-            spacing: 8,
-            children: [
-              OutlinedButton.icon(
-                icon: const Icon(Icons.file_open_outlined),
-                label: const Text('导入主题'),
-                onPressed: () => _run(context, () async {
-                  final result = await FilePicker.platform.pickFiles(
-                    type: FileType.custom,
-                    allowedExtensions: ['zip'],
-                    withData: true,
-                  );
-                  if (result != null) {
-                    final bytes = result.files.single.bytes;
-                    if (bytes == null) throw const FormatException('无法读取主题文件');
-                    await actions.importTheme(bytes);
-                  }
-                }),
-              ),
-              OutlinedButton.icon(
-                icon: const Icon(Icons.file_download_outlined),
-                label: const Text('导出主题'),
-                onPressed: () => _run(context, () async {
-                  final pack =
-                      appearance.installed ??
-                      InstalledTheme(appearance.pack, {});
-                  await FilePicker.platform.saveFile(
-                    fileName: '${pack.pack.id}.zip',
-                    type: FileType.custom,
-                    allowedExtensions: ['zip'],
-                    bytes: exportTheme(pack),
-                  );
-                }),
-              ),
-            ],
-          ),
-        ],
-      ),
+      ],
     );
   }
 }

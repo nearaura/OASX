@@ -1,7 +1,7 @@
 import 'dart:ui' show ImageFilter;
 import 'package:flutter/material.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
-import '../../themes/theme_scope.dart';
+import '../../../themes/surfaces.dart';
 
 class LiquidSurface extends StatelessWidget {
   const LiquidSurface.overlay({
@@ -18,12 +18,10 @@ class LiquidSurface extends StatelessWidget {
   final GlobalKey? backgroundKey;
   @override
   Widget build(BuildContext context) {
-    final theme = AppThemeScope.of(context);
+    final theme = OasxSurfaces.of(context);
     final dark = Theme.of(context).brightness == Brightness.dark;
     final settings = LiquidGlassSettings(
-      glassColor: theme.palette['sheetFill'].withValues(
-        alpha: dark ? .72 : .62,
-      ),
+      glassColor: theme.sheet.fill.withValues(alpha: dark ? .72 : .62),
       bodyMode: GlassBodyMode.clear,
       blur: 8,
       thickness: 28,

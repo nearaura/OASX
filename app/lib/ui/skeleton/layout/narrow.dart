@@ -47,6 +47,8 @@ class NarrowLayout extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
         child: LiquidSurface.bottomBar(
           child: NavigationBar(
+            backgroundColor: Colors.transparent,
+            elevation: 0,
             selectedIndex: showMain ? 0 : 1,
             onDestinationSelected: (index) =>
                 index == 0 ? returnToMain() : openMenu(),

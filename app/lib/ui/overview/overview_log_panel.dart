@@ -1,8 +1,7 @@
-import '../themes/theme_scope.dart';
+import '../themes/semantic_colors.dart';
 import '../common/surfaces/theme_surface.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:mix/mix.dart';
 
 import '../../state/instance_state.dart';
 
@@ -112,8 +111,8 @@ class _OverviewLogPanelState extends State<OverviewLogPanel> {
           margin: const EdgeInsets.only(bottom: 10),
           child: SizedBox(
             height: 48,
-            child: Box(
-              style: BoxStyler().padding(.horizontal(8)),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8),
               child: Row(
                 children: [
                   Expanded(
@@ -186,12 +185,8 @@ class _OverviewLogPanelState extends State<OverviewLogPanel> {
                                     line.level,
                                     style: style?.copyWith(
                                       color: line.level == 'INFO'
-                                          ? AppThemeScope.of(
-                                              context,
-                                            ).palette['info']
-                                          : AppThemeScope.of(
-                                              context,
-                                            ).palette['danger'],
+                                          ? OasxColors.of(context).info
+                                          : OasxColors.of(context).danger,
                                     ),
                                   ),
                                 ),
@@ -200,9 +195,7 @@ class _OverviewLogPanelState extends State<OverviewLogPanel> {
                               TextSpan(
                                 text: line.time,
                                 style: TextStyle(
-                                  color: AppThemeScope.of(
-                                    context,
-                                  ).palette['link'],
+                                  color: Theme.of(context).colorScheme.primary,
                                 ),
                               ),
                               TextSpan(text: ' | ${line.message}'),

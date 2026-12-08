@@ -1,159 +1,278 @@
+import 'dart:async';
 import 'package:dynamic_color/dynamic_color.dart';
-import 'dart:convert';
-import 'package:flutter/widgets.dart';
+export 'settings_state.dart' show showStatusTagProvider;
+
 import 'package:flutter/services.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:flutter/widgets.dart' show AppLifecycleListener;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../themes/theme_pack.dart';
-import '../themes/builtin_themes.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../l10n/l10n.dart';
 import '../themes/theme_library.dart';
-import '../themes/theme_pack_validator.dart';
+import '../themes/theme_pack.dart';
+import '../themes/accent.dart';
 
-final showStatusTagProvider = NotifierProvider<ShowStatusTag, bool>(
-  ShowStatusTag.new,
-);
+/// 配色从哪来。
+enum AccentSource {
+  /// 六套预设之一([AppearanceSettings.presetId])。
+  preset,
 
-class ShowStatusTag extends Notifier<bool> {
-  @override
-  bool build() => true;
+  /// 用户挑的颜色([AppearanceSettings.customColor]),过对比度守卫。
+  custom,
 
-  void setVisible(bool visible) => state = visible;
+  /// 系统壁纸取色(Android 12 起)。
+  wallpaper,
 }
 
-final preferencesProvider = FutureProvider<SharedPreferences>(
-  (ref) => SharedPreferences.getInstance(),
-);
+/// 外观设置里的配色部分。外观模式(浅 / 深 / 跟随系统)仍在
+/// `settings_state.dart` 的 `themeMode`,只是界面挪到了外观页。
+class AppearanceSettings {
+  const AppearanceSettings({
+    this.source = AccentSource.preset,
+    this.presetId = 'mist',
+    this.customColor = defaultCustom,
+    this.themePackId,
+    this.loaded = false,
+  });
+
+  final AccentSource source;
+
+  /// 最近一次选的预设;切到自定义 / 壁纸再切回来时用。
+  final String presetId;
+
+  /// 自定义色(ARGB),守卫之前的原色。
+  final int customColor;
+
+  /// 当前启用的主题包 ID(内置如 `paper` 或已安装如 `user-xxx`);null 表示默认玻璃主题。
+  final String? themePackId;
+  final bool loaded;
+
+  /// 自定义色的初值:一抹灰调的苔绿(色相 140°),第一次打开时和六套预设
+  /// 都不撞。
+  static const defaultCustom = 0xFF5F7A55;
+
+  AppearanceSettings copyWith({
+    AccentSource? source,
+    String? presetId,
+    int? customColor,
+    String? themePackId,
+    bool clearThemePack = false,
+    bool? loaded,
+  }) => AppearanceSettings(
+    source: source ?? this.source,
+    presetId: presetId ?? this.presetId,
+    customColor: customColor ?? this.customColor,
+    themePackId: clearThemePack ? null : (themePackId ?? this.themePackId),
+    loaded: loaded ?? this.loaded,
+  );
+}
+
+class AppearanceController extends Notifier<AppearanceSettings> {
+  static const _sourceKey = 'appearance.accent_source';
+  static const _presetKey = 'appearance.preset';
+  static const _customKey = 'appearance.custom_color';
+  static const _themePackKey = 'appearance.theme_pack';
+
+  /// 当前配色的浅色主色(ARGB),给原生通知的强调色读
+  /// (`DynamicColorPlugin.kt` 的 `ThemeAccent`)。
+  static const notifyColorKey = 'appearance.notify_color';
+
+  late Future<void> _loaded;
+
+  @override
+  AppearanceSettings build() {
+    _loaded = _load();
+    return const AppearanceSettings();
+  }
+
+  Future<void> _load() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final source =
+          AccentSource.values.asNameMap()[prefs.getString(_sourceKey)] ??
+          AccentSource.preset;
+      state = AppearanceSettings(
+        source: source,
+        presetId: AppAccent.preset(prefs.getString(_presetKey)).id,
+        customColor:
+            prefs.getInt(_customKey) ?? AppearanceSettings.defaultCustom,
+        themePackId: prefs.getString(_themePackKey),
+        loaded: true,
+      );
+    } catch (_) {
+      // No preferences backend (tests): the default palette.
+      state = state.copyWith(loaded: true);
+    }
+  }
+
+  /// 存在读完之后:启动后马上改的值不会被晚到的读取盖掉。
+  Future<void> _save(
+    AppearanceSettings next,
+    Future<void> Function(SharedPreferences prefs) write,
+  ) async {
+    await _loaded;
+    state = next.copyWith(loaded: true);
+    try {
+      await write(await SharedPreferences.getInstance());
+    } catch (_) {
+      // Kept for this run only.
+    }
+  }
+
+  Future<void> selectPreset(String id) => _save(
+    state.copyWith(
+      source: AccentSource.preset,
+      presetId: id,
+      clearThemePack: true,
+    ),
+    (p) async {
+      await p.setString(_sourceKey, AccentSource.preset.name);
+      await p.setString(_presetKey, id);
+      await p.remove(_themePackKey);
+    },
+  );
+
+  /// 选中自定义;[color] 给了就同时换颜色(色相条、推荐色)。
+  Future<void> selectCustom([int? color]) => _save(
+    state.copyWith(
+      source: AccentSource.custom,
+      customColor: color,
+      clearThemePack: true,
+    ),
+    (p) async {
+      await p.setString(_sourceKey, AccentSource.custom.name);
+      if (color != null) await p.setInt(_customKey, color);
+      await p.remove(_themePackKey);
+    },
+  );
+
+  Future<void> selectWallpaper() => _save(
+    state.copyWith(source: AccentSource.wallpaper, clearThemePack: true),
+    (p) async {
+      await p.setString(_sourceKey, AccentSource.wallpaper.name);
+      await p.remove(_themePackKey);
+    },
+  );
+
+  /// 启用或退出主题包(传 null 回到常规玻璃主题)。
+  Future<void> selectThemePack(String? id) => _save(
+    state.copyWith(themePackId: id, clearThemePack: id == null),
+    (p) async {
+      if (id == null || id.isEmpty) {
+        await p.remove(_themePackKey);
+      } else {
+        await p.setString(_themePackKey, id);
+      }
+    },
+  );
+
+  /// 关掉跟随壁纸:回到上一次的预设。
+  Future<void> leaveWallpaper() => selectPreset(state.presetId);
+}
+
 final appearanceProvider =
-    AsyncNotifierProvider<AppearanceController, AppearanceSettings>(
+    NotifierProvider<AppearanceController, AppearanceSettings>(
       AppearanceController.new,
     );
 
-class AppearanceSettings {
-  const AppearanceSettings({
-    this.mode = 'system',
-    this.preset = 'mist',
-    this.hue = 267,
-    this.material = SurfacePreset.glass,
-    this.themeId,
-    this.installed,
-    this.fonts = const {},
-    this.problem,
-  });
-  final String mode, preset;
-  final double hue;
-  final SurfacePreset material;
-  final String? themeId, problem;
-  final InstalledTheme? installed;
-  final Map<String, String> fonts;
-  ThemePack get pack =>
-      installed?.pack ??
-      builtInThemes[themeId] ??
-      ThemePack.parse({'schema': 1, 'id': 'accent', 'name': '自定义配色'});
-  Map<String, Object?> toJson() => {
-    'mode': mode,
-    'preset': preset,
-    'hue': hue,
-    'material': material.name,
-    'themeId': themeId,
-  };
-}
+/// 系统的壁纸取色(Android 12+ 的 `system_accent1_*`)。低版本、取不到时为
+/// null,外观页据此整行不显示「跟随壁纸」。
+class DynamicColorChannel {
+  const DynamicColorChannel([
+    this._methods = const MethodChannel('oasx/dynamic_color'),
+  ]);
 
-class AppearanceController extends AsyncNotifier<AppearanceSettings> {
-  late SharedPreferences _preferences;
-  static const key = 'oasx.appearance';
-  @override
-  Future<AppearanceSettings> build() async {
-    _preferences = await ref.watch(preferencesProvider.future);
-    final text = _preferences.getString(key);
-    if (text == null) return const AppearanceSettings();
+  final MethodChannel _methods;
+
+  /// 壁纸主色(accent1 的中间调);不支持时 null。
+  Future<Color?> wallpaperAccent() async {
     try {
-      final raw = jsonDecode(text) as Map<String, dynamic>;
-      return await _create(
-        mode: raw['mode'] as String? ?? 'system',
-        preset: raw['preset'] as String? ?? 'mist',
-        hue: (raw['hue'] as num?)?.toDouble() ?? 267,
-        material: SurfacePreset.values.byName(
-          raw['material'] as String? ?? 'glass',
-        ),
-        id: raw['themeId'] as String?,
-      );
-    } on FormatException catch (e) {
-      return AppearanceSettings(problem: e.message);
-    }
-  }
-
-  Future<AppearanceSettings> _create({
-    required String mode,
-    required String preset,
-    required double hue,
-    required SurfacePreset material,
-    String? id,
-  }) async {
-    InstalledTheme? installed;
-    if (id != null && id.startsWith('user:')) {
-      installed = await ThemeLibrary(_preferences).load(id.substring(5));
-    }
-    final fonts = <String, String>{};
-    if (installed != null) {
-      for (final asset in installed.pack.fontAssets) {
-        final bytes = installed.assets[asset]!;
-        final name =
-            'oasx-${installed.pack.id}-$asset-${Object.hashAll(bytes)}';
-        final loader = FontLoader(name)
-          ..addFont(Future.value(ByteData.sublistView(bytes)));
-        await loader.load();
-        fonts[asset] = name;
+      if (_methods.name != 'oasx/dynamic_color') {
+        final values = await _methods.invokeMapMethod<String, Object?>(
+          'palette',
+        );
+        final value = values?['accent'] ?? values?['accentLight'];
+        return value is int ? Color(value) : null;
       }
+      final palette = await DynamicColorPlugin.getCorePalette();
+      return palette == null ? null : Color(palette.primary.get(50));
+    } on MissingPluginException {
+      return null;
+    } on PlatformException {
+      return null;
     }
-    return AppearanceSettings(
-      mode: mode,
-      preset: preset,
-      hue: hue,
-      material: material,
-      themeId: id,
-      installed: installed,
-      fonts: fonts,
-    );
-  }
-
-  Future<void> change({
-    String? mode,
-    String? preset,
-    double? hue,
-    SurfacePreset? material,
-    String? themeId,
-    bool clearTheme = false,
-  }) async {
-    final current = state.requireValue;
-    final next = await _create(
-      mode: mode ?? current.mode,
-      preset: preset ?? current.preset,
-      hue: hue ?? current.hue,
-      material: material ?? current.material,
-      id: clearTheme || preset != null ? null : themeId ?? current.themeId,
-    );
-    if (!await _preferences.setString(key, jsonEncode(next.toJson()))) {
-      throw StateError('外观保存失败');
-    }
-    state = AsyncData(next);
-  }
-
-  Future<void> importTheme(Uint8List bytes) async {
-    final theme = await ThemeLibrary(_preferences).install(bytes);
-    await change(themeId: 'user:${theme.pack.id}');
-  }
-
-  Future<void> removeTheme(String id) async {
-    if (state.requireValue.themeId == 'user:$id') {
-      await change(clearTheme: true);
-    }
-    await ThemeLibrary(_preferences).remove(id);
   }
 }
 
-final wallpaperColorProvider = FutureProvider<Color?>((ref) async {
-  final lifecycle = AppLifecycleListener(onResume: () => ref.invalidateSelf());
-  ref.onDispose(lifecycle.dispose);
-  final palette = await DynamicColorPlugin.getCorePalette();
-  return palette == null ? null : Color(palette.primary.get(50));
+final dynamicColorChannelProvider = Provider<DynamicColorChannel>(
+  (ref) => const DynamicColorChannel(),
+);
+
+/// 壁纸主色;App 回到前台时重读(用户可能刚换了壁纸)。
+final wallpaperAccentProvider = FutureProvider<Color?>((ref) {
+  final listener = AppLifecycleListener(onResume: ref.invalidateSelf);
+  ref.onDispose(listener.dispose);
+  return ref.watch(dynamicColorChannelProvider).wallpaperAccent();
 });
+
+/// 当前生效的主题包(未选择或已卸载时为 null)。
+final activeThemePackProvider = Provider<ThemePack?>((ref) {
+  final id = ref.watch(appearanceProvider.select((s) => s.themePackId));
+  if (id == null || id.isEmpty) return null;
+  final builtIn = ThemePack.builtInById(id);
+  if (builtIn != null) return builtIn;
+  return ref.watch(themePackByIdProvider(id)).value;
+});
+
+/// 当前生效主题包已动态加载的包内字体族映射。
+final activeThemeFontsProvider = Provider<Map<String, String>>((ref) {
+  final id = ref.watch(appearanceProvider.select((s) => s.themePackId));
+  if (id == null || id.isEmpty || ThemePack.builtInById(id) != null)
+    return const {};
+  return ref.watch(themeLoadedFontsProvider(id)).value ?? const {};
+});
+
+/// 当前生效的配色。壁纸色还没读到(或读不到)时先用上一次的预设。
+final accentProvider = Provider<AppAccent>((ref) {
+  final s = ref.watch(appearanceProvider);
+  final themePack = ref.watch(activeThemePackProvider);
+  if (themePack != null) {
+    final packAccent = AppAccent.fromThemePack(themePack);
+    if (s.loaded) unawaited(_publishNotifyColor(packAccent));
+    return packAccent;
+  }
+  final preset = AppAccent.preset(s.presetId);
+  final accent = switch (s.source) {
+    AccentSource.preset => preset,
+    AccentSource.custom => AppAccent.derive(Color(s.customColor)),
+    AccentSource.wallpaper => switch (ref
+        .watch(wallpaperAccentProvider)
+        .value) {
+      final c? => AppAccent.derive(
+        c,
+        id: AppAccent.wallpaperId,
+        label: appL10n.stateWallpaper,
+      ),
+      null => preset,
+    },
+  };
+  if (s.loaded) unawaited(_publishNotifyColor(accent));
+  return accent;
+});
+
+int? _published;
+
+/// 原生通知读这个值给小图标着色;只在变了时写。
+Future<void> _publishNotifyColor(AppAccent accent) async {
+  final argb = accent.seed.toARGB32();
+  if (_published == argb) return;
+  _published = argb;
+  try {
+    await (await SharedPreferences.getInstance()).setInt(
+      AppearanceController.notifyColorKey,
+      argb,
+    );
+  } catch (_) {
+    // Tests: no backend.
+  }
+}
