@@ -4,9 +4,9 @@
 
 import 'package:flutter/material.dart';
 
-import 'accent.dart';
-import 'oklch.dart';
-import 'surfaces.dart';
+import 'package:oasx/themes/accent.dart';
+import 'package:oasx/themes/oklch.dart';
+import 'package:oasx/themes/surfaces.dart';
 
 /// 雾蓝玻璃(Mist Glass)配色:**手工构造**,不走 `ColorScheme.fromSeed`。
 ///

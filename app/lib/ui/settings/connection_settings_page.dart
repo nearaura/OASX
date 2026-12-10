@@ -1,8 +1,8 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 
-import '../common/navigator/menu_destination.dart';
-import '../skeleton/router/app_router.gr.dart';
+import 'package:oasx/ui/common/navigator/menu_destination.dart';
+import 'package:oasx/ui/skeleton/router/app_router.gr.dart';
 
 @RoutePage(name: 'ConnectionSettingsRoute')
 class ConnectionSettingsPage extends StatelessWidget {

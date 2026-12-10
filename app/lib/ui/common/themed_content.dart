@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import '../themes/theme_style.dart';
-import '../../themes/surfaces.dart';
-import '../themes/semantic_colors.dart';
-import '../../themes/theme_pack.dart';
+import 'package:oasx/themes/surfaces.dart';
+import 'package:oasx/themes/theme_pack.dart';
+import 'package:oasx/ui/themes/semantic_colors.dart';
+import 'package:oasx/ui/themes/theme_style.dart';
 
 class ThemedMessage extends StatelessWidget {
   const ThemedMessage({super.key, required this.user, required this.text});

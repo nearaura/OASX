@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../themes/glass.dart';
+import 'package:oasx/ui/themes/glass.dart';
 
 class ThemeSurface extends StatelessWidget {
   const ThemeSurface({

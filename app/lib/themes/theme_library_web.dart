@@ -1,14 +1,12 @@
 import 'dart:convert';
-import 'dart:typed_data';
 
 import 'package:archive/archive.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:oasx/themes/theme_assets.dart';
+import 'package:oasx/themes/theme_pack.dart';
+import 'package:oasx/themes/theme_pack_validator.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-
-import 'theme_pack.dart';
-import 'theme_pack_validator.dart';
-import 'theme_assets.dart';
 
 final themeLibraryProvider = Provider<ThemeLibrary>((ref) => ThemeLibrary());
 final userThemesProvider = FutureProvider<List<ThemePack>>(
@@ -115,8 +113,9 @@ class ThemeLibrary {
     final id = userThemeIdFor(checked.pack.id);
     final prefs = await SharedPreferences.getInstance();
     final replaced = prefs.containsKey('$prefix$id');
-    if (replaced && !replaceExisting)
+    if (replaced && !replaceExisting) {
       throw const FormatException('theme_exists');
+    }
     await _write(id, checked);
     return (id: id, replaced: replaced);
   });
@@ -130,8 +129,9 @@ class ThemeLibrary {
       ),
       'revision': DateTime.now().microsecondsSinceEpoch,
     });
-    if (!await prefs.setString('$prefix$id', record))
+    if (!await prefs.setString('$prefix$id', record)) {
       throw StateError('主题保存失败');
+    }
     ThemeFonts.instance.forget(id);
   }
 
@@ -146,14 +146,16 @@ class ThemeLibrary {
         : publicThemeIdFor(editingLocalId);
     final id = userThemeIdFor(publicId);
     final prefs = await SharedPreferences.getInstance();
-    if (!allowOverwrite && prefs.containsKey('$prefix$id'))
+    if (!allowOverwrite && prefs.containsKey('$prefix$id')) {
       throw const FormatException('theme_exists');
+    }
     final merged = <String, Uint8List>{...assets};
     for (final name in {...pack.referencedImages, ...pack.referencedFonts}) {
-      if (!merged.containsKey(name))
+      if (!merged.containsKey(name)) {
         merged[name] = await readThemeAssetBytes(
           '${pack.folderPath ?? 'theme://$id'}/$name',
         );
+      }
     }
     final checked = ThemePackValidator.validateParts({
       ...pack.toJson(),

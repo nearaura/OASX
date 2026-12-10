@@ -2,18 +2,17 @@
 // OasxColors, Typography and per-component visual styles.
 
 import 'package:flutter/material.dart';
-
-import '../../l10n/l10n.dart';
-import '../../themes/theme_assets.dart';
-import '../../themes/theme_pack.dart';
-import '../../themes/accent.dart';
-import 'highlight_theme.dart';
-import '../../themes/palette.dart';
-import 'semantic_colors.dart';
-import 'shapes.dart';
-import 'squircle.dart';
-import '../../themes/surfaces.dart';
-import 'typography.dart';
+import 'package:oasx/l10n/l10n.dart';
+import 'package:oasx/themes/accent.dart';
+import 'package:oasx/themes/palette.dart';
+import 'package:oasx/themes/surfaces.dart';
+import 'package:oasx/themes/theme_assets.dart';
+import 'package:oasx/themes/theme_pack.dart';
+import 'package:oasx/ui/themes/highlight_theme.dart';
+import 'package:oasx/ui/themes/semantic_colors.dart';
+import 'package:oasx/ui/themes/shapes.dart';
+import 'package:oasx/ui/themes/squircle.dart';
+import 'package:oasx/ui/themes/typography.dart';
 
 const List<String> _serifFallback = <String>[
   'Noto Serif CJK SC',

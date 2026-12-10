@@ -127,22 +127,25 @@ class ThemeLocalizedText {
     if (raw == null) return null;
     if (raw is! Map) throw FormatException('$path must be an object');
     for (final key in raw.keys) {
-      if (key != 'zh' && key != 'en')
+      if (key != 'zh' && key != 'en') {
         throw FormatException('$path.$key is not supported');
+      }
     }
     String? text(String key) {
       final v = raw[key];
       if (v == null) return null;
-      if (!_nonBlankText(v, maxRunes))
+      if (!_nonBlankText(v, maxRunes)) {
         throw FormatException(
           '$path.$key must be non-empty up to $maxRunes chars',
         );
+      }
       return v as String;
     }
 
     final parsed = ThemeLocalizedText(zh: text('zh'), en: text('en'));
-    if (parsed.zh == null && parsed.en == null)
+    if (parsed.zh == null && parsed.en == null) {
       throw FormatException('$path needs zh or en');
+    }
     return parsed;
   }
 
@@ -446,8 +449,9 @@ class ThemeColorOverrides {
       final value = raw[key];
       if (value == null) return null;
       final parsed = parseThemeHexColor(value);
-      if (parsed == null)
+      if (parsed == null) {
         throw FormatException('$path.$key must be #RRGGBB or #AARRGGBB');
+      }
       return parsed;
     }
 
@@ -513,13 +517,15 @@ class ThemePaletteSpec {
     final seed = raw['seed'] == null
         ? 0xFF4B67B4
         : parseThemeHexColor(raw['seed']);
-    if (seed == null)
+    if (seed == null) {
       throw const FormatException('palette.seed must be #RRGGBB');
+    }
     int? seedDark;
     if (raw['seedDark'] != null) {
       seedDark = parseThemeHexColor(raw['seedDark']);
-      if (seedDark == null)
+      if (seedDark == null) {
         throw const FormatException('palette.seedDark must be #RRGGBB');
+      }
     }
     double? tintHue;
     if (raw['tintHue'] != null) {
@@ -921,8 +927,9 @@ class ThemeTypographySpec {
 
   factory ThemeTypographySpec.parse(Object? raw) {
     if (raw == null) return const ThemeTypographySpec();
-    if (raw is! Map)
+    if (raw is! Map) {
       throw const FormatException('typography must be an object');
+    }
     for (final key in raw.keys) {
       if (key is! String || !_keys.contains(key)) {
         throw FormatException('typography.$key is not supported');
@@ -931,8 +938,9 @@ class ThemeTypographySpec {
     String fontRole(String key, String fallback) {
       final v = raw[key];
       if (v == null) return fallback;
-      if (v is! String)
+      if (v is! String) {
         throw FormatException('typography.$key must be a string');
+      }
       if (_builtInRoles.contains(v)) return v;
       if (isSafeThemeAssetName(v, const ['.ttf', '.otf'])) return v;
       throw FormatException(
@@ -1307,8 +1315,9 @@ class ThemeComponentSpec {
 
   factory ThemeComponentSpec.parse(Object? raw) {
     if (raw == null) return const ThemeComponentSpec();
-    if (raw is! Map)
+    if (raw is! Map) {
       throw const FormatException('components must be an object');
+    }
     for (final key in raw.keys) {
       if (key is! String || !_keys.contains(key)) {
         throw FormatException('components.$key is not supported');
@@ -1589,8 +1598,9 @@ class ThemeEmptyStateSpec {
 
   factory ThemeEmptyStateSpec.parse(Object? raw) {
     if (raw == null) return const ThemeEmptyStateSpec();
-    if (raw is! Map)
+    if (raw is! Map) {
       throw const FormatException('emptyState must be an object');
+    }
     for (final key in raw.keys) {
       if (key is! String || !_keys.contains(key)) {
         throw FormatException('emptyState.$key is not supported');
@@ -1854,8 +1864,10 @@ class ThemePack {
   /// Chinese label should not keep the parent's English one.
   static Object? _mergeJson(Object? base, Object? over) {
     if (base is! Map || over is! Map) return over;
-    if (over.isNotEmpty && over.keys.every((key) => key == 'zh' || key == 'en'))
+    if (over.isNotEmpty &&
+        over.keys.every((key) => key == 'zh' || key == 'en')) {
       return over;
+    }
     final merged = <Object?, Object?>{...base};
     for (final entry in over.entries) {
       if (entry.value == null) {
@@ -1873,22 +1885,21 @@ class ThemePack {
   static Map<String, Object?> _resolveExtends(Map<String, Object?> raw) {
     final parent = raw['extends'];
     final base = parent is String ? builtInById(parent)?.toJson() : null;
-    if (base == null)
+    if (base == null) {
       throw const FormatException(
         'theme.json extends must name a built-in theme',
       );
-    final sections =
-        _mergeJson(
-              {
-                for (final key in _sectionKeys)
-                  if (base[key] != null) key: base[key],
-              },
-              {
-                for (final key in _sectionKeys)
-                  if (raw.containsKey(key)) key: raw[key],
-              },
-            )
-            as Map;
+    }
+    final sections = _mergeJson(
+      {
+        for (final key in _sectionKeys)
+          if (base[key] != null) key: base[key],
+      },
+      {
+        for (final key in _sectionKeys)
+          if (raw.containsKey(key)) key: raw[key],
+      },
+    ) as Map;
     return {
       for (final entry in raw.entries)
         if (entry.key != 'extends' && !_sectionKeys.contains(entry.key))
@@ -1924,20 +1935,24 @@ class ThemePack {
     String? titleEn;
     if (raw['title'] != null) {
       final t = raw['title'];
-      if (t is! Map)
+      if (t is! Map) {
         throw const FormatException('theme.json title must be an object');
+      }
       for (final k in t.keys) {
-        if (k != 'zh' && k != 'en')
+        if (k != 'zh' && k != 'en') {
           throw FormatException('theme.json title.$k is not supported');
+        }
       }
       if (t['zh'] != null) {
-        if (!_nonBlankText(t['zh'], 120))
+        if (!_nonBlankText(t['zh'], 120)) {
           throw const FormatException('theme.json title.zh is invalid');
+        }
         titleZh = t['zh'] as String;
       }
       if (t['en'] != null) {
-        if (!_nonBlankText(t['en'], 120))
+        if (!_nonBlankText(t['en'], 120)) {
           throw const FormatException('theme.json title.en is invalid');
+        }
         titleEn = t['en'] as String;
       }
     }
@@ -1960,8 +1975,9 @@ class ThemePack {
       }
       final checked = <String>[];
       for (final item in list) {
-        if (!_nonBlankText(item, 32))
+        if (!_nonBlankText(item, 32)) {
           throw const FormatException('theme.json tag is invalid');
+        }
         checked.add(item as String);
       }
       if (checked.toSet().length != checked.length) {
@@ -1973,8 +1989,9 @@ class ThemePack {
     String? optionalMeta(String key, int cap) {
       final v = raw[key];
       if (v == null) return null;
-      if (!_nonBlankText(v, cap))
+      if (!_nonBlankText(v, cap)) {
         throw FormatException('theme.json $key is invalid');
+      }
       return v as String;
     }
 

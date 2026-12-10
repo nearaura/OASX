@@ -1,17 +1,16 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-import 'state/appearance_state.dart';
-import 'ui/themes/app_theme.dart';
-import 'state/settings_state.dart';
-import 'ui/themes/legacy_theme.dart';
-import 'ui/themes/motion.dart';
-import 'ui/themes/theme_reveal.dart';
-import 'ui/common/surfaces/theme_background.dart';
-import 'ui/skeleton/root_gate.dart';
-import 'ui/skeleton/router/app_router.dart';
-import 'ui/skeleton/router/app_router.gr.dart';
+import 'package:oasx/state/appearance_state.dart';
+import 'package:oasx/state/settings_state.dart';
+import 'package:oasx/ui/common/surfaces/theme_background.dart';
+import 'package:oasx/ui/skeleton/root_gate.dart';
+import 'package:oasx/ui/skeleton/router/app_router.dart';
+import 'package:oasx/ui/skeleton/router/app_router.gr.dart';
+import 'package:oasx/ui/themes/app_theme.dart';
+import 'package:oasx/ui/themes/legacy_theme.dart';
+import 'package:oasx/ui/themes/motion.dart';
+import 'package:oasx/ui/themes/theme_reveal.dart';
 
 class OasxApp extends ConsumerWidget {
   const OasxApp({super.key, this.initialScreen});

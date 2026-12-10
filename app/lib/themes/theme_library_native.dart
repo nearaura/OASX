@@ -12,15 +12,14 @@ import 'package:flutter/painting.dart'
     show FileImage, PaintingBinding, ResizeImage;
 import 'package:flutter/services.dart' show FontLoader;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:path_provider/path_provider.dart';
-
-import '../pets/theme_archive.dart'
+import 'package:oasx/pets/theme_archive.dart'
     show PetArchive, PetValidationException, decodePetJson, petArchiveByteCap;
-import '../workshop/workshop_export.dart';
-import '../workshop/workshop_models.dart';
-import '../workshop/workshop_receipt.dart';
-import 'theme_pack.dart';
-import 'theme_pack_validator.dart';
+import 'package:oasx/themes/theme_pack.dart';
+import 'package:oasx/themes/theme_pack_validator.dart';
+import 'package:oasx/workshop/workshop_export.dart';
+import 'package:oasx/workshop/workshop_models.dart';
+import 'package:oasx/workshop/workshop_receipt.dart';
+import 'package:path_provider/path_provider.dart';
 
 enum ThemeImportProblem {
   notAZip,
@@ -288,13 +287,11 @@ class ThemeLibrary {
     try {
       await staging.create(recursive: true);
       for (final entry in validated.assets.entries) {
-        await File(
-          '${staging.path}/${entry.key}',
-        ).writeAsBytes(entry.value, flush: true);
+        await File('${staging.path}/${entry.key}')
+            .writeAsBytes(entry.value, flush: true);
       }
-      await File(
-        '${staging.path}/theme.json',
-      ).writeAsString(jsonEncode(validated.json), flush: true);
+      await File('${staging.path}/theme.json')
+          .writeAsString(jsonEncode(validated.json), flush: true);
       final old = Directory('${root.path}/.old-$stamp-$localId');
       final replaced = await live.exists();
       if (replaced) await live.rename(old.path);
@@ -479,8 +476,9 @@ class ThemeLibrary {
     final jsonFile = File('$dir/theme.json');
     final rawText = await jsonFile.readAsString();
     final json = jsonDecode(rawText);
-    if (json is! Map<String, Object?>)
+    if (json is! Map<String, Object?>) {
       throw const FormatException('theme.json');
+    }
     final publicId = publicThemeIdFor(id);
     final normalized = {...json, 'id': publicId};
     final revision = (await jsonFile.lastModified()).microsecondsSinceEpoch;
@@ -650,17 +648,14 @@ Future<({String id, String? backup})> _installThemeArchive(
     final id = userThemeIdFor(pack.id);
     await staging.create(recursive: true);
     for (final entry in validated.assets.entries) {
-      await File(
-        '${staging.path}/${entry.key}',
-      ).writeAsBytes(entry.value, flush: true);
+      await File('${staging.path}/${entry.key}')
+          .writeAsBytes(entry.value, flush: true);
     }
-    await File(
-      '${staging.path}/theme.json',
-    ).writeAsString(jsonEncode(validated.json), flush: true);
+    await File('${staging.path}/theme.json')
+        .writeAsString(jsonEncode(validated.json), flush: true);
     if (receiptJson != null) {
-      await File(
-        '${staging.path}/$workshopReceiptName',
-      ).writeAsString(receiptJson, flush: true);
+      await File('${staging.path}/$workshopReceiptName')
+          .writeAsString(receiptJson, flush: true);
     }
     final live = Directory('$rootPath/$id');
     if (receiptJson != null) {

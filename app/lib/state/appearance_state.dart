@@ -1,16 +1,16 @@
 import 'dart:async';
-import 'package:dynamic_color/dynamic_color.dart';
-export 'settings_state.dart' show showStatusTagProvider;
 
+import 'package:dynamic_color/dynamic_color.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart' show AppLifecycleListener;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:oasx/l10n/l10n.dart';
+import 'package:oasx/themes/accent.dart';
+import 'package:oasx/themes/theme_library.dart';
+import 'package:oasx/themes/theme_pack.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../l10n/l10n.dart';
-import '../themes/theme_library.dart';
-import '../themes/theme_pack.dart';
-import '../themes/accent.dart';
+export 'settings_state.dart' show showStatusTagProvider;
 
 /// 配色从哪来。
 enum AccentSource {
@@ -99,7 +99,7 @@ class AppearanceController extends Notifier<AppearanceSettings> {
         themePackId: prefs.getString(_themePackKey),
         loaded: true,
       );
-    } catch (_) {
+    } on Object catch (_) {
       // No preferences backend (tests): the default palette.
       state = state.copyWith(loaded: true);
     }
@@ -114,7 +114,7 @@ class AppearanceController extends Notifier<AppearanceSettings> {
     state = next.copyWith(loaded: true);
     try {
       await write(await SharedPreferences.getInstance());
-    } catch (_) {
+    } on Object catch (_) {
       // Kept for this run only.
     }
   }
@@ -227,8 +227,9 @@ final activeThemePackProvider = Provider<ThemePack?>((ref) {
 /// 当前生效主题包已动态加载的包内字体族映射。
 final activeThemeFontsProvider = Provider<Map<String, String>>((ref) {
   final id = ref.watch(appearanceProvider.select((s) => s.themePackId));
-  if (id == null || id.isEmpty || ThemePack.builtInById(id) != null)
+  if (id == null || id.isEmpty || ThemePack.builtInById(id) != null) {
     return const {};
+  }
   return ref.watch(themeLoadedFontsProvider(id)).value ?? const {};
 });
 
@@ -272,7 +273,7 @@ Future<void> _publishNotifyColor(AppAccent accent) async {
       AppearanceController.notifyColorKey,
       argb,
     );
-  } catch (_) {
+  } on Object catch (_) {
     // Tests: no backend.
   }
 }

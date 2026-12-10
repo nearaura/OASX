@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart';
 
-import 'backdrop.dart';
+import 'package:oasx/ui/themes/backdrop.dart';
 
 /// A feathered top fade: fully [color] down to [solidUntil], then eases out to
 /// transparent at [height] along an ease-in-out curve, so neither end of the

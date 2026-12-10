@@ -3,7 +3,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 
-import 'motion.dart';
+import 'package:oasx/ui/themes/motion.dart';
 
 /// 按压光晕:从指尖亮起的一团柔光,松手淡掉。灵动档的主题默认水波(见 `app_theme.dart`)。
 ///

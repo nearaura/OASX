@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import 'theme_style.dart';
+import 'package:oasx/ui/themes/theme_style.dart';
 
 // docs/openspec/changes/theme/legacy-baseline.md：旧业务页消费约束。
 ThemeData legacyPageTheme(ThemeData theme) {

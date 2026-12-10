@@ -1,8 +1,7 @@
-import '../common/surfaces/theme_surface.dart';
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
-
-import '../../state/instance_state.dart';
+import 'package:oasx/state/instance_state.dart';
+import 'package:oasx/ui/common/surfaces/theme_surface.dart';
 
 class OverviewTaskPanel extends StatelessWidget {
   const OverviewTaskPanel({

@@ -5,11 +5,10 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-
-import '../l10n/l10n.dart';
-import 'theme_pack.dart';
-import 'oklch.dart';
-import 'palette.dart';
+import 'package:oasx/l10n/l10n.dart';
+import 'package:oasx/themes/oklch.dart';
+import 'package:oasx/themes/palette.dart';
+import 'package:oasx/themes/theme_pack.dart';
 
 /// 一套配色:强调色的浅深两套色阶,加上中性色(页面、玻璃、文字)往哪个
 /// 色调上染。枚举不了的(自定义、跟随壁纸)由 [AppAccent.derive] 现推。

@@ -8,9 +8,8 @@
 import 'dart:convert';
 import 'dart:ui';
 
+import 'package:oasx/themes/theme_assets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-
-import '../../../themes/theme_assets.dart';
 
 /// The user's wallpaper and how it sits.
 class CustomWallpaper {
@@ -220,10 +219,11 @@ class CustomWallpaper {
       if (raw == null) return null;
       final json = Map<String, Object?>.from(jsonDecode(raw) as Map);
       final wallpaper = fromJson(json);
-      if (wallpaper == null || !await themeAssetExists(wallpaper.path))
+      if (wallpaper == null || !await themeAssetExists(wallpaper.path)) {
         return null;
+      }
       return wallpaper;
-    } catch (_) {
+    } on Object catch (_) {
       return null;
     }
   }

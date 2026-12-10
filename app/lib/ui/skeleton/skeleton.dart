@@ -2,14 +2,14 @@ import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../state/appearance_state.dart';
-import '../../state/navigation_state.dart';
-import '../common/layout/window_layout.dart';
-import '../common/navigator/menu_data.dart';
-import '../common/navigator/menu_view.dart';
-import 'layout/layout.dart';
-import 'layout/narrow.dart';
-import 'router/app_router.gr.dart';
+import 'package:oasx/state/appearance_state.dart';
+import 'package:oasx/state/navigation_state.dart';
+import 'package:oasx/ui/common/layout/window_layout.dart';
+import 'package:oasx/ui/common/navigator/menu_data.dart';
+import 'package:oasx/ui/common/navigator/menu_view.dart';
+import 'package:oasx/ui/skeleton/layout/layout.dart';
+import 'package:oasx/ui/skeleton/layout/narrow.dart';
+import 'package:oasx/ui/skeleton/router/app_router.gr.dart';
 
 @RoutePage(name: 'SkeletonRoute')
 class Skeleton extends StatelessWidget {

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../state/instance_state.dart';
+import 'package:oasx/state/instance_state.dart';
 
 typedef PrimaryMenuItem = ({
   String id,

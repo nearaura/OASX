@@ -2,8 +2,8 @@ import 'dart:ui' show lerpDouble;
 
 import 'package:flutter/material.dart';
 
-import 'accent.dart';
-import 'palette.dart';
+import 'package:oasx/themes/accent.dart';
+import 'package:oasx/themes/palette.dart';
 
 /// 玻璃层级。决定填充透明度、是否模糊、描边与阴影。
 ///

@@ -2,10 +2,10 @@ import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../state/navigation_state.dart';
-import 'menu_data.dart';
-import 'tree_node.dart';
-import 'tree_view.dart';
+import 'package:oasx/state/navigation_state.dart';
+import 'package:oasx/ui/common/navigator/menu_data.dart';
+import 'package:oasx/ui/common/navigator/tree_node.dart';
+import 'package:oasx/ui/common/navigator/tree_view.dart';
 
 @RoutePage()
 class MenuPage extends ConsumerWidget {

@@ -1,9 +1,11 @@
 import 'dart:convert';
 import 'dart:typed_data';
+
 import 'package:archive/archive.dart';
 import 'package:image/image.dart' as image;
-import 'pet_name_alias.dart';
-import 'pet_pack_rules.g.dart';
+import 'package:oasx/pets/pet_name_alias.dart';
+import 'package:oasx/pets/pet_pack_rules.g.dart';
+
 export 'pet_pack_rules.g.dart';
 part 'pet_archive.dart';
 part 'pet_json.dart';

@@ -1,11 +1,10 @@
-import '../../common/surfaces/theme_background.dart';
-import 'package:chinese_font_library/chinese_font_library.dart';
-import 'package:flutter/foundation.dart';
 import 'dart:math' as math;
 
+import 'package:chinese_font_library/chinese_font_library.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-
-import 'menu_columns.dart';
+import 'package:oasx/ui/common/surfaces/theme_background.dart';
+import 'package:oasx/ui/skeleton/layout/menu_columns.dart';
 
 class WideLayout extends StatelessWidget {
   const WideLayout({

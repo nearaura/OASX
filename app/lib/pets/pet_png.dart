@@ -120,8 +120,9 @@ bool pngIntact(Uint8List bytes) {
         path,
       );
       paletteEntries = length ~/ 3;
-      if (color == 3)
+      if (color == 3) {
         _require(paletteEntries <= 1 << depth, 'png-palette', path);
+      }
     }
     if (kind == 'tRNS') {
       _require(

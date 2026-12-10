@@ -4,8 +4,8 @@
 
 import 'package:flutter/material.dart';
 
-import '../../themes/accent.dart';
-import '../../themes/palette.dart';
+import 'package:oasx/themes/accent.dart';
+import 'package:oasx/themes/palette.dart';
 
 /// re_highlight 的 scope → TextStyle 映射("Mist" 主题,深浅两套)。
 ///

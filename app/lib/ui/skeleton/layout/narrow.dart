@@ -1,6 +1,6 @@
-import '../../common/surfaces/theme_background.dart';
 import 'package:flutter/material.dart';
-import '../../common/surfaces/liquid_surface.dart';
+import 'package:oasx/ui/common/surfaces/liquid_surface.dart';
+import 'package:oasx/ui/common/surfaces/theme_background.dart';
 
 enum NarrowPage { main, menu, submenu }
 

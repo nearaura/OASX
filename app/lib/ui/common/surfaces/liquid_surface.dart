@@ -1,7 +1,8 @@
 import 'dart:ui' show ImageFilter;
+
 import 'package:flutter/material.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
-import '../../../themes/surfaces.dart';
+import 'package:oasx/themes/surfaces.dart';
 
 class LiquidSurface extends StatelessWidget {
   const LiquidSurface.overlay({

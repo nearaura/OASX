@@ -8,9 +8,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart' show PredictiveBackEvent;
 
-import 'motion.dart';
-import 'shapes.dart';
-import 'sheet_recede.dart';
+import 'package:oasx/ui/themes/motion.dart';
+import 'package:oasx/ui/themes/shapes.dart';
+import 'package:oasx/ui/themes/sheet_recede.dart';
 
 /// Secondary pages push in from the right, iOS style: the new page slides over
 /// with a soft shadow on its leading edge while the page underneath drifts a

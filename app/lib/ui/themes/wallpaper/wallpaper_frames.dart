@@ -10,7 +10,6 @@
 // 不管暂停与否都解：静图只有这一帧。
 
 import 'dart:async';
-import '../../../themes/theme_assets.dart';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
@@ -18,6 +17,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart'
     show AppLifecycleListener, AppLifecycleState, WidgetsBinding;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:oasx/themes/theme_assets.dart';
 
 /// A picture file and how large its frames are decoded.
 @immutable
@@ -135,8 +135,9 @@ class FrameLoop extends ChangeNotifier implements ValueListenable<ui.Image?> {
 
   Future<void> _advance() async {
     _timer = null;
-    if (_decoding || _done || _disposed || (_frame != null && !_playing))
+    if (_decoding || _done || _disposed || (_frame != null && !_playing)) {
       return;
+    }
     _decoding = true;
     final clock = Stopwatch()..start();
     try {
@@ -162,7 +163,7 @@ class FrameLoop extends ChangeNotifier implements ValueListenable<ui.Image?> {
           () => unawaited(_advance()),
         );
       }
-    } catch (error) {
+    } on Object catch (error) {
       debugPrint('frames: unreadable: $error');
       _done = true;
       // Whoever waits for a frame learns that none is coming.

@@ -4,7 +4,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 
-import 'motion.dart';
+import 'package:oasx/ui/themes/motion.dart';
 
 /// 换深浅色时从手指处揭开新配色(灵动档)。
 ///
@@ -87,7 +87,7 @@ class _ThemeRevealHostState extends State<ThemeRevealHost>
           (_boundary.currentContext!.findRenderObject()!
                   as RenderRepaintBoundary)
               .toImageSync(pixelRatio: ratio);
-    } catch (_) {
+    } on Object catch (_) {
       // 截不到图只是没有动画。
       await change();
       return;
