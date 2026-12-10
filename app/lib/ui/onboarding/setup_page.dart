@@ -1,7 +1,7 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 
-import '../common/layout/independent_layout.dart';
+import 'package:oasx/ui/common/layout/independent_layout.dart';
 
 @RoutePage()
 class SetupPage extends StatelessWidget {

@@ -4,7 +4,7 @@
 
 import 'package:flutter/material.dart';
 
-import 'squircle.dart';
+import 'package:oasx/ui/themes/squircle.dart';
 
 /// 圆角词汇:**五档 + 胶囊**,全部连续曲率。
 ///

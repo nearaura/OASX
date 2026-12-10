@@ -2,14 +2,14 @@ import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
+import 'package:oasx/app.dart';
 import 'package:oasx/state/appearance_state.dart';
 import 'package:oasx/themes/theme_library.dart';
 import 'package:oasx/ui/common/surfaces/liquid_surface.dart';
-import 'package:oasx/ui/skeleton/router/app_router.dart';
-import 'package:oasx/app.dart';
 import 'package:oasx/ui/skeleton/root_gate.dart';
+import 'package:oasx/ui/skeleton/router/app_router.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 Future<void> openApp(
   WidgetTester tester,
@@ -181,7 +181,7 @@ void main() {
   ) async {
     await openApp(tester, const Size(390, 844));
     final router = appRouter(tester);
-    router.navigatePath('/instances/oas1/argsview/daily');
+    await router.navigatePath('/instances/oas1/argsview/daily');
     await tester.pumpAndSettle();
     final menu = find.widgetWithText(NavigationDestination, '菜单');
     await tester.tap(menu);
@@ -203,7 +203,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(router.currentPath, '/instances/oas1/argsview/daily');
 
-    router.navigatePath('/menu/settings');
+    await router.navigatePath('/menu/settings');
     await tester.pumpAndSettle();
     tester.view.physicalSize = const Size(1440, 900);
     await tester.pumpAndSettle();

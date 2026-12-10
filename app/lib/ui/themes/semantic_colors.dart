@@ -4,8 +4,8 @@
 
 import 'package:flutter/material.dart';
 
-import '../../themes/accent.dart';
-import '../../themes/palette.dart';
+import 'package:oasx/themes/accent.dart';
+import 'package:oasx/themes/palette.dart';
 
 /// DSH 工具调用的视觉类别。名字 → 类别的映射在 `common/tool_glyph.dart`。
 enum ToolTone {

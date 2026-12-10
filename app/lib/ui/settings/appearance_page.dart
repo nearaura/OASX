@@ -1,19 +1,19 @@
-import '../common/app_overlay.dart';
-import 'package:auto_route/auto_route.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-import '../common/navigator/menu_destination.dart';
-import '../../state/appearance_state.dart';
-import '../../themes/theme_pack.dart';
-import '../../themes/theme_library.dart';
-import '../../themes/accent.dart';
-import '../themes/theme_reveal.dart';
-import '../../state/settings_state.dart';
 import 'dart:convert';
 import 'dart:typed_data';
+
 import 'package:archive/archive.dart';
+import 'package:auto_route/auto_route.dart';
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:oasx/state/appearance_state.dart';
+import 'package:oasx/state/settings_state.dart';
+import 'package:oasx/themes/accent.dart';
+import 'package:oasx/themes/theme_library.dart';
+import 'package:oasx/themes/theme_pack.dart';
+import 'package:oasx/ui/common/app_overlay.dart';
+import 'package:oasx/ui/common/navigator/menu_destination.dart';
+import 'package:oasx/ui/themes/theme_reveal.dart';
 
 @RoutePage(name: 'AppearanceRoute')
 class AppearancePage extends ConsumerWidget {
@@ -34,11 +34,10 @@ class AppearancePage extends ConsumerWidget {
   ) async {
     try {
       await action();
-    } catch (e) {
+    } on Object catch (e) {
       if (context.mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text('操作失败：$e')));
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text('操作失败：$e')));
       }
     }
   }
@@ -192,8 +191,9 @@ class AppearancePage extends ConsumerWidget {
                   icon: const Icon(Icons.delete_outlined),
                   onPressed: () => _run(context, () async {
                     await ref.read(themeLibraryProvider).remove(pack.id);
-                    if (ref.read(appearanceProvider).themePackId == pack.id)
+                    if (ref.read(appearanceProvider).themePackId == pack.id) {
                       await actions.selectThemePack(null);
+                    }
                     await refreshLibrary();
                   }),
                 ),

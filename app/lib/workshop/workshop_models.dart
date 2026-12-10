@@ -177,9 +177,8 @@ Map<String, Object?> workshopMap(Object? value) {
 
 DateTime workshopTime(Object? value) {
   if (value is! String ||
-      !RegExp(
-        r'^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{3})?Z$',
-      ).hasMatch(value)) {
+      !RegExp(r'^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{3})?Z$')
+          .hasMatch(value)) {
     workshopInvalid();
   }
   final time = DateTime.tryParse(value);
@@ -459,13 +458,15 @@ class WorkshopCatalog {
   String? unavailable(WorkshopEntry entry, String appVersion) {
     final m = entry.metadata;
     if (!m.supported) return 'workshop_unsupported_kind';
-    if (m.kind == 'companion' && !features.companion)
+    if (m.kind == 'companion' && !features.companion) {
       return 'workshop_companion_disabled';
+    }
     if (blocked(m.kind, m.id, m.version)) return 'workshop_version_withdrawn';
     final installedApp = WorkshopVersion.tryParse(appVersion.split('+').first);
     if (installedApp == null) return 'workshop_app_version_unknown';
-    if (installedApp.compareTo(WorkshopVersion.tryParse(m.minApp)!) < 0)
+    if (installedApp.compareTo(WorkshopVersion.tryParse(m.minApp)!) < 0) {
       return 'workshop_min_app';
+    }
     // The server may take larger uploads than this build: such an entry waits
     // for an update instead of making the whole catalog unreadable.
     if (m.size > workshopArchiveBytes) return 'workshop_app_too_old';

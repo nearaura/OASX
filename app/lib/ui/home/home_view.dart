@@ -1,7 +1,7 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/widgets.dart';
 
-import '../common/navigator/menu_destination.dart';
+import 'package:oasx/ui/common/navigator/menu_destination.dart';
 
 @RoutePage(name: 'HomeRoute')
 class HomeView extends StatelessWidget {

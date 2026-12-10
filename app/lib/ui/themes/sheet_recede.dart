@@ -10,8 +10,8 @@ import 'package:flutter/foundation.dart'
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 
-import 'motion.dart';
-import 'shapes.dart';
+import 'package:oasx/ui/themes/motion.dart';
+import 'package:oasx/ui/themes/shapes.dart';
 
 bool get _available => !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS;
 

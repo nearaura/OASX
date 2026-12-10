@@ -12,6 +12,8 @@ analyzer:
   errors:
     always_declare_return_types: error
     avoid_dynamic_calls: error
+    # material.dart 暂不迁移到 material_ui，先忽略弃用提示；迁移后删除此行。
+    deprecated_member_use: ignore
   exclude:
     - build/**
     - android/**
@@ -36,10 +38,35 @@ linter:
   # `// ignore_for_file: name_of_lint` syntax on the line or in the file
   # producing the lint.
   rules:
-    always_declare_return_types: true
-    avoid_dynamic_calls: true
-    # avoid_print: false  # Uncomment to disable the `avoid_print` rule
-    # prefer_single_quotes: true  # Uncomment to enable the `prefer_single_quotes` rule
+    always_declare_return_types: true # 函数和方法显式声明返回类型
+    avoid_dynamic_calls: true # 禁止对 dynamic 直接调成员，先 as 转型再用
+    avoid_relative_lib_imports: true # 禁止用 lib/ 相对路径导入（core 已含，此处显式列出）
+    unawaited_futures: true # async 函数里的 Future 必须 await 或显式 unawaited()
+    discarded_futures: true # 同步函数不能丢弃 Future 返回值，否则就是漏标了 async
+    cancel_subscriptions: true # StreamSubscription 要在 dispose 里 cancel，防止泄漏
+    close_sinks: true # StreamController / Sink 用完必须 close
+    avoid_void_async: true # async 函数返回类型写 Future<void>，别写 void
+    avoid_types_as_parameter_names: true # 参数名不能和类型名重名（core 已含，此处显式列出）
+    prefer_single_quotes: true # 字符串统一用单引号
+    require_trailing_commas: true # 多行参数和字面量末尾留逗号，减小 diff
+    directives_ordering: true # import 按 dart: → package: → 相对路径 分组排序
+    always_use_package_imports: true # 包内引用走 package:oasx/...，不用相对路径
+    avoid_catches_without_on_clauses: true # catch 必须指定 on 异常类型，别一把抓
+    only_throw_errors: true # throw 只能抛 Error/Exception 对象，不能抛字符串
+    avoid_catching_errors: true # 别捕获 Error（那是代码 bug），只捕获可恢复异常
+    file_names: true # 文件名用 snake_case（core 已含，此处显式列出）
+    prefer_is_empty: true # 判空用 isEmpty/isNotEmpty，别比 length（core 已含）
+    no_duplicate_case_values: true # switch 的 case 值不能重复（core 已含）
+    valid_regexps: true # 正则表达式必须合法（core 已含）
+    void_checks: true # void 值不能参与运算或赋值（core 已含）
+    control_flow_in_finally: true # finally 里别用 return/break/throw 跳转（core 已含）
+    empty_statements: true # 禁止多余空语句（core 已含）
+    exhaustive_cases: true # switch 要覆盖枚举所有取值（recommended 已含）
+    library_names: true # 库名用 snake_case（recommended 已含）
+    use_function_type_syntax_for_parameters: true # 函数参数用新式函数类型语法（recommended 已含）
+    prefer_initializing_formals: true # 构造用 this.x 初始化形参（recommended 已含）
+    prefer_final_fields: true # 不再重新赋值的字段用 final（recommended 已含）
+    avoid_print: true # 禁止用 print 输出，改用 logger
 
 # Additional information about this file can be found at
 # https://dart.dev/guides/language/analysis-options

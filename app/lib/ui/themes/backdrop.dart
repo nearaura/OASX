@@ -9,13 +9,13 @@ import 'dart:ui' as ui;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-import '../../themes/theme_pack.dart';
-import 'wallpaper/wallpaper_frames.dart';
-import 'wallpaper/wallpaper_render.dart' show WallpaperBake;
-import 'backdrop_frame.dart';
-import '../../themes/surfaces.dart';
-import 'theme_style.dart';
+import 'package:oasx/themes/surfaces.dart';
+import 'package:oasx/themes/theme_pack.dart';
+import 'package:oasx/ui/themes/backdrop_frame.dart';
+import 'package:oasx/ui/themes/theme_style.dart';
+import 'package:oasx/ui/themes/wallpaper/wallpaper_frames.dart';
+import 'package:oasx/ui/themes/wallpaper/wallpaper_render.dart'
+    show WallpaperBake;
 
 /// 全屏页面背景:**竖向雾蓝渐变 + 两团极淡的光**。
 ///
@@ -265,8 +265,9 @@ class _PackLook {
     final pictured = file != null && folder != null && s.backdropOpacity > 0;
     if (!pictured &&
         s.pattern == ThemeBackdropPattern.none &&
-        s.glowLayout == ThemeGlowLayout.corners)
+        s.glowLayout == ThemeGlowLayout.corners) {
       return null;
+    }
     final theme = Theme.of(context);
     final tokens = theme.brightness == Brightness.dark
         ? pack.palette.dark
@@ -465,7 +466,7 @@ class _PackFrames extends ChangeNotifier implements ValueListenable<ui.Image?> {
     ui.Image? image;
     try {
       image = await recording.toImage(width, height);
-    } catch (error) {
+    } on Object catch (error) {
       // The frame itself is painted then, blurred as it goes.
       debugPrint('backdrop: softening failed: $error');
     } finally {
@@ -1010,11 +1011,12 @@ class _BackdropPainter extends CustomPainter {
       if (t < 1) _layer(canvas, size, picture.from);
       if (t > 0) {
         final fading = t < 1;
-        if (fading)
+        if (fading) {
           canvas.saveLayer(
             Offset.zero & size,
             Paint()..color = Color.fromRGBO(0, 0, 0, t),
           );
+        }
         final live = picture.live;
         final frame = live?.frames.value;
         if (frame == null) {
@@ -1138,8 +1140,9 @@ class _BackdropPainter extends CustomPainter {
       (src.right - window.left) * scale,
       (src.bottom - window.top) * scale,
     );
-    if (sigma > 0)
+    if (sigma > 0) {
       paint.imageFilter = ui.ImageFilter.blur(sigmaX: sigma, sigmaY: sigma);
+    }
     canvas.drawImageRect(image, src, dst, paint);
   }
 
@@ -1241,8 +1244,9 @@ class _BackdropPainter extends CustomPainter {
         filterQuality: FilterQuality.medium,
       );
       paint.shader = tiles;
-      if (sigma > 0)
+      if (sigma > 0) {
         paint.imageFilter = ui.ImageFilter.blur(sigmaX: sigma, sigmaY: sigma);
+      }
       // Wider than the page, so the blur's own edge falls outside it.
       canvas.drawRect(page.inflate(3 * sigma), paint);
       // What was drawn keeps what it needs of it.

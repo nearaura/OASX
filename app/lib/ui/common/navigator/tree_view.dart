@@ -1,7 +1,7 @@
 // Adapted from treemenu2 0.0.2. See docs/openspec/changes/navigator/design.md#本地树组件.
 import 'package:flutter/widgets.dart';
 
-import 'tree_node.dart';
+import 'package:oasx/ui/common/navigator/tree_node.dart';
 
 class TreeView extends StatelessWidget {
   const TreeView({

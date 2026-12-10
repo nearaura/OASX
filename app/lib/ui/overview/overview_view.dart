@@ -1,15 +1,14 @@
-import '../common/surfaces/theme_surface.dart';
 import 'dart:math' as math;
 
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-import '../../state/instance_state.dart';
-import '../common/layout/window_layout.dart';
-import '../common/navigator/menu_destination.dart';
-import 'overview_log_panel.dart';
-import 'overview_task_panel.dart';
+import 'package:oasx/state/instance_state.dart';
+import 'package:oasx/ui/common/layout/window_layout.dart';
+import 'package:oasx/ui/common/navigator/menu_destination.dart';
+import 'package:oasx/ui/common/surfaces/theme_surface.dart';
+import 'package:oasx/ui/overview/overview_log_panel.dart';
+import 'package:oasx/ui/overview/overview_task_panel.dart';
 
 @RoutePage(name: 'OverviewRoute')
 class OverviewView extends ConsumerWidget {

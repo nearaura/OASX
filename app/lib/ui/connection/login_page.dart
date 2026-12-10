@@ -1,7 +1,7 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 
-import '../common/layout/independent_layout.dart';
+import 'package:oasx/ui/common/layout/independent_layout.dart';
 
 @RoutePage()
 class LoginPage extends StatefulWidget {
@@ -18,9 +18,8 @@ class _LoginPageState extends State<LoginPage> {
 
   void _submit() {
     if (!_form.currentState!.validate()) return;
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(const SnackBar(content: Text('尚未接入 OAS 登录服务。')));
+    ScaffoldMessenger.of(context)
+        .showSnackBar(const SnackBar(content: Text('尚未接入 OAS 登录服务。')));
   }
 
   @override

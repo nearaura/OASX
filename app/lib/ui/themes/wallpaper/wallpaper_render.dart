@@ -16,9 +16,9 @@ import 'dart:ui' as ui;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart';
 
-import 'custom_wallpaper.dart';
-import 'wallpaper_frames.dart';
-import 'wallpaper_look.dart';
+import 'package:oasx/ui/themes/wallpaper/custom_wallpaper.dart';
+import 'package:oasx/ui/themes/wallpaper/wallpaper_frames.dart';
+import 'package:oasx/ui/themes/wallpaper/wallpaper_look.dart';
 
 /// One screen in one mode: what a wallpaper is baked for.
 @immutable
@@ -189,7 +189,7 @@ class WallpaperRenderer {
     _queue = _queue.then((_) async {
       try {
         done.complete(await _bake(wallpaper, frame, density, moving));
-      } catch (error) {
+      } on Object catch (error) {
         debugPrint('wallpaper: bake failed: $error');
         done.complete(null);
       }
@@ -222,8 +222,9 @@ class WallpaperRenderer {
     final look = frame.look;
     final tone =
         w.toneFor(look.brightness).clamp(0.0, 1.0) * WallpaperBake.maxTone;
-    if (!w.guard || moving)
+    if (!w.guard || moving) {
       return _soften(source, w, frame, outW, outH, sigma * k, tone: tone);
+    }
     final soft = await _soften(source, w, frame, outW, outH, sigma * k);
     try {
       final data = await soft.toByteData(format: ui.ImageByteFormat.rawRgba);
@@ -280,8 +281,9 @@ class WallpaperRenderer {
     final cached = _source;
     if (cached != null && cached.path == w.path) {
       if (cached.image.width + 1 >=
-          target(cached.intrinsicWidth, cached.intrinsicHeight))
+          target(cached.intrinsicWidth, cached.intrinsicHeight)) {
         return cached.image;
+      }
     }
     ui.Codec? codec;
     try {
@@ -305,7 +307,7 @@ class WallpaperRenderer {
       release();
       _source = _Decoded(w.path, image, iw, ih);
       return image;
-    } catch (error) {
+    } on Object catch (error) {
       debugPrint('wallpaper: unreadable: $error');
       return null;
     } finally {
@@ -349,8 +351,9 @@ class WallpaperRenderer {
     final paint = Paint()..filterQuality = FilterQuality.high;
     // Blurred as it's drawn: the filter sees the whole drawn piece, past the screen's edges, and
     // stretches the picture's own last pixels where it ends.
-    if (sigmaPx > 0)
+    if (sigmaPx > 0) {
       paint.imageFilter = ui.ImageFilter.blur(sigmaX: sigmaPx, sigmaY: sigmaPx);
+    }
     canvas.drawImageRect(source, src, dst, paint);
     if (tone > 0) {
       canvas.drawRect(

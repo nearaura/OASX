@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'workshop_models.dart';
+import 'package:oasx/workshop/workshop_models.dart';
 
 /// Kept beside the installed pack, never inside an exported archive.
 const workshopReceiptName = '.workshop-source.json';
@@ -64,8 +64,9 @@ class WorkshopReceipt {
     final file = File('${directory.path}/$workshopReceiptName');
     if (!await file.exists()) return null;
     try {
-      if (await file.length() > 4096)
+      if (await file.length() > 4096) {
         workshopInvalid('workshop_install_record');
+      }
       return WorkshopReceipt.fromJson(jsonDecode(await file.readAsString()));
     } on FormatException {
       throw const WorkshopException('workshop_install_record');
@@ -88,12 +89,12 @@ Future<void> workshopCheckReplacement(
     if (!replaceExisting) workshopInvalid('workshop_install_conflict');
     return;
   }
-  final comparison = WorkshopVersion.tryParse(
-    next.version,
-  )!.compareTo(WorkshopVersion.tryParse(old.version)!);
+  final comparison = WorkshopVersion.tryParse(next.version)!
+      .compareTo(WorkshopVersion.tryParse(old.version)!);
   if (comparison < 0) workshopInvalid('workshop_downgrade');
-  if (comparison == 0 && next.sha256 != old.sha256)
+  if (comparison == 0 && next.sha256 != old.sha256) {
     workshopInvalid('workshop_version_rewritten');
+  }
 }
 
 Future<void> workshopCheckRemoval(
@@ -101,6 +102,7 @@ Future<void> workshopCheckRemoval(
   WorkshopReceipt expected,
 ) async {
   final actual = await WorkshopReceipt.read(live);
-  if (actual == null || !actual.same(expected))
+  if (actual == null || !actual.same(expected)) {
     workshopInvalid('workshop_install_conflict');
+  }
 }

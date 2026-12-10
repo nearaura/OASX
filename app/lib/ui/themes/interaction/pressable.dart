@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/physics.dart';
 import 'package:flutter/services.dart';
 
-import '../motion.dart';
+import 'package:oasx/ui/themes/motion.dart';
 
 /// Press feedback for anything tappable: settles to [AppMotion.pressScale]
 /// (0.97) while held and back to 1 on release, never past it, on a spring that

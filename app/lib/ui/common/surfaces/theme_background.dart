@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
-import '../../themes/backdrop.dart';
+import 'package:oasx/ui/themes/backdrop.dart';
 
 class ThemeBody extends StatelessWidget {
   const ThemeBody({super.key, required this.child});

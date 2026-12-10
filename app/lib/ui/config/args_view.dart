@@ -2,8 +2,8 @@ import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../state/instance_state.dart';
-import '../common/navigator/menu_destination.dart';
+import 'package:oasx/state/instance_state.dart';
+import 'package:oasx/ui/common/navigator/menu_destination.dart';
 
 @RoutePage(name: 'ArgsRoute')
 class ArgsView extends ConsumerWidget {

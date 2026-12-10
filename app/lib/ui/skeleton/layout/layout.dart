@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
-import '../../common/layout/window_layout.dart';
-import 'medium.dart';
-import 'menu_columns.dart';
-import 'narrow.dart';
-import 'wide.dart';
+import 'package:oasx/ui/common/layout/window_layout.dart';
+import 'package:oasx/ui/skeleton/layout/medium.dart';
+import 'package:oasx/ui/skeleton/layout/menu_columns.dart';
+import 'package:oasx/ui/skeleton/layout/narrow.dart';
+import 'package:oasx/ui/skeleton/layout/wide.dart';
 
 class Layout extends StatefulWidget {
   const Layout({

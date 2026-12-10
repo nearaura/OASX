@@ -2,25 +2,23 @@
 // SPDX-License-Identifier: MIT
 // See THIRD_PARTY_NOTICES.md.
 
-import 'package:flutter/foundation.dart' show kIsWeb;
-import '../../themes/theme_platform.dart';
-
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-
-import '../../themes/accent.dart';
-import 'app_icons.dart';
-import 'ink_glow.dart';
-import 'page_transitions.dart';
-import '../../themes/palette.dart';
-import 'semantic_colors.dart';
-import '../../themes/theme_pack.dart';
-import 'shapes.dart';
-import 'squircle.dart';
-import '../../themes/surfaces.dart';
-import 'theme_style.dart';
-import 'typography.dart';
+import 'package:oasx/themes/accent.dart';
+import 'package:oasx/themes/palette.dart';
+import 'package:oasx/themes/surfaces.dart';
+import 'package:oasx/themes/theme_pack.dart';
+import 'package:oasx/themes/theme_platform.dart';
+import 'package:oasx/ui/themes/app_icons.dart';
+import 'package:oasx/ui/themes/ink_glow.dart';
+import 'package:oasx/ui/themes/page_transitions.dart';
+import 'package:oasx/ui/themes/semantic_colors.dart';
+import 'package:oasx/ui/themes/shapes.dart';
+import 'package:oasx/ui/themes/squircle.dart';
+import 'package:oasx/ui/themes/theme_style.dart';
+import 'package:oasx/ui/themes/typography.dart';
 
 /// 浅色主题。
 ///

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
-import 'surfaces/liquid_surface.dart';
+import 'package:oasx/ui/common/surfaces/liquid_surface.dart';
 
 Future<T?> showAppDialog<T>({
   required BuildContext context,

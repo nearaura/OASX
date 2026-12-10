@@ -2,23 +2,22 @@ import 'dart:async';
 
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-import '../../../state/instance_state.dart';
-import '../../../state/navigation_state.dart';
-import '../../common/navigator/menu_destination.dart';
-import '../../common/navigator/menu_view.dart';
-import '../../config/args_view.dart';
-import '../../connection/login_page.dart';
-import '../../home/home_view.dart';
-import '../../home/tool_view.dart';
-import '../../home/updater_view.dart';
-import '../../onboarding/setup_page.dart';
-import '../../overview/overview_view.dart';
-import '../../settings/appearance_page.dart';
-import '../../settings/connection_settings_page.dart';
-import '../../settings/settings_view.dart';
-import '../skeleton.dart';
-import 'app_router.gr.dart';
+import 'package:oasx/state/instance_state.dart';
+import 'package:oasx/state/navigation_state.dart';
+import 'package:oasx/ui/common/navigator/menu_destination.dart';
+import 'package:oasx/ui/common/navigator/menu_view.dart';
+import 'package:oasx/ui/config/args_view.dart';
+import 'package:oasx/ui/connection/login_page.dart';
+import 'package:oasx/ui/home/home_view.dart';
+import 'package:oasx/ui/home/tool_view.dart';
+import 'package:oasx/ui/home/updater_view.dart';
+import 'package:oasx/ui/onboarding/setup_page.dart';
+import 'package:oasx/ui/overview/overview_view.dart';
+import 'package:oasx/ui/settings/appearance_page.dart';
+import 'package:oasx/ui/settings/connection_settings_page.dart';
+import 'package:oasx/ui/settings/settings_view.dart';
+import 'package:oasx/ui/skeleton/router/app_router.gr.dart';
+import 'package:oasx/ui/skeleton/skeleton.dart';
 
 final appRouterProvider = Provider.autoDispose<AppRouter>((ref) {
   final router = AppRouter();

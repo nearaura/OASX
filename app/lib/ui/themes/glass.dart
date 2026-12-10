@@ -1,13 +1,11 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-
-import 'interaction/pressable.dart';
-import 'interaction/ui_trace.dart';
-
-import 'motion.dart';
-import 'shapes.dart';
-import '../../themes/surfaces.dart';
+import 'package:oasx/themes/surfaces.dart';
+import 'package:oasx/ui/themes/interaction/pressable.dart';
+import 'package:oasx/ui/themes/interaction/ui_trace.dart';
+import 'package:oasx/ui/themes/motion.dart';
+import 'package:oasx/ui/themes/shapes.dart';
 
 /// 玻璃表面:**模糊背后的内容 → 叠半透明填充 → 发丝描边 + 顶边高光 → 外投影**。
 ///
@@ -195,8 +193,9 @@ class GlassSurface extends StatelessWidget {
   }
 
   Widget _clip(Widget child) {
-    if (shape case final customShape?)
+    if (shape case final customShape?) {
       return ClipPath.shape(shape: customShape, child: child);
+    }
     if (circle) return ClipOval(child: child);
     if (_isStadium) {
       return ClipRRect(

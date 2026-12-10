@@ -1,7 +1,7 @@
 import 'dart:io';
 import 'dart:math';
 
-import 'workshop_models.dart';
+import 'package:oasx/workshop/workshop_models.dart';
 
 /// Resolve the existing parent, including aliases, without following the
 /// destination itself. A dangling destination link is still an existing item.
@@ -76,8 +76,9 @@ Future<void> workshopCommitExport(
     } finally {
       final temporary = staging;
       try {
-        if (temporary != null && await temporary.exists())
+        if (temporary != null && await temporary.exists()) {
           await temporary.delete();
+        }
       } on FileSystemException {
         /* Only the private staging file may remain. */
       }

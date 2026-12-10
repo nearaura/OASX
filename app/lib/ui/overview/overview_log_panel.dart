@@ -1,9 +1,8 @@
-import '../themes/semantic_colors.dart';
-import '../common/surfaces/theme_surface.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-
-import '../../state/instance_state.dart';
+import 'package:oasx/state/instance_state.dart';
+import 'package:oasx/ui/common/surfaces/theme_surface.dart';
+import 'package:oasx/ui/themes/semantic_colors.dart';
 
 typedef _LogEntry = ({String level, String time, String message});
 
@@ -101,9 +100,8 @@ class _OverviewLogPanelState extends State<OverviewLogPanel> {
   @override
   Widget build(BuildContext context) {
     final entries = _entries;
-    final style = Theme.of(context).textTheme.bodyMedium?.copyWith(
-      fontFeatures: const [FontFeature.tabularFigures()],
-    );
+    final style = Theme.of(context).textTheme.bodyMedium
+        ?.copyWith(fontFeatures: const [FontFeature.tabularFigures()]);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [

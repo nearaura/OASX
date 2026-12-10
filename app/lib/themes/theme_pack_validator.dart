@@ -5,10 +5,10 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
-import '../pets/pet_name_alias.dart';
-import '../pets/theme_archive.dart';
-import '../workshop/workshop_models.dart' show workshopLicenses;
-import 'theme_pack.dart';
+import 'package:oasx/pets/pet_name_alias.dart';
+import 'package:oasx/pets/theme_archive.dart';
+import 'package:oasx/themes/theme_pack.dart';
+import 'package:oasx/workshop/workshop_models.dart' show workshopLicenses;
 
 const themeJsonCap = 128 * 1024;
 const themeImageByteCap = 8 * 1024 * 1024;
@@ -90,11 +90,13 @@ bool _withinImageCaps(int w, int h) =>
   }
   if (!_hasMagic(bytes, 'RIFF') ||
       !_hasMagic(bytes, 'WEBP', 8) ||
-      bytes.length < 30)
+      bytes.length < 30) {
     return null;
+  }
   if (_hasMagic(bytes, 'VP8X', 12)) return (le24(24) + 1, le24(27) + 1);
-  if (_hasMagic(bytes, 'VP8 ', 12))
+  if (_hasMagic(bytes, 'VP8 ', 12)) {
     return (le16(26) & 0x3FFF, le16(28) & 0x3FFF);
+  }
   if (_hasMagic(bytes, 'VP8L', 12)) {
     final bits = le16(21) | (le16(23) << 16);
     return ((bits & 0x3FFF) + 1, ((bits >> 14) & 0x3FFF) + 1);
@@ -107,10 +109,12 @@ bool _withinImageCaps(int w, int h) =>
 bool themeImageHeaderMatches(String name, Uint8List bytes) {
   final lower = name.toLowerCase();
   if (lower.endsWith('.png')) return _hasMagic(bytes, '\x89PNG\r\n\x1a\n');
-  if (lower.endsWith('.webp'))
+  if (lower.endsWith('.webp')) {
     return _hasMagic(bytes, 'RIFF') && _hasMagic(bytes, 'WEBP', 8);
-  if (lower.endsWith('.gif'))
+  }
+  if (lower.endsWith('.gif')) {
     return _hasMagic(bytes, 'GIF87a') || _hasMagic(bytes, 'GIF89a');
+  }
   return false;
 }
 
