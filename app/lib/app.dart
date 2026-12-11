@@ -7,6 +7,7 @@ import 'package:oasx/ui/common/surfaces/theme_background.dart';
 import 'package:oasx/ui/skeleton/root_gate.dart';
 import 'package:oasx/ui/skeleton/router/app_router.dart';
 import 'package:oasx/ui/skeleton/router/app_router.gr.dart';
+import 'package:oasx/ui/skeleton/storage_gate.dart';
 import 'package:oasx/ui/themes/app_theme.dart';
 import 'package:oasx/ui/themes/legacy_theme.dart';
 import 'package:oasx/ui/themes/motion.dart';
@@ -56,7 +57,9 @@ class OasxApp extends ConsumerWidget {
           data: legacyPageTheme(Theme.of(context)),
           child: AppMotionScope(
             fluid: !reduced,
-            child: ThemeRevealHost(child: ThemeBackground(child: child!)),
+            child: ThemeRevealHost(
+              child: ThemeBackground(child: StorageGate(child: child!)),
+            ),
           ),
         );
       },
