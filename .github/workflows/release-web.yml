@@ -38,6 +38,8 @@ jobs:
         # 下载依赖
         - name: Install dependencies
           run: flutter pub get
+        - name: Prepare Web storage assets
+          run: dart run tool/prepare_web_storage.dart
         # 最新的发布url
         - name: Get latest release
           id: get_release
@@ -66,7 +68,7 @@ jobs:
         # 构建
         - name: Build Flutter Web App
           id: build
-          run: flutter build web --web-renderer canvaskit --base-href="/OASX/"
+          run: flutter build web --base-href="/OASX/"
         # # 打包
         # - name: Package oasx
         #   id: package
