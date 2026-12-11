@@ -1,13 +1,17 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:dynamic_color/dynamic_color.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart' show AppLifecycleListener;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:oasx/l10n/l10n.dart';
+import 'package:oasx/store/store.dart';
 import 'package:oasx/themes/accent.dart';
+import 'package:oasx/themes/appearance_preferences.dart';
 import 'package:oasx/themes/theme_library.dart';
 import 'package:oasx/themes/theme_pack.dart';
+import 'package:riverpod/experimental/persist.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 export 'settings_state.dart' show showStatusTagProvider;
@@ -45,6 +49,8 @@ class AppearanceSettings {
 
   /// 当前启用的主题包 ID(内置如 `paper` 或已安装如 `user-xxx`);null 表示默认玻璃主题。
   final String? themePackId;
+
+  /// 恢复完成:之前不把配色推给原生通知,免得推一版默认色再改。
   final bool loaded;
 
   /// 自定义色的初值:一抹灰调的苔绿(色相 140°),第一次打开时和六套预设
@@ -65,106 +71,91 @@ class AppearanceSettings {
     themePackId: clearThemePack ? null : (themePackId ?? this.themePackId),
     loaded: loaded ?? this.loaded,
   );
+
+  /// `kv` 里的形态，缺省字段按默认值补齐。
+  Map<String, Object?> toJson() => {
+    'source': source.name,
+    'presetId': presetId,
+    'customColor': customColor,
+    'themePackId': ?themePackId,
+  };
+
+  factory AppearanceSettings.fromJson(Object? raw) {
+    final map = raw is Map ? raw : const <Object?, Object?>{};
+    final presetId = map['presetId'];
+    final customColor = map['customColor'];
+    final themePackId = map['themePackId'];
+    return AppearanceSettings(
+      source:
+          AccentSource.values.asNameMap()[map['source']] ?? AccentSource.preset,
+      presetId: presetId is String
+          ? AppAccent.preset(presetId).id
+          : AppAccent.preset(null).id,
+      customColor: customColor is int ? customColor : defaultCustom,
+      themePackId: themePackId is String && themePackId.isNotEmpty
+          ? themePackId
+          : null,
+      loaded: true,
+    );
+  }
 }
 
+/// 外观设置。持久化走 Riverpod `persist` + `kv` 表，读是异步的：恢复完成后
+/// `persist` 设置 state，`loaded` 随之为 true。
 class AppearanceController extends Notifier<AppearanceSettings> {
-  static const _sourceKey = 'appearance.accent_source';
-  static const _presetKey = 'appearance.preset';
-  static const _customKey = 'appearance.custom_color';
-  static const _themePackKey = 'appearance.theme_pack';
-
   /// 当前配色的浅色主色(ARGB),给原生通知的强调色读
   /// (`DynamicColorPlugin.kt` 的 `ThemeAccent`)。
   static const notifyColorKey = 'appearance.notify_color';
 
-  late Future<void> _loaded;
-
   @override
   AppearanceSettings build() {
-    _loaded = _load();
+    final restored = persist(
+      ref.watch(jsonSqlStorageProvider),
+      key: AppearancePreferences.appearance,
+      encode: (settings) => jsonEncode(settings.toJson()),
+      decode: (encoded) =>
+          AppearanceSettings.fromJson(jsonDecode(encoded) as Object?),
+      options: const StorageOptions(destroyKey: AppearancePreferences.version),
+    );
+    // 没有可恢复的记录时 decode 不会执行，`loaded` 靠这里放行。
+    if (restored.future case final future?) {
+      unawaited(
+        future.whenComplete(() {
+          if (ref.mounted) state = state.copyWith(loaded: true);
+        }),
+      );
+    }
     return const AppearanceSettings();
   }
 
-  Future<void> _load() async {
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      final source =
-          AccentSource.values.asNameMap()[prefs.getString(_sourceKey)] ??
-          AccentSource.preset;
-      state = AppearanceSettings(
-        source: source,
-        presetId: AppAccent.preset(prefs.getString(_presetKey)).id,
-        customColor:
-            prefs.getInt(_customKey) ?? AppearanceSettings.defaultCustom,
-        themePackId: prefs.getString(_themePackKey),
-        loaded: true,
-      );
-    } on Object catch (_) {
-      // No preferences backend (tests): the default palette.
-      state = state.copyWith(loaded: true);
-    }
-  }
-
-  /// 存在读完之后:启动后马上改的值不会被晚到的读取盖掉。
-  Future<void> _save(
-    AppearanceSettings next,
-    Future<void> Function(SharedPreferences prefs) write,
-  ) async {
-    await _loaded;
-    state = next.copyWith(loaded: true);
-    try {
-      await write(await SharedPreferences.getInstance());
-    } on Object catch (_) {
-      // Kept for this run only.
-    }
-  }
-
-  Future<void> selectPreset(String id) => _save(
-    state.copyWith(
+  Future<void> selectPreset(String id) async {
+    state = state.copyWith(
       source: AccentSource.preset,
       presetId: id,
       clearThemePack: true,
-    ),
-    (p) async {
-      await p.setString(_sourceKey, AccentSource.preset.name);
-      await p.setString(_presetKey, id);
-      await p.remove(_themePackKey);
-    },
-  );
+    );
+  }
 
   /// 选中自定义;[color] 给了就同时换颜色(色相条、推荐色)。
-  Future<void> selectCustom([int? color]) => _save(
-    state.copyWith(
+  Future<void> selectCustom([int? color]) async {
+    state = state.copyWith(
       source: AccentSource.custom,
       customColor: color,
       clearThemePack: true,
-    ),
-    (p) async {
-      await p.setString(_sourceKey, AccentSource.custom.name);
-      if (color != null) await p.setInt(_customKey, color);
-      await p.remove(_themePackKey);
-    },
-  );
+    );
+  }
 
-  Future<void> selectWallpaper() => _save(
-    state.copyWith(source: AccentSource.wallpaper, clearThemePack: true),
-    (p) async {
-      await p.setString(_sourceKey, AccentSource.wallpaper.name);
-      await p.remove(_themePackKey);
-    },
-  );
+  Future<void> selectWallpaper() async {
+    state = state.copyWith(
+      source: AccentSource.wallpaper,
+      clearThemePack: true,
+    );
+  }
 
   /// 启用或退出主题包(传 null 回到常规玻璃主题)。
-  Future<void> selectThemePack(String? id) => _save(
-    state.copyWith(themePackId: id, clearThemePack: id == null),
-    (p) async {
-      if (id == null || id.isEmpty) {
-        await p.remove(_themePackKey);
-      } else {
-        await p.setString(_themePackKey, id);
-      }
-    },
-  );
+  Future<void> selectThemePack(String? id) async {
+    state = state.copyWith(themePackId: id, clearThemePack: id == null);
+  }
 
   /// 关掉跟随壁纸:回到上一次的预设。
   Future<void> leaveWallpaper() => selectPreset(state.presetId);
