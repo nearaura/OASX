@@ -57,6 +57,15 @@ add_subdirectory("runner")
 # them to the application.
 include(flutter/generated_plugins.cmake)
 
+# flutter_secure_storage_windows 的插件源码 `#include <atlstr.h>` 并用了 CA2W/CW2A
+# 两个转换宏；没装 VS「C++ ATL」组件的机器会编译失败。系统找不到该头文件时给它一个
+# 只实现这两个宏的最小替身。
+find_path(ATL_INCLUDE_DIR atlstr.h)
+if(NOT ATL_INCLUDE_DIR AND TARGET flutter_secure_storage_windows_plugin)
+  target_include_directories(flutter_secure_storage_windows_plugin PRIVATE
+    "${CMAKE_CURRENT_SOURCE_DIR}/cmake/atl_shim")
+endif()
+
 
 # === Installation ===
 # Support files are copied into place next to the executable, so that it can
@@ -86,6 +95,13 @@ if(PLUGIN_BUNDLED_LIBRARIES)
     DESTINATION "${INSTALL_BUNDLE_LIB_DIR}"
     COMPONENT Runtime)
 endif()
+
+# sqlite3 走 package:sqlite3 的构建钩子产出 sqlite3.dll，必须随包安装，否则运行期
+# 找不到动态库。这段与当前 Flutter Windows 模板的 NATIVE_ASSETS_DIR 一致。
+set(NATIVE_ASSETS_DIR "${PROJECT_BUILD_DIR}native_assets/windows/")
+install(DIRECTORY "${NATIVE_ASSETS_DIR}"
+   DESTINATION "${INSTALL_BUNDLE_LIB_DIR}"
+   COMPONENT Runtime)
 
 # Fully re-copy the assets directory on each build to avoid having stale files
 # from a previous install.
