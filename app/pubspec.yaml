@@ -58,10 +58,10 @@ dependencies:
   dio_cache_interceptor_file_store: ^1.2.3
   path: ^1.9.0
   path_provider: ^2.1.1
-  file_picker: ^8.0.7 # 选择文件夹
+  file_picker: ^13.6.1 # 选择文件夹
   shell: ^2.0.0
   process_run: ^0.13.3 # 执行shell命令
-  package_info_plus: ^8.3.1 # 获取版本信息
+  package_info_plus: ^10.2.2 # 获取版本信息
   code_editor:
     path: ../packages/code_editor # vendored，仓库根 packages/
   url_launcher: ^6.3.0 # 超链接
@@ -69,12 +69,17 @@ dependencies:
   yaml: ^3.1.2 # yaml文件处理
   logger: ^2.6.2 # 日志
   flutter_riverpod: ^3.5.0
+  riverpod: 3.5.0
   auto_route: ^11.2.0
   liquid_glass_widgets: 1.16.1
   image: 4.12.0
   archive: ^4.7.1
   shared_preferences: 2.5.3
   dynamic_color: ^2.1.0
+  drift: 2.36.0
+  drift_flutter: 0.3.1
+  flutter_secure_storage: ^11.2.0
+  web: ^1.1.2
 
 flutter_launcher_icons:
   android: true
@@ -94,6 +99,7 @@ flutter_launcher_icons:
     image_path: "assets/images/Icon-app.png"
 
 dev_dependencies:
+  analyzer: ^13.3.0
   flutter_test:
     sdk: flutter
 
@@ -107,6 +113,7 @@ dev_dependencies:
   riverpod_lint: ^3.2.0
   auto_route_generator: ^10.6.0
   build_runner: ^2.16.1
+  drift_dev: 2.36.0
 flutter:
   # The following line ensures that the Material Icons font is
   # included with your application, so that you can use the icons in

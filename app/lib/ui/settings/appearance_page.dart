@@ -207,14 +207,12 @@ class AppearancePage extends ConsumerWidget {
               icon: const Icon(Icons.file_open_outlined),
               label: const Text('导入主题'),
               onPressed: () => _run(context, () async {
-                final result = await FilePicker.platform.pickFiles(
+                final files = await FilePicker.pickFiles(
                   type: FileType.custom,
                   allowedExtensions: ['zip'],
-                  withData: true,
                 );
-                if (result == null) return;
-                final bytes = result.files.single.bytes;
-                if (bytes == null) throw const FormatException('无法读取主题文件');
+                if (files.isEmpty) return;
+                final bytes = await files.single.readAsBytes();
                 final saved = await ref
                     .read(themeLibraryProvider)
                     .installBytes(bytes);
@@ -252,10 +250,9 @@ class AppearancePage extends ConsumerWidget {
                     );
                   bytes = Uint8List.fromList(ZipEncoder().encode(archive));
                 }
-                await FilePicker.platform.saveFile(
+                await FilePicker.saveFile(
                   fileName: '${id ?? 'default-glass'}.zip',
-                  type: FileType.custom,
-                  allowedExtensions: ['zip'],
+                  mimeType: 'application/zip',
                   bytes: bytes,
                 );
               }),
