@@ -5,11 +5,15 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:oasx/app.dart';
 import 'package:oasx/state/appearance_state.dart';
+import 'package:oasx/store/store.dart';
+import 'package:oasx/themes/legacy_preferences.dart';
 import 'package:oasx/themes/theme_library.dart';
 import 'package:oasx/ui/common/surfaces/liquid_surface.dart';
 import 'package:oasx/ui/skeleton/root_gate.dart';
 import 'package:oasx/ui/skeleton/router/app_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import 'store/support/storage_test_support.dart';
 
 Future<void> openApp(
   WidgetTester tester,
@@ -32,6 +36,8 @@ Future<void> openApp(
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
+        ...storageOverrides(),
+        storageMigrationProvider.overrideWithValue(migrateLegacyPreferences),
         userThemesProvider.overrideWith((ref) async => []),
         wallpaperAccentProvider.overrideWith((ref) async => wallpaperAccent),
       ],
