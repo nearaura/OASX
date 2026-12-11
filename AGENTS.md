@@ -12,11 +12,12 @@
 cd app
 flutter pub get                 # Install dependencies
 flutter run -d windows          # Run the desktop app
+dart run tool/prepare_web_storage.dart  # Prepare Web storage assets
 flutter run -d chrome           # Run the web app
 flutter analyze                 # Run static analysis
 flutter test                    # Run all tests
 flutter build windows           # Build the Windows release
-flutter build web --web-renderer canvaskit --base-href="/OASX/"
+flutter build web --base-href="/OASX/"
 flutter build apk --release     # Build an Android release APK
 ```
 
@@ -61,6 +62,13 @@ CI 会在 `v*` 标签上构建 Windows、MSIX 和 Android，并从 `master` 构�
 ## 测试规范
 
 使用 `flutter_test`；Widget 测试放在 `app/test/` 中，并为 `testWidgets` 或 `test` 使用清晰的描述性名称。修改行为时应补充或更新测试，然后从 `app/` 目录运行 `flutter test` 和 `flutter analyze`。项目没有规定覆盖率阈值，应优先覆盖用户可见流程以及控制器/模型解析逻辑。
+
+## 存储门面约束
+
+- 应用、启动入口、工具和业务测试都通过 `package:oasx/store/store.dart` 导入存储。禁止从外部转导出门面或直接引用内部文件。`app/test/store/` 的白盒测试及其夹具可以直接导入实现。
+- `app/lib/store/` 只实现通用存储，依赖限于本目录、Dart SDK 和登记的第三方依赖。业务键、路径、类型、格式、规则和迁移归对应功能。应用启动层注册需要执行的业务迁移。
+- 门面用显式 `show` 公开通用接口，平台类型与数据库实现留在内部。审查 `store/` 改动时逐项核对新增公开接口的实际调用方，并检查实现、常量与注释中是否混入业务语义。
+- 改动存储边界后，从 `app/` 运行 `dart run tool/check_store_boundary.dart` 和 `flutter test test/arch`，并按架构文档的验证矩阵验收。本约束适用于 `store/`。
 
 ## 平台验证
 

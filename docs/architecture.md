@@ -21,7 +21,7 @@ OASX 是 OAS 的跨平台 Flutter 客户端。**OAS 是服务端，OASX 是客�
 │   ws/            连接：主题订阅、数据镜像、动作、画面流                    │
 │   host/          宿主：安装、启动、探活、守护                              │
 │   platform/      平台桥：能力表、通道、原生对接                            │
-│   store/         本地持久化：主机、凭据、界面偏好                          │
+│   store/         通用存储：结构化读写、Blob、凭据、缓存                    │
 └──────────────────────────────┬───────────────────────────────────────────┘
                                │ ① ws  /api/ws       主题事件 + 动作
                                │ ② ws  /api/preview  裸二进制帧（独立连接）
@@ -140,7 +140,7 @@ main.dart (ProviderScope)
 | 位置 | 职责 |
 |---|---|
 | `app/lib/platform/` | App 侧平台装配入口。平台专属页面放 `ui/platform/`，能力实现由 `oas_platform` 提供。 |
-| `app/lib/store/` | 保存本机的主机档案、凭据引用和界面偏好。OAS 任务、配置、日志和队列以当前连接为准。 |
+| `app/lib/store/` | 通用结构化读写、Blob、凭据与缓存。存储的业务数据由各功能定义。OAS 任务、配置、日志和队列以当前连接为准。 |
 | `app/lib/logs/` | OASX 客户端自身的日志。新增客户端诊断日志时，统一通过这里的日志入口记录。OAS 推送的实时日志由 `oas_client` 接收，在 `ui/overview/` 展示。 |
 | `app/lib/l10n/` | 本地化文案与翻译资源。新增界面文案时，在这里补对应词条。 |
 
@@ -169,6 +169,26 @@ cd app && flutter test test/arch/import_direction_test.dart
 - `ui/` 的一级目录就是层。新增业务域自动纳入规则，不用登记清单；`ui/` 根下的散文件不参与分层。
 - `_allowedExternal` 只记录已经存在的反向边，只减不增。import 消失后要同步删掉，否则测试会报"这条边已经不存在"。
 - 现状：`skeleton/`、`common/` 和 `config/`、`connection/`、`home/`、`onboarding/`、`overview/`、`settings/` 已落地。主题模型与分平台存储在 `lib/themes/`，ZIP 校验依赖放在 `lib/pets/`，主题文案放在 `lib/l10n/`。状态层所需的强调色及其计算依赖直接放在 `lib/themes/`。`lib/workshop/` 保留从 dsh-go 搬入的导出、包模型与安装收据代码。`ui/themes/` 装配 ThemeData、语义色和渲染部件。
+
+#### `store/` 门面
+
+应用、启动入口、工具和业务测试通过 `import 'package:oasx/store/store.dart';` 使用存储。门面用 `export ... show ...` 逐项公开存储契约和通用类型，默认实现由门面内的 provider 创建。外部代码通过 provider 覆盖替换实现。直接验证存储实现的白盒测试和其测试装配位于 `app/test/store/`。
+
+| 来源 | 允许的存储依赖 |
+| --- | --- |
+| `store/` 顶层 | 其下各域、`common/`、Dart SDK 和 lint 登记的第三方存储依赖 |
+| `store/<域>/` | 本域、`store/common/`、Dart SDK 和登记的第三方存储依赖 |
+| `store/common/` | 本目录、Dart SDK 和登记的第三方存储依赖 |
+| 应用中 `store/` 之外的文件 | 通过包 URI 导入 `store.dart` |
+| `app/test/store/` | 白盒测试可直接导入内部实现 |
+
+`store/` 管介质根目录、读写、原子提交、数据库 schema、容量和通用备份。业务类型、键、版本、逻辑路径、序列化格式和业务迁移由使用它的功能负责。启动入口注册迁移回调，存储就绪流程按打开数据库、执行回调、清理过期记录的顺序运行。
+
+`StoragePaths` 是原生内部实现。Blob 工厂在门面内部按平台选择实现。原生主题库仍需本地文件路径，通过门面的 `nativeBlobRootPath()` 取得 Blob 根路径，再由主题模块拼出子目录。该 API 只供原生调用方使用，平台类型 `Directory` 留在实现内。Drift 的数据库、表和适配器留在结构化存储域。
+
+`dart run tool/check_store_boundary.dart` 扫描 `app/lib/`、`app/test/`、`app/tool/` 和 `app/web/`。它按 Dart 语法检查 `import`、`export`、`part`、带 URI 的 `part of` 和每个条件分支，违规时打印文件、行号和规则名并退出失败。`flutter test test/arch` 验证规则的正反例与真实目录。CI 运行这两项检查。Web 启动或构建前，在 `app/` 运行 `dart run tool/prepare_web_storage.dart`，从已解析的 Drift 包准备 worker 和 SQLite Wasm。
+
+验收时用 AI 审阅整个 `store/` 的改动和 `store.dart` 的公开接口。新增接口要有实际调用方，入参、返回值、实现和注释中的业务语义都由对应功能持有。数据库、平台实现和测试夹具通过各自边界使用。本次门面约束的适用范围是 `store/`。
 
 ### 主题存储的底层机制与后续更新入口
 
@@ -330,7 +350,7 @@ Dart 侧 `xxx_bridge.dart` 对应原生侧同名类，通道名 `oasx/platform/x
 | 安装与环境检测 | §2.4、§3.1 | `host/local/detect.dart`、`installer.dart` | 有/无 Python 环境各跑一次 |
 | 进程启动与守护 | §3.1 | `host/local/launcher.dart`、`supervisor.dart` | 端口占用、启动即退出、连续崩溃三种情形 |
 | 新增平台能力 | §3.2 | `platform/*/xxx_bridge.dart`、`platform/channel.dart` | 四端能力表单测；不支持端抛 `CapabilityMissing` |
-| 本地存储键 | §2.4 | `store/` | 白名单检查：只允许主机、凭据、偏好 |
+| 存储门面 | §2.5 | `tool/check_store_boundary.dart`、`test/arch/store_direction_test.dart` | `cd app && dart run tool/check_store_boundary.dart && flutter test test/arch` |
 | 新增资产 | §6 | `docs/assets/`（真源）、`app/assets/`（产物） | `app/tool/check_assets.py`；真源与产物同一个提交 |
 | 依赖方向 | §2.5 | `test/arch/import_direction_test.dart` | `cd app && flutter test test/arch` |
 | CI | §10 | `.github/workflows/ci.yml` | 本地无法完整验证，写「交给 CI」 |
@@ -376,11 +396,12 @@ OpenSpec 的进行中变更一般含 `proposal.md`、`specs/<capability>/spec.md
 |---|---|
 | 应用代码 | `cd app && flutter pub get && dart format --output=none --set-exit-if-changed lib test && flutter test test/arch && flutter analyze --no-fatal-infos && flutter test` |
 | 依赖方向 | `cd app && flutter test test/arch` |
+| 存储门面 lint | `cd app && dart run tool/check_store_boundary.dart` |
 | 格式 | `cd app && dart format --output=none --set-exit-if-changed lib test` |
 | lint | `cd app && flutter analyze --no-fatal-infos`（`analysis_options.yaml` 中提升为 error 的规则会阻断） |
 | 桌面构建 | `cd app && flutter build windows`（另 macos / linux） |
 | 移动构建 | `cd app && flutter build apk --release`（iOS 需 macOS） |
-| Web 构建 | `cd app && flutter build web --web-renderer canvaskit --base-href="/OASX/"` |
+| Web 构建 | `cd app && dart run tool/prepare_web_storage.dart && flutter build web --base-href="/OASX/"` |
 
 **CI 门禁**：`.github/workflows/ci.yml` 的 `ci-ok` job 汇总 `changes`、`analyze`、`test`。应用改动要求格式、结构守卫、lint 与静态分析、测试全部成功；纯文档改动要求这些 job 正确跳过；范围判定失败或必跑检查异常则汇总失败。`CI OK` 需由维护者在 GitHub 登记为 `solana` 的 PR 必需检查，登记前 CI 只是报告。
 
