@@ -3,12 +3,14 @@ import 'dart:convert';
 import 'package:archive/archive.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:oasx/themes/theme_assets.dart';
+import 'package:oasx/store/store.dart';
+import 'package:oasx/themes/theme_assets_web.dart';
 import 'package:oasx/themes/theme_pack.dart';
 import 'package:oasx/themes/theme_pack_validator.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
-final themeLibraryProvider = Provider<ThemeLibrary>((ref) => ThemeLibrary());
+final themeLibraryProvider = Provider<ThemeLibrary>(
+  (ref) => ThemeLibrary(ref.watch(blobStoreProvider)),
+);
 final userThemesProvider = FutureProvider<List<ThemePack>>(
   (ref) => ref.watch(themeLibraryProvider).list(),
 );
@@ -66,8 +68,15 @@ class ThemeFonts {
   }
 }
 
+/// Web 主题库：包目录 = BlobStore 的 `themes/<id>/`，不再把整包 base64 写进
+/// `SharedPreferences`，见
+/// `docs/openspec/changes/storage-architecture/design.md`「Blob migration」。
 class ThemeLibrary {
-  static const prefix = 'oasx.theme.web.';
+  ThemeLibrary(this._blobs) {
+    bindThemeBlobStore(_blobs);
+  }
+
+  final BlobStore _blobs;
   Future<void> _queue = Future.value();
   Future<T> _exclusive<T>(Future<T> Function() body) {
     final run = _queue.then((_) => body());
@@ -75,34 +84,54 @@ class ThemeLibrary {
     return run;
   }
 
-  Future<List<ThemePack>> list() async {
-    final prefs = await SharedPreferences.getInstance();
-    final result = <ThemePack>[];
-    for (final key in prefs.getKeys().where((key) => key.startsWith(prefix))) {
+  Future<List<ThemePack>> list() => _exclusive(() async {
+    await migrateLegacyWebThemes(_blobs);
+    final ids = <String>{};
+    for (final entry in await _blobs.list('themes')) {
+      final parts = entry.path.split('/');
+      if (parts.length > 2 && isUserThemeId(parts[1])) ids.add(parts[1]);
+    }
+    final packs = <ThemePack>[];
+    for (final id in ids) {
       try {
-        result.add(await load(key.substring(prefix.length)));
+        packs.add(await _load(id));
       } on Object {
-        // docs/openspec/changes/theme/code-structure.md：损坏包不列入可用主题。
+        // 损坏包不列入可用主题，见 docs/openspec/changes/theme/code-structure.md。
       }
     }
-    return result;
-  }
+    return packs;
+  });
 
-  Future<ThemePack> load(String id) async {
+  Future<ThemePack> load(String id) => _exclusive(() async {
     final builtIn = ThemePack.builtInById(id);
     if (builtIn != null) return builtIn;
-    final record = await _read(id);
-    return ThemePack.parse(
-      Map<String, Object?>.from(record['json'] as Map),
-      folderPath: 'theme://$id',
-    ).copyWith(id: id, assetRevision: record['revision'] as int);
-  }
+    return _load(id);
+  });
 
-  Future<Map<String, Object?>> _read(String id) async {
-    final prefs = await SharedPreferences.getInstance();
-    final text = prefs.getString('$prefix$id');
-    if (text == null) throw const FormatException('主题已不存在');
-    return Map<String, Object?>.from(jsonDecode(text) as Map);
+  Future<ThemePack> _load(String id) async {
+    final folder = 'themes/$id';
+    final bytes = await _blobs.read('$folder/theme.json');
+    final json = jsonDecode(utf8.decode(bytes));
+    if (json is! Map<String, Object?>)
+      throw const FormatException('theme.json');
+    final normalized = {...json, 'id': publicThemeIdFor(id)};
+    final present = {
+      for (final entry in await _blobs.list(folder))
+        entry.path.substring(folder.length + 1),
+    };
+    final pack = ThemePack.parse(
+      Map<String, Object?>.from(normalized),
+      folderPath: folder,
+    ).copyWith(id: id, assetRevision: _revisionOf(bytes));
+    for (final asset in <String>{
+      ...pack.referencedImages,
+      ...pack.referencedFonts,
+    }) {
+      if (!present.contains(asset)) {
+        throw const FormatException('theme.json: missing asset');
+      }
+    }
+    return pack;
   }
 
   Future<({String id, bool replaced})> installBytes(
@@ -111,8 +140,7 @@ class ThemeLibrary {
   }) => _exclusive(() async {
     final checked = ThemePackValidator.validateArchive(bytes);
     final id = userThemeIdFor(checked.pack.id);
-    final prefs = await SharedPreferences.getInstance();
-    final replaced = prefs.containsKey('$prefix$id');
+    final replaced = await _exists(id);
     if (replaced && !replaceExisting) {
       throw const FormatException('theme_exists');
     }
@@ -120,41 +148,27 @@ class ThemeLibrary {
     return (id: id, replaced: replaced);
   });
 
-  Future<void> _write(String id, ValidatedThemePack checked) async {
-    final prefs = await SharedPreferences.getInstance();
-    final record = jsonEncode({
-      'json': checked.json,
-      'assets': checked.assets.map(
-        (key, value) => MapEntry(key, base64Encode(value)),
-      ),
-      'revision': DateTime.now().microsecondsSinceEpoch,
-    });
-    if (!await prefs.setString('$prefix$id', record)) {
-      throw StateError('主题保存失败');
-    }
-    ThemeFonts.instance.forget(id);
-  }
-
   Future<ThemePack> saveCustom(
     ThemePack pack, {
     Map<String, Uint8List> assets = const {},
     bool allowOverwrite = true,
     String? editingLocalId,
   }) => _exclusive(() async {
-    final publicId = editingLocalId == null
-        ? pack.publicId
-        : publicThemeIdFor(editingLocalId);
+    final publicId = editingLocalId != null
+        ? publicThemeIdFor(editingLocalId)
+        : pack.publicId;
     final id = userThemeIdFor(publicId);
-    final prefs = await SharedPreferences.getInstance();
-    if (!allowOverwrite && prefs.containsKey('$prefix$id')) {
+    if (!allowOverwrite && await _exists(id)) {
       throw const FormatException('theme_exists');
     }
     final merged = <String, Uint8List>{...assets};
     for (final name in {...pack.referencedImages, ...pack.referencedFonts}) {
-      if (!merged.containsKey(name)) {
-        merged[name] = await readThemeAssetBytes(
-          '${pack.folderPath ?? 'theme://$id'}/$name',
-        );
+      if (merged.containsKey(name)) continue;
+      final folder = pack.folderPath ?? 'themes/$id';
+      try {
+        merged[name] = await _blobs.read('$folder/$name');
+      } on BlobMissing {
+        // 素材缺失交给下面的校验报错。
       }
     }
     final checked = ThemePackValidator.validateParts({
@@ -162,7 +176,7 @@ class ThemeLibrary {
       'id': publicId,
     }, merged);
     await _write(id, checked);
-    return load(id);
+    return _load(id);
   });
 
   Future<Uint8List> exportBytes(String id) async {
@@ -176,10 +190,7 @@ class ThemeLibrary {
       );
     for (final name in {...pack.referencedImages, ...pack.referencedFonts}) {
       archive.add(
-        ArchiveFile.bytes(
-          name,
-          await readThemeAssetBytes('${pack.folderPath}/$name'),
-        ),
+        ArchiveFile.bytes(name, await _blobs.read('${pack.folderPath}/$name')),
       );
     }
     final bytes = Uint8List.fromList(ZipEncoder().encode(archive));
@@ -188,10 +199,37 @@ class ThemeLibrary {
   }
 
   Future<void> remove(String id) => _exclusive(() async {
-    final prefs = await SharedPreferences.getInstance();
-    if (!await prefs.remove('$prefix$id')) throw StateError('主题删除失败');
+    await _blobs.delete('themes/$id');
     ThemeFonts.instance.forget(id);
   });
+
+  Future<bool> _exists(String id) async {
+    try {
+      await _blobs.read('themes/$id/theme.json');
+      return true;
+    } on BlobMissing {
+      return false;
+    }
+  }
+
+  Future<void> _write(String id, ValidatedThemePack checked) async {
+    final files = <String, Uint8List>{
+      ...checked.assets,
+      'theme.json': Uint8List.fromList(utf8.encode(jsonEncode(checked.json))),
+    };
+    await _blobs.writeFolder('themes/$id', files);
+    ThemeFonts.instance.forget(id);
+  }
+}
+
+/// 内容哈希：同一份 theme.json 得到同一个 revision，替换后自动失效。
+int _revisionOf(Uint8List bytes) {
+  var hash = 0x811c9dc5;
+  for (final byte in bytes) {
+    hash ^= byte;
+    hash = (hash * 0x01000193) & 0xffffffff;
+  }
+  return hash;
 }
 
 const themeAvatarDecodeWidth = 96;
