@@ -85,6 +85,8 @@ jobs:
               dart format --output=none --set-exit-if-changed $files
             fi
           fi
+      - name: Lint store boundary
+        run: dart run tool/check_store_boundary.dart
       - name: Check architecture guard
         run: flutter test test/arch
       # 旧 vendored code_editor 已迁到 packages/，不再进入 app 包的分析范围；error/warning 仍然阻塞。

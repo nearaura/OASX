@@ -7,10 +7,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as image;
 import 'package:oasx/state/appearance_state.dart';
+import 'package:oasx/store/store.dart';
+import 'package:oasx/themes/appearance_preferences.dart';
 import 'package:oasx/themes/theme_pack_validator.dart';
 import 'package:oasx/ui/themes/legacy_theme.dart';
 import 'package:oasx/ui/themes/theme.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import '../store/support/storage_test_support.dart';
 
 Uint8List workshopPng(int width, int height) => Uint8List.fromList(
   image.encodePng(image.Image(width: width, height: height)),
@@ -515,20 +519,32 @@ void main() {
   });
 
   test('AppearanceController activates and persists theme packs and clears on preset selection', () async {
-    final container = ProviderContainer();
+    final container = ProviderContainer(overrides: storageOverrides());
     addTearDown(container.dispose);
+    final store = await container.read(storageReadyProvider.future);
 
     expect(container.read(activeThemePackProvider), isNull);
     await container.read(appearanceProvider.notifier).selectThemePack('paper');
     expect(container.read(activeThemePackProvider), ThemePack.paper);
     expect(container.read(accentProvider).seed, const Color(0xFFA14732));
 
-    final prefs = await SharedPreferences.getInstance();
-    expect(prefs.getString('appearance.theme_pack'), 'paper');
+    await pumpEventQueue();
+    expect(
+      jsonDecode(
+        (await store.read(AppearancePreferences.appearance))!.valueJson,
+      ) as Map,
+      containsPair('themePackId', 'paper'),
+    );
 
     await container.read(appearanceProvider.notifier).selectPreset('daiqing');
     expect(container.read(activeThemePackProvider), isNull);
     expect(container.read(accentProvider), AppAccent.daiqing);
-    expect(prefs.getString('appearance.theme_pack'), isNull);
+    await pumpEventQueue();
+    expect(
+      (jsonDecode(
+        (await store.read(AppearancePreferences.appearance))!.valueJson,
+      ) as Map).containsKey('themePackId'),
+      isFalse,
+    );
   });
 }

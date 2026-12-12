@@ -1,41 +1,35 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:oasx/store/store.dart';
+import 'package:oasx/themes/appearance_preferences.dart';
+import 'package:riverpod/experimental/persist.dart';
 
 class AppSettings {
-  const AppSettings({this.themeMode = ThemeMode.system, this.loaded = false});
+  const AppSettings({this.themeMode = ThemeMode.system});
+
   final ThemeMode themeMode;
-  final bool loaded;
-  AppSettings copyWith({ThemeMode? themeMode, bool? loaded}) => AppSettings(
-    themeMode: themeMode ?? this.themeMode,
-    loaded: loaded ?? this.loaded,
-  );
 }
 
+/// 明暗模式。持久化走 Riverpod `persist` + `kv` 表，读是异步的：首帧用默认值，
+/// 恢复完成后由 `persist` 设置 state。见
+/// `docs/openspec/changes/storage-architecture/design.md`「Riverpod persistence」。
 class SettingsController extends Notifier<AppSettings> {
-  static const _themeKey = 'theme_mode';
-  late Future<void> _loaded;
   @override
   AppSettings build() {
-    _loaded = _load();
+    persist(
+      ref.watch(jsonSqlStorageProvider),
+      key: AppearancePreferences.themeMode,
+      encode: (settings) => settings.themeMode.name,
+      decode: (encoded) => AppSettings(
+        themeMode: ThemeMode.values.asNameMap()[encoded] ?? ThemeMode.system,
+      ),
+      options: const StorageOptions(destroyKey: AppearancePreferences.version),
+    );
     return const AppSettings();
   }
 
-  Future<void> _load() async {
-    final prefs = await SharedPreferences.getInstance();
-    state = AppSettings(
-      themeMode:
-          ThemeMode.values.asNameMap()[prefs.getString(_themeKey)] ??
-          ThemeMode.system,
-      loaded: true,
-    );
-  }
-
   Future<void> setThemeMode(ThemeMode mode) async {
-    await _loaded;
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_themeKey, mode.name);
-    state = state.copyWith(themeMode: mode);
+    state = AppSettings(themeMode: mode);
   }
 }
 

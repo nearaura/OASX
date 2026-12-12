@@ -3,18 +3,35 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oasx/state/appearance_state.dart';
 import 'package:oasx/state/settings_state.dart';
+import 'package:oasx/store/store.dart';
 import 'package:oasx/themes/accent.dart';
 import 'package:oasx/themes/theme_pack.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+
+import '../store/support/storage_test_support.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  setUp(() => SharedPreferences.setMockInitialValues({}));
+
+  late ({StructuredStore store, Future<void> Function() close}) database;
+
+  setUp(() {
+    database = openTestStructuredStore();
+  });
+  tearDown(() => database.close());
+
+  /// 同一个内存库跨两个容器，等价于重启后读回同一份数据。
+  ProviderContainer container() {
+    final container = ProviderContainer(
+      overrides: [structuredStoreProvider.overrideWithValue(database.store)],
+    );
+    addTearDown(container.dispose);
+    return container;
+  }
+
   test(
     'pack owns colors and exiting restores the saved custom selection',
     () async {
-      final c = ProviderContainer();
-      addTearDown(c.dispose);
+      final c = container();
       final a = c.read(appearanceProvider.notifier);
       await a.selectCustom(0xff22aa44);
       final original = c.read(accentProvider);
@@ -28,23 +45,24 @@ void main() {
       await a.selectPreset('daiqing');
       expect(c.read(activeThemePackProvider), isNull);
       expect(c.read(accentProvider), AppAccent.daiqing);
-      final second = ProviderContainer();
-      addTearDown(second.dispose);
+      await pumpEventQueue();
+      final second = container();
       second.read(appearanceProvider);
-      await Future<void>.delayed(Duration.zero);
+      await pumpEventQueue();
       expect(second.read(appearanceProvider).presetId, 'daiqing');
+      expect(second.read(appearanceProvider).loaded, isTrue);
     },
   );
+
   test('mode persists independently from theme pack choice', () async {
-    final c = ProviderContainer();
-    addTearDown(c.dispose);
+    final c = container();
     await c.read(settingsProvider.notifier).setThemeMode(ThemeMode.dark);
     await c.read(appearanceProvider.notifier).selectThemePack('paper');
     expect(c.read(settingsProvider).themeMode, ThemeMode.dark);
-    final second = ProviderContainer();
-    addTearDown(second.dispose);
+    await pumpEventQueue();
+    final second = container();
     second.read(settingsProvider);
-    await Future<void>.delayed(Duration.zero);
+    await pumpEventQueue();
     expect(second.read(settingsProvider).themeMode, ThemeMode.dark);
   });
 }

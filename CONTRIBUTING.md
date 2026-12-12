@@ -19,7 +19,7 @@ flutter analyze
 flutter test
 ```
 
-桌面运行用 `flutter run -d windows`（或 `-d linux` / `-d macos`），Web 用 `flutter run -d chrome`。
+桌面运行用 `flutter run -d windows`（或 `-d linux` / `-d macos`），Web 先用 `dart run tool/prepare_web_storage.dart` 准备存储资源，再运行 `flutter run -d chrome`。
 
 ## 从 fork 到 PR
 

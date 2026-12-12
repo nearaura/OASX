@@ -1,5 +1,5 @@
 // 自定义壁纸：用户选的一张图片，铺在首页、对话和抽屉后面。文件在 App 私有目录
-// （`<support>/wallpaper/`），设置存在 shared_preferences 的 `wallpaper_custom`（一条 JSON）。
+// （`<support>/wallpaper/`），设置存在结构化存储的 `ui.wallpaper`（一条 JSON）。
 //
 // 取景（缩放 + 位置）按屏幕比例存成相对值，换屏幕尺寸、横竖屏都还对得上；模糊一份，
 // 提亮（浅色）和压暗（深色）各一份。「自动保证文字清晰」可以关掉，关掉后画面完全按这三个值来。
@@ -8,8 +8,9 @@
 import 'dart:convert';
 import 'dart:ui';
 
+import 'package:oasx/store/store.dart';
+import 'package:oasx/themes/appearance_preferences.dart';
 import 'package:oasx/themes/theme_assets.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 /// The user's wallpaper and how it sits.
 class CustomWallpaper {
@@ -39,8 +40,6 @@ class CustomWallpaper {
   static const defaultBlur = 0.3;
   static const defaultLighten = 0.2;
   static const defaultDim = 0.2;
-
-  static const prefsKey = 'wallpaper_custom';
 
   /// The copy in the app's own storage.
   final String path;
@@ -212,26 +211,31 @@ class CustomWallpaper {
   }
 
   /// The stored wallpaper (in use or not), or null (none, unreadable, or its file is gone).
-  static Future<CustomWallpaper?> load([SharedPreferences? prefs]) async {
+  static Future<CustomWallpaper?> load(StructuredStore store) async {
+    final record = await store.read(AppearancePreferences.wallpaper);
+    if (record == null) return null;
+    // 存坏的记录当作没有壁纸；数据库本身的失败照常抛给调用方。
+    final Object? decoded;
     try {
-      final store = prefs ?? await SharedPreferences.getInstance();
-      final raw = store.getString(prefsKey);
-      if (raw == null) return null;
-      final json = Map<String, Object?>.from(jsonDecode(raw) as Map);
-      final wallpaper = fromJson(json);
-      if (wallpaper == null || !await themeAssetExists(wallpaper.path)) {
-        return null;
-      }
-      return wallpaper;
-    } on Object catch (_) {
+      decoded = jsonDecode(record.valueJson);
+    } on FormatException {
       return null;
     }
+    if (decoded is! Map) return null;
+    final wallpaper = fromJson(decoded);
+    if (wallpaper == null || !await themeAssetExists(wallpaper.path)) {
+      return null;
+    }
+    return wallpaper;
   }
 
-  static Future<void> save(CustomWallpaper wallpaper) async {
-    final prefs = await SharedPreferences.getInstance();
-    final json = wallpaper.toJson();
-    await prefs.setString(prefsKey, jsonEncode(json));
+  static Future<void> save(StructuredStore store, CustomWallpaper wallpaper) {
+    return store.write(
+      AppearancePreferences.wallpaper,
+      jsonEncode(wallpaper.toJson()),
+      domain: AppearancePreferences.domain,
+      destroyKey: AppearancePreferences.version,
+    );
   }
 
   @override

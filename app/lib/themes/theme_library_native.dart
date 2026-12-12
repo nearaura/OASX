@@ -14,12 +14,12 @@ import 'package:flutter/services.dart' show FontLoader;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:oasx/pets/theme_archive.dart'
     show PetArchive, PetValidationException, decodePetJson, petArchiveByteCap;
+import 'package:oasx/themes/theme_directories.dart';
 import 'package:oasx/themes/theme_pack.dart';
 import 'package:oasx/themes/theme_pack_validator.dart';
 import 'package:oasx/workshop/workshop_export.dart';
 import 'package:oasx/workshop/workshop_models.dart';
 import 'package:oasx/workshop/workshop_receipt.dart';
-import 'package:path_provider/path_provider.dart';
 
 enum ThemeImportProblem {
   notAZip,
@@ -47,10 +47,7 @@ final _plainThemeFolderId = RegExp(r'^user-[a-z0-9]+(?:-[a-z0-9]+)*$');
 final _backupThemeName = RegExp(r'^\.old-(\d+)-(user-[a-z0-9-]+)$');
 
 final themeLibraryProvider = Provider<ThemeLibrary>(
-  (ref) => ThemeLibrary(
-    () async =>
-        Directory('${(await getApplicationSupportDirectory()).path}/themes'),
-  ),
+  (ref) => ThemeLibrary(themePackagesDirectory),
 );
 
 final userThemesProvider = FutureProvider<List<ThemePack>>(
