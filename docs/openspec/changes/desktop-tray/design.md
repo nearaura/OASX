@@ -35,7 +35,15 @@
 
 ### 4. 窗口和退出协调
 
-托盘只产出 show-window、open-notifications、exit 等意图。App 装配层处理窗口显示/取消最小化/聚焦和统一退出。窗口恢复报告平台操作结果。退出流程取消时不销毁托盘，确认退出后先停止订阅和计时器，再释放托盘资源。
+托盘只产出 show-window、open-notifications、exit 等意图。App 装配层处理窗口显示/取消最小化/聚焦和统一退出。窗口恢复报告平台操作结果。退出流程取消时不销毁托盘，确认退出后先停止订阅和计时器，再释放托盘资源。关窗必须走平台正常关闭（Windows 上 `windowManager.close()`）；`destroy()` 只是 `PostQuitMessage`，窗口会停在屏幕上等引擎和 COM 收尾，实测约 3 秒且界面无响应。
+
+桌面能力分三层，平台细节留在 `app/lib/platform/desktop/`：
+
+- `desktop_host.dart`：窗口能力接口和 `window_manager` 实现，插件唯一引用点；负责初始化、`preventClose`、显示/隐藏和关闭。
+- `exit_sequence.dart`：退出顺序（摘托盘 → 解除 close 拦截 → 系统关闭），保证重复触发只跑一次，失败后允许重试。
+- `desktop_shell.dart`：把窗口、托盘和退出装成一个壳，对外只暴露 `start / setUnread / show / hide / exit / setPreventClose / dispose`，托盘菜单、托盘点击和错误以回调抛回装配层。
+
+外壳用普通类在 `app.dart` 的 `initState` 里创建，不放进 Riverpod provider：外壳的创建即包含原生调用，provider 是懒加载，会把初始化时机变成隐式；同时 `traySettingsProvider` 已经表达托盘可用性，再在 provider 上放一份外壳状态会多出两份真相。装配层保留关闭行为判断（隐藏还是退出）和托盘意图路由，只有 I/O 和顺序下沉。
 
 应用设置页提供「关闭按钮行为」选项：默认退出应用，也可选择隐藏到托盘。此选项是设置页中的普通用户偏好，不是托盘右键菜单项；它控制程序窗口右上角关闭按钮的行为。选择隐藏时，只有托盘初始化成功后才拦截关闭并隐藏窗口；初始化失败时保留窗口并提示用户。关闭按钮走与托盘菜单相同的统一退出入口。设置项仅在支持桌面窗口和托盘的平台显示，store 门面持久化偏好。
 

@@ -6,14 +6,15 @@ Date: 2026-12-13. Worktree: `D:/Project/OASX-notifications`.
 
 | Check | Result |
 |---|---|
-| `dart format --output=none --set-exit-if-changed lib test` | Passed, 156 files unchanged |
+| `dart format --output=none --set-exit-if-changed lib test` | Passed, 164 files unchanged |
 | `dart run tool/check_store_boundary.dart` | Passed |
-| `flutter test test/arch` | Passed (15 tests) |
-| `flutter test` | 301 tests passed |
+| `flutter test test/arch` | Passed (16 tests) |
+| `flutter test` | 306 tests passed |
 | `flutter analyze --no-fatal-infos` | Exit 0, 9 pre-existing info diagnostics |
 | `oas_platform: dart analyze` | No issues |
 | `oas_platform: flutter test` | 3 tests passed |
 | `flutter build windows` | Passed |
+| `python tool/close_latency.py`（Windows 桌面会话） | Passed，中位数 188 / 266 ms；退回 `destroy()` 的构建 3406 / 3500 ms 退出码 1 |
 | `flutter build apk --debug` | Passed |
 | `flutter build web --base-href="/OASX/"` | Passed |
 | Both OpenSpec strict validations | Passed (`npx @fission-ai/openspec@latest validate <change> --strict`, run from `docs/`) |
@@ -34,7 +35,7 @@ The repository has no live OAS event subscription yet. The home test view sends 
 
 Only preferences persist through the store facade. Notification identity is scoped by account and host. A cold-start tap with no current matching event is discarded. System notification text remains generic.
 
-Exit goes through the tray first: the App disposes the tray, then cancels the close hook and destroys the window, so the icon is removed before the process ends. Tray icon writes are serialized and the blink timer is stopped before the normal icon write, so clearing unread or quitting cannot leave a queued attention icon blinking. Preference saves are serialized and diffed against the current state, so two quick toggles do not overwrite each other.
+Exit goes through the tray first: the App releases the tray subscriptions and the icon, then clears the close hook and lets the system close the window (`windowManager.close()`). Do not use `windowManager.destroy()`: on Windows it only posts `PostQuitMessage`, so the window stays on screen while the engine and COM teardown run; measured 3.3 s with an unresponsive window, versus 0.27 s through the system close path. The ordering lives in `app/lib/platform/desktop/exit_sequence.dart`, the tray and window wiring in `desktop_shell.dart`, and the only `window_manager` reference is `desktop_host.dart`, so `app.dart` never touches the plugins; `app/test/arch/import_direction_test.dart` fails if a plugin import leaves `lib/platform/`. Tray icon writes are serialized and the blink timer is stopped before the normal icon write, so clearing unread or quitting cannot leave a queued attention icon blinking. Preference saves are serialized and diffed against the current state, so two quick toggles do not overwrite each other.
 
 The tray icons are generated at 64×64 ([tray_icon.dart](../../app/lib/platform/tray/tray_icon.dart)): a normal icon and a fully transparent one. Unread blinking alternates the two every 700 ms, so the tray icon appears and disappears instead of showing a red badge; the first frame stays visible and clearing unread or quitting always writes the normal icon back. `app/test/platform/tray_icon_test.dart` checks the blank frame is fully transparent and the same size as the normal icon, and the `oas_platform` tests check the blink cannot end on the blank frame when a write is still in flight.
 
