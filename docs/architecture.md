@@ -159,6 +159,8 @@ main.dart (ProviderScope)
 
 禁止用只有 `export` 语句的转发文件充当一个目录层：实现放在最终目录，调用方直接 import 实现文件。
 
+桌面与通知的第三方插件（`window_manager`、`tray_manager`、`flutter_local_notifications`）只允许在 `lib/platform/` 下引用；`app.dart` 等装配入口通过 `platform/desktop/` 的壳和 `oas_platform` 的能力接口接入。新增插件引用时先扩这一层，不要在装配入口直接 import。
+
 守卫：`app/test/arch/import_direction_test.dart`。它扫描 `lib/` 的相对路径、`package:oasx/` 路径、条件导入和导出，覆盖 ui 分层、`ui/` 不引用 `dart:io`、`state/` 域间不互引，以及禁止纯 `export` 转发文件（统一出口白名单只减不增）。
 
 ```bash
@@ -420,6 +422,7 @@ OpenSpec 的进行中变更一般含 `proposal.md`、`specs/<capability>/spec.md
 - `app/lib/state/notifications/`：运行期记录、未读、前后台迁移、点击匹配；仅偏好经 store 门面持久化。
 - `app/lib/ui/notifications/`：横幅和通知中心；`ui/home/notification_test_view.dart` 经真实分派链提供演示入口。
 - `app/lib/state/tray/`：托盘偏好与可用性；`platform/tray/`：图标和业务菜单适配。
+- `app/lib/platform/desktop/`：桌面能力装配。`desktop_host.dart` 是 `window_manager` 的唯一引用点，`exit_sequence.dart` 固定「先摘托盘、再关窗口」的顺序，`desktop_shell.dart` 把窗口、托盘和退出装成一个壳，对外只给 `start / setUnread / show / hide / exit / setPreventClose / dispose` 和托盘意图回调。`app.dart` 只处理意图和业务判断，不直接引用桌面插件。
 - `app/lib/app.dart`：连接两个独立状态域，未读驱动托盘闪烁；窗口关闭偏好位于设置页，默认退出。
 - `packages/oas_platform/lib/src/`：系统通知和托盘客户端。依赖方向为 App → 平台包 → 第三方插件，平台包不导入 App。
 

@@ -1,12 +1,11 @@
 import 'dart:async';
 
 import 'package:auto_route/auto_route.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:oas_platform/oas_platform.dart';
 import 'package:oasx/logs/app_log.dart';
-import 'package:oasx/platform/tray/tray_adapter.dart';
+import 'package:oasx/platform/desktop/desktop_shell.dart';
 import 'package:oasx/state/appearance_state.dart';
 import 'package:oasx/state/navigation_state.dart';
 import 'package:oasx/state/notifications/notifications_state.dart';
@@ -23,7 +22,6 @@ import 'package:oasx/ui/themes/app_theme.dart';
 import 'package:oasx/ui/themes/legacy_theme.dart';
 import 'package:oasx/ui/themes/motion.dart';
 import 'package:oasx/ui/themes/theme_reveal.dart';
-import 'package:window_manager/window_manager.dart';
 
 class OasxApp extends ConsumerStatefulWidget {
   const OasxApp({super.key, this.initialScreen});
@@ -34,82 +32,59 @@ class OasxApp extends ConsumerStatefulWidget {
   ConsumerState<OasxApp> createState() => _OasxAppState();
 }
 
-class _OasxAppState extends ConsumerState<OasxApp>
-    with WidgetsBindingObserver, WindowListener {
-  TrayAdapter? _tray;
-  StreamSubscription<TrayMenuAction>? _trayActions;
-  StreamSubscription<void>? _trayInteractions;
-  StreamSubscription<Object>? _trayErrors;
+class _OasxAppState extends ConsumerState<OasxApp> with WidgetsBindingObserver {
+  DesktopShell? _shell;
+  bool _trayReady = false;
   final _blink = TrayBlink();
-  bool _exiting = false;
   bool _hasModalOverlay = false;
   final Set<Route<dynamic>> _modalOverlays = {};
-
-  bool get _desktop =>
-      !kIsWeb &&
-      switch (defaultTargetPlatform) {
-        TargetPlatform.windows ||
-        TargetPlatform.macOS ||
-        TargetPlatform.linux => true,
-        _ => false,
-      };
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    if (_desktop) unawaited(_initializeDesktop());
+    final shell = DesktopShell.create(
+      onClose: _onWindowClose,
+      onForeground: (foreground) =>
+          _syncNoticeVisibility(foreground: foreground),
+      onIntent: _handleTrayAction,
+      onTrayClick: _silenceTrayBlink,
+      onError: _recordPlatformError,
+    );
+    if (shell != null) {
+      _shell = shell;
+      unawaited(_initializeDesktop());
+    }
+  }
+
+  void _recordPlatformError(Object error) {
+    ref.read(appLogProvider).record(AppEvent.platformError, error: error);
   }
 
   Future<void> _initializeDesktop() async {
-    TrayAdapter? initializingTray;
+    final shell = _shell;
+    if (shell == null) return;
     try {
       await ref.read(traySettingsProvider.future);
       if (!mounted) return;
-      await windowManager.ensureInitialized();
-      windowManager.addListener(this);
-      await windowManager.setPreventClose(true);
-      final tray = TrayAdapter();
-      initializingTray = tray;
-      await tray.initialize();
+      await shell.start();
       if (!mounted) {
-        await tray.dispose();
+        await shell.dispose();
         return;
       }
-      _tray = tray;
-      _trayActions = tray.actions.listen(_handleTrayAction);
-      _trayInteractions = tray.interactions.listen((_) => _silenceTrayBlink());
-      _trayErrors = tray.errors.listen((error) {
-        ref.read(appLogProvider).record(AppEvent.platformError, error: error);
-      });
+      _trayReady = true;
       ref.read(traySettingsProvider.notifier).setAvailable(true);
       _syncTrayFromState();
     } on Object catch (error) {
-      await _trayActions?.cancel();
-      await _trayInteractions?.cancel();
-      await _trayErrors?.cancel();
-      _trayActions = null;
-      _trayInteractions = null;
-      _trayErrors = null;
-      _tray = null;
-      try {
-        await initializingTray?.dispose();
-      } on Object catch (disposeError) {
-        ref
-            .read(appLogProvider)
-            .record(AppEvent.platformError, error: disposeError);
-      }
-      if (!mounted) return;
-      if (ref.read(traySettingsProvider).hasValue) {
+      _trayReady = false;
+      if (mounted && ref.read(traySettingsProvider).hasValue) {
         ref.read(traySettingsProvider.notifier).setAvailable(false);
       }
-      ref.read(appLogProvider).record(AppEvent.platformError, error: error);
+      _recordPlatformError(error);
       try {
-        await windowManager.setPreventClose(false);
+        await shell.setPreventClose(false);
       } on Object catch (windowError) {
-        ref
-            .read(appLogProvider)
-            .record(AppEvent.platformError, error: windowError);
+        _recordPlatformError(windowError);
       }
     }
   }
@@ -128,11 +103,17 @@ class _OasxAppState extends ConsumerState<OasxApp>
 
   Future<void> _showWindow() async {
     try {
-      await windowManager.show();
-      await windowManager.restore();
-      await windowManager.focus();
+      await _shell?.show();
     } on Object catch (error) {
-      ref.read(appLogProvider).record(AppEvent.platformError, error: error);
+      _recordPlatformError(error);
+    }
+  }
+
+  Future<void> _hideWindow() async {
+    try {
+      await _shell?.hide();
+    } on Object catch (error) {
+      _recordPlatformError(error);
     }
   }
 
@@ -145,9 +126,9 @@ class _OasxAppState extends ConsumerState<OasxApp>
 
   Future<void> _syncTrayUnread(bool unread) async {
     try {
-      await _tray?.setUnread(unread);
+      await _shell?.setUnread(unread);
     } on Object catch (error) {
-      ref.read(appLogProvider).record(AppEvent.platformError, error: error);
+      _recordPlatformError(error);
     }
   }
 
@@ -173,25 +154,14 @@ class _OasxAppState extends ConsumerState<OasxApp>
     unawaited(_syncTrayUnread(false));
   }
 
-  @override
-  void onWindowClose() {
+  void _onWindowClose() {
     final closeToTray =
         ref.read(traySettingsProvider).asData?.value.closeToTray == true;
-    if (closeToTray && _tray != null) {
-      unawaited(windowManager.hide());
+    if (closeToTray && _trayReady) {
+      unawaited(_hideWindow());
     } else {
       unawaited(_exitApp());
     }
-  }
-
-  @override
-  void onWindowBlur() {
-    _syncNoticeVisibility(foreground: false);
-  }
-
-  @override
-  void onWindowFocus() {
-    _syncNoticeVisibility(foreground: true);
   }
 
   void _syncNoticeVisibility({bool? foreground}) {
@@ -222,33 +192,13 @@ class _OasxAppState extends ConsumerState<OasxApp>
   }
 
   Future<void> _exitApp() async {
-    if (_exiting) return;
-    _exiting = true;
-    // 先收掉托盘再销毁窗口：窗口销毁后进程随即结束，托盘图标就摘不掉了。
-    await _trayActions?.cancel();
-    await _trayInteractions?.cancel();
-    await _trayErrors?.cancel();
-    _trayActions = null;
-    _trayInteractions = null;
-    _trayErrors = null;
-    final tray = _tray;
-    _tray = null;
     try {
-      await tray?.dispose();
+      await _shell?.exit();
     } on Object catch (error) {
-      ref.read(appLogProvider).record(AppEvent.platformError, error: error);
-    }
-    try {
-      await windowManager.setPreventClose(false);
-      await windowManager.destroy();
-    } on Object catch (error) {
-      _exiting = false;
-      ref.read(appLogProvider).record(AppEvent.platformError, error: error);
-      await windowManager.setPreventClose(true);
+      _recordPlatformError(error);
+      await _shell?.setPreventClose(true);
       await _showWindow();
-      return;
     }
-    windowManager.removeListener(this);
   }
 
   @override
@@ -259,11 +209,7 @@ class _OasxAppState extends ConsumerState<OasxApp>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
-    unawaited(_trayActions?.cancel());
-    unawaited(_trayInteractions?.cancel());
-    unawaited(_trayErrors?.cancel());
-    unawaited(_tray?.dispose());
-    windowManager.removeListener(this);
+    unawaited(_shell?.dispose());
     super.dispose();
   }
 
