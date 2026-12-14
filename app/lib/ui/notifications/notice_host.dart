@@ -56,8 +56,8 @@ class _NoticeHostState extends ConsumerState<NoticeHost> {
                     body: entry.notice.body,
                     tone: entry.notice.tone,
                     duration: entry.notice.requiresAttention
-                        ? const Duration(seconds: 15)
-                        : const Duration(seconds: 6),
+                        ? const Duration(seconds: 5)
+                        : const Duration(seconds: 1),
                     onTap: () => _activate(entry.notice),
                     onDismiss: () => ref
                         .read(notificationsProvider.notifier)

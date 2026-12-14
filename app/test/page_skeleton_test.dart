@@ -190,7 +190,8 @@ void main() {
 
       await tester.tap(find.text('模拟正在查看目标会话'));
       await tester.pumpAndSettle();
-      for (final label in ['触发任务完成', '触发任务失败', '触发待审批', '触发提问']) {
+      // 横幅只停留 1 s；把要点击的那条放到最后触发，避免前面的横幅先过期。
+      for (final label in ['触发任务失败', '触发待审批', '触发提问', '触发任务完成']) {
         await tester.tap(find.text(label));
         await tester.pumpAndSettle();
       }
