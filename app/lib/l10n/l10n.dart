@@ -1,20 +1,32 @@
-import 'package:flutter/widgets.dart';
+import 'package:oasx/l10n/translation_map.dart';
+
+/// 业务代码读取翻译的唯一入口。
+///
+/// 有 BuildContext 与无 BuildContext 的场景都用同一个全局入口；刷新由
+/// Riverpod 的 `localeControllerProvider` / `l10nRevisionProvider` 驱动，见
+/// `docs/openspec/changes/dynamic-l10n/design.md`「抽离 GetX 翻译层的结构」。
+extension L10nStrings on String {
+  /// 取当前语言的译文。[context] 只允许字母、数字和下划线，大小写敏感。
+  String tr([String? context]) => L10nBinding.lookup(this, context);
+}
 
 abstract final class AppLocale {
-  static bool get isEnglish =>
-      WidgetsBinding.instance.platformDispatcher.locale.languageCode == 'en';
+  static String get languageCode => L10nBinding.locale.languageCode;
+
+  static bool get isEnglish => languageCode == 'en';
 }
 
 const appL10n = ThemeL10n();
 
 class ThemeL10n {
   const ThemeL10n();
-  String get phoneAccentMist => AppLocale.isEnglish ? 'Mist' : '雾蓝';
-  String get phoneAccentDaiqing => AppLocale.isEnglish ? 'Teal' : '黛青';
-  String get phoneAccentDusk => AppLocale.isEnglish ? 'Dusk' : '暮紫';
-  String get phoneAccentTurquoise => AppLocale.isEnglish ? 'Aqua' : '松石';
-  String get phoneAccentAmber => AppLocale.isEnglish ? 'Amber' : '琥珀';
-  String get phoneAccentGraphite => AppLocale.isEnglish ? 'Slate' : '石墨';
-  String get phoneAccentCustom => AppLocale.isEnglish ? 'Custom' : '自定义';
-  String get stateWallpaper => AppLocale.isEnglish ? 'Wallpaper' : '壁纸取色';
+
+  String get phoneAccentMist => L10nBinding.lookup('phoneAccentMist');
+  String get phoneAccentDaiqing => L10nBinding.lookup('phoneAccentDaiqing');
+  String get phoneAccentDusk => L10nBinding.lookup('phoneAccentDusk');
+  String get phoneAccentTurquoise => L10nBinding.lookup('phoneAccentTurquoise');
+  String get phoneAccentAmber => L10nBinding.lookup('phoneAccentAmber');
+  String get phoneAccentGraphite => L10nBinding.lookup('phoneAccentGraphite');
+  String get phoneAccentCustom => L10nBinding.lookup('phoneAccentCustom');
+  String get stateWallpaper => L10nBinding.lookup('stateWallpaper');
 }
