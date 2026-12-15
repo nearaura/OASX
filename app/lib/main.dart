@@ -7,12 +7,13 @@ import 'package:oasx/logs/app_log.dart';
 import 'package:oasx/store/store.dart';
 import 'package:oasx/themes/legacy_preferences.dart';
 import 'package:oasx/themes/theme_migration.dart';
+import 'package:oasx/ui/common/surfaces/liquid_surface.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final log = AppLog()..installErrorHandlers();
   log.record(AppEvent.startupStarted);
-  await LiquidGlassWidgets.initialize();
+  await initializeLiquidGlass();
   log.record(AppEvent.startupInitialized);
   runApp(
     LiquidGlassWidgets.wrap(
