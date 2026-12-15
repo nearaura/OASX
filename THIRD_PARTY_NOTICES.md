@@ -10,6 +10,10 @@ dsh-go 移植代码沿用 [AGPL-3.0](docs/licenses/AGPL-3.0.txt)。带有 MIT �
 
 `app/lib/logs/log_redaction.dart` 和相关测试移植自 [dsh-go](https://github.com/ccch1mneyyy/dsh-go) 的 diagnostics 代码（提交 `3b9fbbbb5`），沿用 [AGPL-3.0](docs/licenses/AGPL-3.0.txt)。其中凭据扫描器来自 DeepSeek Harness，Copyright (c) 2026 DeepSeek，适用下列 MIT 许可。OASX 去掉了 Flutter 渲染和显示遮挡逻辑。
 
+## 翻译查找链设计参考
+
+`app/lib/l10n/translation_map.dart` 中"精确 locale → 裸语言码 → fallback → key 本身"的查找链，以及 `convertCnToUsMap` 的英文兜底策略，设计上参考了 [GetX](https://pub.dev/packages/get) 的 `Translations` / `.tr` 和老 OASX 的 `config/translation/i18n.dart`。OASX 未复制其源码，而是用 Riverpod 与自有数据结构 `Map<Locale, Map<String, String>>` 独立实现，并增加了上下文复合 key 与 OTA 动态下发。GetX Copyright (c) 2019 Jonny Borges，适用下列 MIT 许可。
+
 ## 字体及图标
 
 - `OasxIcons.ttf` 及 Dart 字形映射包含来自 Phosphor Icons 2.1.1 的图标轮廓。Copyright (c) 2023 Phosphor Icons。适用下列 MIT 许可。
