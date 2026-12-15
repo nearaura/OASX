@@ -313,7 +313,10 @@ class NotificationsController extends AsyncNotifier<NotificationsState> {
         .firstOrNull;
     if (entry == null) return;
     _replaceEntry(id, (entry) => entry.copyWith(pending: false, hidden: true));
-    await _cancelNotice(id, state.requireValue);
+    // 只有真正提交过系统通知的条目才需要撤回；应用内条目没有可撤回的通知。
+    if (entry.target == NoticeTarget.system) {
+      await _cancelNotice(id, state.requireValue);
+    }
   }
 
   void _replaceEntry(String id, NoticeEntry Function(NoticeEntry) update) {
@@ -332,6 +335,9 @@ class NotificationsController extends AsyncNotifier<NotificationsState> {
 
   void acknowledge(String id) {
     final current = state.requireValue;
+    final entry = current.entries
+        .where((entry) => entry.notice.identity == id)
+        .firstOrNull;
     state = AsyncData(
       current.copyWith(
         entries: [
@@ -342,7 +348,10 @@ class NotificationsController extends AsyncNotifier<NotificationsState> {
         ],
       ),
     );
-    unawaited(_cancelNotice(id, current));
+    // 只有真正提交过系统通知的条目才需要撤回；应用内条目没有可撤回的通知。
+    if (entry?.target == NoticeTarget.system) {
+      unawaited(_cancelNotice(id, current));
+    }
   }
 
   void dismiss(String id) {

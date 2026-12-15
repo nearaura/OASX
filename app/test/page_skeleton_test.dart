@@ -190,10 +190,10 @@ void main() {
 
       await tester.tap(find.text('模拟正在查看目标会话'));
       await tester.pumpAndSettle();
-      // 横幅只停留 1 s；把要点击的那条放到最后触发，避免前面的横幅先过期。
-      for (final label in ['触发任务失败', '触发待审批', '触发提问', '触发任务完成']) {
+      // 同屏最多渲染 3 条横幅；把要点击的那条放在前三条里。
+      for (final label in ['触发任务失败', '触发待审批', '触发任务完成', '触发提问']) {
         await tester.tap(find.text(label));
-        await tester.pumpAndSettle();
+        await tester.pump();
       }
       expect(container.read(notificationsProvider).requireValue.unreadCount, 4);
       await tester.tap(find.text('任务已完成'));
@@ -212,10 +212,25 @@ void main() {
       await tester.tap(find.text('申请模态许可'));
       await tester.pumpAndSettle();
       expect(find.text('模态许可测试'), findsOneWidget);
+      expect(
+        find.ancestor(
+          of: find.text('模态许可测试'),
+          matching: find.byType(LiquidSurface),
+        ),
+        findsOneWidget,
+      );
       await tester.tap(find.text('关闭'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('申请模态许可'));
       await tester.pumpAndSettle();
+      expect(find.text('模态许可测试'), findsOneWidget);
+      await tester.tap(find.text('关闭'));
+      await tester.pumpAndSettle();
+      // 连点：同一帧内点两次，第二次申请应被忽略，不抛出未捕获异常。
+      await tester.tap(find.text('申请模态许可'));
+      await tester.tap(find.text('申请模态许可'));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
       expect(find.text('模态许可测试'), findsOneWidget);
       await tester.tap(find.text('关闭'));
       await tester.pumpAndSettle();

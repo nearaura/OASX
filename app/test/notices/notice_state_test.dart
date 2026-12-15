@@ -78,6 +78,39 @@ void main() {
     expect(state.pendingRoute?.sessionId, 'session-1');
   });
 
+  test('应用内提醒已读或解决都不调用系统撤回', () async {
+    final container = createContainer();
+    addTearDown(container.dispose);
+    final controller = container.read(notificationsProvider.notifier);
+    await container.read(notificationsProvider.future);
+
+    Notice notice(String id) => Notice(
+      id: id,
+      kind: NoticeKind.complete,
+      title: '完成',
+      body: '内容',
+      createdAt: DateTime.utc(2026),
+      hostId: 'oas1',
+      sessionId: 'session-1',
+    );
+
+    expect(
+      (await controller.receive(notice('in-app'))).target,
+      NoticeTarget.inApp,
+    );
+    controller.acknowledge(notice('in-app').identity);
+    await Future<void>.delayed(Duration.zero);
+    expect(sink.cancelled, isEmpty);
+    expect(container.read(notificationsProvider).requireValue.unreadCount, 0);
+
+    expect(
+      (await controller.receive(notice('in-app-2'))).target,
+      NoticeTarget.inApp,
+    );
+    await controller.resolve(notice('in-app-2').identity);
+    expect(sink.cancelled, isEmpty);
+  });
+
   test('系统通知仍在提交时点击也能匹配，并在提交完成后撤回', () async {
     final container = createContainer();
     addTearDown(container.dispose);

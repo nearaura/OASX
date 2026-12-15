@@ -62,17 +62,34 @@ acquire(owner) → Future<ModalPermit>；空闲立即完成，否则 FIFO 等待
 
 业务 await 后检查所属页面是否仍存活，并在 try/finally 中归还许可；退出时取消等待。若退出与授予同时发生，await 后的存活检查触发 finally 释放。许可不受通知开关影响，不包含 Widget、BuildContext 或业务文案。相比 queued(position)，Future 让业务直接等待最终结果，不需要轮询和另建授予流。
 
+弹窗界面归业务，但形态统一为液态玻璃：经应用现有浮层入口渲染（`ui/common/app_overlay.dart` 的 `showAppDialog`：透明 `Dialog` 背景 + `LiquidSurface.overlay`），沿用现有玻璃表面与“减少透明效果”降级，不直接使用主题默认的不透明 `AlertDialog`。遵循 `liquid_glass_widgets` 的规则“绝不要在折射玻璃中嵌套折射玻璃”：弹窗内只使用一层液态玻璃表面，不再嵌套其他折射玻璃组件；多个玻璃浮层只可平铺，不能上下叠加。
+
 ### 7. 轻提示独立入口
 
 应用内反馈入口负责复制、保存及其显示期限，不走系统分派。需要撤销时由业务提供动作及有效期，轻提示不持有业务状态副本。实时活动及节奏反馈不混入当前提醒模型。
+
+轻提示的位置与形态按窗口布局（`ui/common/layout/window_layout.dart` 的 `WindowLayout`，宽高比分档，与骨架共用）区分：
+
+- **窄屏（narrow，手机形态）**：放底部，形态沿用现在的浮动 SnackBar，但材质换成透明玻璃（复用现有液态玻璃表面，受“减少透明效果”设置降级）；条右侧加关闭按钮，可直接关掉；弹出后约 1 秒自动消失。
+- **中屏与宽屏（medium / wide）**：固定在顶部右侧（右上角），宽度随文字内容自适应（不铺满），多条按到达顺序排队逐条显示。
+
+事件横幅的位置与形态见第 9 节：顶部居中，不与轻提示共用位置。
 
 ### 8. 主页手动测试视图
 
 按现有 `ui/home/` 子视图模式新增一个测试视图，在 `routeMeta` 里以 `MainDestination(primaryMenuId: 'home', id: 'notification_test', label: '通知测试')` 注册成主页菜单项，与 tool/updater 视图并列。视图只放按钮，不承担真实业务逻辑。
 
-按钮构造带稳定测试 id 的 Notice，经与真实事件相同的入口喂给决策与分派，不直接调 NoticeSink 或 NoticeHost——否则测不到开关过滤、可见性分流和去重，验收结果不可信。测试 Notice 的主机/会话可用固定测试值，用于覆盖"正在查看目标"与"查看其他内容"两种分流。轻提示按钮走独立反馈入口；模态按钮以视图为 owner 申请许可，拿到 `ModalPermit` 后显示一个简单对话框，关闭时在 finally 释放，作为业务收尾的示例。
+按钮构造带稳定测试 id 的 Notice，经与真实事件相同的入口喂给决策与分派，不直接调 NoticeSink 或 NoticeHost——否则测不到开关过滤、可见性分流和去重，验收结果不可信。测试 Notice 的主机/会话可用固定测试值，用于覆盖"正在查看目标"与"查看其他内容"两种分流。轻提示按钮走独立反馈入口；模态按钮以视图为 owner 申请许可，拿到 `ModalPermit` 后经 `showAppDialog`（透明背景 + `LiquidSurface`）显示液态玻璃对话框，关闭时在 finally 释放，作为业务收尾与材质示例。
 
 不展示虚构的实时活动状态（Non-Goal）。测试事件带独立测试账号身份，经过普通未读流程，但运行记录不写入 store，退出即清空。此视图是开发验收入口，可在后续决定是否仅 debug 可见，本变更不做隐藏开关。
+
+### 9. 应用内事件横幅形态
+
+横幅仍由 `NoticeHost` 渲染、顶部居中；外框 `Positioned(top: padding.top + 12, left: 12, right: 12)` 只负责安全区和边距，内部改为按内容收缩并居中（顶部居中对齐，宽度上限 420，窄屏不超过可用宽度，短文案收窄；标题单行省略、正文最多两行省略）。多条同时存在时每条各自按内容宽度收缩、居中上下排开。
+
+横幅底从 `Card + ListTile` 换成 `LiquidSurface.overlay`（复用 `ui/common/surfaces/liquid_surface.dart` 的液态玻璃表面，随“减少透明效果”降级），保留现有图标、标题、正文、关闭按钮与点击/超时行为。
+
+边框高光：在玻璃表面之上叠一层 `CustomPainter`，沿与玻璃一致圆角矩形的轮廓画一条头亮尾渐隐的光段，由 `AnimationController` 沿边界循环移动，约 1 秒一圈（普通横幅 1 秒展示期能跑完一圈，需要处理的 5 秒横幅循环多圈）。颜色按 `NoticeKind` 取 `OasxColors`：`complete` 用 `success`、`failure` 用 `danger`、`approval` 用 `warning`、`question` 用 `info`，`announcement` / `host` 用 `info`。同屏多条横幅各自持有控制器与绘制，不共享相位。`AppMotion.reduced` 开启时停掉循环，保留静态边框高光。
 
 ## Risks / Trade-offs
 

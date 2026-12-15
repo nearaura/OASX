@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:oasx/notices/modal_gate.dart';
 import 'package:oasx/notices/notice.dart';
 import 'package:oasx/state/notifications/notifications_state.dart';
+import 'package:oasx/ui/common/app_overlay.dart';
 import 'package:oasx/ui/common/feedback.dart';
 import 'package:oasx/ui/common/navigator/menu_destination.dart';
 
@@ -32,6 +33,7 @@ class _NotificationTestViewState extends ConsumerState<NotificationTestView> {
   int _nextId = 0;
   final _owner = 'notification-test-${DateTime.now().microsecondsSinceEpoch}';
   bool _disposed = false;
+  bool _requestingModal = false;
   ModalGate? _gate;
 
   Future<void> _send(NoticeKind kind) async {
@@ -77,6 +79,9 @@ class _NotificationTestViewState extends ConsumerState<NotificationTestView> {
   }
 
   Future<void> _showModal() async {
+    // 连点或对话框还在打开时再点一次时直接忽略，避免重复申请模态许可。
+    if (_requestingModal) return;
+    _requestingModal = true;
     ref.read(notificationsProvider.notifier).setVisibility(foreground: true);
     final ModalGate gate = ref.read(modalGateProvider);
     _gate = gate;
@@ -84,15 +89,25 @@ class _NotificationTestViewState extends ConsumerState<NotificationTestView> {
     try {
       permit = await gate.acquire(_owner);
       if (!mounted || _disposed) return;
-      await showDialog<void>(
+      await showAppDialog<void>(
         context: context,
-        builder: (context) => AlertDialog(
-          title: const Text('模态许可测试'),
-          content: const Text('当前许可由通知测试页持有。'),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(),
-              child: const Text('关闭'),
+        builder: (dialogContext) => Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              '模态许可测试',
+              style: Theme.of(dialogContext).textTheme.headlineSmall,
+            ),
+            const SizedBox(height: 12),
+            const Text('当前许可由通知测试页持有。'),
+            const SizedBox(height: 16),
+            Align(
+              alignment: Alignment.centerRight,
+              child: TextButton(
+                onPressed: () => Navigator.of(dialogContext).pop(),
+                child: const Text('关闭'),
+              ),
             ),
           ],
         ),
@@ -100,6 +115,7 @@ class _NotificationTestViewState extends ConsumerState<NotificationTestView> {
     } on ModalCancelled {
       // 页面关闭时，等待请求由 dispose 取消。
     } finally {
+      _requestingModal = false;
       if (permit != null) gate.release(permit);
       if (mounted) _syncVisibility();
     }
