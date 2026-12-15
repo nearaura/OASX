@@ -1,8 +1,31 @@
 import 'dart:ui' show ImageFilter;
 
+import 'package:flutter/foundation.dart' show kIsWeb, visibleForTesting;
 import 'package:flutter/material.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:oasx/themes/surfaces.dart';
+
+/// 启动时液态玻璃着色器预热模式。
+///
+/// Windows 等 `GlassWarmUpMode.auto` 会跳过多通道预加载的平台若支持 shader
+/// filter，需改为 `always`，避免首次打开弹层时才异步加载 premium 着色器。
+/// 见 docs/openspec/changes/theme/code-structure.md「液态玻璃接入」。
+@visibleForTesting
+GlassWarmUpMode liquidGlassWarmUpMode({
+  required bool isWeb,
+  required bool shaderFilterSupported,
+}) => !isWeb && shaderFilterSupported
+    ? GlassWarmUpMode.always
+    : GlassWarmUpMode.auto;
+
+Future<void> initializeLiquidGlass() {
+  return LiquidGlassWidgets.initialize(
+    warmUpMode: liquidGlassWarmUpMode(
+      isWeb: kIsWeb,
+      shaderFilterSupported: ImageFilter.isShaderFilterSupported,
+    ),
+  );
+}
 
 class LiquidSurface extends StatelessWidget {
   const LiquidSurface.overlay({
