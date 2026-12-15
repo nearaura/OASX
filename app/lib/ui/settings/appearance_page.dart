@@ -6,6 +6,7 @@ import 'package:auto_route/auto_route.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:oasx/l10n/l10n.dart';
 import 'package:oasx/state/appearance_state.dart';
 import 'package:oasx/state/settings_state.dart';
 import 'package:oasx/themes/accent.dart';
@@ -159,9 +160,7 @@ class AppearancePage extends ConsumerWidget {
         ),
         for (final pack in ThemePack.builtIns)
           ListTile(
-            title: Text(
-              pack.displayName(Localizations.localeOf(context).languageCode),
-            ),
+            title: Text(pack.displayName(AppLocale.languageCode)),
             selected: appearance.themePackId == pack.id,
             onTap: () => selectThemePack(pack.id),
           ),
@@ -179,11 +178,7 @@ class AppearancePage extends ConsumerWidget {
           data: (packs) => [
             for (final pack in packs)
               ListTile(
-                title: Text(
-                  pack.displayName(
-                    Localizations.localeOf(context).languageCode,
-                  ),
-                ),
+                title: Text(pack.displayName(AppLocale.languageCode)),
                 selected: appearance.themePackId == pack.id,
                 onTap: () => selectThemePack(pack.id),
                 trailing: IconButton(

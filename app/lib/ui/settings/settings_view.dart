@@ -4,8 +4,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:oasx/logs/app_log.dart';
 import 'package:oasx/notices/notice_preferences.dart';
+import 'package:oasx/state/locale_mode_state.dart';
 import 'package:oasx/state/notifications/notifications_state.dart';
 import 'package:oasx/state/tray/tray_state.dart';
+import 'package:oasx/ui/common/app_overlay.dart';
 import 'package:oasx/ui/common/navigator/menu_destination.dart';
 
 @RoutePage(name: 'SettingsRoute')
@@ -60,6 +62,7 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
   @override
   Widget build(BuildContext context) {
     final log = ref.watch(appLogProvider);
+    final localeMode = ref.watch(localeModeProvider);
     final noticeState = ref.watch(notificationsProvider).asData?.value;
     final trayState = ref.watch(traySettingsProvider).asData?.value;
     final isDesktop =
@@ -73,6 +76,28 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
+        ListTile(
+          leading: const Icon(Icons.language),
+          title: const Text('语言'),
+          subtitle: Text(switch (localeMode) {
+            LocaleMode.system => '跟随系统',
+            LocaleMode.chinese => '简体中文',
+            LocaleMode.english => 'English',
+          }),
+          onTap: () async {
+            final selected = await showAppMenu<LocaleMode>(
+              context: context,
+              items: const [
+                ('跟随系统', LocaleMode.system),
+                ('简体中文', LocaleMode.chinese),
+                ('English', LocaleMode.english),
+              ],
+            );
+            if (selected != null) {
+              ref.read(localeModeProvider.notifier).select(selected);
+            }
+          },
+        ),
         ValueListenableBuilder<bool>(
           valueListenable: log.fileFailed,
           builder: (context, failed, child) => ListTile(

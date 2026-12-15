@@ -14,6 +14,7 @@ import 'package:oasx/state/tray/tray_blink.dart';
 import 'package:oasx/state/tray/tray_state.dart';
 import 'package:oasx/ui/common/surfaces/theme_background.dart';
 import 'package:oasx/ui/notifications/notice_host.dart';
+import 'package:oasx/ui/skeleton/l10n_gate.dart';
 import 'package:oasx/ui/skeleton/root_gate.dart';
 import 'package:oasx/ui/skeleton/router/app_router.dart';
 import 'package:oasx/ui/skeleton/router/app_router.gr.dart';
@@ -268,7 +269,9 @@ class _OasxAppState extends ConsumerState<OasxApp> with WidgetsBindingObserver {
               '/instances/${Uri.encodeComponent(route.hostId)}/overview',
             ),
             child: ThemeRevealHost(
-              child: ThemeBackground(child: StorageGate(child: child!)),
+              child: ThemeBackground(
+                child: StorageGate(child: L10nGate(child: child!)),
+              ),
             ),
           ),
         ),

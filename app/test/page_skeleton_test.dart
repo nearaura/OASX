@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:oasx/app.dart';
+import 'package:oasx/l10n/locale_provider.dart';
 import 'package:oasx/notices/notice_preferences.dart';
 import 'package:oasx/state/appearance_state.dart';
 import 'package:oasx/state/navigation_state.dart';
@@ -40,6 +41,8 @@ Future<void> openApp(
     ProviderScope(
       overrides: [
         ...storageOverrides(),
+        // 这些测试只验页面骨架，OTA 缓存读取在 test/l10n 单独覆盖。
+        l10nReadyProvider.overrideWith((ref) async {}),
         storageMigrationProvider.overrideWithValue(migrateLegacyPreferences),
         userThemesProvider.overrideWith((ref) async => []),
         wallpaperAccentProvider.overrideWith((ref) async => wallpaperAccent),
