@@ -8,6 +8,7 @@ import 'package:oasx/l10n/base_messages.dart';
 import 'package:oasx/l10n/connection_probe.dart';
 import 'package:oasx/l10n/oas_translation_source.dart';
 import 'package:oasx/l10n/translation_map.dart';
+import 'package:oasx/state/locale_mode_state.dart';
 import 'package:oasx/store/store.dart';
 
 final oasConnectionProbeProvider = Provider<OasConnectionProbe>(
@@ -34,9 +35,12 @@ final localeControllerProvider = NotifierProvider<LocaleController, Locale>(
   LocaleController.new,
 );
 
-/// 启动门闩：先把本地缓存并进内存，再异步启动 OAS 订阅，不阻塞首帧。
+/// 启动门闩：先等语言偏好从 kv 恢复并按偏好定语言，再把本地缓存并进内存，
+/// 最后异步启动 OAS 订阅，不阻塞首帧。等偏好恢复是为了不闪切语言。
 final l10nReadyProvider = FutureProvider<void>((ref) async {
+  await ref.read(localeModeProvider.notifier).restored;
   final controller = ref.read(localeControllerProvider.notifier);
+  controller.applyMode(ref.read(localeModeProvider));
   await controller.loadFromDisk();
   unawaited(controller.syncFromOas());
 });
@@ -49,8 +53,10 @@ final class LocaleController extends Notifier<Locale> {
 
   @override
   Locale build() {
-    final platform = WidgetsBinding.instance.platformDispatcher.locale;
-    final initial = _nearestSupported(platform);
+    // 门闩在偏好恢复后才构建本 provider，这里读到的已是恢复值；
+    // 后续偏好变化经 listen 切换。不用 watch，避免 rebuild 与 listen 重复执行。
+    ref.listen(localeModeProvider, (_, mode) => applyMode(mode));
+    final initial = _localeForMode(ref.read(localeModeProvider));
     L10nBinding.install(_map, initial);
     return initial;
   }
@@ -60,6 +66,22 @@ final class LocaleController extends Notifier<Locale> {
     L10nBinding.install(_map, next);
     state = next;
     ref.read(l10nRevisionProvider.notifier).bump();
+  }
+
+  /// 把三选一偏好映射成实际 locale。
+  void applyMode(LocaleMode mode) => setLocale(_localeForMode(mode));
+
+  Locale _localeForMode(LocaleMode mode) {
+    switch (mode) {
+      case LocaleMode.system:
+        return _nearestSupported(
+          WidgetsBinding.instance.platformDispatcher.locale,
+        );
+      case LocaleMode.chinese:
+        return fallbackLocale;
+      case LocaleMode.english:
+        return const Locale('en', 'US');
+    }
   }
 
   /// 读 BlobStore 的 `i18n/{locale}.json`，合并进内存；缺文件用基础表。

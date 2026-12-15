@@ -9,6 +9,7 @@ import 'package:oasx/l10n/l10n.dart';
 import 'package:oasx/l10n/locale_provider.dart';
 import 'package:oasx/l10n/oas_translation_source.dart';
 import 'package:oasx/store/store.dart';
+import 'package:riverpod/experimental/persist.dart';
 
 import 'support/memory_blob_store.dart';
 
@@ -32,6 +33,9 @@ void main() {
     }
     container = ProviderContainer(
       overrides: [
+        jsonSqlStorageProvider.overrideWithValue(
+          Future.value(Storage<String, String>.inMemory()),
+        ),
         blobStoreProvider.overrideWithValue(blobs),
         oasConnectionProbeProvider.overrideWithValue(
           FakeConnectionProbe(reachable: reachable),
@@ -89,6 +93,9 @@ void main() {
     );
     container = ProviderContainer(
       overrides: [
+        jsonSqlStorageProvider.overrideWithValue(
+          Future.value(Storage<String, String>.inMemory()),
+        ),
         blobStoreProvider.overrideWithValue(blobs),
         oasConnectionProbeProvider.overrideWithValue(
           FakeConnectionProbe(reachable: false),
