@@ -37,8 +37,16 @@
 
 - [x] 5.1 建立 `LocaleController`（Riverpod `Notifier`）持有当前 `Locale` 与 `fallbackLocale`。
 - [x] 5.2 `setLocale()` 切换后 notify 依赖方精准重建（经 `l10nRevisionProvider` / locale state），不使用整树 `reassemble()`；业务 widget 按需 watch revision。
-- [ ] 5.3 语言偏好持久化：本轮未做，复用 `store` / `settings_state` 的 kv 留作单独任务。
+- [x] 5.3 语言偏好持久化：状态放 `state/locale_mode_state.dart`，三选一 `LocaleMode`，用 `persist` + `kv` 持久化；缺省或非法值回退 `system`。
 - [x] 5.4 编写语言切换刷新测试，验证门面立即读新语言且 revision 变化。
+
+## 5.5 语言偏好设置（跟随系统 / 中文 / 英文）
+
+- [x] 5.5.1 建立 `state/locale_mode_state.dart`：`LocaleMode { system, chinese, english }` + `LocaleModeController`，`persist` + `kv` 存储，暴露 `restored` future；业务键归 l10n 域，不混入通用 store。
+- [x] 5.5.2 `LocaleController` 用 `ref.listen(localeModeProvider, ...)` 感知偏好变化并切语言；`_localeForMode(mode)` 把 `system` 映射到平台 locale、`chinese`/`english` 映射到对应 Locale。
+- [x] 5.5.3 启动门闩 `l10nReadyProvider` 先 `await` 偏好恢复，再按偏好定语言，然后 `loadFromDisk()`，保证首帧不闪切。
+- [x] 5.5.4 `ui/settings/settings_view.dart` 加「语言」三选一入口，只写 `localeModeProvider`，不 import l10n 内部；subtitle 显示当前选择。
+- [x] 5.5.5 编写 `test/l10n/locale_mode_test.dart`：三选一映射、持久化恢复、门闩等恢复、运行时切换立即生效、非法值/缺省回退；架构守卫确认设置页未 import l10n 内部。
 
 ## 6. 写入健壮性
 
@@ -64,17 +72,18 @@
 - [x] 8.6 基础表对齐测试随现有 `flutter test` 在 CI 运行，新增内置词条漏语言会红灯。
 - [x] 8.7 本域无生成物，不建 `--check` 脚本；若夹具 JSON 日后变成外部真源，再补 `--check` 与 `git diff --exit-code`。
 
-## 验证记录（本机，2026-12-14）
+## 验证记录（本机，2026-12-15）
 
 | 命令 | 结果 |
 | --- | --- |
-| `cd app && dart format lib test` | 通过，150 个文件无待格式化改动 |
-| `cd app && flutter analyze --no-fatal-infos` | 退出码 0；9 条 info 全为既存文件，l10n 新增文件无告警 |
-| `cd app && flutter test` | 291 tests passed |
+| `cd app && dart format lib test` | 通过，152 个文件无待格式化改动 |
+| `cd app && flutter analyze --no-fatal-infos` | 退出码 0；9 条 info 全为既存文件，l10n / state 新增文件无告警 |
+| `cd app && flutter test` | 297 tests passed（含新增 5 条语言偏好测试与 1 条语言取值守卫） |
+| `cd app && flutter test test/arch` | 17 tests passed |
 | `cd app && dart run tool/check_store_boundary.dart` | 退出码 0，无违规 |
 
 页面骨架测试 `test/page_skeleton_test.dart` 只验 UI 骨架，用 `l10nReadyProvider.overrideWith((ref) async {})` 短路 OTA 缓存门闩；OTA 链路本身由 `test/l10n/startup_sync_test.dart` 覆盖。
 
 ## 交付边界
 
-本任务列表只覆盖 `docs/openspec/changes/dynamic-l10n/specs/dynamic-l10n/spec.md` 中 `dynamic-l10n` 能力的 ADDED Requirements。task 1–8 中未勾选的 5.3 与 7.1–7.4 待后续任务处理；其余完成后可按 `openspec archive` 归档并同步主 specs。
+本任务列表只覆盖 `docs/openspec/changes/dynamic-l10n/specs/dynamic-l10n/spec.md` 中 `dynamic-l10n` 能力的 ADDED Requirements。task 1–8 中未勾选的仅剩 7.1–7.4（平台验证）；其余完成后可按 `openspec archive` 归档并同步主 specs。

@@ -193,6 +193,35 @@ context MUST 是字符串，且 MUST 只含字母、数字与下划线（正则 
 - **WHEN** l10n 模块需要读写 OTA JSON
 - **THEN** 只 import `package:oasx/store/store.dart` 并用 `blobStoreProvider`，不复制原生路径常量到业务层
 
+### Requirement: 语言偏好必须支持三选一并持久化
+
+系统 MUST 提供「跟随系统 / 简体中文 / English」三选一的语言偏好，MUST 通过 Riverpod `persist` + `kv` 持久化并可跨启动恢复。默认值为「跟随系统」。该状态 MUST 放在 `state/`（共享状态目录），不放进 `l10n/`。启动门闩 MUST 等偏好恢复完成后再确定当前语言并放行首帧，MUST NOT 先以系统语言出首帧再闪切成偏好语言。运行时修改偏好 MUST 当场切换语言并刷新依赖方，无需重启。
+
+#### Scenario: 默认跟随系统
+
+- **WHEN** 用户从未设置语言偏好
+- **THEN** 当前语言按系统 locale 选择（中文系统选 zh-CN，英文系统选 en-US，其他回退 zh-CN）
+
+#### Scenario: 选择中文后重启
+
+- **WHEN** 用户选择「简体中文」后重启应用
+- **THEN** 恢复的偏好为「简体中文」，首帧即为中文，不出现先英文后中文的闪切
+
+#### Scenario: 选择英文后重启
+
+- **WHEN** 用户选择「English」后重启应用
+- **THEN** 恢复的偏好为「English」，首帧即为英文
+
+#### Scenario: 运行时切换立即生效
+
+- **WHEN** 用户在设置页选择另一门语言
+- **THEN** 偏好写入 kv，当前语言当场切换，依赖文案的 widget 收到刷新，无需重启
+
+#### Scenario: 偏好缺失或非法
+
+- **WHEN** kv 中没有语言偏好记录，或存的值不在三选一枚举内
+- **THEN** 回退到「跟随系统」，不报错、不阻塞启动
+
 ### Requirement: UI 刷新必须用 Riverpod 精准 notify
 
 语言切换与 OTA 合并后 MUST 通过 Riverpod 通知依赖方重建，MUST NOT 使用 GetX 的整树 `performReassemble()`。缓存文案 MUST 在首帧可用，不依赖网络返回。

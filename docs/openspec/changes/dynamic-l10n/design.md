@@ -212,7 +212,15 @@ app/lib/l10n/
 ├── oas_translation_source.dart # OAS 数据源契约 + 假夹具（WebSocket 订阅语义）
 ├── connection_probe.dart     # OAS 连接判断契约 + 假探针（后续换真实实现）
 └── host_text.dart            # 宿主文本选择（已存在，保持独立）
+
+app/lib/state/
+└── locale_mode_state.dart    # 语言偏好（system/zh/en）三选一，persist + kv 持久化
+
+app/lib/ui/settings/
+└── settings_view.dart        # 设置页：语言偏好三选一入口（改偏好状态，不 import l10n 内部）
 ```
+
+语言偏好状态放在 `state/` 而不是 `l10n/`：它是跨页共享的用户设置，与主题模式（`settings_state.dart`）同类；`l10n/` 只放翻译机制本身。设置页只写 `localeModeProvider`，由 `LocaleController` 监听偏好变化并切换，因此设置页不需要 import `l10n/locale_provider.dart`，门面 import 守卫不放宽。
 
 ### 类与职责
 
@@ -221,11 +229,14 @@ app/lib/l10n/
 - `LocaleController`（Riverpod `Notifier`）：持有当前 `Locale` 与 `fallbackLocale`；`setLocale()` 切换并 notify；`loadFromDisk()` 读 BlobStore 的 `i18n/` 缓存、`syncFromOas()` 订阅数据源并写回内存 + 文件。挂在启动门闩后执行。
 - `OasTranslationSource`：数据源契约，暴露 `Stream<OasTranslationPayload>`（按语言分组的词条），模拟消息订阅。当前实现 `FakeOasTranslationSource` 用夹具延迟异步推送，不接 OAS 后端；后续替换为 WebSocket 实现时只换 provider 的绑定。
 - `OasConnectionProbe`：连接判断契约，`Future<bool> isReachable()`。当前实现 `FakeConnectionProbe` 恒返回 `true`（或测试注入值），后续换真实探测。
+- `LocaleModeController`（Riverpod `Notifier`，在 `state/locale_mode_state.dart`）：持有 `LocaleMode { system, chinese, english }` 三选一偏好，用 `persist` + `kv` 持久化（键归 l10n 业务域）。`build()` 通过 `persist` 的 `PersistResult.future` 暴露恢复完成信号，供启动门闩等待；缺省或非法值回退 `system`。`select(mode)` 修改偏好。
 - `L10n` 门面：通过 String 扩展提供 `'save'.tr('dialog')`，内部先校验 context 合法性再转调 `TranslationMap.lookup`；无 BuildContext 处提供 `appL10n`。
 
 ### 耦合接口（谁调谁）
 
 - `String.tr(context)` → context 合法性校验 → `TranslationMap.lookup(key, locale, context)`：把 context 拼成 `context::key` 查表；
+- 设置页 `localeModeProvider.notifier.select(mode)` → 偏好写入 kv → `LocaleController` 通过 `ref.listen(localeModeProvider, ...)` 感知 → `setLocale(_localeForMode(mode))` → `L10nBinding.install` + revision bump → 依赖方精准重建；
+- 启动门闩 `l10nReadyProvider` → 先 `await localeModeController.restored`（偏好从 kv 恢复完成）→ `setLocale(_localeForMode(偏好))` → 再 `loadFromDisk()`，确保首帧就是用户选的语言，不闪切；
 - `LocaleController.setLocale()` → notify → 依赖它的 widget 精准重建（替代整树 reassemble）；
 - 启动门闩 → `LocaleController.loadFromDisk()` → `BlobStore.read('i18n/{locale}.json')` → `TranslationMap.merge()` → 用缓存文案出首帧；
 - 启动门闩 → `OasConnectionProbe.isReachable()` → `LocaleController.syncFromOas()` 订阅 `OasTranslationSource.translations` → 每条 payload 走 `TranslationMap.merge()` + `BlobStore.writeAtomic`/`writeFolder` + notify 刷新。
@@ -233,7 +244,9 @@ app/lib/l10n/
 ### 文件依赖
 
 - `l10n.dart` 只依赖 `translation_map.dart`，不反向依赖 provider，避免循环；
-- `locale_provider.dart` 依赖 `translation_map.dart`（查表）、`oas_translation_source.dart`、`connection_probe.dart` 与 `package:oasx/store/store.dart`（`blobStoreProvider` 读写，按存储门面约束走），由启动门闩 `ui/skeleton/l10n_gate.dart` 读取；
+- `locale_provider.dart` 依赖 `translation_map.dart`（查表）、`oas_translation_source.dart`、`connection_probe.dart`、`state/locale_mode_state.dart`（读偏好）与 `package:oasx/store/store.dart`（`blobStoreProvider` 读写，按存储门面约束走），由启动门闩 `ui/skeleton/l10n_gate.dart` 读取；
+- `state/locale_mode_state.dart` 依赖 `package:oasx/store/store.dart`（`jsonSqlStorageProvider` + `persist`）与 Flutter SDK，不 import `l10n/` 任何文件，避免与翻译域循环；
+- `ui/settings/settings_view.dart` 只 import `state/locale_mode_state.dart` 写偏好，不 import `l10n/locale_provider.dart`，门面守卫不放宽；
 - `oas_translation_source.dart` / `connection_probe.dart` 只依赖 Dart SDK；
 - `translation_map.dart` 依赖 `base_messages.dart`（内置表）与 Dart SDK、`dart:ui` 的 `Locale`；
 - 业务代码只 import `l10n.dart`，不直接引用内部实现。
@@ -246,6 +259,7 @@ app/lib/l10n/
 2. **连接判断**：先做假的 `FakeConnectionProbe`，恒返回可达（测试中可注入不可达），真实探测后面再说。门闩只依赖 `isReachable()` 契约，不直接依赖任何网络实现。
 3. **context 约束**：必须是字符串，只允许字母、数字与下划线 `[A-Za-z0-9_]+`，不得含 `:`、`::`、空格、`-` 或其他符号；大小写敏感，`Dialog` 与 `dialog` 是两个不同 context。不做枚举。非法 context 属调用方错误，门面在拼 key 前明确抛 `ArgumentError`，不静默走兜底。
 4. **写入原子性**：走存储系统的 `BlobStore.writeAtomic` / `writeFolder`，不在 l10n 里自己写临时文件 + rename；物理路径随 BlobStore 根改到 `supportRoot()/blobs/i18n/{locale}.json`，详见第四节第 5 小节。
+5. **语言偏好**：三选一「跟随系统 / 简体中文 / English」，状态放 `state/locale_mode_state.dart`，走 `persist` + `kv` 持久化（与主题模式同类）。启动默认跟随系统（不做"默认强制中文"），偏好恢复后再按选择定语言，避免闪切。持久化复用现有 kv 机制，不为语言单开存储。
 
 ## 七、代码质量管理体系
 
@@ -267,6 +281,7 @@ cd app && flutter test test/arch
 
 - **基础翻译全语言对齐**：`flutter test test/l10n/base_key_parity_test.dart` 比较 `BaseMessages` 中所有 locale 的 key 集合，缺一个、多一个都失败。新增内置词条必须同时补齐所有语言，不允许只做中文。OTA 下发是运行时增量，不受此约束（未命中走回退）。该测试随现有 `flutter test` 在 CI 自动运行。
 - **context 合法性**：门面层用 `[A-Za-z0-9_]+` 校验，单测覆盖空串、`::`、`-`、空格、大小写差异；非法输入必须抛 `ArgumentError`。
+- **当前语言取值守卫**：`lib/` 禁止 `Localizations.localeOf`，统一用 `AppLocale.languageCode` / `AppLocale.isEnglish`。本应用未接 Flutter 本地化体系，`localeOf(context)` 恒为默认 `en_US`，会让主题包名、主题内标签等在中文界面显示英文；`test/arch/l10n_boundary_test.dart` 扫描阻断。
 - **门面 import 守卫**：在 `test/arch/` 加测试，扫描 `app/lib/` 中除 `l10n/` 外的文件，禁止直接 import `translation_map.dart` / `locale_provider.dart` / `oas_translation_source.dart` / `connection_probe.dart`，只能 import `l10n.dart`。`ui/skeleton/l10n_gate.dart` 是登记在守卫里的唯一例外：它是启动门闩，必须读 `l10nReadyProvider`。页面骨架测试用 `l10nReadyProvider.overrideWith((ref) async {})` 短路该门闩，OTA 链路另由 `test/l10n/` 覆盖。
 - **依赖边界守卫**：同一守卫测试断言 `app/lib/l10n/` 不 import GetX、不走 `localizationsDelegates` / `Localizations.of`，也不直接引用 `store/` 内部文件（只能走 `package:oasx/store/store.dart`）。
 - **原子写入 gate**：code review 检查 `syncFromOas()` 的落盘只调用 `BlobStore.writeAtomic` / `writeFolder`，不允许出现裸 `File.writeAsString`；改动 gate 本身时必须证明没放宽约束。
@@ -289,5 +304,6 @@ cd app && flutter test test/arch
 | 查找语义 | `cd app && flutter test test/l10n` | 复合匹配、裸 key 优先、key 兜底、语言回退、context 合法性、新增/覆盖更新 |
 | 基础表对齐 | `cd app && flutter test test/l10n/base_key_parity_test.dart` | 所有语言 key 集合完全一致，缺一个即失败 |
 | 启动与订阅 | `cd app && flutter test test/l10n` | 夹具异步推送、假连接探针、本地缓存 × 可达性组合、当场生效 |
+| 语言偏好 | `cd app && flutter test test/l10n/locale_mode_test.dart` | 三选一映射、持久化恢复、门闩等恢复再定语言不闪切、运行时切换立即生效、非法值回退 |
 | 存储边界 | `cd app && dart run tool/check_store_boundary.dart && flutter test test/arch` | 只走 store 门面，业务键不混入 store，门面 import 与依赖守卫 |
 | 平台 | Windows / Web / Android 各跑一次启动与语言切换 | OTA 同步涉及网络与文件系统，桌面跑通不等于移动端跑通；无设备时注明「未运行」及原因 |

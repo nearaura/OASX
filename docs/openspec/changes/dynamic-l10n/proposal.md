@@ -15,6 +15,7 @@ OAS 后端会在运行时下发字符串，其中一部分看起来是显示文�
 - 约束 context 为只含字母、数字、下划线的大小写敏感字符串，非法输入明确抛错；不采用枚举。
 - OTA 翻译按语言经 `blobStoreProvider` 持久化到逻辑路径 `i18n/{locale}.json`（物理在 `supportRoot()/blobs/i18n/`），走存储系统自带的 `writeAtomic` / `writeFolder` 原子写入，不在业务层重复实现临时文件 + rename。
 - 语言切换与 OTA 合并后用 Riverpod 精准 notify 刷新依赖方，不采用 GetX 的整树 `reassemble()`。
+- 语言偏好做「跟随系统 / 简体中文 / English」三选一，状态放 `state/locale_mode_state.dart` 并用 `persist` + `kv` 持久化；启动门闩等偏好恢复后再定语言，避免首帧闪切；设置页只改偏好状态，由 `LocaleController` 监听切换。
 - 在 `design.md` 单列「代码质量管理体系」一章：检查命令、lint/守卫规则、CI 挂载与验证矩阵，按 `AGENTS.md` 的新约定执行。
 - 不引入 GetX 或第三方翻译库；`app/lib/l10n/host_text.dart` 保持独立不改动。
 
@@ -30,4 +31,4 @@ OAS 后端会在运行时下发字符串，其中一部分看起来是显示文�
 
 ## Impact
 
-影响 `app/lib/l10n/`（新增实现文件）、`app/lib/app.dart` 的启动门闩装配、`app/test/l10n/` 与 `app/test/arch/`（新增测试守卫）。`package:oasx/store/store.dart` 不需要新增业务路径 API：复用已有 `blobStoreProvider` 的字节存储与原子写入。按存储门面约束，业务键与 JSON 格式归 l10n 功能域，store 只提供通用能力。不改动 `pubspec.yaml` 依赖，不引入 GetX。该变更只建立规范与任务，不直接写实现代码。完整设计依据与候选库对比见 `design.md`。
+影响 `app/lib/l10n/`（新增实现文件）、`app/lib/state/locale_mode_state.dart`（新增语言偏好状态）、`app/lib/ui/settings/settings_view.dart`（新增语言设置入口）、`app/lib/app.dart` 的启动门闩装配、`app/test/l10n/` 与 `app/test/arch/`（新增测试守卫）。`package:oasx/store/store.dart` 不需要新增业务路径 API：复用已有 `blobStoreProvider` 的字节存储与原子写入。按存储门面约束，业务键与 JSON 格式归 l10n 功能域，store 只提供通用能力。不改动 `pubspec.yaml` 依赖，不引入 GetX。该变更只建立规范与任务，不直接写实现代码。完整设计依据与候选库对比见 `design.md`。
