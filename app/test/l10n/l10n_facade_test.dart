@@ -15,10 +15,12 @@ void main() {
   test('链式调用取当前语言译文', () {
     expect('stateWallpaper'.tr(), '壁纸取色');
     expect(appL10n.stateWallpaper, '壁纸取色');
+    expect(AppLocale.languageCode, 'zh');
 
     L10nBinding.install(map, const Locale('en', 'US'));
     expect('stateWallpaper'.tr(), 'Wallpaper');
     expect(appL10n.stateWallpaper, 'Wallpaper');
+    expect(AppLocale.languageCode, 'en');
     expect(AppLocale.isEnglish, isTrue);
   });
 

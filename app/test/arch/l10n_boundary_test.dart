@@ -71,6 +71,22 @@ void main() {
     expect(parity, contains('baseMessages'));
     expect(parity, contains('onlyOneLocale'));
   });
+
+  test('取当前语言不依赖 Flutter Localizations', () {
+    final violations = <String>[];
+    for (final file in _dartFiles(lib)) {
+      if (file.readAsStringSync().contains('Localizations.localeOf')) {
+        violations.add(_relative(file, lib));
+      }
+    }
+    expect(
+      violations..sort(),
+      isEmpty,
+      reason:
+          '本应用不走 Flutter 本地化体系，Localizations.localeOf 恒返回默认 en_US；'
+          '取当前语言用 AppLocale.languageCode。',
+    );
+  });
 }
 
 List<File> _dartFiles(Directory dir) {

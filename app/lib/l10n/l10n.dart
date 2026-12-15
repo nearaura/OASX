@@ -11,7 +11,9 @@ extension L10nStrings on String {
 }
 
 abstract final class AppLocale {
-  static bool get isEnglish => L10nBinding.locale.languageCode == 'en';
+  static String get languageCode => L10nBinding.locale.languageCode;
+
+  static bool get isEnglish => languageCode == 'en';
 }
 
 const appL10n = ThemeL10n();

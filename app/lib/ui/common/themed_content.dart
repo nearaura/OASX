@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:oasx/l10n/l10n.dart';
 import 'package:oasx/themes/surfaces.dart';
 import 'package:oasx/themes/theme_pack.dart';
 import 'package:oasx/ui/themes/semantic_colors.dart';
@@ -28,8 +29,7 @@ class ThemedMessage extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (label != null)
-            Text(label.resolve(Localizations.localeOf(context).languageCode)!),
+          if (label != null) Text(label.resolve(AppLocale.languageCode)!),
           Text(
             text,
             style: style
@@ -98,12 +98,7 @@ class ThemedEmptyConversation extends StatelessWidget {
             values.heroGlyph ?? 'OASX',
             style: Theme.of(context).textTheme.headlineMedium,
           ),
-        Text(
-          values.greeting?.resolve(
-                Localizations.localeOf(context).languageCode,
-              ) ??
-              '开始新对话',
-        ),
+        Text(values.greeting?.resolve(AppLocale.languageCode) ?? '开始新对话'),
       ],
     );
   }
