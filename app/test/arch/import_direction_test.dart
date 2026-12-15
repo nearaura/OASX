@@ -102,6 +102,28 @@ void main() {
     );
   });
 
+  test('桌面与通知插件只在 platform/ 下引用', () {
+    const guarded = [
+      'package:window_manager/',
+      'package:tray_manager/',
+      'package:flutter_local_notifications/',
+    ];
+    final lib = Directory('lib');
+    final violations = <String>[];
+    for (final file in _libDartFiles(lib)) {
+      final from = _relativeToLib(file, lib);
+      if (from.startsWith('platform/')) continue;
+      for (final spec in _directives(file.readAsStringSync())) {
+        if (guarded.any(spec.startsWith)) violations.add('$from -> $spec');
+      }
+    }
+    expect(
+      violations..sort(),
+      isEmpty,
+      reason: '平台插件放到 lib/platform/ 下，装配入口经 platform/desktop 的壳接入。',
+    );
+  });
+
   test('禁止只有 export 语句的转发文件', () {
     final lib = Directory('lib');
     final violations = <String>[];

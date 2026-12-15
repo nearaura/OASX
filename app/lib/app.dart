@@ -1,9 +1,19 @@
+import 'dart:async';
+
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:oas_platform/oas_platform.dart';
+import 'package:oasx/logs/app_log.dart';
+import 'package:oasx/platform/desktop/desktop_shell.dart';
 import 'package:oasx/state/appearance_state.dart';
+import 'package:oasx/state/navigation_state.dart';
+import 'package:oasx/state/notifications/notifications_state.dart';
 import 'package:oasx/state/settings_state.dart';
+import 'package:oasx/state/tray/tray_blink.dart';
+import 'package:oasx/state/tray/tray_state.dart';
 import 'package:oasx/ui/common/surfaces/theme_background.dart';
+import 'package:oasx/ui/notifications/notice_host.dart';
 import 'package:oasx/ui/skeleton/l10n_gate.dart';
 import 'package:oasx/ui/skeleton/root_gate.dart';
 import 'package:oasx/ui/skeleton/router/app_router.dart';
@@ -14,13 +24,210 @@ import 'package:oasx/ui/themes/legacy_theme.dart';
 import 'package:oasx/ui/themes/motion.dart';
 import 'package:oasx/ui/themes/theme_reveal.dart';
 
-class OasxApp extends ConsumerWidget {
+class OasxApp extends ConsumerStatefulWidget {
   const OasxApp({super.key, this.initialScreen});
 
   final EntryScreen? initialScreen;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<OasxApp> createState() => _OasxAppState();
+}
+
+class _OasxAppState extends ConsumerState<OasxApp> with WidgetsBindingObserver {
+  DesktopShell? _shell;
+  bool _trayReady = false;
+  final _blink = TrayBlink();
+  bool _hasModalOverlay = false;
+  final Set<Route<dynamic>> _modalOverlays = {};
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    final shell = DesktopShell.create(
+      onClose: _onWindowClose,
+      onForeground: (foreground) =>
+          _syncNoticeVisibility(foreground: foreground),
+      onIntent: _handleTrayAction,
+      onTrayClick: _silenceTrayBlink,
+      onError: _recordPlatformError,
+    );
+    if (shell != null) {
+      _shell = shell;
+      unawaited(_initializeDesktop());
+    }
+  }
+
+  void _recordPlatformError(Object error) {
+    ref.read(appLogProvider).record(AppEvent.platformError, error: error);
+  }
+
+  Future<void> _initializeDesktop() async {
+    final shell = _shell;
+    if (shell == null) return;
+    try {
+      await ref.read(traySettingsProvider.future);
+      if (!mounted) return;
+      await shell.start();
+      if (!mounted) {
+        await shell.dispose();
+        return;
+      }
+      _trayReady = true;
+      ref.read(traySettingsProvider.notifier).setAvailable(true);
+      _syncTrayFromState();
+    } on Object catch (error) {
+      _trayReady = false;
+      if (mounted && ref.read(traySettingsProvider).hasValue) {
+        ref.read(traySettingsProvider.notifier).setAvailable(false);
+      }
+      _recordPlatformError(error);
+      try {
+        await shell.setPreventClose(false);
+      } on Object catch (windowError) {
+        _recordPlatformError(windowError);
+      }
+    }
+  }
+
+  void _handleTrayAction(TrayMenuAction action) {
+    switch (action.id) {
+      case 'show_window':
+      case 'activate':
+        unawaited(_showWindow());
+      case 'open_notifications':
+        unawaited(_openNotifications());
+      case 'exit_app':
+        unawaited(_exitApp());
+    }
+  }
+
+  Future<void> _showWindow() async {
+    try {
+      await _shell?.show();
+    } on Object catch (error) {
+      _recordPlatformError(error);
+    }
+  }
+
+  Future<void> _hideWindow() async {
+    try {
+      await _shell?.hide();
+    } on Object catch (error) {
+      _recordPlatformError(error);
+    }
+  }
+
+  Future<void> _openNotifications() async {
+    await _showWindow();
+    if (mounted) {
+      await ref.read(appRouterProvider).navigatePath('/notificationsview');
+    }
+  }
+
+  Future<void> _syncTrayUnread(bool unread) async {
+    try {
+      await _shell?.setUnread(unread);
+    } on Object catch (error) {
+      _recordPlatformError(error);
+    }
+  }
+
+  void _syncTrayFromState() {
+    final settings = ref.read(traySettingsProvider).asData?.value;
+    final count =
+        ref.read(notificationsProvider).asData?.value.unreadCount ?? 0;
+    unawaited(
+      _syncTrayUnread(
+        _blink.shouldBlink(
+          enabled: settings?.unreadIndicator == true,
+          unreadCount: count,
+        ),
+      ),
+    );
+  }
+
+  /// 用户点了托盘图标就停下这一轮闪烁；未读并不因此变成已读。
+  void _silenceTrayBlink() {
+    _blink.silence(
+      ref.read(notificationsProvider).asData?.value.unreadCount ?? 0,
+    );
+    unawaited(_syncTrayUnread(false));
+  }
+
+  void _onWindowClose() {
+    final closeToTray =
+        ref.read(traySettingsProvider).asData?.value.closeToTray == true;
+    if (closeToTray && _trayReady) {
+      unawaited(_hideWindow());
+    } else {
+      unawaited(_exitApp());
+    }
+  }
+
+  void _syncNoticeVisibility({bool? foreground}) {
+    final active = ref.read(navigationProvider).active;
+    final isForeground =
+        foreground ??
+        (WidgetsBinding.instance.lifecycleState == null ||
+            WidgetsBinding.instance.lifecycleState ==
+                AppLifecycleState.resumed);
+    final targetVisible = isForeground && !_hasModalOverlay;
+    ref
+        .read(notificationsProvider.notifier)
+        .setVisibility(
+          foreground: isForeground,
+          hostId: targetVisible ? active?.instanceId : null,
+          sessionId: targetVisible ? active?.taskId : null,
+        );
+  }
+
+  void _observeModalOverlay(Route<dynamic> route, bool opened) {
+    if (opened) {
+      _modalOverlays.add(route);
+    } else {
+      _modalOverlays.remove(route);
+    }
+    _hasModalOverlay = _modalOverlays.isNotEmpty;
+    _syncNoticeVisibility();
+  }
+
+  Future<void> _exitApp() async {
+    try {
+      await _shell?.exit();
+    } on Object catch (error) {
+      _recordPlatformError(error);
+      await _shell?.setPreventClose(true);
+      await _showWindow();
+    }
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    _syncNoticeVisibility(foreground: state == AppLifecycleState.resumed);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    unawaited(_shell?.dispose());
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    ref.listen(navigationProvider, (_, next) {
+      _syncNoticeVisibility();
+    });
+    ref.listen(notificationsProvider, (_, next) {
+      _syncTrayFromState();
+    });
+    ref.listen(traySettingsProvider, (previous, next) {
+      final before = previous?.asData?.value.unreadIndicator;
+      final after = next.asData?.value.unreadIndicator;
+      if (before != null && before != after) _blink.allow();
+      _syncTrayFromState();
+    });
     final router = ref.watch(appRouterProvider);
     final accent = ref.watch(accentProvider);
     final pack = ref.watch(activeThemePackProvider);
@@ -53,24 +260,30 @@ class OasxApp extends ConsumerWidget {
               duration: AppMotion.standard,
               curve: AppMotion.std,
             ),
-      builder: (context, child) {
-        return Theme(
-          data: legacyPageTheme(Theme.of(context)),
-          child: AppMotionScope(
-            fluid: !reduced,
+      builder: (context, child) => Theme(
+        data: legacyPageTheme(Theme.of(context)),
+        child: AppMotionScope(
+          fluid: !reduced,
+          child: NoticeHost(
+            onRoute: (route) => router.navigatePath(
+              '/instances/${Uri.encodeComponent(route.hostId)}/overview',
+            ),
             child: ThemeRevealHost(
               child: ThemeBackground(
                 child: StorageGate(child: L10nGate(child: child!)),
               ),
             ),
           ),
-        );
-      },
+        ),
+      ),
       routerConfig: router.config(
+        navigatorObservers: () => [
+          _NoticeOverlayObserver(_observeModalOverlay),
+        ],
         rebuildStackOnDeepLink: true,
         deepLinkBuilder: (link) {
           if (link.path != '/') return link;
-          return switch (RootGate.resolve(initialScreen)) {
+          return switch (RootGate.resolve(widget.initialScreen)) {
             EntryScreen.main => link,
             EntryScreen.setup => DeepLink.single(SetupRoute()),
             EntryScreen.login => DeepLink.single(const LoginRoute()),
@@ -78,5 +291,24 @@ class OasxApp extends ConsumerWidget {
         },
       ),
     );
+  }
+}
+
+class _NoticeOverlayObserver extends NavigatorObserver {
+  _NoticeOverlayObserver(this.onOverlayChanged);
+
+  final void Function(Route<dynamic> route, bool opened) onOverlayChanged;
+  final Set<Route<dynamic>> _overlays = {};
+
+  @override
+  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    if (route is PopupRoute<dynamic> && _overlays.add(route)) {
+      onOverlayChanged(route, true);
+    }
+  }
+
+  @override
+  void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    if (_overlays.remove(route)) onOverlayChanged(route, false);
   }
 }
