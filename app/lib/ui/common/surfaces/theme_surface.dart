@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:oasx/ui/common/style/widget_style.dart';
 import 'package:oasx/ui/themes/glass.dart';
 
 class ThemeSurface extends StatelessWidget {
@@ -12,14 +13,11 @@ class ThemeSurface extends StatelessWidget {
   final EdgeInsetsGeometry margin;
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: margin,
-      child: GlassSurface(
-        shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.all(Radius.circular(12)),
-        ),
-        child: child,
+    return GlassSurface(
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.all(Radius.circular(12)),
       ),
-    );
+      child: child,
+    ).padded(margin);
   }
 }
