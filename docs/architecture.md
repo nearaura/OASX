@@ -99,6 +99,8 @@ main.dart (ProviderScope)
 | `app/lib/ui/skeleton/` | 根据当前接入状态展示引导、主机选择或主界面，装配导航、内容区和侧栏。 |
 | `app/lib/ui/skeleton/layout/` | `layout.dart` 按窗口宽高比选择 `wide.dart`、`medium.dart` 或 `narrow.dart`。`independent_layout.dart` 接收独立页的标题、正文和操作。 |
 
+**装配入口只做装配。** `main.dart` 与 `app.dart` 只负责调用各层公开的初始化、装配接口并把入口连起来（如 `ProviderScope`、`MaterialApp`、`DesktopShell`、`DesktopWindowChromeScope`），不在其中写业务逻辑、平台通道细节、存储读写、窗口操作或临时适配实现。窗口、存储迁移、日志、主题等能力各自在所属目录对外提供接口，由入口调用；当入口文件开始出现具体实现或任务逻辑时，把实现下沉到对应目录，入口只保留接口调用。
+
 ### 2.2 界面目录
 
 `app/lib/ui/` 的页面、弹层和专用组件按职责归组。完整功能清单见[功能结构树](openspec/规划/功能结构树.md)。
