@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:oasx/state/instance_state.dart';
 import 'package:oasx/ui/common/layout/window_layout.dart';
 import 'package:oasx/ui/common/navigator/menu_destination.dart';
+import 'package:oasx/ui/common/style/widget_style.dart';
 import 'package:oasx/ui/common/surfaces/theme_surface.dart';
 import 'package:oasx/ui/overview/overview_log_panel.dart';
 import 'package:oasx/ui/overview/overview_task_panel.dart';
@@ -46,12 +47,12 @@ class OverviewView extends ConsumerWidget {
         onChanged: actions.selectPanel,
         panels: [
           taskPanel,
-          const ThemeSurface(
+          ThemeSurface(
             margin: EdgeInsets.zero,
             child: Column(
               children: [
-                Padding(padding: EdgeInsets.all(8), child: Text('实时画面')),
-                Expanded(
+                const Text('实时画面').paddingAll(8),
+                const Expanded(
                   child: Center(
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
@@ -73,23 +74,20 @@ class OverviewView extends ConsumerWidget {
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        return Padding(
-          padding: const EdgeInsets.fromLTRB(10, 0, 10, 10),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              SizedBox(
-                width: math.min(
-                  280,
-                  math.max(0, (constraints.maxWidth - 30) * .46),
-                ),
-                child: taskPanel,
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            SizedBox(
+              width: math.min(
+                280,
+                math.max(0, (constraints.maxWidth - 30) * .46),
               ),
-              const SizedBox(width: 10),
-              Expanded(child: logs),
-            ],
-          ),
-        );
+              child: taskPanel,
+            ),
+            const SizedBox(width: 10),
+            Expanded(child: logs),
+          ],
+        ).padded(const EdgeInsets.fromLTRB(10, 0, 10, 10));
       },
     );
   }
@@ -152,9 +150,8 @@ class _PanelPagerState extends State<_PanelPager> {
             controller: _controller,
             onPageChanged: widget.onChanged,
             itemCount: widget.panels.length,
-            itemBuilder: (context, index) => Padding(
-              padding: const EdgeInsets.fromLTRB(8, 0, 8, 10),
-              child: widget.panels[index],
+            itemBuilder: (context, index) => widget.panels[index].padded(
+              const EdgeInsets.fromLTRB(8, 0, 8, 10),
             ),
           ),
         ),

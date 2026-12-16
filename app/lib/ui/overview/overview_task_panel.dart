@@ -1,6 +1,7 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:oasx/state/instance_state.dart';
+import 'package:oasx/ui/common/style/widget_style.dart';
 import 'package:oasx/ui/common/surfaces/theme_surface.dart';
 
 class OverviewTaskPanel extends StatelessWidget {
@@ -35,40 +36,37 @@ class OverviewTaskPanel extends StatelessWidget {
 
   Widget _task(BuildContext context, String id, String time) {
     final text = Theme.of(context).textTheme;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(tasks[id]!, style: text.labelLarge),
-                Text('2026-12-06 $time', style: text.labelMedium),
-              ],
-            ),
+    return Row(
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(tasks[id]!, style: text.labelLarge),
+              Text('2026-12-06 $time', style: text.labelMedium),
+            ],
           ),
-          SizedBox(
-            height: 30,
-            child: OutlinedButton(
-              style: OutlinedButton.styleFrom(
-                fixedSize: const Size(56, 30),
-                visualDensity: VisualDensity.standard,
-                padding: const EdgeInsets.symmetric(horizontal: 8),
-                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10),
-                ),
+        ),
+        SizedBox(
+          height: 30,
+          child: OutlinedButton(
+            style: OutlinedButton.styleFrom(
+              fixedSize: const Size(56, 30),
+              visualDensity: VisualDensity.standard,
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(10),
               ),
-              onPressed: () => context.router.replacePath(
-                'instances/${Uri.encodeComponent(instanceId)}/argsview/${Uri.encodeComponent(id)}',
-              ),
-              child: Text('设置', style: text.bodySmall),
             ),
+            onPressed: () => context.router.replacePath(
+              'instances/${Uri.encodeComponent(instanceId)}/argsview/${Uri.encodeComponent(id)}',
+            ),
+            child: Text('设置', style: text.bodySmall),
           ),
-        ],
-      ),
-    );
+        ),
+      ],
+    ).paddingOnly(bottom: 10);
   }
 
   @override
@@ -83,36 +81,31 @@ class OverviewTaskPanel extends StatelessWidget {
           margin: const EdgeInsets.only(bottom: 10),
           child: SizedBox(
             height: 48,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      '调度器',
-                      style: Theme.of(context).textTheme.titleMedium,
-                    ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    '调度器',
+                    style: Theme.of(context).textTheme.titleMedium,
                   ),
-                  Tooltip(
-                    message: running
-                        ? '运行中 · $instanceId'
-                        : '已停止 · $instanceId',
-                    child: Icon(
-                      running ? Icons.circle : Icons.donut_large,
-                      color: running
-                          ? const Color(0xffffb55a)
-                          : Theme.of(context).colorScheme.outline,
-                      size: 26,
-                    ),
+                ),
+                Tooltip(
+                  message: running ? '运行中 · $instanceId' : '已停止 · $instanceId',
+                  child: Icon(
+                    running ? Icons.circle : Icons.donut_large,
+                    color: running
+                        ? const Color(0xffffb55a)
+                        : Theme.of(context).colorScheme.outline,
+                    size: 26,
                   ),
-                  IconButton(
-                    tooltip: running ? '停止' : '启动',
-                    onPressed: actions.toggleRunning,
-                    icon: const Icon(Icons.power_settings_new_rounded),
-                  ),
-                ],
-              ),
-            ),
+                ),
+                IconButton(
+                  tooltip: running ? '停止' : '启动',
+                  onPressed: actions.toggleRunning,
+                  icon: const Icon(Icons.power_settings_new_rounded),
+                ),
+              ],
+            ).paddingSymmetric(horizontal: 8),
           ),
         ),
         if (!overview.pendingOnly) ...[
@@ -122,10 +115,7 @@ class OverviewTaskPanel extends StatelessWidget {
               if (running)
                 _task(context, current, '10:46:31')
               else
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 10),
-                  child: Text('已停止 · $instanceId'),
-                ),
+                Text('已停止 · $instanceId').paddingOnly(bottom: 10),
             ],
           ),
           _TaskGroup(
@@ -168,29 +158,26 @@ class _TaskGroup extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ThemeSurface(
     margin: const EdgeInsets.only(bottom: 10),
-    child: Padding(
-      padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          SizedBox(
-            height: 26,
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    title,
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SizedBox(
+          height: 26,
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  title,
+                  style: Theme.of(context).textTheme.titleMedium,
                 ),
-                if (action != null) SizedBox(width: 30, child: action),
-              ],
-            ),
+              ),
+              if (action != null) SizedBox(width: 30, child: action),
+            ],
           ),
-          const Divider(height: 12),
-          ...children,
-        ],
-      ),
-    ),
+        ),
+        const Divider(height: 12),
+        ...children,
+      ],
+    ).padded(const EdgeInsets.fromLTRB(8, 8, 8, 0)),
   );
 }
