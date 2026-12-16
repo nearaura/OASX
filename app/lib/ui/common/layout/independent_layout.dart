@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:oasx/platform/desktop/desktop_host.dart';
+import 'package:oasx/ui/common/layout/app_title_bar.dart';
 
 class IndependentLayout extends StatelessWidget {
   const IndependentLayout({
@@ -15,6 +17,9 @@ class IndependentLayout extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      appBar: usesCustomWindowChrome
+          ? AppTitleBar(title: 'OASX / $title')
+          : null,
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(

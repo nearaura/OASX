@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:oas_platform/oas_platform.dart';
 import 'package:oasx/logs/app_log.dart';
 import 'package:oasx/platform/desktop/desktop_shell.dart';
+import 'package:oasx/platform/desktop/window_chrome.dart';
 import 'package:oasx/state/appearance_state.dart';
 import 'package:oasx/state/navigation_state.dart';
 import 'package:oasx/state/notifications/notifications_state.dart';
@@ -260,17 +261,20 @@ class _OasxAppState extends ConsumerState<OasxApp> with WidgetsBindingObserver {
               duration: AppMotion.standard,
               curve: AppMotion.std,
             ),
-      builder: (context, child) => Theme(
-        data: legacyPageTheme(Theme.of(context)),
-        child: AppMotionScope(
-          fluid: !reduced,
-          child: NoticeHost(
-            onRoute: (route) => router.navigatePath(
-              '/instances/${Uri.encodeComponent(route.hostId)}/overview',
-            ),
-            child: ThemeRevealHost(
-              child: ThemeBackground(
-                child: StorageGate(child: L10nGate(child: child!)),
+      builder: (context, child) => DesktopWindowChromeScope(
+        chrome: _shell?.windowChrome,
+        child: Theme(
+          data: legacyPageTheme(Theme.of(context)),
+          child: AppMotionScope(
+            fluid: !reduced,
+            child: NoticeHost(
+              onRoute: (route) => router.navigatePath(
+                '/instances/${Uri.encodeComponent(route.hostId)}/overview',
+              ),
+              child: ThemeRevealHost(
+                child: ThemeBackground(
+                  child: StorageGate(child: L10nGate(child: child!)),
+                ),
               ),
             ),
           ),

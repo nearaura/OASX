@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:oas_platform/oas_platform.dart';
 import 'package:oasx/platform/desktop/desktop_host.dart';
 import 'package:oasx/platform/desktop/exit_sequence.dart';
+import 'package:oasx/platform/desktop/window_chrome.dart';
 import 'package:oasx/platform/tray/tray_adapter.dart';
 
 /// 桌面外壳：窗口、托盘和退出的唯一装配点，平台细节留在 `lib/platform/`。
@@ -41,6 +42,10 @@ final class DesktopShell {
 
   final DesktopHost host;
   final TrayAdapter tray;
+
+  /// 自绘标题栏的控制入口；宿主未实现窗口控制时为 null。
+  DesktopWindowChrome? get windowChrome =>
+      host is DesktopWindowChrome ? host as DesktopWindowChrome : null;
   final ValueChanged<TrayMenuAction> onIntent;
   final VoidCallback onTrayClick;
   final ValueChanged<Object> onError;
