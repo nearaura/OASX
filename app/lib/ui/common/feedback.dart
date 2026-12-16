@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:oasx/ui/common/layout/window_layout.dart';
+import 'package:oasx/ui/common/style/widget_style.dart';
 import 'package:oasx/ui/common/surfaces/liquid_surface.dart';
 
 /// 见 docs/openspec/changes/add-notification-system/design.md「轻提示独立入口」。
@@ -130,9 +131,8 @@ class _FeedbackLayerState extends State<_FeedbackLayer> {
               child: Row(
                 children: [
                   Expanded(
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 10, 4, 10),
-                      child: text,
+                    child: text.padded(
+                      const EdgeInsets.fromLTRB(16, 10, 4, 10),
                     ),
                   ),
                   IconButton(
@@ -157,13 +157,7 @@ class _FeedbackLayerState extends State<_FeedbackLayer> {
             constraints: const BoxConstraints(maxWidth: 420),
             child: LiquidSurface.overlay(
               backgroundKey: widget.backgroundKey,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 12,
-                ),
-                child: text,
-              ),
+              child: text.paddingSymmetric(horizontal: 16, vertical: 12),
             ),
           ),
         );

@@ -6,6 +6,7 @@ import 'package:oasx/state/navigation_state.dart';
 import 'package:oasx/ui/common/navigator/menu_data.dart';
 import 'package:oasx/ui/common/navigator/tree_node.dart';
 import 'package:oasx/ui/common/navigator/tree_view.dart';
+import 'package:oasx/ui/common/style/widget_style.dart';
 
 @RoutePage()
 class MenuPage extends ConsumerWidget {
@@ -82,22 +83,19 @@ class PrimaryMenu extends ConsumerWidget {
               ),
             ),
         ],
-        trailing: Padding(
-          padding: const EdgeInsets.only(bottom: 8),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              for (final item in items)
-                if (item.pinned)
-                  IconButton(
-                    tooltip: item.label,
-                    isSelected: item.id == selected,
-                    icon: Icon(item.icon),
-                    onPressed: () => onSelect(item.id),
-                  ),
-            ],
-          ),
-        ),
+        trailing: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (final item in items)
+              if (item.pinned)
+                IconButton(
+                  tooltip: item.label,
+                  isSelected: item.id == selected,
+                  icon: Icon(item.icon),
+                  onPressed: () => onSelect(item.id),
+                ),
+          ],
+        ).paddingOnly(bottom: 8),
       );
     }
 

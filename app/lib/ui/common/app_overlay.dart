@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
+import 'package:oasx/ui/common/style/widget_style.dart';
 import 'package:oasx/ui/common/surfaces/liquid_surface.dart';
 
 Future<T?> showAppDialog<T>({
@@ -16,10 +17,7 @@ Future<T?> showAppDialog<T>({
       elevation: 0,
       child: LiquidSurface.overlay(
         backgroundKey: backgroundKey,
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: builder(context),
-        ),
+        child: builder(context).paddingAll(16),
       ),
     ),
   );
@@ -37,14 +35,13 @@ Future<T?> showAppSheet<T>({
     builder: (context) => LiquidSurface.overlay(
       backgroundKey: backgroundKey,
       child: SafeArea(
-        child: Padding(
-          padding: EdgeInsets.fromLTRB(
+        child: builder(context).padded(
+          EdgeInsets.fromLTRB(
             16,
             16,
             16,
             16 + MediaQuery.viewInsetsOf(context).bottom,
           ),
-          child: builder(context),
         ),
       ),
     ),

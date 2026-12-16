@@ -1,5 +1,6 @@
 // Adapted from treemenu2 0.0.2. See docs/openspec/changes/navigator/design.md#本地树组件.
 import 'package:flutter/material.dart';
+import 'package:oasx/ui/common/style/widget_style.dart';
 
 class TreeNodeData {
   const TreeNodeData({
@@ -72,20 +73,17 @@ class _TreeNodeState extends State<TreeNode> {
           label: Text(node.label),
         ),
         if (expanded)
-          Padding(
-            padding: const EdgeInsets.only(left: 12),
-            child: Column(
-              children: [
-                for (final child in node.children)
-                  TreeNode(
-                    key: ValueKey(child.path),
-                    node: child,
-                    selectedId: widget.selectedId,
-                    onTap: widget.onTap,
-                  ),
-              ],
-            ),
-          ),
+          Column(
+            children: [
+              for (final child in node.children)
+                TreeNode(
+                  key: ValueKey(child.path),
+                  node: child,
+                  selectedId: widget.selectedId,
+                  onTap: widget.onTap,
+                ),
+            ],
+          ).paddingOnly(left: 12),
       ],
     );
   }
