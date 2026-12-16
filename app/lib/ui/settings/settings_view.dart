@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:oasx/l10n/l10n.dart';
 import 'package:oasx/logs/app_log.dart';
 import 'package:oasx/notices/notice_preferences.dart';
 import 'package:oasx/state/locale_mode_state.dart';
@@ -9,6 +12,7 @@ import 'package:oasx/state/notifications/notifications_state.dart';
 import 'package:oasx/state/tray/tray_state.dart';
 import 'package:oasx/ui/common/app_overlay.dart';
 import 'package:oasx/ui/common/navigator/menu_destination.dart';
+import 'package:oasx/ui/common/star_project_link.dart';
 
 @RoutePage(name: 'SettingsRoute')
 class SettingsView extends ConsumerStatefulWidget {
@@ -213,6 +217,14 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
               title: Text('当前桌面环境未提供托盘，隐藏到托盘不会生效。'),
             ),
         ],
+        const Divider(),
+        Text('关于', style: Theme.of(context).textTheme.titleMedium),
+        ListTile(
+          leading: const Icon(Icons.star_border_rounded),
+          title: Text('starPromptSettingsRow'.tr()),
+          trailing: const Icon(Icons.open_in_new),
+          onTap: () => unawaited(openStarProject(ref, context)),
+        ),
       ],
     );
   }

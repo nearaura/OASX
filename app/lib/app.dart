@@ -8,6 +8,8 @@ import 'package:oasx/logs/app_log.dart';
 import 'package:oasx/platform/desktop/desktop_shell.dart';
 import 'package:oasx/platform/desktop/window_chrome.dart';
 import 'package:oasx/state/appearance_state.dart';
+import 'package:oasx/state/common/modal_overlay_state.dart';
+import 'package:oasx/state/community/star_prompt_state.dart';
 import 'package:oasx/state/navigation_state.dart';
 import 'package:oasx/state/notifications/notifications_state.dart';
 import 'package:oasx/state/settings_state.dart';
@@ -38,7 +40,6 @@ class _OasxAppState extends ConsumerState<OasxApp> with WidgetsBindingObserver {
   DesktopShell? _shell;
   bool _trayReady = false;
   final _blink = TrayBlink();
-  bool _hasModalOverlay = false;
   final Set<Route<dynamic>> _modalOverlays = {};
 
   @override
@@ -56,6 +57,10 @@ class _OasxAppState extends ConsumerState<OasxApp> with WidgetsBindingObserver {
     if (shell != null) {
       _shell = shell;
       unawaited(_initializeDesktop());
+    }
+    if (starPromptEnabled) {
+      // 首次引导、登录页期间也要计时；提示本身挂在主骨架里。
+      ref.listenManual(starPromptProvider, (_, _) {});
     }
   }
 
@@ -173,7 +178,7 @@ class _OasxAppState extends ConsumerState<OasxApp> with WidgetsBindingObserver {
         (WidgetsBinding.instance.lifecycleState == null ||
             WidgetsBinding.instance.lifecycleState ==
                 AppLifecycleState.resumed);
-    final targetVisible = isForeground && !_hasModalOverlay;
+    final targetVisible = isForeground && !ref.read(modalOverlayProvider);
     ref
         .read(notificationsProvider.notifier)
         .setVisibility(
@@ -189,7 +194,7 @@ class _OasxAppState extends ConsumerState<OasxApp> with WidgetsBindingObserver {
     } else {
       _modalOverlays.remove(route);
     }
-    _hasModalOverlay = _modalOverlays.isNotEmpty;
+    ref.read(modalOverlayProvider.notifier).update(_modalOverlays.isNotEmpty);
     _syncNoticeVisibility();
   }
 
