@@ -68,7 +68,7 @@ jobs:
         # 构建
         - name: Build Flutter Web App
           id: build
-          run: flutter build web --base-href="/OASX/"
+          run: flutter build web --base-href="/OASX/" --dart-define=OASX_STAR_PROMPT=true
         # # 打包
         # - name: Package oasx
         #   id: package
