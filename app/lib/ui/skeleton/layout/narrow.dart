@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:oasx/ui/common/layout/app_title_bar.dart';
+import 'package:oasx/ui/common/style/widget_style.dart';
 import 'package:oasx/ui/common/surfaces/liquid_surface.dart';
 import 'package:oasx/ui/common/surfaces/theme_background.dart';
 
@@ -43,25 +44,22 @@ class NarrowLayout extends StatelessWidget {
         actions: showMain ? status : null,
       ),
       body: ThemeBody(child: SafeArea(child: mainArea)),
-      bottomNavigationBar: Padding(
-        padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
-        child: LiquidSurface.bottomBar(
-          child: NavigationBar(
-            backgroundColor: Colors.transparent,
-            elevation: 0,
-            selectedIndex: showMain ? 0 : 1,
-            onDestinationSelected: (index) =>
-                index == 0 ? returnToMain() : openMenu(),
-            destinations: const [
-              NavigationDestination(
-                icon: Icon(Icons.dashboard_outlined),
-                label: '主视图',
-              ),
-              NavigationDestination(icon: Icon(Icons.menu), label: '菜单'),
-            ],
-          ),
+      bottomNavigationBar: LiquidSurface.bottomBar(
+        child: NavigationBar(
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          selectedIndex: showMain ? 0 : 1,
+          onDestinationSelected: (index) =>
+              index == 0 ? returnToMain() : openMenu(),
+          destinations: const [
+            NavigationDestination(
+              icon: Icon(Icons.dashboard_outlined),
+              label: '主视图',
+            ),
+            NavigationDestination(icon: Icon(Icons.menu), label: '菜单'),
+          ],
         ),
-      ),
+      ).padded(const EdgeInsets.fromLTRB(8, 0, 8, 8)),
     );
   }
 }

@@ -7,6 +7,7 @@ import 'package:oasx/state/navigation_state.dart';
 import 'package:oasx/ui/common/layout/window_layout.dart';
 import 'package:oasx/ui/common/navigator/menu_data.dart';
 import 'package:oasx/ui/common/navigator/menu_view.dart';
+import 'package:oasx/ui/common/style/widget_style.dart';
 import 'package:oasx/ui/skeleton/layout/layout.dart';
 import 'package:oasx/ui/skeleton/layout/narrow.dart';
 import 'package:oasx/ui/skeleton/router/app_router.gr.dart';
@@ -95,10 +96,7 @@ class _MainFrame extends ConsumerWidget {
       openMenu: () => open('/menu'),
       returnToMain: () => open(returnPath),
       status: ref.watch(showStatusTagProvider)
-          ? const Padding(
-              padding: EdgeInsets.only(right: 16),
-              child: Chip(label: Text('演示数据')),
-            )
+          ? const Chip(label: Text('演示数据')).paddingOnly(right: 16)
           : null,
     );
   }

@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:oasx/notices/notice.dart';
 import 'package:oasx/state/notifications/notifications_state.dart';
+import 'package:oasx/ui/common/style/widget_style.dart';
 import 'package:oasx/ui/common/surfaces/liquid_surface.dart';
 import 'package:oasx/ui/themes/motion.dart';
 import 'package:oasx/ui/themes/semantic_colors.dart';
@@ -199,15 +200,12 @@ class _NoticeBannerState extends State<_NoticeBanner>
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 12, 12, 12),
-                  child: Icon(switch (widget.tone) {
-                    NoticeTone.success => Icons.check_circle_outline,
-                    NoticeTone.warning => Icons.warning_amber_rounded,
-                    NoticeTone.danger => Icons.error_outline,
-                    _ => Icons.info_outline,
-                  }),
-                ),
+                Icon(switch (widget.tone) {
+                  NoticeTone.success => Icons.check_circle_outline,
+                  NoticeTone.warning => Icons.warning_amber_rounded,
+                  NoticeTone.danger => Icons.error_outline,
+                  _ => Icons.info_outline,
+                }).padded(const EdgeInsets.fromLTRB(16, 12, 12, 12)),
                 Flexible(
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
