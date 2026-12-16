@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:oasx/ui/common/layout/app_title_bar.dart';
 import 'package:oasx/ui/common/surfaces/liquid_surface.dart';
 import 'package:oasx/ui/common/surfaces/theme_background.dart';
 
@@ -34,13 +35,12 @@ class NarrowLayout extends StatelessWidget {
     };
     return Scaffold(
       extendBody: true,
-      appBar: AppBar(
-        title: Text(pageTitle),
-        automaticallyImplyLeading: false,
+      appBar: AppTitleBar(
+        title: pageTitle,
         leading: page == NarrowPage.submenu
             ? BackButton(onPressed: openMenu)
             : null,
-        actions: showMain && status != null ? [status!] : null,
+        actions: showMain ? status : null,
       ),
       body: ThemeBody(child: SafeArea(child: mainArea)),
       bottomNavigationBar: Padding(

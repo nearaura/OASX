@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:oasx/ui/common/layout/app_title_bar.dart';
 import 'package:oasx/ui/common/surfaces/theme_background.dart';
 import 'package:oasx/ui/skeleton/layout/menu_columns.dart';
 
@@ -30,17 +31,17 @@ class WideLayout extends StatelessWidget {
     return Theme(
       data: theme.copyWith(scaffoldBackgroundColor: Colors.transparent),
       child: Scaffold(
-        appBar: AppBar(
+        appBar: AppTitleBar(
           toolbarHeight: 50,
           titleSpacing: 2,
-          title: Text(title, style: const TextStyle(fontSize: 16)),
-          automaticallyImplyLeading: false,
+          title: title,
+          titleStyle: const TextStyle(fontSize: 16),
           leading: IconButton(
             tooltip: menusVisible ? '收起菜单' : '展开菜单',
             icon: const Icon(Icons.menu),
             onPressed: onToggleMenus,
           ),
-          actions: status == null ? null : [status!],
+          actions: status,
         ),
         body: ThemeBody(
           child: SafeArea(

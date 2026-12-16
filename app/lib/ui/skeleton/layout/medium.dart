@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:oasx/ui/common/layout/app_title_bar.dart';
 import 'package:oasx/ui/common/surfaces/liquid_surface.dart';
 import 'package:oasx/ui/common/surfaces/theme_background.dart';
 import 'package:oasx/ui/skeleton/layout/menu_columns.dart';
@@ -22,9 +23,8 @@ class MediumLayout extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: Text(title),
-        automaticallyImplyLeading: false,
+      appBar: AppTitleBar(
+        title: title,
         leading: Builder(
           builder: (context) => IconButton(
             tooltip: '打开菜单抽屉',
@@ -32,7 +32,7 @@ class MediumLayout extends StatelessWidget {
             onPressed: () => Scaffold.of(context).openDrawer(),
           ),
         ),
-        actions: status == null ? null : [status!],
+        actions: status,
       ),
       drawer: Drawer(
         width: MenuColumns.preferredWidth,
