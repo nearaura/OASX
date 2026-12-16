@@ -12,6 +12,8 @@ analyzer:
   errors:
     always_declare_return_types: error
     avoid_dynamic_calls: error
+    # 禁止用 lib/ 相对路径导入（core 已含，此处提升为 error）；lib 内相对导入与样式层 import 由 test/arch 守卫约束。
+    avoid_relative_lib_imports: error
     # material.dart 暂不迁移到 material_ui，先忽略弃用提示；迁移后删除此行。
     deprecated_member_use: ignore
   exclude:
@@ -70,3 +72,11 @@ linter:
 
 # Additional information about this file can be found at
 # https://dart.dev/guides/language/analysis-options
+
+# 样式链式写法约束，规则见 docs/openspec/changes/style-system/design.md。
+plugins:
+  style_lints:
+    path: ../packages/style_lints
+    diagnostics:
+      prefer_style_chain: true
+
