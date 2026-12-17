@@ -1,7 +1,7 @@
 import 'package:auto_route/auto_route.dart';
+import 'package:exui/exui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
 import 'package:oasx/state/instance_state.dart';
 import 'package:oasx/ui/common/navigator/menu_destination.dart';
 
@@ -22,7 +22,7 @@ class ArgsView extends ConsumerWidget {
       taskId: params.getString('taskId'),
     );
     final title = instanceTasks[task.instanceId]?[task.taskId];
-    if (title == null) return const Center(child: Text('找不到此实例的任务'));
+    if (title == null) return const Text('找不到此实例的任务').center();
     final draft = taskArgsProvider(task);
     return ListView(
       padding: const EdgeInsets.all(16),
