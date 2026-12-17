@@ -1,9 +1,9 @@
 import 'dart:async';
 
+import 'package:exui/exui.dart';
 import 'package:flutter/material.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:oasx/ui/common/layout/window_layout.dart';
-import 'package:oasx/ui/common/style/widget_style.dart';
 import 'package:oasx/ui/common/surfaces/liquid_surface.dart';
 
 /// 见 docs/openspec/changes/add-notification-system/design.md「轻提示独立入口」。
@@ -122,45 +122,33 @@ class _FeedbackLayerState extends State<_FeedbackLayer> {
           style: Theme.of(context).textTheme.bodyMedium,
         );
         if (layout == WindowLayout.narrow) {
-          return Positioned(
-            left: 12,
-            right: 12,
-            bottom: insets.bottom + 12,
-            child: LiquidSurface.overlay(
-              backgroundKey: widget.backgroundKey,
-              child: Row(
-                children: [
-                  Expanded(
-                    child: text.padded(
-                      const EdgeInsets.fromLTRB(16, 10, 4, 10),
-                    ),
+          return LiquidSurface.overlay(
+            backgroundKey: widget.backgroundKey,
+            child: Row(
+              children: [
+                text
+                    .padding(const EdgeInsets.fromLTRB(16, 10, 4, 10))
+                    .expandedFlex(),
+                IconButton(
+                  tooltip: '关闭',
+                  onPressed: widget.queue.dismiss,
+                  icon: const Icon(Icons.close, size: 18),
+                  padding: EdgeInsets.zero,
+                  constraints: const BoxConstraints.tightFor(
+                    width: 36,
+                    height: 36,
                   ),
-                  IconButton(
-                    tooltip: '关闭',
-                    onPressed: widget.queue.dismiss,
-                    icon: const Icon(Icons.close, size: 18),
-                    padding: EdgeInsets.zero,
-                    constraints: const BoxConstraints.tightFor(
-                      width: 36,
-                      height: 36,
-                    ),
-                  ),
-                ],
-              ),
+                ),
+              ],
             ),
-          );
+          ).positioned(left: 12, right: 12, bottom: insets.bottom + 12);
         }
-        return Positioned(
-          top: insets.top + 12,
-          right: 12,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 420),
-            child: LiquidSurface.overlay(
+        return LiquidSurface.overlay(
               backgroundKey: widget.backgroundKey,
               child: text.paddingSymmetric(horizontal: 16, vertical: 12),
-            ),
-          ),
-        );
+            )
+            .constrainedBox(constraints: const BoxConstraints(maxWidth: 420))
+            .positioned(top: insets.top + 12, right: 12);
       },
     );
   }

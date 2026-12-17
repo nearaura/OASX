@@ -1,10 +1,10 @@
 import 'dart:ui' show ImageFilter;
 
+import 'package:exui/exui.dart';
 import 'package:flutter/foundation.dart' show kIsWeb, visibleForTesting;
 import 'package:flutter/material.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:oasx/themes/surfaces.dart';
-import 'package:oasx/ui/common/style/widget_style.dart';
 
 /// 启动时液态玻璃着色器预热模式。
 ///
@@ -75,8 +75,8 @@ class LiquidSurface extends StatelessWidget {
             child: content,
           );
     return glass
-        .decorated(
-          BoxDecoration(
+        .decoratedBox(
+          decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(radius),
             border: Border.all(
               color: Colors.white.withValues(alpha: dark ? .18 : .75),
@@ -85,8 +85,8 @@ class LiquidSurface extends StatelessWidget {
           ),
           position: DecorationPosition.foreground,
         )
-        .decorated(
-          BoxDecoration(
+        .decoratedBox(
+          decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(radius),
             boxShadow: [
               BoxShadow(
