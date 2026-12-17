@@ -118,7 +118,7 @@ main.dart (ProviderScope)
 | 设置与平台 | `settings/` `platform/` | 应用设置、搜索与关于、各操作系统专属界面 |
 | 通用界面 | `themes/` `common/` | 品牌与主题、字体与动效、跨页复用的控件、反馈与弹层 |
 
-**链式样式**：通用样式写法放 `ui/common/style/`，按接收者分文件（`widget_style.dart`、`text_style.dart`）。页面与 `ui/common/surfaces/` 使用对应扩展；扩展与主题实现内部保留原组件构造。`packages/style_lints` 的 `prefer_style_chain` 与 `app/test/arch/style_boundary_test.dart` 拦截已迁移组件的直接构造，新增扩展时同步补等价测试、守卫和登记。详见 [style-system 设计](openspec/changes/style-system/design.md)。
+**链式样式**：通用链式写法来自 `exui: ^1.0.11`，页面与 `ui/common/surfaces/` 优先使用 `package:exui/exui.dart` 的 padding、装饰盒、尺寸、对齐、裁剪、透明度、手势、文字和图标扩展。exui 未覆盖而 styled_widget 原有的效果只在 `ui/common/style/style_gap.dart` 补最小适配；`ui/themes/` 的主题实现可保留原生构造。`packages/style_lints` 的 `prefer_exui_chain` 与 `app/test/arch/style_boundary_test.dart` 拦截已登记的 Flutter 构造，新增映射时同步补等价测试、守卫和登记。完整对照见 [styled_widget 映射表](openspec/changes/style-system/styled-widget-mapping.md)，设计见 [style-system](openspec/changes/style-system/design.md)。
 
 **加新页面**
 
@@ -171,7 +171,7 @@ main.dart (ProviderScope)
 cd app && flutter test test/arch/import_direction_test.dart
 ```
 
-- 写法守卫：`app/test/arch/style_boundary_test.dart` 扫描 `lib/ui/`（`style/`、`themes/` 除外），拦截直接构造已迁移的 `Padding`、`DecoratedBox`，检查扩展定义位置与已否样式库；`packages/style_lints` 的 `prefer_style_chain` 在 `flutter analyze` 与 IDE 中执行同一判定。
+- 写法守卫：`packages/style_lints` 的 `prefer_exui_chain` 在 `flutter analyze` 与 IDE 中拦截 `lib/ui/` 中已登记可等价替代的 Flutter 构造，`ui/themes/` 与缺口适配文件按规则豁免。`app/test/arch/style_boundary_test.dart` 检查样式扩展只定义在 `ui/common/style/style_gap.dart`，并禁止重新引入 `styled_widget`、`mix` 等被替换的样式库。
 - 生成物（`*.gr.dart`、`*.g.dart`、`*.freezed.dart`）不参与分层判断：`app_router.gr.dart` 需要引用所有页面。
 - `ui/` 的一级目录就是层。新增业务域自动纳入规则，不用登记清单；`ui/` 根下的散文件不参与分层。
 - `_allowedExternal` 只记录已经存在的反向边，只减不增。import 消失后要同步删掉，否则测试会报"这条边已经不存在"。
