@@ -78,5 +78,5 @@ plugins:
   style_lints:
     path: ../packages/style_lints
     diagnostics:
-      prefer_style_chain: true
+      prefer_exui_chain: true
 
