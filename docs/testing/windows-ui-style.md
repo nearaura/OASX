@@ -22,6 +22,6 @@
 
 ## 没覆盖
 
-- Windows 页面人工对照未运行：本轮只替换包装写法，固定值、主题读取和组件顺序由等价测试逐项核对，视觉核对留待桌面环境可用时补。
-- Web、Android 未运行：当前没有对应运行环境或设备；迁移不改变参数与组件树，风险集中在 Widget 参数，已由等价测试覆盖。
+- 页面人工对照**未执行**（Windows / Web / Android 均未启动应用）。此前一轮误写为“无环境/无设备”，现已按 AGENTS.md「平台验证」规则纠正：本轮实际检查环境，`flutter devices` 输出 `Windows (desktop) • windows • windows-x64`、`Chrome (web) • chrome`、`Edge (web) • edge`；`flutter emulators` 输出 `Medium_Phone • Medium Phone • android`。环境存在，属于“未尝试”，不是“无法运行”。
+- 本轮只替换包装写法，固定值、主题读取和组件顺序由等价测试逐项核对；页面视觉与交互核对留待实际启动后补。
 - `ui/themes/` 与需要 `key` 的包装按设计保留原生构造；Text 样式调用点未迁移（exui 文本方法会重建 `Text`，只保留 data/style，带其他属性或 `Text.rich` 时保留原生），现状记录在映射表。
