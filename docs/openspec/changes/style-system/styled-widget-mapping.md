@@ -110,3 +110,9 @@ exui 不提供 `TextSpan` 扩展，且 span 树不是 widget 树。`textStyle`�
 - `app/test/ui/common/style/style_gap_test.dart`：每个缺口适配生成的 Flutter widget 与参数。
 - `app/test/arch/style_boundary_test.dart`：扩展定义位置与样式库依赖边界。
 - `packages/style_lints`：`prefer_exui_chain` 正反例与挂载测试。
+
+## 现状
+
+- 本仓库当前没有 Text 样式、TextSpan 或 nimate 的调用点；这些行按上面的限制保留原生写法，未强制改造。
+- exui 已覆盖的包装（Padding、DecoratedBox、Center、Align、SizedBox、Expanded、Flexible、Positioned、SafeArea、ConstrainedBox、ColoredBox、Opacity、ClipRRect、ClipOval、GestureDetector）已迁移；带 key 的包装保留原生。
+- lint 只登记语义已验证的构造器；新增映射时必须同时补等价测试与登记。
