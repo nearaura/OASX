@@ -161,6 +161,20 @@ final starPromptProvider =
       StarPromptController.new,
     );
 
+/// 通知测试页「触发求 star 提示」用：手动请求预览一次，不写记录。
+///
+/// 见 docs/design/star-prompt.md §9。
+final starPromptPreviewProvider = NotifierProvider<StarPromptPreview, int>(
+  StarPromptPreview.new,
+);
+
+class StarPromptPreview extends Notifier<int> {
+  @override
+  int build() => 0;
+
+  void request() => state++;
+}
+
 /// 前台计时和记录的唯一写入方。UI 只读 [starPromptProvider]，经 [shown] /
 /// [finish] 写记录。
 class StarPromptController extends Notifier<StarPromptRecord>

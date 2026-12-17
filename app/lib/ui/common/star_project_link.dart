@@ -8,8 +8,13 @@ import 'package:oasx/ui/common/feedback.dart';
 /// 打开 OAS 仓库并结束求 star 提示；打不开时复制地址并轻提示。
 ///
 /// 对话框和「设置 › 关于」都走这里，地址只在 [starProjectPage] 维护一份。
-Future<void> openStarProject(WidgetRef ref, BuildContext context) async {
-  await ref.read(starPromptProvider.notifier).finish();
+/// 通知测试页的预览传 `finish: false`，只验打开动作、不改记录。
+Future<void> openStarProject(
+  WidgetRef ref,
+  BuildContext context, {
+  bool finish = true,
+}) async {
+  if (finish) await ref.read(starPromptProvider.notifier).finish();
   final opened = await ref.read(starPromptLinkOpenerProvider)(
     Uri.parse(starProjectPage),
   );

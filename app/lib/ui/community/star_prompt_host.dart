@@ -33,6 +33,8 @@ class _StarPromptHostState extends ConsumerState<StarPromptHost>
   bool _quiet = false;
   bool _showing = false;
   bool _waiting = false;
+  bool _previewPending = false;
+  int _seenPreview = 0;
 
   @override
   void initState() {
@@ -62,6 +64,7 @@ class _StarPromptHostState extends ConsumerState<StarPromptHost>
   @override
   Widget build(BuildContext context) {
     final record = ref.watch(starPromptProvider);
+    final preview = ref.watch(starPromptPreviewProvider);
     final banners =
         ref.watch(notificationsProvider).asData?.value.banners ??
         const <NoticeEntry>[];
@@ -71,6 +74,10 @@ class _StarPromptHostState extends ConsumerState<StarPromptHost>
     final foreground =
         WidgetsBinding.instance.lifecycleState == null ||
         WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed;
+    if (preview != _seenPreview) {
+      _seenPreview = preview;
+      _previewPending = true;
+    }
     _record = record;
     _quiet =
         foreground &&
@@ -91,7 +98,7 @@ class _StarPromptHostState extends ConsumerState<StarPromptHost>
   }
 
   void _syncSettle() {
-    if (!_quiet || !_record.due || _showing) {
+    if (!_quiet || !_eligible || _showing) {
       _settle?.cancel();
       _settle = null;
       if (_waiting) _modalGate?.cancel(_owner);
@@ -101,9 +108,11 @@ class _StarPromptHostState extends ConsumerState<StarPromptHost>
     _settle = Timer(StarPromptRules.settle, _onSettled);
   }
 
+  bool get _eligible => _previewPending || _record.due;
+
   void _onSettled() {
     _settle = null;
-    if (!mounted || _showing || !_quiet || !_record.due) return;
+    if (!mounted || _showing || !_quiet || !_eligible) return;
     unawaited(_show());
   }
 
@@ -117,19 +126,24 @@ class _StarPromptHostState extends ConsumerState<StarPromptHost>
       permit = await gate.acquire(_owner);
       _waiting = false;
       if (!mounted || !_quiet) return;
+      final preview = _previewPending;
       final record = ref.read(starPromptProvider);
-      if (!record.due) return;
+      if (!preview && !record.due) return;
+      _previewPending = false;
       final choice = await showStarPrompt(
         context,
         hours: record.used.inHours,
         ask: record.shows,
-        onShown: () => ref.read(starPromptProvider.notifier).shown(),
+        onShown: preview
+            ? () {}
+            : () => ref.read(starPromptProvider.notifier).shown(),
       );
       if (!mounted) return;
       switch (choice) {
         case StarPromptChoice.star:
-          await openStarProject(ref, context);
+          await openStarProject(ref, context, finish: !preview);
         case StarPromptChoice.done:
+          if (preview) break;
           await ref.read(starPromptProvider.notifier).finish();
         case StarPromptChoice.later:
         case null:
