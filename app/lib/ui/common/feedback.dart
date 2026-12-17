@@ -124,23 +124,21 @@ class _FeedbackLayerState extends State<_FeedbackLayer> {
         if (layout == WindowLayout.narrow) {
           return LiquidSurface.overlay(
             backgroundKey: widget.backgroundKey,
-            child: Row(
-              children: [
-                text
-                    .padding(const EdgeInsets.fromLTRB(16, 10, 4, 10))
-                    .expandedFlex(),
-                IconButton(
-                  tooltip: '关闭',
-                  onPressed: widget.queue.dismiss,
-                  icon: const Icon(Icons.close, size: 18),
-                  padding: EdgeInsets.zero,
-                  constraints: const BoxConstraints.tightFor(
-                    width: 36,
-                    height: 36,
-                  ),
+            child: [
+              text
+                  .padding(const EdgeInsets.fromLTRB(16, 10, 4, 10))
+                  .expandedFlex(),
+              IconButton(
+                tooltip: '关闭',
+                onPressed: widget.queue.dismiss,
+                icon: const Icon(Icons.close, size: 18),
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints.tightFor(
+                  width: 36,
+                  height: 36,
                 ),
-              ],
-            ),
+              ),
+            ].row(),
           ).positioned(left: 12, right: 12, bottom: insets.bottom + 12);
         }
         return LiquidSurface.overlay(

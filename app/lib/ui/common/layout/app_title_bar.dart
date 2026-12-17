@@ -48,33 +48,25 @@ class AppTitleBar extends StatelessWidget implements PreferredSizeWidget {
     final chrome = DesktopWindowChromeScope.maybeOf(context);
     return Material(
       color: Colors.transparent,
-      child: Row(
-        children: [
-          if (leading != null) leading!,
-          _WindowDragArea(
-            chrome: chrome,
-            child: Row(
-              children: [
-                const SizedBox(width: 12),
-                Image.asset(
-                  'assets/images/Icon-app.png',
-                  width: 30,
-                  height: 30,
-                ),
-                const SizedBox(width: 8),
-                Text(
-                  title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: titleStyle ?? theme.textTheme.titleMedium,
-                ).expandedFlex(),
-              ],
-            ),
-          ).expandedFlex(),
-          if (actions != null) actions!,
-          _WindowControls(chrome: chrome),
-        ],
-      ).sizedBox(height: _desktopTitleBarHeight),
+      child: [
+        if (leading != null) leading!,
+        _WindowDragArea(
+          chrome: chrome,
+          child: [
+            const SizedBox(width: 12),
+            Image.asset('assets/images/Icon-app.png', width: 30, height: 30),
+            const SizedBox(width: 8),
+            Text(
+              title,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: titleStyle ?? theme.textTheme.titleMedium,
+            ).expandedFlex(),
+          ].row(),
+        ).expandedFlex(),
+        if (actions != null) actions!,
+        _WindowControls(chrome: chrome),
+      ].row().sizedBox(height: _desktopTitleBarHeight),
     );
   }
 }
@@ -115,39 +107,36 @@ class _WindowControls extends StatelessWidget {
     final theme = Theme.of(context);
     final hoverColor = theme.colorScheme.onSurface.withValues(alpha: 0.08);
     final iconColor = theme.colorScheme.onSurface.withValues(alpha: 0.9);
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        _CaptionButton(
-          key: const ValueKey('window-minimize'),
-          tooltip: '最小化',
-          icon: Icons.remove,
+    return [
+      _CaptionButton(
+        key: const ValueKey('window-minimize'),
+        tooltip: '最小化',
+        icon: Icons.remove,
+        color: iconColor,
+        hoverColor: hoverColor,
+        onPressed: () => unawaited(chrome.minimize()),
+      ),
+      ValueListenableBuilder<bool>(
+        valueListenable: chrome.maximized,
+        builder: (context, maximized, _) => _CaptionButton(
+          key: const ValueKey('window-maximize'),
+          tooltip: maximized ? '还原' : '最大化',
+          icon: maximized ? Icons.filter_none : Icons.crop_square,
           color: iconColor,
           hoverColor: hoverColor,
-          onPressed: () => unawaited(chrome.minimize()),
+          onPressed: () => unawaited(chrome.toggleMaximize()),
         ),
-        ValueListenableBuilder<bool>(
-          valueListenable: chrome.maximized,
-          builder: (context, maximized, _) => _CaptionButton(
-            key: const ValueKey('window-maximize'),
-            tooltip: maximized ? '还原' : '最大化',
-            icon: maximized ? Icons.filter_none : Icons.crop_square,
-            color: iconColor,
-            hoverColor: hoverColor,
-            onPressed: () => unawaited(chrome.toggleMaximize()),
-          ),
-        ),
-        _CaptionButton(
-          key: const ValueKey('window-close'),
-          tooltip: '关闭',
-          icon: Icons.close,
-          color: iconColor,
-          hoverColor: const Color(0xffC42B1C),
-          hoverIconColor: Colors.white,
-          onPressed: () => unawaited(chrome.close()),
-        ),
-      ],
-    );
+      ),
+      _CaptionButton(
+        key: const ValueKey('window-close'),
+        tooltip: '关闭',
+        icon: Icons.close,
+        color: iconColor,
+        hoverColor: const Color(0xffC42B1C),
+        hoverIconColor: Colors.white,
+        onPressed: () => unawaited(chrome.close()),
+      ),
+    ].row(mainAxisSize: MainAxisSize.min);
   }
 }
 

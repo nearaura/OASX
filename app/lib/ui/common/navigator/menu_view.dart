@@ -82,19 +82,16 @@ class PrimaryMenu extends ConsumerWidget {
               ),
             ),
         ],
-        trailing: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            for (final item in items)
-              if (item.pinned)
-                IconButton(
-                  tooltip: item.label,
-                  isSelected: item.id == selected,
-                  icon: Icon(item.icon),
-                  onPressed: () => onSelect(item.id),
-                ),
-          ],
-        ).paddingOnly(bottom: 8),
+        trailing: [
+          for (final item in items)
+            if (item.pinned)
+              IconButton(
+                tooltip: item.label,
+                isSelected: item.id == selected,
+                icon: Icon(item.icon),
+                onPressed: () => onSelect(item.id),
+              ),
+        ].column(mainAxisSize: MainAxisSize.min).paddingOnly(bottom: 8),
       );
     }
 
@@ -111,19 +108,17 @@ class PrimaryMenu extends ConsumerWidget {
     return Material(
       key: const ValueKey('primary-menu'),
       type: MaterialType.transparency,
-      child: Column(
-        children: [
-          ListView(
-            padding: const EdgeInsets.symmetric(vertical: 8),
-            children: [
-              for (final item in items)
-                if (!item.pinned) tile(item),
-            ],
-          ).expandedFlex(),
-          for (final item in items)
-            if (item.pinned) tile(item),
-        ],
-      ),
+      child: [
+        ListView(
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          children: [
+            for (final item in items)
+              if (!item.pinned) tile(item),
+          ],
+        ).expandedFlex(),
+        for (final item in items)
+          if (item.pinned) tile(item),
+      ].column(),
     );
   }
 }

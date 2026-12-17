@@ -53,14 +53,8 @@ Future<T?> showAppMenu<T>({
   required List<(String, T)> items,
 }) => showAppDialog<T>(
   context: context,
-  builder: (context) => Column(
-    mainAxisSize: MainAxisSize.min,
-    children: [
-      for (final (label, value) in items)
-        ListTile(
-          title: Text(label),
-          onTap: () => Navigator.pop(context, value),
-        ),
-    ],
-  ),
+  builder: (context) => [
+    for (final (label, value) in items)
+      ListTile(title: Text(label), onTap: () => Navigator.pop(context, value)),
+  ].column(mainAxisSize: MainAxisSize.min),
 );

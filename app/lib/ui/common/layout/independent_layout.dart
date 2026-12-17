@@ -23,22 +23,27 @@ class IndependentLayout extends StatelessWidget {
           : null,
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Image.asset(
-              'assets/images/Icon-app.png',
-              width: 44,
-              height: 44,
-            ).align(alignment: Alignment.centerLeft),
-            const SizedBox(height: 24),
-            Text(title, style: Theme.of(context).textTheme.headlineMedium),
-            const SizedBox(height: 16),
-            content,
-            const SizedBox(height: 24),
-            action,
-          ],
-        ).constrainedBox(constraints: const BoxConstraints(maxWidth: 420)),
+        child:
+            [
+                  Image.asset(
+                    'assets/images/Icon-app.png',
+                    width: 44,
+                    height: 44,
+                  ).align(alignment: Alignment.centerLeft),
+                  const SizedBox(height: 24),
+                  Text(
+                    title,
+                    style: Theme.of(context).textTheme.headlineMedium,
+                  ),
+                  const SizedBox(height: 16),
+                  content,
+                  const SizedBox(height: 24),
+                  action,
+                ]
+                .column(crossAxisAlignment: CrossAxisAlignment.stretch)
+                .constrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 420),
+                ),
       ).center().safeArea(),
     );
   }
