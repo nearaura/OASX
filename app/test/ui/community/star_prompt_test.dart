@@ -334,6 +334,23 @@ void main() {
     await _closeHost(tester);
   });
 
+  testWidgets('测试页的预览请求会弹窗，打开外链但不写记录', (tester) async {
+    final harness = await _pumpHost(tester, record: const StarPromptRecord());
+
+    harness.container.read(starPromptPreviewProvider.notifier).request();
+    await tester.pump();
+    await _settleAndShow(tester);
+    expect(_dialog(), findsOneWidget);
+    expect(harness.controller.shownCalls, 0);
+
+    await tester.tap(find.text(_zh['starPromptStar']!));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(harness.openedUrls, [Uri.parse(starProjectPage)]);
+    expect(harness.controller.finishCalls, 0);
+    await _closeHost(tester);
+  });
+
   testWidgets('打不开浏览器时复制地址并轻提示', (tester) async {
     final copied = <String>[];
     tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(

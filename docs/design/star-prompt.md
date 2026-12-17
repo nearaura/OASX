@@ -116,12 +116,13 @@ OAS 里正在跑的任务不拦：提示只看你当前在 OASX 界面上的操�
 | `app/lib/ui/skeleton/skeleton.dart` | `_MainFrame` 里挂 `StarPromptHost`（只装配，不改布局和路由逻辑；`menuOpen` 取自 `NarrowPage`） | `ui/community/star_prompt_host.dart`（骨架在顶层，允许引用业务域） |
 | `app/lib/ui/settings/settings_view.dart` | 「关于」分组加一行「给 OAS 点个 star」：走 `openStarProject`，开关关闭时也生效 | `ui/common/star_project_link.dart` |
 | `app/lib/app.dart` | 根导航观察者把 `PopupRoute` 变化写进 `modalOverlayProvider`（通知可见性也改读它）；编译开关打开时在 `initState` 订阅 `starPromptProvider`，让首次引导、登录页期间也开始计时 | `state/common/modal_overlay_state.dart`、`state/community/star_prompt_state.dart` |
+| `app/lib/ui/home/notification_test_view.dart` | 通知测试页加一行「触发求 star 提示」：经 `starPromptPreviewProvider` 请求预览，和「申请模态许可」交错验证排队；预览不写记录、不结束 | `state/community/star_prompt_state.dart` |
 | `app/lib/l10n/base_messages.dart` | 上表词条的中英两份 | 无 |
 | `.github/workflows/ci.yml`、`release-android.yml`、`release-web.yml`、`release-windows.yml` | CI 加关闭态的聚焦测试；发布构建加 `--dart-define=OASX_STAR_PROMPT=true` | 无 |
 | `docs/assets/star/` → `app/assets/star/` | 不知火捧星贴纸的真源与打包产物（素材待补） | 资产真源约定，见 `architecture.md` §6 |
 
 耦合口径：
-- `StarPromptHost` 读取 `starPromptProvider`、`starPromptGateProvider` 和通知横幅状态，并通过通知系统的 `modalGateProvider` 申请共享许可。许可的申请、取消与释放按 §1 执行。弹窗出现前调 `shown()`，`StarPromptDialog` 返回 `star` 或 `done` 时调 `finish()`，`later` / `null` 保留本次展示记录。
+- `StarPromptHost` 读取 `starPromptProvider`、`starPromptGateProvider` 和通知横幅状态，并通过通知系统的 `modalGateProvider` 申请共享许可。许可的申请、取消与释放按 §1 执行。弹窗出现前调 `shown()`，`StarPromptDialog` 返回 `star` 或 `done` 时调 `finish()`，`later` / `null` 保留本次展示记录。通知测试页的预览请求（`starPromptPreviewProvider`）走同一条安静与许可路径：点 `star` 只打开外链，不调 `shown()` / `finish()`，也不改记录。
 - 计时和记录只在 `StarPromptController` 里改，UI 不直接写记录。
 - `starProjectPage` 和 `starPromptLinkOpenerProvider` 是唯一打开仓库的入口；对话框和设置行都走它，不各写一份 URL。
 - 记录读写只经 `store/` 门面；业务键和 JSON 版本归 `state/community/star_prompt_state.dart`。
@@ -129,7 +130,7 @@ OAS 里正在跑的任务不拦：提示只看你当前在 OASX 界面上的操�
 ## 8. 测试
 
 - `app/test/state/community/star_prompt_test.dart`：29 分钟不弹、30 分钟弹；只在 `resumed` 时计时、切后台不计入、跨启动累加；「下次再说」后按档位再问，拖晚的下一档至少隔 1 小时；第五次之后不再问、不再计时；`shown()` 记下次数与当时的累计时长并写回；`finish()` 永久结束后重启仍不再问；开关关闭时不计时、不读写，但仍保存设置入口写下的结束状态；记录读不出来时从零计时且不回写、存储不可用时照常运行；记录 JSON 版本、字段非法值的解析。
-- `app/test/ui/community/star_prompt_test.dart`：安静满 3 秒才弹、同一次运行不重复弹、未到期不弹；模态浮层、通知横幅、键盘、输入框焦点、`/menu` 菜单页、非前台时都不弹，条件解除后重新计时并弹；`ModalGate` 被占用时排队、等待期间条件失效就取消排队、恢复安静后重新申请；三个选择的结果（`later` 不结束、`done` 与 `star` 结束、`star` 打开 OAS 仓库）、打不开浏览器时复制地址并轻提示、返回键等于「下次再说」；五档正文与请求各不相同、第一句按实际时长换档、英文文案、减少动效；360×780 × 1.3 倍字号与 1280×800 的几何（不溢出、内容宽度受限、主键通栏）。
+- `app/test/ui/community/star_prompt_test.dart`：安静满 3 秒才弹、同一次运行不重复弹、未到期不弹；模态浮层、通知横幅、键盘、输入框焦点、`/menu` 菜单页、非前台时都不弹，条件解除后重新计时并弹；`ModalGate` 被占用时排队、等待期间条件失效就取消排队、恢复安静后重新申请；三个选择的结果（`later` 不结束、`done` 与 `star` 结束、`star` 打开 OAS 仓库）、打不开浏览器时复制地址并轻提示、返回键等于「下次再说」、通知测试页的预览请求弹窗但不写记录；五档正文与请求各不相同、第一句按实际时长换档、英文文案、减少动效；360×780 × 1.3 倍字号与 1280×800 的几何（不溢出、内容宽度受限、主键通栏）。
 - 未覆盖：不知火插画与浅/深色 golden（`docs/assets/star/` 素材待补，落地时按 §3 的尺寸规则补图并加 golden）；「设置 › 关于」那一行只做装配，行为经 `openStarProject` 与对话框共用同一条路径覆盖，入口本身留给平台人工验收。
 - 平台人工验收按 `AGENTS.md`：Windows 与 Web 各跑一遍，移动端（Android/iOS）在可用真机或模拟器上补验，macOS、Linux 在对应环境验一次；没验的写明未运行。
 
@@ -156,7 +157,7 @@ OAS 里正在跑的任务不拦：提示只看你当前在 OASX 界面上的操�
 | 契约 | 自动化验证 | 平台验证 |
 |---|---|---|
 | 前台计时、跨启动恢复、五档与最小间隔 | state 测试使用可控单调钟与隔离存储，直接断言各时间边界及写回值 | 六端分别检查切后台、恢复与退出，桌面另查失焦和托盘，Web 查标签页隐藏 |
-| 公告与 star 共用单一模态许可 | UI 测试使用真实 `ModalGate`，验证 star 等待他方、等待中条件失效即取消、授予后复查条件、显示结束释放许可 | Windows、Web 通过通知测试入口与 star 提示交错触发，其余端按环境补验 |
+| 公告与 star 共用单一模态许可 | UI 测试使用真实 `ModalGate`，验证 star 等待他方、等待中条件失效即取消、授予后复查条件、显示结束释放许可；测试页预览走同一路径但不写记录 | Windows、Web 在通知测试页用「申请模态许可」与「触发求 star 提示」交错触发，其余端按环境补验 |
 | 关闭开关的自动提示无存储副作用 | 测试覆盖开关 false 时的启动与等待，断言未读取或写入记录 | 未标记构建启动后无自动提示 |
 | 设置入口永久结束提示 | 测试覆盖开关 false 时主动点击、保存结束状态、开启后跨启动恢复，以及读写失败 | 验证打开 OAS 仓库及失败时复制链接反馈 |
 | 开关启用后的正常行为 | CI 用 `--dart-define=OASX_STAR_PROMPT=true` 编译并重跑同一批 community 测试，确认开关打开时接线可编译、测试行为不变 | 正式发行构建检查开关传参 |
