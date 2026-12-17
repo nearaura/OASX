@@ -1,3 +1,4 @@
+import 'package:exui/exui.dart';
 import 'package:flutter/material.dart';
 import 'package:oasx/ui/common/surfaces/theme_surface.dart';
 
@@ -24,16 +25,14 @@ class MenuColumns extends StatelessWidget {
       return Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          SizedBox(width: 72, child: menu),
-          Expanded(
-            child: ThemeSurface(
-              margin: const EdgeInsets.only(bottom: 10),
-              child: Material(
-                type: MaterialType.transparency,
-                child: Align(alignment: Alignment.topLeft, child: submenu),
-              ),
+          menu.sizedBox(width: 72),
+          ThemeSurface(
+            margin: const EdgeInsets.only(bottom: 10),
+            child: Material(
+              type: MaterialType.transparency,
+              child: submenu.align(alignment: Alignment.topLeft),
             ),
-          ),
+          ).expandedFlex(),
         ],
       );
     }
@@ -42,9 +41,9 @@ class MenuColumns extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Expanded(flex: 2, child: menu),
+          menu.expandedFlex(2),
           const VerticalDivider(width: 1),
-          Expanded(flex: 3, child: submenu),
+          submenu.expandedFlex(3),
           const VerticalDivider(width: 1),
         ],
       ),

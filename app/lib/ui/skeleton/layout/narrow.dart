@@ -1,6 +1,6 @@
+import 'package:exui/exui.dart';
 import 'package:flutter/material.dart';
 import 'package:oasx/ui/common/layout/app_title_bar.dart';
-import 'package:oasx/ui/common/style/widget_style.dart';
 import 'package:oasx/ui/common/surfaces/liquid_surface.dart';
 import 'package:oasx/ui/common/surfaces/theme_background.dart';
 
@@ -43,7 +43,7 @@ class NarrowLayout extends StatelessWidget {
             : null,
         actions: showMain ? status : null,
       ),
-      body: ThemeBody(child: SafeArea(child: mainArea)),
+      body: ThemeBody(child: mainArea.safeArea()),
       bottomNavigationBar: LiquidSurface.bottomBar(
         child: NavigationBar(
           backgroundColor: Colors.transparent,
@@ -59,7 +59,7 @@ class NarrowLayout extends StatelessWidget {
             NavigationDestination(icon: Icon(Icons.menu), label: '菜单'),
           ],
         ),
-      ).padded(const EdgeInsets.fromLTRB(8, 0, 8, 8)),
+      ).padding(const EdgeInsets.fromLTRB(8, 0, 8, 8)),
     );
   }
 }

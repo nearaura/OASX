@@ -1,3 +1,4 @@
+import 'package:exui/exui.dart';
 import 'package:flutter/material.dart';
 import 'package:oasx/ui/common/layout/app_title_bar.dart';
 import 'package:oasx/ui/common/surfaces/liquid_surface.dart';
@@ -39,17 +40,15 @@ class MediumLayout extends StatelessWidget {
         backgroundColor: Colors.transparent,
         elevation: 0,
         child: LiquidSurface.overlay(
-          child: SafeArea(
-            child: Builder(
-              builder: (context) => MenuColumns(
-                menu: menu,
-                submenu: submenu(Scaffold.of(context).closeDrawer),
-              ),
+          child: Builder(
+            builder: (context) => MenuColumns(
+              menu: menu,
+              submenu: submenu(Scaffold.of(context).closeDrawer),
             ),
-          ),
+          ).safeArea(),
         ),
       ),
-      body: ThemeBody(child: SafeArea(child: mainArea)),
+      body: ThemeBody(child: mainArea.safeArea()),
     );
   }
 }
