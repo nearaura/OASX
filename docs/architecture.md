@@ -70,7 +70,7 @@ OASX 是 OAS 的跨平台 Flutter 客户端。**OAS 是服务端，OASX 是客�
 | `app/tool/` | 应用级脚本 | `import_graph.dart`（待建） | 部分 | `release_windows.py` 现有 |
 | `packages/code_editor/` | vendored 编辑器（原 `app/third_party/`） | `lib/code_editor.dart` | 现有 | 路径依赖 `../packages/code_editor` |
 | `packages/oas_client/` | 连接层抽包（纯 Dart，不依赖 Flutter） | — | 待建 | 见 §4 |
-| `packages/oas_platform/` | 通知、托盘与开机自启通用平台接口 | `lib/oas_platform.dart` | 现有 | App 适配器负责业务映射 |
+| `packages/oas_platform/` | 通知与托盘通用平台接口 | `lib/oas_platform.dart` | 现有 | App 适配器负责业务映射 |
 | `script/` | 发布说明提取 | `extract_changelog.py` | 现有 | 读 `docs/changelog.md` |
 | `docs/` | 文档本体 | `architecture.md`（本文） | 现有 | 索引见 §9 |
 | `docs/openspec/` | 规范驱动开发 | `规划/`、`specs/`、`changes/` | 现有 | 根目录 `openspec` 是指向它的软链接 |
@@ -238,7 +238,6 @@ Dart 侧 `xxx_bridge.dart` 对应原生侧同名类，通道名 `oasx/platform/x
 | 分享 | `mobile/share_bridge.dart` | `ShareBridge.kt` | `ShareBridge.swift` | 不适用 |
 | 窗口 | `desktop/window_bridge.dart` | 不适用 | 不适用 | 由 `window_manager` 实现 |
 | 托盘 | `desktop/tray_bridge.dart` | 不适用 | 不适用 | 待定实现 |
-| 开机自启 | `oas_platform` 的 `createAutostartClient()` | 不适用 | 不适用 | HKCU `Run` 注册表，无桥接；读取返回 `unsupportedPlatform`，写入抛 `AutostartError` |
 | 文件选择 | `desktop/dialog_bridge.dart` | 移动端用系统选择器 | 同左 | `file_picker` |
 
 `不适用` 表示该端根本不存在这个能力，调用必须抛 `CapabilityMissing`，不返回 `false`、不静默空操作。
@@ -254,8 +253,6 @@ Dart 侧 `xxx_bridge.dart` 对应原生侧同名类，通道名 `oasx/platform/x
 ### 4.2 `packages/oas_platform`
 
 平台桥抽包，理由同上：让能力表与通道定义与 Flutter 应用解耦，各端实现作为 plugin 挂在包下。
-
-开机自启同在这里：Windows 实现用 `win32`/`ffi` 直接读写 `HKCU` 注册表，非 Windows 构建经条件导入换成返回 `unsupportedPlatform` 的占位实现，Web 构建不引入 `dart:ffi`。`win32` 类型不出现在包的公开导出里。
 
 `host/` 暂不抽包。它依赖 `path_provider`、`process_run` 与前台服务，抽包收益小于前两个；等它稳定再评估。
 
@@ -363,7 +360,6 @@ Dart 侧 `xxx_bridge.dart` 对应原生侧同名类，通道名 `oasx/platform/x
 | 安装与环境检测 | §2.4、§3.1 | `host/local/detect.dart`、`installer.dart` | 有/无 Python 环境各跑一次 |
 | 进程启动与守护 | §3.1 | `host/local/launcher.dart`、`supervisor.dart` | 端口占用、启动即退出、连续崩溃三种情形 |
 | 新增平台能力 | §3.2 | `platform/*/xxx_bridge.dart`、`platform/channel.dart` | 四端能力表单测；不支持端抛 `CapabilityMissing` |
-| 开机自启 | §3.2、§4.2 | `packages/oas_platform/lib/src/autostart_client*.dart`、`ui/settings/autostart_state.dart` | `cd packages/oas_platform && flutter test`；Windows 上开关后 `reg query ...\Run /v OASX` 核对 |
 | 存储门面 | §2.5 | `tool/check_store_boundary.dart`、`test/arch/store_direction_test.dart` | `cd app && dart run tool/check_store_boundary.dart && flutter test test/arch` |
 | 新增资产 | §6 | `docs/assets/`（真源）、`app/assets/`（产物） | `app/tool/check_assets.py`；真源与产物同一个提交 |
 | 依赖方向 | §2.5 | `test/arch/import_direction_test.dart` | `cd app && flutter test test/arch` |
@@ -414,7 +410,6 @@ OpenSpec 的进行中变更一般含 `proposal.md`、`specs/<capability>/spec.md
 | 格式 | `cd app && dart format --output=none --set-exit-if-changed lib test` |
 | lint | `cd app && flutter analyze --no-fatal-infos`（`analysis_options.yaml` 中提升为 error 的规则会阻断） |
 | 桌面构建 | `cd app && flutter build windows`（另 macos / linux） |
-| 平台包 | `cd packages/oas_platform && flutter pub get && flutter test` |
 | 移动构建 | `cd app && flutter build apk --release`（iOS 需 macOS） |
 | Web 构建 | `cd app && dart run tool/prepare_web_storage.dart && flutter build web --base-href="/OASX/"` |
 
@@ -434,11 +429,3 @@ OpenSpec 的进行中变更一般含 `proposal.md`、`specs/<capability>/spec.md
 - `packages/oas_platform/lib/src/`：系统通知和托盘客户端。依赖方向为 App → 平台包 → 第三方插件，平台包不导入 App。
 
 当前尚无真实 OAS 事件订阅接入；通知测试入口不代表远程推送已可用。平台验收状态见 [通知与托盘验证](testing/notifications-and-tray.md)。
-
-### 开机自启实现
-
-- `packages/oas_platform/lib/src/autostart_client.dart`：能力契约（`AutostartSupport`、`AutostartStatus`、`AutostartClient`、`AutostartError`）与条件导入工厂；`autostart_client_io.dart` 是 Windows 实现，`autostart_client_stub.dart` 给 Web 用。
-- Windows 写当前用户 `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`，值为带引号的 `Platform.resolvedExecutable`；任务管理器停用会另写 `Explorer\StartupApproved\Run`（首字节 `0x03`），应用重新启用时删除该值，否则登录时仍不启动。
-- MSIX/Store 打包版对 `HKCU` 的写入会被虚拟化，客户端用 `GetCurrentPackageFullName` 识别后返回 `packaged`，设置页显示不可操作的原因，不写注册表。
-- `app/lib/ui/settings/autostart_state.dart`：每次进设置页重新读系统状态（`isAutoDispose`），不持久化偏好；`ui/settings/settings_view.dart` 负责开关、`packaged` 说明与失败提示。
-- 验收记录见 [Windows 开机自启验证](testing/windows-autostart.md)。
