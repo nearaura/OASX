@@ -2,9 +2,11 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:oas_platform/oas_platform.dart';
 import 'package:oasx/logs/app_log.dart';
 import 'package:oasx/logs/native_log_files.dart'
     if (dart.library.js_interop) 'package:oasx/logs/web_log_files.dart';
+import 'package:oasx/ui/settings/autostart_state.dart';
 import 'package:oasx/ui/settings/settings_view.dart';
 
 void main() {
@@ -25,7 +27,13 @@ void main() {
     );
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [appLogProvider.overrideWithValue(log)],
+        overrides: [
+          appLogProvider.overrideWithValue(log),
+          // 导出测试不碰真实注册表；自启行为由 autostart_settings_test 覆盖。
+          autostartClientProvider.overrideWithValue(
+            const UnsupportedAutostartClient(),
+          ),
+        ],
         child: const MaterialApp(home: Scaffold(body: SettingsView())),
       ),
     );
