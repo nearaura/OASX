@@ -22,11 +22,12 @@
 
 ## 4. lint、测试与 CI
 
-- [x] 4.1 将 style_lints 的规则改为 prefer_exui_chain，按锁定版 API 登记可等价替代的 Flutter 构造器及提示方法。
-- [x] 4.2 lint 以解析后的 Flutter 元素身份判断，覆盖多行、命名构造与 import 前缀，不误报同名自定义组件、业务组件和布局占位。
+- [x] 4.1 将 style_lints 的规则改为 prefer_exui_chain，规则表由锁定版 exui 公开 API 全量盘点生成，覆盖所有可等价替代的 Flutter 写法（Widget 包装与 `Row`/`Column`/`Stack`/`Wrap` 等列表构造），不得按页面出现一次再追加一条的方式维护。
+- [x] 4.2 lint 以解析后的 Flutter 元素身份判断，覆盖多行、命名构造、`children` 列表与 import 前缀，不误报同名自定义组件、业务组件、带 key 构造与布局占位；豁免仅限固定清单并在映射表写明原因。
 - [x] 4.3 补充 exui 链式调用的组件参数与树形顺序测试，文字测试对比原内容、TextSpan、样式和其他属性。
-- [x] 4.4 更新 lint 插件正反例与临时 Flutter 工程挂载测试，验证实际诊断和非零退出码。
+- [x] 4.4 更新 lint 插件正反例与临时 Flutter 工程挂载测试，覆盖完整规则表每项并补规则表完整性测试，验证实际诊断和非零退出码。
 - [x] 4.5 更新 CI 中的 lint 名称与插件测试命令，确保 packages/** 改动会触发。
+- [x] 4.6 将 `app/lib/ui/` 中尚未改用 exui 列表扩展的 `Column`/`Row`/`Stack`/`Wrap` 写法迁移或列入固定豁免，并确认 `flutter analyze --no-fatal-infos` 无 `prefer_exui_chain` 报告。
 
 ## 5. 文档与验证
 

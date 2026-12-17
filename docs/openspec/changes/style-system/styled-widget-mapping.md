@@ -96,23 +96,45 @@ exui 不提供 `TextSpan` 扩展，且 span 树不是 widget 树。`textStyle`�
 | `toStack(...)` | `stack(...)` |
 | `toWrap(...)` | `toWrap(...)`（gap） |
 
+## 列表构造（Widget 列表 → 列表扩展）
+
+| 原生构造 | 新写法 | 参数 |
+| --- | --- | --- |
+| `Row(children: [...])` | `[...].row(...)` | `mainAxisAlignment`、`mainAxisSize`、`crossAxisAlignment`、`textDirection`、`verticalDirection`、`spacing`、`textBaseline` |
+| `Column(children: [...])` | `[...].column(...)` | 同上 |
+| `Stack(children: [...])` | `[...].stack(...)` | `alignment`、`textDirection`、`fit`、`clipBehavior` |
+| `Wrap(children: [...])` | `[...].toWrap(...)` | `direction`、`alignment`、`spacing`、`runAlignment`、`runSpacing`、`crossAxisAlignment`、`textDirection`、`verticalDirection`、`clipBehavior` |
+
+`toWrap` 是 `style_gap.dart` 的缺口适配；其余三项来自 exui 1.0.11 的 `List<Widget>` 扩展。带 `key` 的列表构造保留原生。
+
 ## 保留原生构造的用法
 
 - 带 `key` 的包装：exui 方法不接受 `key`，保留原组件（`Padding`、`DecoratedBox` 等）。
+- 命名构造（`SizedBox.shrink`、`Positioned.fill` 等）：语义独立或属于布局占位，保留原生。
 - `SizedBox` 纯占位（无 `child`）：保留原写法，lint 不报告。
-- `Padding` 使用非 `EdgeInsets` 参数、`GestureDetector` 需要 `key` 或 exui 未覆盖的回调组合：保留原组件。
-- `Text.rich`、带 `textAlign`/`maxLines`/`semanticsLabel` 等属性的 `Text`：保留原生构造。
-- `ClipRect`、`AspectRatio`、`Transform` 等 exui 缺口由 `style_gap.dart` 补齐；`ui/themes/` 的主题实现可保留原生写法。
+- `Padding` 使用非 `EdgeInsets` 参数：保留原组件。
+- `Text`、`Text.rich`、`TextSpan`：exui 文字方法每次重建 `Text`，只保留 data/style，其他属性会丢失，保留原生构造。
+- `Icon`：exui 只覆盖 size/color，且常与 key、语义和主题组合，保留原生。
+- `Visibility`、`Offstage`、`AspectRatio`、`FractionallySizedBox`、`LimitedBox`、`Card`、`ClipRect`、`Transform`：exui 无等价写法；`style_gap.dart` 的缺口适配仅供 styled_widget 兼容，不强制迁移。
+- `Container` 出现 `foregroundDecoration`、`transform`、`transformAlignment` 时保留原生（exui 无法表达）。
+- `ui/themes/` 的主题实现与 `ui/common/style/` 的适配实现按规则豁免。
+
+## lint 规则表
+
+规则表来自锁定版 exui 1.0.11 的公开 API 全量盘点，与下文一一对应；`packages/style_lints` 的完整性测试校验规则表与固定豁免清单，缺项或按调用点追加都会失败。
+
+- 覆盖（25 项）：`Padding`、`DecoratedBox`、`Container`、`Center`、`Align`、`SizedBox`、`Expanded`、`Flexible`、`Positioned`、`SafeArea`、`Opacity`、`ClipRRect`、`ClipOval`、`ClipPath`、`ColoredBox`、`ConstrainedBox`、`FittedBox`、`IntrinsicWidth`、`IntrinsicHeight`、`Hero`、`GestureDetector`、`Row`、`Column`、`Stack`、`Wrap`。
+- 固定豁免（11 项，附原因）：`Text`、`TextSpan`、`Icon`、`Visibility`、`Offstage`、`AspectRatio`、`FractionallySizedBox`、`LimitedBox`、`Card`、`ClipRect`、`Transform`。
 
 ## 验证
 
 - `app/test/ui/common/style/exui_mapping_test.dart`：链式顺序、参数、文字属性。
 - `app/test/ui/common/style/style_gap_test.dart`：每个缺口适配生成的 Flutter widget 与参数。
 - `app/test/arch/style_boundary_test.dart`：扩展定义位置与样式库依赖边界。
-- `packages/style_lints`：`prefer_exui_chain` 正反例与挂载测试。
+- `packages/style_lints`：`prefer_exui_chain` 规则表完整性、逐项正反例、列表构造与临时 Flutter 工程挂载测试。
 
 ## 现状
 
-- 本仓库当前没有 Text 样式、TextSpan 或 nimate 的调用点；这些行按上面的限制保留原生写法，未强制改造。
-- exui 已覆盖的包装（Padding、DecoratedBox、Center、Align、SizedBox、Expanded、Flexible、Positioned、SafeArea、ConstrainedBox、ColoredBox、Opacity、ClipRRect、ClipOval、GestureDetector）已迁移；带 key 的包装保留原生。
-- lint 只登记语义已验证的构造器；新增映射时必须同时补等价测试与登记。
+- 列表构造（`Row`/`Column`/`Stack`/`Wrap`）已迁移为 `row()`/`column()`/`stack()`/`toWrap()`；带 key 的构造保留原生。
+- Widget 包装（Padding、DecoratedBox、Container、Center、Align、SizedBox、Expanded、Flexible、Positioned、SafeArea、ConstrainedBox、ColoredBox、Opacity、ClipRRect/ClipOval/ClipPath、FittedBox、IntrinsicWidth/Height、Hero、GestureDetector）已迁移并按规则表拦截。
+- 本仓库当前没有 Text 样式、TextSpan 或 `animate` 的调用点；这些行按上面的限制保留原生写法。
