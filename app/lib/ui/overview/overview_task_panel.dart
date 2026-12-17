@@ -36,32 +36,27 @@ class OverviewTaskPanel extends StatelessWidget {
 
   Widget _task(BuildContext context, String id, String time) {
     final text = Theme.of(context).textTheme;
-    return Row(
-      children: [
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(tasks[id]!, style: text.labelLarge),
-            Text('2026-12-06 $time', style: text.labelMedium),
-          ],
-        ).expandedFlex(),
-        OutlinedButton(
-          style: OutlinedButton.styleFrom(
-            fixedSize: const Size(56, 30),
-            visualDensity: VisualDensity.standard,
-            padding: const EdgeInsets.symmetric(horizontal: 8),
-            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(10),
-            ),
+    return [
+      [
+        Text(tasks[id]!, style: text.labelLarge),
+        Text('2026-12-06 $time', style: text.labelMedium),
+      ].column(crossAxisAlignment: CrossAxisAlignment.start).expandedFlex(),
+      OutlinedButton(
+        style: OutlinedButton.styleFrom(
+          fixedSize: const Size(56, 30),
+          visualDensity: VisualDensity.standard,
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(10),
           ),
-          onPressed: () => context.router.replacePath(
-            'instances/${Uri.encodeComponent(instanceId)}/argsview/${Uri.encodeComponent(id)}',
-          ),
-          child: Text('设置', style: text.bodySmall),
-        ).sizedBox(height: 30),
-      ],
-    ).paddingOnly(bottom: 10);
+        ),
+        onPressed: () => context.router.replacePath(
+          'instances/${Uri.encodeComponent(instanceId)}/argsview/${Uri.encodeComponent(id)}',
+        ),
+        child: Text('设置', style: text.bodySmall),
+      ).sizedBox(height: 30),
+    ].row().paddingOnly(bottom: 10);
   }
 
   @override
@@ -74,29 +69,27 @@ class OverviewTaskPanel extends StatelessWidget {
       children: [
         ThemeSurface(
           margin: const EdgeInsets.only(bottom: 10),
-          child: Row(
-            children: [
-              Text(
-                '调度器',
-                style: Theme.of(context).textTheme.titleMedium,
-              ).expandedFlex(),
-              Tooltip(
-                message: running ? '运行中 · $instanceId' : '已停止 · $instanceId',
-                child: Icon(
-                  running ? Icons.circle : Icons.donut_large,
-                  color: running
-                      ? const Color(0xffffb55a)
-                      : Theme.of(context).colorScheme.outline,
-                  size: 26,
-                ),
+          child: [
+            Text(
+              '调度器',
+              style: Theme.of(context).textTheme.titleMedium,
+            ).expandedFlex(),
+            Tooltip(
+              message: running ? '运行中 · $instanceId' : '已停止 · $instanceId',
+              child: Icon(
+                running ? Icons.circle : Icons.donut_large,
+                color: running
+                    ? const Color(0xffffb55a)
+                    : Theme.of(context).colorScheme.outline,
+                size: 26,
               ),
-              IconButton(
-                tooltip: running ? '停止' : '启动',
-                onPressed: actions.toggleRunning,
-                icon: const Icon(Icons.power_settings_new_rounded),
-              ),
-            ],
-          ).paddingSymmetric(horizontal: 8).sizedBox(height: 48),
+            ),
+            IconButton(
+              tooltip: running ? '停止' : '启动',
+              onPressed: actions.toggleRunning,
+              icon: const Icon(Icons.power_settings_new_rounded),
+            ),
+          ].row().paddingSymmetric(horizontal: 8).sizedBox(height: 48),
         ),
         if (!overview.pendingOnly) ...[
           _TaskGroup(
@@ -148,21 +141,19 @@ class _TaskGroup extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ThemeSurface(
     margin: const EdgeInsets.only(bottom: 10),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Row(
-          children: [
-            Text(
-              title,
-              style: Theme.of(context).textTheme.titleMedium,
-            ).expandedFlex(),
-            if (action != null) action!.sizedBox(width: 30),
-          ],
-        ).sizedBox(height: 26),
-        const Divider(height: 12),
-        ...children,
-      ],
-    ).padding(const EdgeInsets.fromLTRB(8, 8, 8, 0)),
+    child:
+        [
+              [
+                Text(
+                  title,
+                  style: Theme.of(context).textTheme.titleMedium,
+                ).expandedFlex(),
+                if (action != null) action!.sizedBox(width: 30),
+              ].row().sizedBox(height: 26),
+              const Divider(height: 12),
+              ...children,
+            ]
+            .column(crossAxisAlignment: CrossAxisAlignment.stretch)
+            .padding(const EdgeInsets.fromLTRB(8, 8, 8, 0)),
   );
 }
