@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:oasx/notices/modal_gate.dart';
 import 'package:oasx/notices/notice.dart';
+import 'package:oasx/state/community/star_prompt_state.dart';
 import 'package:oasx/state/notifications/notifications_state.dart';
 import 'package:oasx/ui/common/app_overlay.dart';
 import 'package:oasx/ui/common/feedback.dart';
@@ -165,6 +166,12 @@ class _NotificationTestViewState extends ConsumerState<NotificationTestView> {
             onTap: () => showFeedback(context, '操作已保存'),
           ),
           ListTile(title: const Text('申请模态许可'), onTap: _showModal),
+          ListTile(
+            title: const Text('触发求 star 提示'),
+            subtitle: const Text('只预览对话框与模态等待，不写求 star 记录。'),
+            trailing: const Icon(Icons.star_border_rounded),
+            onTap: () => ref.read(starPromptPreviewProvider.notifier).request(),
+          ),
           ListTile(
             title: Text('当前未读：${notices?.unreadCount ?? 0}'),
             trailing: TextButton(
