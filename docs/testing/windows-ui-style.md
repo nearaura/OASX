@@ -8,7 +8,7 @@
 
 1. `app/pubspec.yaml` 增加 `exui: ^1.0.11`，`flutter pub get` 锁定 1.0.11；删除 `ui/common/style/widget_style.dart`、`text_style.dart` 及其测试，链式写法改用 `package:exui/exui.dart`。
 2. 迁移 `app/lib/ui/` 与 `ui/common/surfaces/` 的 60 处包装：Padding 家族、DecoratedBox、Center、Align、SizedBox（带 child）、Expanded、Flexible、Positioned、SafeArea、ConstrainedBox、ColoredBox、Opacity、ClipRRect、ClipOval、GestureDetector；原参数、主题表达式与组件树顺序不变。
-3. exui 未覆盖而 styled_widget 原有的效果集中到 `ui/common/style/style_gap.dart`（20 个 Widget 方法、`Text.textElevation`、`List<Widget>.toWrap`），逐项对照见 `docs/openspec/changes/style-system/styled-widget-mapping.md`。
+3. exui 未覆盖而 styled_widget 原有的效果集中到 `ui/common/style/style_gap.dart`（21 个 Widget 方法、`Text.textElevation`、`List<Widget>.toWrap`），逐项对照见 `docs/openspec/changes/style-system/styled-widget-mapping.md`。
 4. `app/test/arch/style_boundary_test.dart` 改为守卫扩展定义位置与样式库依赖；新增 `app/test/ui/common/style/exui_mapping_test.dart` 与 `style_gap_test.dart` 做等价测试。
 
 ## 结果
