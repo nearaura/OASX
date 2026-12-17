@@ -22,31 +22,25 @@ class MenuColumns extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (compact) {
-      return Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          menu.sizedBox(width: 72),
-          ThemeSurface(
-            margin: const EdgeInsets.only(bottom: 10),
-            child: Material(
-              type: MaterialType.transparency,
-              child: submenu.align(alignment: Alignment.topLeft),
-            ),
-          ).expandedFlex(),
-        ],
-      );
+      return [
+        menu.sizedBox(width: 72),
+        ThemeSurface(
+          margin: const EdgeInsets.only(bottom: 10),
+          child: Material(
+            type: MaterialType.transparency,
+            child: submenu.align(alignment: Alignment.topLeft),
+          ),
+        ).expandedFlex(),
+      ].row(crossAxisAlignment: CrossAxisAlignment.stretch);
     }
     return Material(
       type: MaterialType.transparency,
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          menu.expandedFlex(2),
-          const VerticalDivider(width: 1),
-          submenu.expandedFlex(3),
-          const VerticalDivider(width: 1),
-        ],
-      ),
+      child: [
+        menu.expandedFlex(2),
+        const VerticalDivider(width: 1),
+        submenu.expandedFlex(3),
+        const VerticalDivider(width: 1),
+      ].row(crossAxisAlignment: CrossAxisAlignment.stretch),
     );
   }
 }

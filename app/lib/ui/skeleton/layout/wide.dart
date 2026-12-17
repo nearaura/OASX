@@ -46,24 +46,21 @@ class WideLayout extends StatelessWidget {
         ),
         body: ThemeBody(
           child: LayoutBuilder(
-            builder: (context, constraints) => Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                menusVisible
-                    ? MenuColumns(
-                        menu: menu,
-                        submenu: submenu,
-                        compact: true,
-                      ).sizedBox(
-                        width: math.min(
-                          MenuColumns.compactWidth,
-                          constraints.maxWidth / 2,
-                        ),
-                      )
-                    : const SizedBox(width: 0),
-                mainArea.expandedFlex(),
-              ],
-            ),
+            builder: (context, constraints) => [
+              menusVisible
+                  ? MenuColumns(
+                      menu: menu,
+                      submenu: submenu,
+                      compact: true,
+                    ).sizedBox(
+                      width: math.min(
+                        MenuColumns.compactWidth,
+                        constraints.maxWidth / 2,
+                      ),
+                    )
+                  : const SizedBox(width: 0),
+              mainArea.expandedFlex(),
+            ].row(crossAxisAlignment: CrossAxisAlignment.stretch),
           ).safeArea(),
         ),
       ),

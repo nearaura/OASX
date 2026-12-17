@@ -43,24 +43,24 @@ class _StorageFailed extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final text = Theme.of(context).textTheme;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(
-          Icons.storage_outlined,
-          size: 40,
-          color: Theme.of(context).colorScheme.error,
-        ),
-        const SizedBox(height: 16),
-        Text('本地存储打不开', style: text.titleMedium),
-        const SizedBox(height: 8),
-        Text('$error', style: text.bodySmall, textAlign: TextAlign.center),
-        const SizedBox(height: 20),
-        FilledButton(
-          onPressed: () => ref.invalidate(storageReadyProvider),
-          child: const Text('重试'),
-        ),
-      ],
-    ).constrainedBox(constraints: const BoxConstraints(maxWidth: 360)).center();
+    return [
+          Icon(
+            Icons.storage_outlined,
+            size: 40,
+            color: Theme.of(context).colorScheme.error,
+          ),
+          const SizedBox(height: 16),
+          Text('本地存储打不开', style: text.titleMedium),
+          const SizedBox(height: 8),
+          Text('$error', style: text.bodySmall, textAlign: TextAlign.center),
+          const SizedBox(height: 20),
+          FilledButton(
+            onPressed: () => ref.invalidate(storageReadyProvider),
+            child: const Text('重试'),
+          ),
+        ]
+        .column(mainAxisSize: MainAxisSize.min)
+        .constrainedBox(constraints: const BoxConstraints(maxWidth: 360))
+        .center();
   }
 }
