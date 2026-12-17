@@ -60,28 +60,23 @@ class _TreeNodeState extends State<TreeNode> {
     final expanded =
         _expanded ??
         node.children.any((child) => child.id == widget.selectedId);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        TextButton.icon(
-          style: TextButton.styleFrom(alignment: Alignment.centerLeft),
-          onPressed: () => setState(() => _expanded = !expanded),
-          icon: Icon(expanded ? Icons.expand_more : Icons.chevron_right),
-          label: Text(node.label),
-        ),
-        if (expanded)
-          Column(
-            children: [
-              for (final child in node.children)
-                TreeNode(
-                  key: ValueKey(child.path),
-                  node: child,
-                  selectedId: widget.selectedId,
-                  onTap: widget.onTap,
-                ),
-            ],
-          ).paddingOnly(left: 12),
-      ],
-    );
+    return [
+      TextButton.icon(
+        style: TextButton.styleFrom(alignment: Alignment.centerLeft),
+        onPressed: () => setState(() => _expanded = !expanded),
+        icon: Icon(expanded ? Icons.expand_more : Icons.chevron_right),
+        label: Text(node.label),
+      ),
+      if (expanded)
+        [
+          for (final child in node.children)
+            TreeNode(
+              key: ValueKey(child.path),
+              node: child,
+              selectedId: widget.selectedId,
+              onTap: widget.onTap,
+            ),
+        ].column().paddingOnly(left: 12),
+    ].column(crossAxisAlignment: CrossAxisAlignment.stretch);
   }
 }
