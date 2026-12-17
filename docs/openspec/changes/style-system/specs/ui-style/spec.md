@@ -2,101 +2,84 @@
 
 ## Purpose
 
-将现有样式换成统一的链式写法，保留原配置值、文字表现和组件行为，通过等价测试与架构守卫约束后续代码。
+采用 exui 作为 Flutter 链式扩展库，尽可能替换可等价迁移的嵌套写法，并保持原配置值、文字表现和组件行为。通过等价测试和自定义 lint 约束使用方式。
 
 ## ADDED Requirements
 
-### Requirement: 样式通过对应扩展表达
+### Requirement: 使用 exui 提供的链式扩展
 
-现有样式 SHALL 逐处迁移为对应的链式扩展。扩展 SHALL 使用原组件和原参数，调用顺序 SHALL 对应原组件树。此约定 SHALL 适用于所有已迁移的样式组件。
+应用 SHALL 依赖锁定版本的 exui，并从其公开入口使用扩展。styled_widget 原先支持的每种链式效果 SHALL 在新方案中有对应写法，方法名可以不同，但生成的原生 Flutter widget 效果及参数语义必须能表达并由测试验证。优先使用 exui 已有方法；仅对 exui 缺少的 styled_widget 效果提供最小适配扩展。不得重复实现 exui 已有能力。其他原生样式或布局包装在存在语义等价 exui 方法时 SHALL 迁移为链式调用。新方案无法等价表达的非 styled_widget 用法 SHALL 保留原组件。
 
-#### Scenario: 嵌套间距换成链式写法
+#### Scenario: Padding 用 exui 方法表达
 
-- **GIVEN** 原写法为 `Padding(padding: EdgeInsets.all(10), child: w)`
-- **WHEN** 迁移为 `w.paddingAll(10)`
-- **THEN** 生成的组件为 Padding，padding 为 EdgeInsets.all(10)，child 为 w
+- **GIVEN** 原写法用 Padding 包裹 child
+- **WHEN** exui 有匹配的 padding 方法
+- **THEN** 调用点使用 exui 扩展，并保留原 padding、key 和 child
 
-### Requirement: 保留迁移前的值与行为
+#### Scenario: 多种包装按原树顺序链接
 
-迁移 SHALL 保留现有固定值、默认值、参数覆盖、主题与配置读取方式，以及组件行为。测试 SHALL 使用原写法作对照。
+- **GIVEN** 原组件树包含多个可由 exui 表达的包装
+- **WHEN** 迁移为链式调用
+- **THEN** 生成 widget 的嵌套顺序、参数和行为与原树一致
 
-#### Scenario: 现有配置继续生效
+#### Scenario: styled_widget 的每种原生效果都有新写法
 
-- **GIVEN** 原组件使用现有固定值或读取主题及配置
-- **WHEN** 使用相同参数改为对应扩展
-- **THEN** 默认配置与已有配置切换下的参数和行为均与原写法一致
+- **GIVEN** styled_widget 原有公开链式 API 清单中的任一方法
+- **WHEN** 检查迁移对照表
+- **THEN** 该方法映射到 exui API 或最小缺口适配
+- **AND** 对应测试验证生成的 Flutter widget 类型与参数语义
+- **AND** API 清单中不存在未映射项
 
-### Requirement: 文字与原写法一致
+#### Scenario: exui 无等价 API 时保留原组件
 
-文字迁移 SHALL 保留原内容、TextSpan 树、样式及所有其他 Text 属性。Text 专用扩展 SHALL 返回 Text，并在 Widget 包装方法前调用。
+- **GIVEN** Flutter 组件的某个参数或行为不能由锁定版 exui 等价表达
+- **WHEN** 迁移该调用
+- **THEN** 保留该原生组件及其参数，不改变行为，也不新增重复的自定义扩展
 
-#### Scenario: 普通文字和富文本等价
+### Requirement: 迁移保留原有值与文字行为
 
-- **GIVEN** 迁移前的 Text 或 Text.rich，带原字号、字重、颜色、对齐、缩放、换行、省略、行数及其他属性
-- **WHEN** 将其中的样式赋值换成对应扩展调用
-- **THEN** 内容、样式、其他属性和显示行为与原写法一致
+迁移 SHALL 保留固定值、默认值、主题与配置读取、调用点覆盖、组件顺序和用户可见行为。Text 与 Text.rich SHALL 保留原内容、span 树、TextStyle 和其他全部属性。测试 SHALL 与迁移前的标准 Flutter widget 及参数对照。
 
-### Requirement: 已迁移的写法统一使用扩展
+#### Scenario: 现有样式参数不变
 
-页面及材质包装层 SHALL 使用已建立的对应扩展。Padding、DecoratedBox SHALL 纳入首批迁移与约束。架构守卫 SHALL 拦截直接构造这些样式组件，并报告文件、行号与对应扩展。原组件构造 SHALL 允许在扩展与主题实现内部使用。每增加一种样式扩展 SHALL 同步提供等价测试和入口守卫。
+- **GIVEN** 原组件使用现有间距、颜色、圆角、位置或尺寸
+- **WHEN** 使用 exui 的对应扩展迁移
+- **THEN** 生成组件的值与原组件完全相同
 
-#### Scenario: 扩展调用通过
+#### Scenario: 文字迁移保持属性
 
-- **GIVEN** 页面使用已定义的样式扩展
-- **WHEN** 执行架构守卫
-- **THEN** 该调用通过检查
+- **GIVEN** 原 Text 或 Text.rich 设置了内容、样式及非默认属性
+- **WHEN** 迁移为 exui 提供的文字扩展
+- **THEN** 内容、span 树、字号、字重、颜色、对齐、缩放、换行、省略、行数、语义及其他属性保持相同
 
-#### Scenario: 直接构造已迁移组件失败
+### Requirement: lint 只约束 exui 可等价替代的构造
 
-- **GIVEN** 页面直接构造已有对应扩展的样式组件
-- **WHEN** 执行架构守卫
-- **THEN** 测试失败，并报告应使用的扩展方法
-- **AND** 同类构造的多行写法与命名构造同样被检查
+项目 SHALL 提供 `prefer_exui_chain` analyzer 插件规则。规则 SHALL 基于解析后的 Flutter 组件类型，且只报告已登记存在语义等价 exui 方法的组件构造。exui 未覆盖的组件、业务组件和纯布局占位 SHALL 通过。规则严重度 SHALL 使 CI 的 `flutter analyze --no-fatal-infos` 在违规时失败。
 
-#### Scenario: 内部实现与文字内容通过
+#### Scenario: 可替换的原生构造被报告
 
-- **GIVEN** 对应扩展内部构造原组件，或注释和字符串提及该组件
-- **WHEN** 执行架构守卫
-- **THEN** 检查通过
-
-### Requirement: 自定义 lint 强制链式写法
-
-项目 SHALL 提供独立的 analyzer 插件 `style_lints`，其规则 `prefer_style_chain` SHALL 在 `app/lib/ui/` 中直接构造已有对应链式扩展的样式组件时报告 warning 级诊断。检查 SHALL 覆盖 `ui/common/surfaces/` 中的 Padding 与 DecoratedBox。扩展实现、主题实现与纯布局占位 SHALL 豁免。
-
-#### Scenario: 页面直接构造样式组件被 lint 拦截
-
-- **GIVEN** 页面代码直接构造已有对应扩展的样式组件，如 `Padding(...)`
+- **GIVEN** 页面直接构造已登记的 Padding 或 DecoratedBox
 - **WHEN** 运行 `flutter analyze --no-fatal-infos`
-- **THEN** 报出 `prefer_style_chain` 诊断并提示对应的扩展调用
-- **AND** 命令退出码非零
+- **THEN** 输出 `prefer_exui_chain` 并提示锁定版本中可用的 exui 方法，命令退出码非零
 
-#### Scenario: 材质包装层使用对应扩展
+#### Scenario: exui 未覆盖用法通过
 
-- **GIVEN** `ui/common/surfaces/` 直接构造 Padding 或 DecoratedBox
-- **WHEN** 执行 lint
-- **THEN** 报告对应诊断
-- **AND** 改成传递原参数的对应扩展后检查通过
+- **GIVEN** 页面使用未登记的 Flutter 组件、业务组件或无 child 的尺寸占位
+- **WHEN** 运行 lint
+- **THEN** 不报告 `prefer_exui_chain`
 
-#### Scenario: 扩展实现与布局占位通过
+#### Scenario: 同名自定义类型通过
 
-- **GIVEN** `app/lib/ui/common/style/`、`app/lib/ui/themes/` 内的组件构造，或无 `child` 的 `SizedBox` 占位
-- **WHEN** 运行 `flutter analyze --no-fatal-infos`
-- **THEN** 不报 `prefer_style_chain`
+- **GIVEN** 页面构造同名但不是 Flutter SDK 类型的自定义组件
+- **WHEN** 运行 lint
+- **THEN** 不报告 `prefer_exui_chain`
 
-### Requirement: 测试与 CI 自动执行
+### Requirement: lint 测试和 CI 执行插件验证
 
-每个扩展 SHALL 有与原写法对照的有效参数及行为断言。每条守卫 SHALL 有通过和失败用例。等价测试与架构守卫 SHALL 随既有全量测试和 `flutter test test/arch` 执行，并由 `ci-ok` 汇总。
+插件 SHALL 有独立测试，覆盖违规与合法构造、元素来源、多行及命名构造、import 前缀和插件挂载。CI SHALL 运行应用 lint、插件格式检查、插件静态分析、插件测试和应用测试，并通过 `ci-ok` 汇总。
 
-插件 SHALL 提供独立测试，覆盖违规构造、合法扩展、内部实现、布局占位、自定义同名组件及诊断位置。插件测试 SHALL 包含临时 Flutter 工程的挂载检查，断言合法与违规分析的退出码。CI 的既有 analyze job SHALL 在 `packages/style_lints/` 执行 `dart pub get`、格式检查、`dart analyze` 和 `dart test`，并由 ci-ok 汇总。
+#### Scenario: lint 插件回归阻断 CI
 
-#### Scenario: 插件自身的测试失败阻断 CI
-
-- **GIVEN** 插件误报合法写法、漏报违规组件，或挂载检查失败
-- **WHEN** CI 从插件目录执行 dart test
-- **THEN** analyze job 与 ci-ok 失败
-
-#### Scenario: 不等价实现或违规写法阻断 CI
-
-- **GIVEN** 扩展改变原参数或行为，或页面绕过已定义扩展
-- **WHEN** CI 执行等价测试和架构守卫
-- **THEN** 对应测试失败，ci-ok 失败
+- **GIVEN** 插件漏报已登记构造、误报业务类型，或插件挂载失败
+- **WHEN** CI 执行应用静态分析和插件测试
+- **THEN** 相应检查失败并使 `ci-ok` 失败

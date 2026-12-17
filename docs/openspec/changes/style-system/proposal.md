@@ -2,24 +2,24 @@
 
 ## Why
 
-现有界面通过嵌套 widget 和内联样式表达外观。本变更将这些写法迁移为统一的链式扩展，保留迁移前的配置值、默认值、文字效果和组件行为，并用测试及架构守卫约束后续代码。
+现有界面通过嵌套 widget 和内联样式表达外观，写法分散，新增页面难以复用。采用 `exui` 作为统一的 Flutter 链式扩展库，利用它已有的广泛 API 覆盖布局、间距、装饰、裁剪、文字和交互写法，减少自维护的扩展代码。
 
 ## What Changes
 
-- 在 `app/lib/ui/common/style/` 实现现有样式写法对应的扩展，页面统一使用扩展表达这些样式。
-- 新增 `packages/style_lints` 分析器插件与 warning 级规则 `prefer_style_chain`，在 `flutter analyze` 中约束已迁移组件的链式写法。Padding、DecoratedBox 纳入首批，覆盖页面及材质包装层。
-- 逐处按原组件、原参数、原顺序迁移，沿用现有固定值和主题取值表达式。
-- 文字迁移逐项保留原字号、字重、颜色、内容、换行、省略、行数及其他属性。
-- 每个扩展配等价测试，已迁移的构造写法配守卫，后续代码绕过对应扩展时测试失败。
-- 移除当前 `lib/` 未使用的 `styled_widget`，更新依赖锁文件。
-- 将样式守卫接入既有 `flutter test test/arch`，同步架构文档与验证记录。
-- 插件提供独立的 lint 正反例及挂载测试，在插件目录执行 `dart test`，通过既有 analyze job 运行并汇入 ci-ok。
+- 将 `exui` 加入 `app/pubspec.yaml`，页面从 `package:exui/exui.dart` 使用其扩展。
+- 逐项盘点 styled_widget 支持的链式 API，为每种原生 widget 效果提供新写法。方法名可以不同，优先使用 exui；exui 缺失时补最小适配，保证效果可表达。
+- 对照现有调用点，使用 exui 中可对应的 API 迁移嵌套样式与布局写法，优先覆盖更多已有用法，不自行重写 exui 已提供的扩展。
+- 原有颜色、间距、圆角、字号、默认值、参数、组件顺序和文字行为保持不变。
+- 保留 `ThemeSurface`、`GlassSurface` 等有业务和材质语义的现有组件，通过 exui 链接这些组件，不替换其内部行为。
+- 添加 `prefer_exui_chain` lint，检查 exui 已有等价扩展的 Flutter widget 直接构造写法，并提示对应 exui 方法。exui 未覆盖的组件与有意保留的业务组件不报。
+- 为迁移前后行为和 lint 正反例补充测试，并接入现有 CI。
+- 移除当前 lib 未使用的 `styled_widget`。
 
 ## Capabilities
 
 ### New Capabilities
 
-- `ui-style` 提供链式样式写法、等价迁移测试及统一入口约束。
+- `ui-style` 统一使用 exui，保持现有 UI 行为，并通过测试和 lint 约束使用方式。
 
 ### Modified Capabilities
 
@@ -27,7 +27,6 @@
 
 ## Impact
 
-- 代码涉及 `app/lib/ui/` 的样式扩展与调用点、`app/test/ui/common/style/`、`app/test/arch/style_boundary_test.dart`、`packages/style_lints/` 分析器插件与 `app/analysis_options.yaml` 的 `plugins:` 挂载。
-- 依赖涉及 `app/pubspec.yaml` 与锁文件，沿用已有 Flutter 组件和项目组件。
-- 文档涉及 `docs/architecture.md`、能力清单与 `docs/testing/`。
-- CI 涉及 `.github/workflows/ci.yml` 的 analyze job，增加插件依赖、格式、静态分析及测试步骤。
+- 应用依赖与调用点：`app/pubspec.yaml`、`app/pubspec.lock`、`app/lib/ui/`。
+- 测试与 lint：`app/test/ui/`、`app/test/arch/`、`packages/style_lints/`、`app/analysis_options.yaml`。
+- CI 与文档：`.github/workflows/ci.yml`、`docs/architecture.md`、能力清单与 `docs/testing/`。
