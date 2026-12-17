@@ -3,7 +3,7 @@
 import 'package:analysis_server_plugin/plugin.dart';
 import 'package:analysis_server_plugin/registry.dart';
 
-import 'src/prefer_style_chain.dart';
+import 'src/prefer_exui_chain.dart';
 
 class StyleLintsPlugin extends Plugin {
   @override
@@ -11,7 +11,7 @@ class StyleLintsPlugin extends Plugin {
 
   @override
   void register(PluginRegistry registry) {
-    registry.registerLintRule(PreferStyleChainRule());
+    registry.registerLintRule(PreferExuiChainRule());
   }
 }
 
