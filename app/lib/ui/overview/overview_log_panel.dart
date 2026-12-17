@@ -1,7 +1,7 @@
+import 'package:exui/exui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:oasx/state/instance_state.dart';
-import 'package:oasx/ui/common/style/widget_style.dart';
 import 'package:oasx/ui/common/surfaces/theme_surface.dart';
 import 'package:oasx/ui/themes/semantic_colors.dart';
 
@@ -108,102 +108,92 @@ class _OverviewLogPanelState extends State<OverviewLogPanel> {
       children: [
         ThemeSurface(
           margin: const EdgeInsets.only(bottom: 10),
-          child: SizedBox(
-            height: 48,
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    '日志',
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
-                ),
-                IconButton(
-                  tooltip: '自动滚动',
-                  iconSize: 20,
-                  isSelected: widget.overview.followLogs,
-                  icon: const Icon(Icons.flash_off),
-                  selectedIcon: const Icon(Icons.flash_on),
-                  onPressed: _toggleFollow,
-                ),
-                IconButton(
-                  tooltip: '复制日志',
-                  iconSize: 18,
-                  icon: const Icon(Icons.content_copy_rounded),
-                  onPressed: entries.isEmpty
-                      ? null
-                      : () => Clipboard.setData(
-                          ClipboardData(
-                            text: entries
-                                .map(
-                                  (line) =>
-                                      '${line.level} | ${line.time} | ${line.message}',
-                                )
-                                .join('\n'),
-                          ),
+          child: Row(
+            children: [
+              Text(
+                '日志',
+                style: Theme.of(context).textTheme.titleMedium,
+              ).expandedFlex(),
+              IconButton(
+                tooltip: '自动滚动',
+                iconSize: 20,
+                isSelected: widget.overview.followLogs,
+                icon: const Icon(Icons.flash_off),
+                selectedIcon: const Icon(Icons.flash_on),
+                onPressed: _toggleFollow,
+              ),
+              IconButton(
+                tooltip: '复制日志',
+                iconSize: 18,
+                icon: const Icon(Icons.content_copy_rounded),
+                onPressed: entries.isEmpty
+                    ? null
+                    : () => Clipboard.setData(
+                        ClipboardData(
+                          text: entries
+                              .map(
+                                (line) =>
+                                    '${line.level} | ${line.time} | ${line.message}',
+                              )
+                              .join('\n'),
                         ),
-                ),
-                IconButton(
-                  tooltip: '清空日志',
-                  iconSize: 20,
-                  icon: const Icon(Icons.delete_outlined),
-                  onPressed: entries.isEmpty ? null : widget.actions.clearLogs,
-                ),
-              ],
-            ).paddingSymmetric(horizontal: 8),
-          ),
+                      ),
+              ),
+              IconButton(
+                tooltip: '清空日志',
+                iconSize: 20,
+                icon: const Icon(Icons.delete_outlined),
+                onPressed: entries.isEmpty ? null : widget.actions.clearLogs,
+              ),
+            ],
+          ).paddingSymmetric(horizontal: 8).sizedBox(height: 48),
         ),
-        Expanded(
-          child: ThemeSurface(
-            margin: EdgeInsets.zero,
-            child: entries.isEmpty
-                ? const Center(child: Text('暂无日志'))
-                : SelectionArea(
-                    child: ListView.builder(
-                      key: const ValueKey('overview-logs'),
-                      controller: _scrollController,
-                      padding: const EdgeInsets.all(10),
-                      itemExtent: 22,
-                      itemCount: entries.length,
-                      itemBuilder: (context, index) {
-                        final line = entries[index];
-                        return Text.rich(
-                          TextSpan(
-                            children: [
-                              WidgetSpan(
-                                alignment: PlaceholderAlignment.baseline,
-                                baseline: TextBaseline.alphabetic,
-                                child: SizedBox(
-                                  width: 66,
-                                  child: Text(
-                                    line.level,
-                                    style: style?.copyWith(
-                                      color: line.level == 'INFO'
-                                          ? OasxColors.of(context).info
-                                          : OasxColors.of(context).danger,
-                                    ),
-                                  ),
+        ThemeSurface(
+          margin: EdgeInsets.zero,
+          child: entries.isEmpty
+              ? const Text('暂无日志').center()
+              : SelectionArea(
+                  child: ListView.builder(
+                    key: const ValueKey('overview-logs'),
+                    controller: _scrollController,
+                    padding: const EdgeInsets.all(10),
+                    itemExtent: 22,
+                    itemCount: entries.length,
+                    itemBuilder: (context, index) {
+                      final line = entries[index];
+                      return Text.rich(
+                        TextSpan(
+                          children: [
+                            WidgetSpan(
+                              alignment: PlaceholderAlignment.baseline,
+                              baseline: TextBaseline.alphabetic,
+                              child: Text(
+                                line.level,
+                                style: style?.copyWith(
+                                  color: line.level == 'INFO'
+                                      ? OasxColors.of(context).info
+                                      : OasxColors.of(context).danger,
                                 ),
+                              ).sizedBox(width: 66),
+                            ),
+                            const TextSpan(text: '| '),
+                            TextSpan(
+                              text: line.time,
+                              style: TextStyle(
+                                color: Theme.of(context).colorScheme.primary,
                               ),
-                              const TextSpan(text: '| '),
-                              TextSpan(
-                                text: line.time,
-                                style: TextStyle(
-                                  color: Theme.of(context).colorScheme.primary,
-                                ),
-                              ),
-                              TextSpan(text: ' | ${line.message}'),
-                            ],
-                          ),
-                          style: style,
-                          overflow: TextOverflow.ellipsis,
-                          maxLines: 1,
-                        );
-                      },
-                    ),
+                            ),
+                            TextSpan(text: ' | ${line.message}'),
+                          ],
+                        ),
+                        style: style,
+                        overflow: TextOverflow.ellipsis,
+                        maxLines: 1,
+                      );
+                    },
                   ),
-          ),
-        ),
+                ),
+        ).expandedFlex(),
       ],
     );
   }

@@ -1,7 +1,7 @@
 import 'package:auto_route/auto_route.dart';
+import 'package:exui/exui.dart';
 import 'package:flutter/material.dart';
 import 'package:oasx/state/instance_state.dart';
-import 'package:oasx/ui/common/style/widget_style.dart';
 import 'package:oasx/ui/common/surfaces/theme_surface.dart';
 
 class OverviewTaskPanel extends StatelessWidget {
@@ -38,33 +38,28 @@ class OverviewTaskPanel extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     return Row(
       children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(tasks[id]!, style: text.labelLarge),
-              Text('2026-12-06 $time', style: text.labelMedium),
-            ],
-          ),
-        ),
-        SizedBox(
-          height: 30,
-          child: OutlinedButton(
-            style: OutlinedButton.styleFrom(
-              fixedSize: const Size(56, 30),
-              visualDensity: VisualDensity.standard,
-              padding: const EdgeInsets.symmetric(horizontal: 8),
-              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(10),
-              ),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(tasks[id]!, style: text.labelLarge),
+            Text('2026-12-06 $time', style: text.labelMedium),
+          ],
+        ).expandedFlex(),
+        OutlinedButton(
+          style: OutlinedButton.styleFrom(
+            fixedSize: const Size(56, 30),
+            visualDensity: VisualDensity.standard,
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(10),
             ),
-            onPressed: () => context.router.replacePath(
-              'instances/${Uri.encodeComponent(instanceId)}/argsview/${Uri.encodeComponent(id)}',
-            ),
-            child: Text('设置', style: text.bodySmall),
           ),
-        ),
+          onPressed: () => context.router.replacePath(
+            'instances/${Uri.encodeComponent(instanceId)}/argsview/${Uri.encodeComponent(id)}',
+          ),
+          child: Text('设置', style: text.bodySmall),
+        ).sizedBox(height: 30),
       ],
     ).paddingOnly(bottom: 10);
   }
@@ -79,34 +74,29 @@ class OverviewTaskPanel extends StatelessWidget {
       children: [
         ThemeSurface(
           margin: const EdgeInsets.only(bottom: 10),
-          child: SizedBox(
-            height: 48,
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    '调度器',
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
+          child: Row(
+            children: [
+              Text(
+                '调度器',
+                style: Theme.of(context).textTheme.titleMedium,
+              ).expandedFlex(),
+              Tooltip(
+                message: running ? '运行中 · $instanceId' : '已停止 · $instanceId',
+                child: Icon(
+                  running ? Icons.circle : Icons.donut_large,
+                  color: running
+                      ? const Color(0xffffb55a)
+                      : Theme.of(context).colorScheme.outline,
+                  size: 26,
                 ),
-                Tooltip(
-                  message: running ? '运行中 · $instanceId' : '已停止 · $instanceId',
-                  child: Icon(
-                    running ? Icons.circle : Icons.donut_large,
-                    color: running
-                        ? const Color(0xffffb55a)
-                        : Theme.of(context).colorScheme.outline,
-                    size: 26,
-                  ),
-                ),
-                IconButton(
-                  tooltip: running ? '停止' : '启动',
-                  onPressed: actions.toggleRunning,
-                  icon: const Icon(Icons.power_settings_new_rounded),
-                ),
-              ],
-            ).paddingSymmetric(horizontal: 8),
-          ),
+              ),
+              IconButton(
+                tooltip: running ? '停止' : '启动',
+                onPressed: actions.toggleRunning,
+                icon: const Icon(Icons.power_settings_new_rounded),
+              ),
+            ],
+          ).paddingSymmetric(horizontal: 8).sizedBox(height: 48),
         ),
         if (!overview.pendingOnly) ...[
           _TaskGroup(
@@ -161,23 +151,18 @@ class _TaskGroup extends StatelessWidget {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SizedBox(
-          height: 26,
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(
-                  title,
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-              ),
-              if (action != null) SizedBox(width: 30, child: action),
-            ],
-          ),
-        ),
+        Row(
+          children: [
+            Text(
+              title,
+              style: Theme.of(context).textTheme.titleMedium,
+            ).expandedFlex(),
+            if (action != null) action!.sizedBox(width: 30),
+          ],
+        ).sizedBox(height: 26),
         const Divider(height: 12),
         ...children,
       ],
-    ).padded(const EdgeInsets.fromLTRB(8, 8, 8, 0)),
+    ).padding(const EdgeInsets.fromLTRB(8, 8, 8, 0)),
   );
 }

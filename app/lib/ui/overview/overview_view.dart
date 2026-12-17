@@ -1,12 +1,12 @@
 import 'dart:math' as math;
 
 import 'package:auto_route/auto_route.dart';
+import 'package:exui/exui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:oasx/state/instance_state.dart';
 import 'package:oasx/ui/common/layout/window_layout.dart';
 import 'package:oasx/ui/common/navigator/menu_destination.dart';
-import 'package:oasx/ui/common/style/widget_style.dart';
 import 'package:oasx/ui/common/surfaces/theme_surface.dart';
 import 'package:oasx/ui/overview/overview_log_panel.dart';
 import 'package:oasx/ui/overview/overview_task_panel.dart';
@@ -24,7 +24,7 @@ class OverviewView extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final instanceId = context.routeData.params.getString('instanceId');
     final tasks = instanceTasks[instanceId];
-    if (tasks == null) return const Center(child: Text('找不到此实例'));
+    if (tasks == null) return const Text('找不到此实例').center();
 
     final provider = instanceOverviewProvider(instanceId);
     final overview = ref.watch(provider);
@@ -52,18 +52,14 @@ class OverviewView extends ConsumerWidget {
             child: Column(
               children: [
                 const Text('实时画面').paddingAll(8),
-                const Expanded(
-                  child: Center(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(Icons.videocam_off_outlined, size: 32),
-                        SizedBox(height: 8),
-                        Text('无画面信号'),
-                      ],
-                    ),
-                  ),
-                ),
+                const Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(Icons.videocam_off_outlined, size: 32),
+                    SizedBox(height: 8),
+                    Text('无画面信号'),
+                  ],
+                ).center().expandedFlex(),
               ],
             ),
           ),
@@ -77,17 +73,16 @@ class OverviewView extends ConsumerWidget {
         return Row(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            SizedBox(
+            taskPanel.sizedBox(
               width: math.min(
                 280,
                 math.max(0, (constraints.maxWidth - 30) * .46),
               ),
-              child: taskPanel,
             ),
             const SizedBox(width: 10),
-            Expanded(child: logs),
+            logs.expandedFlex(),
           ],
-        ).padded(const EdgeInsets.fromLTRB(10, 0, 10, 10));
+        ).padding(const EdgeInsets.fromLTRB(10, 0, 10, 10));
       },
     );
   }
@@ -144,17 +139,15 @@ class _PanelPagerState extends State<_PanelPager> {
               ),
           ],
         ),
-        Expanded(
-          child: PageView.builder(
-            key: const ValueKey('overview-panels'),
-            controller: _controller,
-            onPageChanged: widget.onChanged,
-            itemCount: widget.panels.length,
-            itemBuilder: (context, index) => widget.panels[index].padded(
-              const EdgeInsets.fromLTRB(8, 0, 8, 10),
-            ),
+        PageView.builder(
+          key: const ValueKey('overview-panels'),
+          controller: _controller,
+          onPageChanged: widget.onChanged,
+          itemCount: widget.panels.length,
+          itemBuilder: (context, index) => widget.panels[index].padding(
+            const EdgeInsets.fromLTRB(8, 0, 8, 10),
           ),
-        ),
+        ).expandedFlex(),
       ],
     );
   }
