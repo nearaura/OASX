@@ -41,14 +41,9 @@ class _NoticeHostState extends ConsumerState<NoticeHost> {
     });
     final banners =
         ref.watch(notificationsProvider).asData?.value.banners ?? [];
-    return Stack(
-      fit: StackFit.expand,
-      children: [
-        widget.child,
-        Column(
-          mainAxisSize: MainAxisSize.min,
-          spacing: 8,
-          children: [
+    return [
+      widget.child,
+      [
             for (final entry in banners.take(3))
               _NoticeBanner(
                 key: ValueKey(entry.notice.identity),
@@ -67,10 +62,11 @@ class _NoticeHostState extends ConsumerState<NoticeHost> {
                     .read(notificationsProvider.notifier)
                     .expire(entry.notice.identity),
               ),
-          ],
-        ).safeArea(bottom: false).positioned(top: 12, left: 12, right: 12),
-      ],
-    );
+          ]
+          .column(mainAxisSize: MainAxisSize.min, spacing: 8)
+          .safeArea(bottom: false)
+          .positioned(top: 12, left: 12, right: 12),
+    ].stack(fit: StackFit.expand);
   }
 
   Future<void> _activate(Notice notice) async {
@@ -187,19 +183,14 @@ class _NoticeBannerState extends State<_NoticeBanner>
         child: InkWell(
           borderRadius: BorderRadius.circular(_bannerRadius),
           onTap: widget.onTap,
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(switch (widget.tone) {
-                NoticeTone.success => Icons.check_circle_outline,
-                NoticeTone.warning => Icons.warning_amber_rounded,
-                NoticeTone.danger => Icons.error_outline,
-                _ => Icons.info_outline,
-              }).padding(const EdgeInsets.fromLTRB(16, 12, 12, 12)),
-              Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
+          child: [
+            Icon(switch (widget.tone) {
+              NoticeTone.success => Icons.check_circle_outline,
+              NoticeTone.warning => Icons.warning_amber_rounded,
+              NoticeTone.danger => Icons.error_outline,
+              _ => Icons.info_outline,
+            }).padding(const EdgeInsets.fromLTRB(16, 12, 12, 12)),
+            [
                   Text(
                     widget.title,
                     maxLines: 1,
@@ -213,14 +204,17 @@ class _NoticeBannerState extends State<_NoticeBanner>
                     overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.bodySmall,
                   ),
-                ],
-              ).flex(),
-              IconButton(
-                icon: const Icon(Icons.close),
-                onPressed: widget.onDismiss,
-              ).sizedBox(width: 48),
-            ],
-          ),
+                ]
+                .column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                )
+                .flex(),
+            IconButton(
+              icon: const Icon(Icons.close),
+              onPressed: widget.onDismiss,
+            ).sizedBox(width: 48),
+          ].row(mainAxisSize: MainAxisSize.min),
         ),
       ),
     ).constrainedBox(constraints: const BoxConstraints(maxWidth: 420));
