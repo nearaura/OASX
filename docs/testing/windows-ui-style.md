@@ -8,17 +8,19 @@
 
 1. `app/pubspec.yaml` 增加 `exui: ^1.0.11`，`flutter pub get` 锁定 1.0.11；删除 `ui/common/style/widget_style.dart`、`text_style.dart` 及其测试，链式写法改用 `package:exui/exui.dart`。
 2. 迁移 `app/lib/ui/` 与 `ui/common/surfaces/` 的 60 处包装：Padding 家族、DecoratedBox、Center、Align、SizedBox（带 child）、Expanded、Flexible、Positioned、SafeArea、ConstrainedBox、ColoredBox、Opacity、ClipRRect、ClipOval、GestureDetector；原参数、主题表达式与组件树顺序不变。
-3. exui 未覆盖而 styled_widget 原有的效果集中到 `ui/common/style/style_gap.dart`（21 个 Widget 方法、`Text.textElevation`、`List<Widget>.toWrap`），逐项对照见 `docs/openspec/changes/style-system/styled-widget-mapping.md`。
-4. `app/test/arch/style_boundary_test.dart` 改为守卫扩展定义位置与样式库依赖；新增 `app/test/ui/common/style/exui_mapping_test.dart` 与 `style_gap_test.dart` 做等价测试。
+3. 迁移 35 处列表构造：`Column` 19、`Row` 14、`Stack` 1、`Wrap` 1 → `column()` / `row()` / `stack()` / `toWrap()`，参数、子节点顺序与后续链不变。
+4. exui 未覆盖而 styled_widget 原有的效果集中到 `ui/common/style/style_gap.dart`（21 个 Widget 方法、`Text.textElevation`、`List<Widget>.toWrap`），逐项对照见 `docs/openspec/changes/style-system/styled-widget-mapping.md`。
+5. `prefer_exui_chain` 规则表按锁定版 exui 1.0.11 全量盘点：覆盖 25 个构造器（含列表构造），固定豁免 11 项并写明原因；插件补规则表完整性测试与真实 Flutter SDK 挂载测试。
+6. `app/test/arch/style_boundary_test.dart` 改为守卫扩展定义位置与样式库依赖；新增 `app/test/ui/common/style/exui_mapping_test.dart` 与 `style_gap_test.dart` 做等价测试。
 
 ## 结果
 
 - `dart format lib test`、`dart format --output=none --set-exit-if-changed lib test`：通过。
-- `flutter analyze --no-fatal-infos`：退出码 0，无 error/warning；仅有既有 info（`main.dart` 的 `material_ui` 依赖提示、`theme_library_*`、`backdrop.dart`、`pressable.dart` 等），`prefer_exui_chain` 无报告。
+- `flutter analyze --no-fatal-infos`：退出码 0，无 error/warning；10 条既有 info，`prefer_exui_chain` 零报告（迁移前 35 条 warning 全部消除）。
 - `flutter test test/ui/common/style`：28 项通过。
 - `flutter test test/arch`：25 项通过（含 `style_boundary_test.dart`）。
 - `flutter test`：381 项通过。
-- `packages/style_lints`：`dart pub get` 通过；`dart format --output=none --set-exit-if-changed lib test` 0 个文件需要格式化；`dart analyze` No issues found；`dart test` 20 项通过，含临时 Flutter 工程挂载用例（合法写法退出码 0，直接构造 `Padding` 输出 `prefer_exui_chain` 且退出码非零）。
+- `packages/style_lints`：`dart pub get` 通过；`dart format --output=none --set-exit-if-changed lib test` 0 个文件需要格式化；`dart analyze` No issues found；`dart test` 29 项通过，含规则表完整性、逐项正反例、列表构造与临时 Flutter 工程挂载用例（合法写法退出码 0，违规写法输出 `prefer_exui_chain` 且退出码非零）。
 
 ## 没覆盖
 
