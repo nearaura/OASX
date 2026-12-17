@@ -2,18 +2,18 @@
 library;
 
 import 'package:analyzer_testing/analysis_rule/analysis_rule.dart';
-import 'package:style_lints/src/prefer_style_chain.dart';
+import 'package:style_lints/src/prefer_exui_chain.dart';
 import 'package:test/test.dart';
 import 'package:test_reflective_loader/test_reflective_loader.dart';
 
 void main() {
   defineReflectiveSuite(() {
-    defineReflectiveTests(PreferStyleChainTest);
+    defineReflectiveTests(PreferExuiChainTest);
   });
 }
 
 @reflectiveTest
-class PreferStyleChainTest extends AnalysisRuleTest {
+class PreferExuiChainTest extends AnalysisRuleTest {
   String _fileName = 'ui/test.dart';
 
   @override
@@ -24,7 +24,7 @@ class PreferStyleChainTest extends AnalysisRuleTest {
 
   @override
   void setUp() {
-    rule = PreferStyleChainRule();
+    rule = PreferExuiChainRule();
     super.setUp();
   }
 
@@ -42,8 +42,8 @@ Widget build() {
       lint(
         start,
         _lengthToSemicolon(source, start),
-        messageContainsAll: const ['padded', 'Padding'],
-        correctionContains: '链式',
+        messageContainsAll: const ['padding', 'Padding'],
+        correctionContains: 'exui',
       ),
     ]);
   }
@@ -62,9 +62,55 @@ Widget build() {
       lint(
         start,
         _lengthToSemicolon(source, start),
-        messageContainsAll: const ['decorated', 'DecoratedBox'],
+        messageContainsAll: const ['decoratedBox', 'DecoratedBox'],
       ),
     ]);
+  }
+
+  Future<void> test_center_reported() async {
+    const source = '''
+import 'package:flutter/widgets.dart';
+
+Widget build() => Center(child: Text('x'));
+''';
+    final start = source.indexOf('Center(');
+
+    await assertDiagnostics(source, [
+      lint(start, _lengthToSemicolon(source, start)),
+    ]);
+  }
+
+  Future<void> test_sized_box_with_child_reported() async {
+    const source = '''
+import 'package:flutter/widgets.dart';
+
+Widget build() => SizedBox(width: 100, child: Text('x'));
+''';
+    final start = source.indexOf('SizedBox(');
+
+    await assertDiagnostics(source, [
+      lint(start, _lengthToSemicolon(source, start)),
+    ]);
+  }
+
+  Future<void> test_sized_box_placeholder_ok() async {
+    const source = '''
+import 'package:flutter/widgets.dart';
+
+Widget build() => const SizedBox(width: 4, height: 4);
+''';
+
+    await assertNoDiagnostics(source);
+  }
+
+  Future<void> test_sized_box_named_constructor_ok() async {
+    const source = '''
+import 'package:flutter/widgets.dart';
+
+Widget build() => const SizedBox.shrink();
+''';
+
+    await assertNoDiagnostics(source);
   }
 
   Future<void> test_surfaces_path_reported() async {
@@ -124,11 +170,23 @@ Widget build() =>
     ]);
   }
 
-  Future<void> test_no_child_sizedbox_ok() async {
+  Future<void> test_keyed_construct_ok() async {
     const source = '''
 import 'package:flutter/widgets.dart';
 
-Widget build() => const SizedBox(width: 4, height: 4);
+Widget build(Key key) =>
+    Padding(key: key, padding: EdgeInsets.zero, child: Text('x'));
+''';
+
+    await assertNoDiagnostics(source);
+  }
+
+  Future<void> test_edge_insets_geometry_ok() async {
+    const source = '''
+import 'package:flutter/widgets.dart';
+
+Widget build(EdgeInsetsGeometry padding) =>
+    Padding(padding: padding, child: Text('x'));
 ''';
 
     await assertNoDiagnostics(source);
@@ -147,15 +205,15 @@ Widget build() => Text(label);
     await assertNoDiagnostics(source);
   }
 
-  Future<void> test_extension_chain_ok() async {
+  Future<void> test_exui_chain_ok() async {
     const source = '''
 import 'package:flutter/widgets.dart';
 
 extension Chain on Widget {
-  Widget paddingAll(double value) => this;
+  Widget center() => this;
 }
 
-Widget build() => Text('x').paddingAll(8);
+Widget build() => Text('x').center();
 ''';
 
     await assertNoDiagnostics(source);
@@ -174,7 +232,7 @@ Padding build() => const Padding();
   }
 
   Future<void> test_style_dir_exempt() async {
-    _fileName = 'ui/common/style/widget_style.dart';
+    _fileName = 'ui/common/style/style_gap.dart';
     const source = '''
 import 'package:flutter/widgets.dart';
 

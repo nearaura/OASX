@@ -15,10 +15,10 @@ final Widget app = SizedBox(width: 4, height: 4);
 ''');
 
     expect(result.exitCode, 0, reason: result.output);
-    expect(result.output, isNot(contains('prefer_style_chain')));
+    expect(result.output, isNot(contains('prefer_exui_chain')));
   }, timeout: const Timeout(Duration(minutes: 5)));
 
-  test('直接构造 Padding 报告 prefer_style_chain 且退出码非零', () async {
+  test('直接构造 Padding 报告 prefer_exui_chain 且退出码非零', () async {
     final result = await _analyze('''
 import 'package:flutter/widgets.dart';
 
@@ -29,8 +29,8 @@ final Widget app = Padding(
 ''');
 
     expect(result.exitCode, isNot(0), reason: result.output);
-    expect(result.output, contains('prefer_style_chain'));
-    expect(result.output, contains('padded'));
+    expect(result.output, contains('prefer_exui_chain'));
+    expect(result.output, contains('padding'));
   }, timeout: const Timeout(Duration(minutes: 5)));
 }
 
@@ -58,7 +58,7 @@ plugins:
   style_lints:
     path: '$pluginPath'
     diagnostics:
-      prefer_style_chain: true
+      prefer_exui_chain: true
 ''');
     final lib = Directory('${project.path}/lib/ui')
       ..createSync(recursive: true);
