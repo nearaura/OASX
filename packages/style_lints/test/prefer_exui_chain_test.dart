@@ -263,6 +263,167 @@ Widget build() => Padding(padding: EdgeInsets.zero, child: Text('x'));
 
     await assertNoDiagnostics(source);
   }
+
+  Future<void> test_row_reported() async {
+    const source = '''
+import 'package:flutter/widgets.dart';
+
+Widget build() => Row(children: const [Text('a')]);
+''';
+    final start = source.indexOf('Row(');
+
+    await assertDiagnostics(source, [
+      lint(
+        start,
+        _lengthToSemicolon(source, start),
+        messageContainsAll: const ['row', 'Row'],
+      ),
+    ]);
+  }
+
+  Future<void> test_column_with_children_variable_reported() async {
+    const source = '''
+import 'package:flutter/widgets.dart';
+
+Widget build(List<Widget> children) => Column(
+  mainAxisSize: MainAxisSize.min,
+  children: children,
+);
+''';
+    final start = source.indexOf('Column(');
+
+    await assertDiagnostics(source, [
+      lint(
+        start,
+        _lengthToSemicolon(source, start),
+        messageContainsAll: const ['column', 'Column'],
+      ),
+    ]);
+  }
+
+  Future<void> test_stack_reported() async {
+    const source = '''
+import 'package:flutter/widgets.dart';
+
+Widget build() => Stack(
+  alignment: Alignment.topLeft,
+  children: const [Text('a')],
+);
+''';
+    final start = source.indexOf('Stack(');
+
+    await assertDiagnostics(source, [
+      lint(
+        start,
+        _lengthToSemicolon(source, start),
+        messageContainsAll: const ['stack', 'Stack'],
+      ),
+    ]);
+  }
+
+  Future<void> test_wrap_reported() async {
+    const source = '''
+import 'package:flutter/widgets.dart';
+
+Widget build() => Wrap(children: const [Text('a')]);
+''';
+    final start = source.indexOf('Wrap(');
+
+    await assertDiagnostics(source, [
+      lint(
+        start,
+        _lengthToSemicolon(source, start),
+        messageContainsAll: const ['toWrap', 'Wrap'],
+      ),
+    ]);
+  }
+
+  Future<void> test_keyed_list_ok() async {
+    const source = '''
+import 'package:flutter/widgets.dart';
+
+Widget build(Key key) =>
+    Row(key: key, children: const [Text('a')]);
+''';
+
+    await assertNoDiagnostics(source);
+  }
+
+  Future<void> test_container_reported() async {
+    const source = '''
+import 'package:flutter/widgets.dart';
+
+Widget build() => Container(width: 10, child: Text('x'));
+''';
+    final start = source.indexOf('Container(');
+
+    await assertDiagnostics(source, [
+      lint(
+        start,
+        _lengthToSemicolon(source, start),
+        messageContainsAll: const ['container', 'Container'],
+      ),
+    ]);
+  }
+
+  Future<void> test_container_foreground_decoration_ok() async {
+    const source = '''
+import 'package:flutter/widgets.dart';
+
+Widget build() => Container(
+  foregroundDecoration: const BoxDecoration(),
+  child: Text('x'),
+);
+''';
+
+    await assertNoDiagnostics(source);
+  }
+
+  Future<void> test_rule_table_matches_locked_exui_api() async {
+    const expectedCovered = {
+      'Padding',
+      'DecoratedBox',
+      'Container',
+      'Center',
+      'Align',
+      'SizedBox',
+      'Expanded',
+      'Flexible',
+      'Positioned',
+      'SafeArea',
+      'Opacity',
+      'ClipRRect',
+      'ClipOval',
+      'ClipPath',
+      'ColoredBox',
+      'ConstrainedBox',
+      'FittedBox',
+      'IntrinsicWidth',
+      'IntrinsicHeight',
+      'Hero',
+      'GestureDetector',
+      'Row',
+      'Column',
+      'Stack',
+      'Wrap',
+    };
+    const expectedExemptions = {
+      'Text',
+      'TextSpan',
+      'Icon',
+      'Visibility',
+      'Offstage',
+      'AspectRatio',
+      'FractionallySizedBox',
+      'LimitedBox',
+      'Card',
+      'ClipRect',
+      'Transform',
+    };
+
+    expect(PreferExuiChainRule.coveredConstructors, expectedCovered);
+    expect(PreferExuiChainRule.exemptions.keys.toSet(), expectedExemptions);
+  }
 }
 
 int _lengthToSemicolon(String source, int start) {

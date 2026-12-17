@@ -32,6 +32,42 @@ final Widget app = Padding(
     expect(result.output, contains('prefer_exui_chain'));
     expect(result.output, contains('padding'));
   }, timeout: const Timeout(Duration(minutes: 5)));
+
+  test('完整规则表在真实 Flutter SDK 中报告', () async {
+    final result = await _analyze('''
+import 'package:flutter/widgets.dart';
+
+final Widget a = Container(width: 10, child: Text('a'));
+final Widget b = ClipPath(child: Text('b'));
+final Widget c = IntrinsicWidth(child: Text('c'));
+final Widget d = IntrinsicHeight(child: Text('d'));
+final Widget e = Hero(tag: 'e', child: Text('e'));
+final Widget f = Row(children: [Text('f')]);
+final Widget g = Column(children: [Text('g')]);
+final Widget h = Stack(children: [Text('h')]);
+final Widget i = Wrap(spacing: 8, children: [Text('i')]);
+''');
+
+    expect(result.exitCode, isNot(0), reason: result.output);
+    expect(
+      'prefer_exui_chain'.allMatches(result.output).length,
+      greaterThanOrEqualTo(9),
+      reason: result.output,
+    );
+    for (final hint in [
+      'container',
+      'clipPath',
+      'intrinsicWidth',
+      'intrinsicHeight',
+      'hero',
+      'row()',
+      'column()',
+      'stack()',
+      'toWrap()',
+    ]) {
+      expect(result.output, contains(hint), reason: result.output);
+    }
+  }, timeout: const Timeout(Duration(minutes: 5)));
 }
 
 class _AnalyzeResult {
