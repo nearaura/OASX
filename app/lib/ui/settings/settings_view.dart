@@ -4,6 +4,7 @@ import 'package:auto_route/auto_route.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:oas_platform/oas_platform.dart';
 import 'package:oasx/l10n/l10n.dart';
 import 'package:oasx/logs/app_log.dart';
 import 'package:oasx/notices/notice_preferences.dart';
@@ -13,6 +14,7 @@ import 'package:oasx/state/tray/tray_state.dart';
 import 'package:oasx/ui/common/app_overlay.dart';
 import 'package:oasx/ui/common/navigator/menu_destination.dart';
 import 'package:oasx/ui/common/star_project_link.dart';
+import 'package:oasx/ui/settings/autostart_state.dart';
 
 @RoutePage(name: 'SettingsRoute')
 class SettingsView extends ConsumerStatefulWidget {
@@ -69,6 +71,7 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
     final localeMode = ref.watch(localeModeProvider);
     final noticeState = ref.watch(notificationsProvider).asData?.value;
     final trayState = ref.watch(traySettingsProvider).asData?.value;
+    final autostart = ref.watch(autostartProvider);
     final isDesktop =
         !kIsWeb &&
         switch (defaultTargetPlatform) {
@@ -183,7 +186,8 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
         ),
         if (isDesktop) ...[
           const Divider(),
-          Text('桌面托盘', style: Theme.of(context).textTheme.titleMedium),
+          Text('桌面', style: Theme.of(context).textTheme.titleMedium),
+          _autostartTile(autostart),
           SwitchListTile(
             title: const Text('未读提醒时托盘图标闪烁'),
             value: trayState?.unreadIndicator ?? true,
@@ -227,6 +231,42 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
         ),
       ],
     );
+  }
+
+  /// 开关读数来自系统；不支持的平台不展示，打包版给出不可操作的原因。
+  Widget _autostartTile(AsyncValue<AutostartStatus> status) {
+    if (status.isLoading) return const SizedBox.shrink();
+    if (status.hasError) {
+      return const SwitchListTile(
+        title: Text('开机时自动启动 OASX'),
+        subtitle: Text('读取开机自启状态失败，重新进入设置页后再试。'),
+        value: false,
+        onChanged: null,
+      );
+    }
+    final value = status.requireValue;
+    if (value.support == AutostartSupport.unsupportedPlatform) {
+      return const SizedBox.shrink();
+    }
+    final packaged = value.support == AutostartSupport.packaged;
+    return SwitchListTile(
+      title: const Text('开机时自动启动 OASX'),
+      subtitle: Text(
+        packaged
+            ? 'Microsoft Store 安装版本暂不支持在应用内设置开机启动。'
+            : '登录 Windows 后自动打开 OASX。',
+      ),
+      value: value.enabled,
+      onChanged: packaged ? null : (enabled) => _setAutostart(enabled),
+    );
+  }
+
+  Future<void> _setAutostart(bool enabled) async {
+    try {
+      await ref.read(autostartProvider.notifier).setEnabled(enabled);
+    } on Exception {
+      if (mounted) _showMessage('设置开机启动失败，请重试');
+    }
   }
 
   Future<void> _saveTraySetting(Future<void> Function() save) async {

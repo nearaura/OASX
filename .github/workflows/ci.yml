@@ -111,6 +111,12 @@ jobs:
           channel: stable
           cache: true
       - run: flutter pub get
+      - name: Check package Dart format
+        working-directory: .
+        run: dart format --output=none --set-exit-if-changed packages/oas_platform
+      - name: Test platform package
+        working-directory: packages/oas_platform
+        run: flutter pub get && flutter test
       - run: flutter test --reporter expanded
       # 编译期开关默认关闭，这里用发布态的取值再跑一遍求 star 相关测试。
       - name: Star prompt tests with release flag
