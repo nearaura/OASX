@@ -1,6 +1,6 @@
+import 'package:exui/exui.dart';
 // Adapted from treemenu2 0.0.2. See docs/openspec/changes/navigator/design.md#本地树组件.
 import 'package:flutter/material.dart';
-import 'package:oasx/ui/common/style/widget_style.dart';
 
 class TreeNodeData {
   const TreeNodeData({
@@ -41,23 +41,20 @@ class _TreeNodeState extends State<TreeNode> {
     final path = node.path;
     final selected = node.id != null && node.id == widget.selectedId;
     if (path != null) {
-      return SizedBox(
-        width: double.infinity,
-        child: Semantics(
-          selected: selected,
-          child: TextButton(
-            style: TextButton.styleFrom(
-              alignment: Alignment.centerLeft,
-              padding: const EdgeInsets.only(left: 20),
-              backgroundColor: selected
-                  ? Theme.of(context).colorScheme.secondaryContainer
-                  : null,
-            ),
-            onPressed: () => widget.onTap(path),
-            child: Text(node.label),
+      return Semantics(
+        selected: selected,
+        child: TextButton(
+          style: TextButton.styleFrom(
+            alignment: Alignment.centerLeft,
+            padding: const EdgeInsets.only(left: 20),
+            backgroundColor: selected
+                ? Theme.of(context).colorScheme.secondaryContainer
+                : null,
           ),
+          onPressed: () => widget.onTap(path),
+          child: Text(node.label),
         ),
-      );
+      ).sizedBox(width: double.infinity);
     }
 
     final expanded =

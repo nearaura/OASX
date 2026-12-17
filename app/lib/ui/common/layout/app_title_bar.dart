@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:exui/exui.dart';
 import 'package:flutter/material.dart';
 import 'package:oasx/platform/desktop/desktop_host.dart';
 import 'package:oasx/platform/desktop/window_chrome.dart';
@@ -47,40 +48,33 @@ class AppTitleBar extends StatelessWidget implements PreferredSizeWidget {
     final chrome = DesktopWindowChromeScope.maybeOf(context);
     return Material(
       color: Colors.transparent,
-      child: SizedBox(
-        height: _desktopTitleBarHeight,
-        child: Row(
-          children: [
-            if (leading != null) leading!,
-            Expanded(
-              child: _WindowDragArea(
-                chrome: chrome,
-                child: Row(
-                  children: [
-                    const SizedBox(width: 12),
-                    Image.asset(
-                      'assets/images/Icon-app.png',
-                      width: 30,
-                      height: 30,
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        title,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: titleStyle ?? theme.textTheme.titleMedium,
-                      ),
-                    ),
-                  ],
+      child: Row(
+        children: [
+          if (leading != null) leading!,
+          _WindowDragArea(
+            chrome: chrome,
+            child: Row(
+              children: [
+                const SizedBox(width: 12),
+                Image.asset(
+                  'assets/images/Icon-app.png',
+                  width: 30,
+                  height: 30,
                 ),
-              ),
+                const SizedBox(width: 8),
+                Text(
+                  title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: titleStyle ?? theme.textTheme.titleMedium,
+                ).expandedFlex(),
+              ],
             ),
-            if (actions != null) actions!,
-            _WindowControls(chrome: chrome),
-          ],
-        ),
-      ),
+          ).expandedFlex(),
+          if (actions != null) actions!,
+          _WindowControls(chrome: chrome),
+        ],
+      ).sizedBox(height: _desktopTitleBarHeight),
     );
   }
 }
@@ -104,7 +98,7 @@ class _WindowDragArea extends StatelessWidget {
         final chrome = this.chrome;
         if (chrome != null) unawaited(chrome.toggleMaximize());
       },
-      child: SizedBox(height: double.infinity, child: child),
+      child: child.sizedBox(height: double.infinity),
     );
   }
 }
@@ -189,24 +183,20 @@ class _CaptionButtonState extends State<_CaptionButton> {
       child: MouseRegion(
         onEnter: (_) => setState(() => _hovered = true),
         onExit: (_) => setState(() => _hovered = false),
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: widget.onPressed,
-          child: ColoredBox(
-            color: _hovered ? widget.hoverColor : Colors.transparent,
-            child: SizedBox(
-              width: 46,
-              height: double.infinity,
-              child: Icon(
-                widget.icon,
-                size: 16,
-                color: _hovered
-                    ? (widget.hoverIconColor ?? widget.color)
-                    : widget.color,
-              ),
-            ),
-          ),
-        ),
+        child:
+            Icon(
+                  widget.icon,
+                  size: 16,
+                  color: _hovered
+                      ? (widget.hoverIconColor ?? widget.color)
+                      : widget.color,
+                )
+                .sizedBox(width: 46, height: double.infinity)
+                .coloredBox(_hovered ? widget.hoverColor : Colors.transparent)
+                .gestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: widget.onPressed,
+                ),
       ),
     );
   }
