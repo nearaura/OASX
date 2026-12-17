@@ -7,6 +7,7 @@ import 'package:oasx/state/navigation_state.dart';
 import 'package:oasx/ui/common/layout/window_layout.dart';
 import 'package:oasx/ui/common/navigator/menu_data.dart';
 import 'package:oasx/ui/common/navigator/menu_view.dart';
+import 'package:oasx/ui/community/star_prompt_host.dart';
 import 'package:oasx/ui/skeleton/layout/layout.dart';
 import 'package:oasx/ui/skeleton/layout/narrow.dart';
 import 'package:oasx/ui/skeleton/router/app_router.gr.dart';
@@ -90,7 +91,10 @@ class _MainFrame extends ConsumerWidget {
           }
         },
       ),
-      mainArea: mainArea,
+      mainArea: StarPromptHost(
+        menuOpen: page != NarrowPage.main,
+        child: mainArea,
+      ),
       narrowPage: page,
       openMenu: () => open('/menu'),
       returnToMain: () => open(returnPath),

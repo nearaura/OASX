@@ -68,7 +68,7 @@ jobs:
 
       # 构建通用胖 apk
       - name: Build universal APK
-        run: flutter build apk --release
+        run: flutter build apk --release --dart-define=OASX_STAR_PROMPT=true
         env:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
@@ -76,7 +76,7 @@ jobs:
 
       # 构建分 abi apk
       - name: Build split-per-abi APKs
-        run: flutter build apk --release --split-per-abi
+        run: flutter build apk --release --split-per-abi --dart-define=OASX_STAR_PROMPT=true
         env:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}

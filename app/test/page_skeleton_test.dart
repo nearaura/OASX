@@ -237,6 +237,9 @@ void main() {
       expect(find.text('模态许可测试'), findsOneWidget);
       await tester.tap(find.text('关闭'));
       await tester.pumpAndSettle();
+      // 通知测试页又多了预览行，窗口高度不足时要先滚到底部。
+      await tester.ensureVisible(find.text('全部已读'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('全部已读'));
       await tester.pumpAndSettle();
       expect(container.read(notificationsProvider).requireValue.unreadCount, 0);

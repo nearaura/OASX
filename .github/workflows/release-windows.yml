@@ -73,7 +73,7 @@ jobs:
       # 构建
       - name: Build Flutter Windows app
         id: build
-        run: flutter build windows
+        run: flutter build windows --dart-define=OASX_STAR_PROMPT=true
       # 安装UPX
       - name: Install UPX
         run: |
