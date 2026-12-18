@@ -118,7 +118,7 @@ main.dart (ProviderScope)
 | 设置与平台 | `settings/` `platform/` | 应用设置、搜索与关于、各操作系统专属界面 |
 | 通用界面 | `themes/` `common/` | 品牌与主题、字体与动效、跨页复用的控件、反馈与弹层 |
 
-**链式样式**：通用链式写法来自 `exui: ^1.0.11`，页面与 `ui/common/surfaces/` 优先使用 `package:exui/exui.dart` 的 padding、装饰盒、尺寸、对齐、裁剪、透明度、手势、文字和图标扩展。exui 未覆盖而 styled_widget 原有的效果只在 `ui/common/style/style_gap.dart` 补最小适配；`ui/themes/` 的主题实现可保留原生构造。`packages/style_lints` 的 `prefer_exui_chain` 按锁定版 exui 公开 API 的完整等价映射，覆盖 `lib/ui/` 中所有可由 exui 链式表达的原生写法（含 `Row`/`Column`/`Stack`/`Wrap` 列表构造），不按页面调用点逐条追加登记；`app/test/arch/style_boundary_test.dart` 守卫扩展定义位置与样式库依赖。豁免仅限固定清单（带 `key` 构造、无 child 的 `SizedBox` 占位、exui 无等价写法的原生组件、业务与主题组件）。完整对照见 [styled_widget 映射表](openspec/changes/style-system/styled-widget-mapping.md)，设计见 [style-system](openspec/changes/style-system/design.md)。
+**链式样式**以 exui 为基础，完整覆盖 styled_widget 的 Widget、Text、TextSpan、Icon、列表、动画和手势组合能力，再补充选定的 exui 常用基础方法。优先复用 exui 的完整实现，效果、参数或属性保留存在缺口时允许最小适配或定点修正。迁移保留原配置值、key、文字全部属性及组件行为。prefer_exui_chain 依据已实现并通过等价测试的方法及参数范围约束 lib/ui/，超出当前支持范围的原生构造允许使用，必需能力缺口继续列为待办。详细要求见 [style-system 设计](openspec/changes/style-system/design.md)，能力与实现状态见 [映射表](openspec/changes/style-system/styled-widget-mapping.md)。
 
 **加新页面**
 
@@ -171,7 +171,7 @@ main.dart (ProviderScope)
 cd app && flutter test test/arch/import_direction_test.dart
 ```
 
-- 写法守卫：`packages/style_lints` 的 `prefer_exui_chain` 在 `flutter analyze` 与 IDE 中按完整等价映射拦截 `lib/ui/` 中可由 exui 链式表达的 Flutter 原生写法，不依赖页面出现后再补登记；固定豁免项、`ui/themes/` 与缺口适配文件按规则豁免。`app/test/arch/style_boundary_test.dart` 检查样式扩展只定义在 `ui/common/style/style_gap.dart`，并禁止重新引入 `styled_widget`、`mix` 等被替换的样式库。
+- 写法守卫由 packages/style_lints 的 prefer_exui_chain 在 flutter analyze 与 IDE 中执行，结合实际元素身份、参数类型和支持范围要求使用链式写法。插件测试验证报告与合法原生输入放行。app/test/arch/style_boundary_test.dart 负责样式扩展定义位置和依赖边界，具体规则见 style-system 设计的「代码质量管理体系」。
 - 生成物（`*.gr.dart`、`*.g.dart`、`*.freezed.dart`）不参与分层判断：`app_router.gr.dart` 需要引用所有页面。
 - `ui/` 的一级目录就是层。新增业务域自动纳入规则，不用登记清单；`ui/` 根下的散文件不参与分层。
 - `_allowedExternal` 只记录已经存在的反向边，只减不增。import 消失后要同步删掉，否则测试会报"这条边已经不存在"。

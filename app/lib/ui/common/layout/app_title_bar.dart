@@ -79,19 +79,20 @@ class _WindowDragArea extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      key: const ValueKey('window-drag-area'),
-      behavior: HitTestBehavior.translucent,
-      onPanStart: (_) {
-        final chrome = this.chrome;
-        if (chrome != null) unawaited(chrome.startDragging());
-      },
-      onDoubleTap: () {
-        final chrome = this.chrome;
-        if (chrome != null) unawaited(chrome.toggleMaximize());
-      },
-      child: child.sizedBox(height: double.infinity),
-    );
+    return child
+        .sizedBox(height: double.infinity)
+        .gestureDetector(
+          key: const ValueKey('window-drag-area'),
+          behavior: HitTestBehavior.translucent,
+          onPanStart: (_) {
+            final chrome = this.chrome;
+            if (chrome != null) unawaited(chrome.startDragging());
+          },
+          onDoubleTap: () {
+            final chrome = this.chrome;
+            if (chrome != null) unawaited(chrome.toggleMaximize());
+          },
+        );
   }
 }
 

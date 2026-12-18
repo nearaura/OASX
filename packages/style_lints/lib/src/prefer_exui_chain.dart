@@ -6,6 +6,7 @@ import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/type.dart';
+import 'package:analyzer/dart/element/nullability_suffix.dart';
 import 'package:analyzer/error/error.dart';
 
 /// Widget 包装构造器 → exui 链式方法。
@@ -20,7 +21,7 @@ const Map<String, String> wrapperReplacements = {
   'Center': 'exui 的 center',
   'Align': 'exui 的 align',
   'SizedBox': 'exui 的 sizedBox / sizedWidth / sizedHeight',
-  'Expanded': 'exui 的 expandedFlex',
+  'Expanded': 'exui 的 expandedFlex 或 flex(fit: FlexFit.tight)',
   'Flexible': 'exui 的 flex',
   'Positioned': 'exui 的 positioned',
   'SafeArea': 'exui 的 safeArea',
@@ -31,10 +32,17 @@ const Map<String, String> wrapperReplacements = {
   'ColoredBox': 'exui 的 coloredBox',
   'ConstrainedBox': 'exui 的 constrainedBox / constrained',
   'FittedBox': 'exui 的 fittedBox',
-  'IntrinsicWidth': 'exui 的 intrinsicWidth',
+  'IntrinsicWidth': 'exui 的 intrinsicWidthWith',
   'IntrinsicHeight': 'exui 的 intrinsicHeight',
   'Hero': 'exui 的 hero',
   'GestureDetector': 'exui 的 gestureDetector',
+  'Offstage': 'offstage',
+  'AspectRatio': 'aspectRatio',
+  'FractionallySizedBox': 'fractionallySizedBox',
+  'LimitedBox': 'limitedBox',
+  'Card': 'card',
+  'ClipRect': 'clipRect',
+  'Transform': 'transform',
 };
 
 /// `List<Widget>` 列表构造 → exui/缺口适配的列表扩展。
@@ -49,27 +57,10 @@ const Map<String, String> listReplacements = {
 ///
 /// 与映射表「保留原生构造的用法」一节同步维护；不得按调用点临时追加。
 const Map<String, String> exuiExemptions = {
-  'Text': 'exui 文字方法每次重建 Text，只保留 data/style，其他属性会丢失',
-  'TextSpan': 'exui 不提供 TextSpan 扩展，span 树保留原生写法',
-  'Icon': 'exui 仅覆盖 size/color，且常与 key、语义和主题组合，本仓库不强制',
+  'Text': 'Text 构造创建内容，样式修改使用保留属性的文字扩展',
+  'TextSpan': 'TextSpan 构造创建 span 树，样式修改使用适配扩展',
+  'Icon': 'Icon 构造选择图标，size/color 可由保留属性的扩展修改',
   'Visibility': 'exui 的 visibleIf 是条件返回，不是 Visibility 的等价包装',
-  'Offstage': 'exui 无 Offstage 等价方法，缺口适配仅供 styled_widget 兼容',
-  'AspectRatio': 'exui 无等价方法，缺口适配仅供 styled_widget 兼容',
-  'FractionallySizedBox': 'exui 无等价方法，缺口适配仅供 styled_widget 兼容',
-  'LimitedBox': 'exui 无等价方法，缺口适配仅供 styled_widget 兼容',
-  'Card': 'exui 无等价方法，缺口适配仅供 styled_widget 兼容',
-  'ClipRect': 'exui 无等价方法，缺口适配仅供 styled_widget 兼容',
-  'Transform': 'exui 无等价方法，缺口适配仅供 styled_widget 兼容',
-};
-
-/// 只有带 `child` 参数时才可替换为 exui 包装的组件。
-const Set<String> _needsChildArgument = {'SizedBox'};
-
-/// Container 上 exui 无法表达的参数，出现时保留原生构造。
-const Set<String> _containerUnsupportedArguments = {
-  'foregroundDecoration',
-  'transform',
-  'transformAlignment',
 };
 
 class PreferExuiChainRule extends AnalysisRule {
@@ -136,11 +127,9 @@ class _Visitor extends SimpleAstVisitor<void> {
         !uri.startsWith('package:material_ui/')) {
       return;
     }
-    // exui 方法不接收 key，带 key 的构造不能等价迁移。
-    if (_hasNamedArgument(node, 'key')) return;
 
     var wrapper = wrapperReplacements[name];
-    if (wrapper != null && _isWrapperEquivalent(node, name)) {
+    if (wrapper != null && _isWrapperEquivalent(node)) {
       rule.reportAtNode(node, arguments: [wrapper, name]);
       return;
     }
@@ -151,26 +140,14 @@ class _Visitor extends SimpleAstVisitor<void> {
     }
   }
 
-  bool _isWrapperEquivalent(InstanceCreationExpression node, String name) {
-    if (_needsChildArgument.contains(name) &&
-        !_hasNamedArgument(node, 'child')) {
+  bool _isWrapperEquivalent(InstanceCreationExpression node) {
+    final child = _namedArgument(node, 'child')?.argumentExpression;
+    if (child == null) return false;
+    final childType = child.staticType;
+    if (childType is! InterfaceType ||
+        childType.isDartCoreNull ||
+        childType.nullabilitySuffix != NullabilitySuffix.none) {
       return false;
-    }
-    // Padding 只在参数是 EdgeInsets 时可由 exui.padding 表达；
-    // EdgeInsetsGeometry / EdgeInsetsDirectional 保留原生构造。
-    if (name == 'Padding') {
-      var padding = _namedArgument(node, 'padding');
-      if (padding == null) return false;
-      var argumentType = padding.argumentExpression.staticType;
-      if (argumentType is! InterfaceType ||
-          argumentType.element.name != 'EdgeInsets') {
-        return false;
-      }
-    }
-    if (name == 'Container') {
-      for (var argument in _containerUnsupportedArguments) {
-        if (_hasNamedArgument(node, argument)) return false;
-      }
     }
     return true;
   }

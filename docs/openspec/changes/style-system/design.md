@@ -2,85 +2,89 @@
 
 ## Context
 
-本变更使用 `exui` 提供 Flutter 链式扩展。目标是充分使用该库已有 API 替代界面中的嵌套样式写法，不再维护一套与 exui 重复的自定义 Widget/Text 扩展。
-
-迁移按现有代码逐处进行，原配置值、默认值、主题读取表达式、widget 顺序、文字属性和组件行为保持不变。
+本变更以 exui 为链式扩展基础，完整覆盖 styled_widget 支持的链式能力，并补充选定的 exui 常用基础方法。迁移按现有代码逐处进行，保留原配置值、默认值、主题表达式、组件顺序、文字属性和交互行为。
 
 ## Goals
 
-- 使用 exui 已提供的链式 API，尽可能覆盖现有嵌套样式与布局包装。
-- 为 styled_widget 支持的每一种原生 widget 效果提供新链式写法，避免迁移后能力缺失。
-- 保留现有界面参数和表现，不借迁移改动设计值。
-- 用等价测试确认迁移结果，并用 lint 约束 exui 已覆盖的直接构造写法。
+- styled_widget 支持的每一种链式效果都有对应写法，方法名可以不同。
+- 选用适合项目的 exui 基础方法，覆盖范围登记在映射表。
+- 链式方法保留原生组件特性，调用时只修改明确指定的属性。
+- 等价测试验证效果和参数，lint 约束已支持完整的调用。
 
 ## 一、依赖与 API 使用
 
-应用依赖 `exui: ^1.0.11`，通过 `package:exui/exui.dart` 引入通用扩展。该库提供布局、padding、margin、尺寸、对齐、装饰盒、颜色盒、裁剪、透明度、手势、文字和图标等扩展。实施时以锁定版本的实际 API 为准，逐项核对方法签名和生成的 Flutter widget。
+应用通过 `package:exui/exui.dart` 使用 exui。app/pubspec.yaml 以 path 依赖 packages/exui，目录保留完整上游 1.0.11 源码与 LICENSE，定点修复属性和参数遗漏。采用本地依赖是为了让这些修复与应用、lint 和测试一起验证。
 
-迁移不按最小 API 子集限制使用范围。凡现有写法有语义等价的 exui 方法，就使用该方法，包括但不限于 `paddingAll`、`paddingOnly`、`paddingSymmetric`、`margin`、`center`、`align`、`expanded`、`sizedBox`、`decoratedBox`、`decoratedBoxDecoration`、`coloredBox`、`clip`、`opacity`、`gesture`、文字与图标扩展。
+### styled_widget 必需能力
 
-同时从 `app/pubspec.lock` 对应的 styled_widget 版本源码/API 清单逐项盘点它支持的链式方法。每种方法都要映射到 exui 的等价 API 或新方案中的最小适配。方法名可以不同，但生成的 Flutter 原生 widget 效果与参数语义必须能表达并可测试。对照表必须无遗漏项。exui 未覆盖 styled_widget 原有的效果时，补只实现该缺口的薄适配，内部使用对应 Flutter widget，不复制 exui 已有能力。其他无法等价迁移的用法保留原组件，并由 lint 适用表排除。
+按 styled_widget 0.4.1 的公开 API 逐项建立对照，覆盖 Widget、Text、TextSpan、Icon、List 以及各方法的动画选项、回调组合和参数语义。当前页面没有调用的能力也要提供对应链式写法。完成条件是有可调用的实现和独立效果测试。
 
-调用点沿用当前值和表达式。固定值继续传原固定值，主题或配置读取继续使用原表达式。调用链顺序对应原 widget 树的包裹关系，确保 padding、装饰、裁剪与交互的先后不变。
+优先使用 exui 已能完整表达的实现。exui 缺少某种效果时，在 `ui/common/style/` 补薄适配。已有方法丢属性或参数范围较窄时，允许对该缺口做最小适配或定点修正。适配内部复用 exui 或对应原生 Flutter 组件。本次修正位于 packages/exui，缺口适配为 style_gap.dart 的 TextSpan、手势组合与 Widget 方法，以及 style_animation.dart 的原生动画包装。方法名和参数对应见映射表。
 
-`ThemeSurface`、`GlassSurface`、`LiquidSurface` 等组件承载材质或产品语义，继续由原组件负责行为。调用点可以将其结果继续链式包装。组件内部使用 exui 能表达的包装时也迁移，避免页面 lint 之外的旧写法长期残留。
+### exui 基础补充
+
+在必需能力之外，按项目实际需要选用 exui 的基础方法。本次选用 Container、ClipPath、IntrinsicWidth、IntrinsicHeight、Hero，参数范围已核实并写入映射表。每项登记原生构造、链式方法、参数限制、等价测试和 lint 条件。后续新增基础方法沿用相同要求。
+
+### 原生特性保留
+
+链式包装保留 child、key、默认值和所有传入参数。方法的参数类型应能表达登记范围内的原生输入。对 exui 当前无法接受的原生输入，在支持补齐前允许沿用原生构造。
+
+styled_widget 必需能力中的实现缺口保持为待办。调用点暂留原生构造时，在映射表记录尚缺的效果或参数以及对应任务。业务和材质组件继续承担自身职责，例如 ThemeSurface、GlassSurface 与 LiquidSurface。
 
 ## 二、现有代码迁移
 
-逐目录检查 `app/lib/ui/` 中的直接构造和嵌套写法，建立“原构造器 → exui 方法”对照表。先覆盖 Padding、DecoratedBox，再根据实际调用扩展到 Center、Align、Opacity、SizedBox、Expanded、裁剪、文字、图标、手势等 API。
+依照映射表迁移 `app/lib/ui/` 与 `ui/common/surfaces/` 的嵌套写法，包括 Padding、DecoratedBox 和列表布局等。相同配置生成的组件树顺序、尺寸、颜色、边距、裁剪和交互保持一致。固定值继续使用原固定值，主题或配置读取继续使用原表达式。
 
-每一处迁移保留原参数，包括 key、padding、decoration、position、alignment、尺寸、回调和 child。对 exui API 不支持的原构造参数，选择能保留行为的 exui 组合；若不存在等价组合，则保留原 widget，不为追求链式形式改变行为。
+Text 与 Text.rich 的样式方法只改变指定属性，其余属性完整保留。支持连续链式调用，保留 data 或 span 树、原 TextStyle、key、strutStyle、对齐、方向、locale、换行、省略、textScaleFactor 或 textScaler、行数、语义标签与标识、宽度基准、行高行为、hyphens 和选择颜色。TextSpan 与 Icon 的方法同样保留原对象其他属性。
 
-Text 扩展迁移必须保留 Text 与 Text.rich 的内容、span 树、原 TextStyle 及所有非样式属性。对照 SDK 的 Text 字段测试 key、strut、对齐、方向、locale、换行、省略、缩放、行数、语义标识、宽度基准、行高行为和选择颜色。只在 exui API 能保持等价时替换文字样式构造。
-
-不重写 exui 已提供的能力。对于 exui 与 styled_widget 都未提供等价 API 的场景，保留 Flutter 原生组件。对于 styled_widget 原有但 exui 缺失的链式效果，提供最小适配扩展，保证仍能链式表达同一原生 widget 效果。
+动画适配验证参数变化后的过渡行为。手势适配验证回调组合，包括 styled_widget 的 onTapChange 与原回调共同使用的情况。优先保留原有调用行为。
 
 ## 三、代码质量管理体系
 
 ### 等价测试
 
-测试先核对 styled_widget API 到新 API 的完整对照表无遗漏，再使用锁定的 exui API 或缺口适配，检查实际生成的标准 Flutter widget 和参数。每种迁移方法至少覆盖默认参数、现有调用点使用的参数、child 及组件顺序。文字测试比较迁移前后内容、样式和属性。对现有页面按相同配置对照视觉效果。
+styled_widget 必需清单中的每项能力都对应实现与测试。选用的 exui 基础补充方法也满足同样要求。测试将链式结果与直接构造的原生 Flutter 组件对照，覆盖默认值、自定义参数、child、key 和组件顺序。期望值直接来自原生构造或迁移前代码。
 
-lint 规则表与等价测试 SHALL 一一对应：规则表覆盖的每个构造器或列表写法都有反例与合法替代用例，锁定版 exui 对应的写法不得只靠页面用到后才补测试。
+文字测试覆盖连续调用和非默认属性，确保改变一个样式属性后，其他属性保持原值。动画与手势通过 Widget 测试验证实际过渡和回调。原生输入超出链式方法当前支持范围时，测试确认 lint 放行。
 
-测试文件放在 `app/test/ui/` 对应目录。测试值独立取自迁移前代码，不通过生产扩展自身计算期望值。
+测试位于 `app/test/ui/`。style_coverage_test.dart 从映射表读取 82 项必需能力及五项 exui 基础补充，对照具体效果测试的 tags。`app/test/arch/style_boundary_test.dart` 继续检查扩展定义位置和样式库依赖边界。原生构造是否应改为链式由 lint 判断。
 
 ### 自定义 lint（style_lints）
 
-保留独立 analyzer 插件 `packages/style_lints`，将规则改名为 `prefer_exui_chain`。
+保留 `packages/style_lints` 的 `prefer_exui_chain` 规则。规则表对应 styled_widget 必需能力和选用的 exui 基础补充中，已经实现完整且通过等价测试的写法。
 
-- 规则针对 `app/lib/ui/` 中锁定版 exui 提供可等价链式写法的全部 Flutter 原生写法，而不是只针对已经迁移或刚好用过的那几个构造器。按 analyzer 解析后的实际元素来源判定，处理 import 前缀、命名构造、多行构造与 `children` 列表写法。
-- 覆盖范围 SHALL 包括：Widget 包装构造器（Padding、DecoratedBox、Center、Align、Expanded、Flexible、SizedBox、ConstrainedBox、ColoredBox、Opacity、ClipRRect、ClipOval、Positioned、SafeArea、FittedBox、GestureDetector 等）以及 `List<Widget>` 上可等价为 `row()` / `column()` / `stack()` / `toWrap()` 的 `Row` / `Column` / `Stack` / `Wrap` 构造；锁定版 exui 的其他等价写法同样纳入，不限于本清单。
-- 规则表 SHALL 由锁定版 exui 公开 API 全量盘点得出，并与 `styled-widget-mapping.md` 保持对应。新增映射或升级 exui 时重新核对整表；禁止以“页面出现一次再补一条登记”的方式维护。规则表遗漏 exui 已覆盖写法即视为规则缺陷，由插件测试拦截。
-- 插件不报告 exui 无从等价表达的原生组件、仅承担业务或材质语义的组件，以及明确的布局占位。豁免项只能是固定清单，并在映射表中写明原因，不得按调用点临时追加。
-- lint 使用 warning 严重度，使 `flutter analyze --no-fatal-infos` 遇到违规时退出非零。IDE 与 CI 使用同一规则。
+- 根据 analyzer 解析后的实际元素身份判断，支持 import 前缀、多行、命名构造和 children 列表。
+- 结合实际参数与类型判断能否等价替换，包括 key、可空 child、Decoration 类型和 Hero.tag 类型等。
+- 已支持范围内的原生构造报告对应链式方法。尚未支持的参数组合、业务或材质组件、布局占位以及同名自定义类型通过检查。
+- styled_widget 必需能力尚缺实现时，映射表与任务保持未完成状态，补齐后同步等价测试和 lint 条件。
+- 使用 warning 严重度，使 `flutter analyze --no-fatal-infos` 在违规时退出非零。IDE 与 CI 使用同一规则。
 
-插件测试使用 `AnalysisRuleTest` 和 `test_reflective_loader`。正例覆盖 exui 链式调用、原生业务组件、固定豁免项、布局占位和自定义同名类型。反例覆盖完整规则表：每项构造器与列表写法的直接构造均需验证，包含多行、命名构造、`children` 列表和 import 前缀。另加规则表完整性测试，对照锁定版 exui 公开 API 清单确认无缺项，防止退回按使用点追加。额外的临时 Flutter 工程测试确认插件挂载、诊断文本和退出码。
+插件测试覆盖每个启用条目的违规构造、合法链式写法与参数边界。完整性检查对照 styled_widget 必需清单和已选用的 exui 基础方法，确认实现、效果测试和 lint 条件对应。临时 Flutter 工程测试验证真实 SDK 下的插件挂载、诊断文本和退出码。
 
 ### CI 挂载
 
-复用 `.github/workflows/ci.yml`。应用 lint 与页面代码由 `flutter analyze --no-fatal-infos` 检查。插件自身在 `packages/style_lints/` 执行依赖解析、格式检查、静态分析和 `dart test`。架构及应用组件测试仍由现有 `flutter test test/arch` 和全量 `flutter test` 执行，由 `ci-ok` 汇总。
+复用 `.github/workflows/ci.yml`。应用执行 `flutter analyze --no-fatal-infos`、架构测试和应用测试。插件在 `packages/style_lints/` 执行依赖解析、格式检查、静态分析和测试，由 `ci-ok` 汇总。本地 exui 额外执行 flutter pub get、lib 格式检查及 flutter analyze --no-fatal-infos，其效果由应用样式测试验证。
 
 ### 验证矩阵
 
 | 改动面 | 目录 | 验证 |
 | --- | --- | --- |
-| 应用依赖与迁移 | `app/` | `flutter pub get` |
+| 应用依赖 | `app/` | `flutter pub get` |
 | 应用格式 | `app/` | `dart format --output=none --set-exit-if-changed lib test` |
 | 应用 lint | `app/` | `flutter analyze --no-fatal-infos` |
-| exui 等价测试 | `app/` | `flutter test test/ui` 与 `flutter test test/arch` |
+| 链式效果与属性 | `app/` | `flutter test test/ui/common/style` |
+| 架构边界 | `app/` | `flutter test test/arch` |
 | 全量回归 | `app/` | `flutter test` |
-| 插件格式与分析 | `packages/style_lints/` | `dart format --output=none --set-exit-if-changed lib test`、`dart analyze` |
-| styled_widget API 覆盖 | `app/` | 核对原 API 对照表无遗漏，并测试每项映射的 Flutter widget 效果 |
-| lint 规则表全量覆盖 | `packages/style_lints/` 与 `app/` | 对照锁定版 exui 公开 API 校验规则表无缺项，逐项正反例与页面无违规写法 |
-| lint 正反例与挂载 | `packages/style_lints/` | `dart test` |
-| 页面效果 | `app/` | Windows、Web、Android 运行迁移页面，对照原配置并记录实际验证 |
+| 插件依赖 | `packages/style_lints/` | `dart pub get` |
+| 插件格式 | `packages/style_lints/` | `dart format --output=none --set-exit-if-changed lib test` |
+| 插件分析与测试 | `packages/style_lints/` | `dart analyze`、`dart test` |
+| 能力覆盖 | 对照表与测试 | styled_widget 全部能力和选定 exui 基础方法对应实现、效果测试及适用的 lint 条件 |
+| 页面效果 | `app/` | Windows、Web、Android 运行迁移页面，按相同配置核对并记录实际结果 |
 
 ## 四、验收
 
-- styled_widget API 对照表无遗漏，每种原生 widget 效果都有新链式写法，映射到 exui 或最小缺口适配。
-- 使用 exui 覆盖其已提供的样式和布局包装，不重复实现 exui 已有能力。
-- 固定值、主题读取、默认参数、组件顺序、文字属性和用户可见行为保持迁移前状态。
-- lint 按锁定版 exui 的完整等价映射覆盖全部可链式化的 Flutter 写法，不按调用点逐项补登记；豁免清单仅含固定且有据的项，合法的业务组件与布局占位通过。
-- exui 等价测试、lint 插件测试、应用测试和 CI 全部通过。
-- Windows、Web、Android 的运行情况如实记录。
+- styled_widget 全部链式能力都有等价实现和测试，包含 TextSpan、动画和手势组合。
+- 选用的 exui 基础方法及其支持范围已登记并验证。
+- 原配置值、默认值、主题读取、组件顺序、文字属性与用户可见行为保持原样。
+- lint 只在已有完整等价链式写法时要求替换，对合法原生参数组合给出正确结果。
+- 等价测试、插件测试、应用检查和 CI 通过，实际平台验证情况如实记录。

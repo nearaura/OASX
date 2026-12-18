@@ -1,15 +1,17 @@
 # styled_widget → exui 映射表
 
-本表逐项盘点 `styled_widget 0.4.1` 的公开链式 API（Widget 49 项、Text 16 项、TextSpan 12 项、Icon 2 项、List 4 项），并给出锁定版 `exui 1.0.11` 的等价写法。优先使用 `package:exui/exui.dart` 已有方法；exui 缺失的效果只在 `app/lib/ui/common/style/style_gap.dart` 补最小适配；两者都无法等价表达时保留原生 Flutter 组件，不重复实现能力。
+本表盘点 styled_widget 0.4.1 的公开链式 API（Widget 48 项、Text 16 项、TextSpan 12 项、Icon 2 项、List 4 项），作为必须支持的能力清单。以 exui 1.0.11 为基础复用完整实现，缺少效果、参数或属性保留能力时补最小适配或定点修正。另登记选定的 exui 基础补充方法及参数范围。共 82 项必需能力均已有对应实现和效果测试。上游源码核对后，Widget 公开链式方法为 48 项，原表的 49 项为计数错误。
+
+每项必需能力均包含原方法支持的参数、key、默认值、动画选项和回调组合。静态方法使用 exui 或 style_gap.dart，动画使用 style_animation.dart。
 
 ## Widget（`StyledWidget on Widget`）
 
 | styled_widget | 新写法 | 说明 |
 | --- | --- | --- |
-| `animate(duration, curve)` | 保留 Flutter `Animated*` 组件 | styled_widget 的继承式动画模型无等价 API；动画参数不能由 exui 表达。当前无调用点。 |
+| `animate(duration, curve)` | `animate(duration, curve)` | 外层动画作用域，内层 animated 方法读取 duration 和 curve。 |
 | `parent(fn)` | `parent(fn)`（gap） | 只是把当前 widget 交给父构造器。 |
-| `padding(all/horizontal/vertical/top/bottom/left/right)` | `padding` / `paddingAll` / `paddingSymmetric` / `paddingOnly` | exui 只接受 `EdgeInsets`；带 `animate: true` 时保留 `AnimatedPadding`。 |
-| `paddingDirectional` | `paddingDirectional(...)`（gap） | exui 的 padding 不接受 `EdgeInsetsDirectional`。 |
+| `padding(all/horizontal/vertical/top/bottom/left/right)` | `padding` / `paddingAll` / `paddingSymmetric` / `paddingOnly` | 静态使用 EdgeInsets，动画使用 animatedPadding。 |
+| `paddingDirectional` | `paddingDirectional(...)`（gap） | 支持方向边距，亦可直接 padding(EdgeInsetsDirectional(...))。 |
 | `opacity(value, alwaysIncludeSemantics)` | `opacity(value, alwaysIncludeSemantics: ...)` | 参数一一对应。 |
 | `offstage(offstage)` | `offstage(...)`（gap） | exui 无 Offstage。 |
 | `alignment(alignment)` | `align(alignment: ...)` | 默认对齐方式相同。 |
@@ -46,7 +48,7 @@
 | `positionedDirectional(...)` | `positionedDirectional(...)`（gap） | exui 无方向定位。 |
 | `safeArea(top/bottom/left/right)` | `safeArea(...)` | 参数同名。 |
 | `semanticsLabel(label)` | `semanticsLabel(label)`（gap） | `Semantics.fromProperties`。 |
-| `gestures(...)` | `gestureDetector(...)` | 回调并集相同；`onTapChange` 无等价回调，需要时保留 `GestureDetector`。 |
+| `gestures(...)` | `gestureDetector(...)` 与手势组合适配 | gestures(onTapChange: ...) 复用 exui gestureDetector，按下为 true，点击或取消为 false，原回调先执行。 |
 | `aspectRatio(aspectRatio)` | `aspectRatio(...)`（gap） | exui 无 AspectRatio。 |
 | `center(widthFactor/heightFactor)` | `center(...)` | 参数同名。 |
 | `fittedBox(fit, alignment)` | `fittedBox(fit: ..., alignment: ...)` | 参数同名。 |
@@ -56,15 +58,12 @@
 
 ## Text（`StyledText on Text`）
 
-exui 的文字方法每次都会重建 `Text`，只保留 `data` 和本次传入的字段（`style` 以当前 `style` 为基础合并），不会保留 `textAlign`、`maxLines` 等其他属性。因此：
-
-- 只有 `data` + `style` 的 `Text` 才能迁移，且必须用一次 `styled(...)` 完成全部样式；
-- 带非样式属性或使用 `Text.rich` 的 `Text` 保留原生构造，不链式改造。
+本地 exui 修正 Text 与 Text.rich 的重建逻辑，连续修改样式时保留内容、span 树、key、缩放、语义标识、hyphens 和其他全部原生属性。textStyle 合并传入样式字段，其他样式方法保留原 inherit。
 
 | styled_widget | 新写法 |
 | --- | --- |
-| `textStyle(style)` | `styled(color:, fontSize:, ...)`，逐字段传入 |
-| `textScale(factor)` | `withTextScaler(TextScaler.linear(factor))` |
+| `textStyle(style)` | `textStyle(style)` |
+| `textScale(factor)` | `textScale(factor)` 或 `withTextScaler(TextScaler.linear(factor))` |
 | `bold()` / `italic()` | `bold()` / `italic()` |
 | `fontWeight(w)` / `fontSize(s)` / `fontFamily(f)` | `fontWeight(...)` / `fontSize(...)` / `fontFamily(...)` |
 | `letterSpacing(s)` / `wordSpacing(s)` | `letterSpacing(...)` / `wordSpacing(...)` |
@@ -78,7 +77,18 @@ exui 的文字方法每次都会重建 `Text`，只保留 `data` 和本次传入
 
 ## TextSpan（`StyledTextSpan on TextSpan`）
 
-exui 不提供 `TextSpan` 扩展，且 span 树不是 widget 树。`textStyle`、`bold`、`italic`、`fontWeight`、`fontSize`、`fontFamily`、`letterSpacing`、`wordSpacing`、`textShadow`、`textElevation`、`textColor`、`textBaseline` 均保留原生 `TextSpan`/`TextStyle` 写法（`TextSpan.copyWith` 已覆盖同义能力），不新增适配，避免重复实现 styled_widget。
+全部由 style_gap.dart 的 TextSpanGapStyle 提供，与原方法同名。
+
+| styled_widget | 新写法 |
+| --- | --- |
+| `textStyle(style)` | `textStyle(style)` |
+| `bold()` / `italic()` | `bold()` / `italic()` |
+| `fontWeight(w)` / `fontSize(s)` / `fontFamily(f)` | `fontWeight(w)` / `fontSize(s)` / `fontFamily(f)` |
+| `letterSpacing(s)` / `wordSpacing(s)` | `letterSpacing(s)` / `wordSpacing(s)` |
+| `textShadow(...)` / `textElevation(...)` | `textShadow(...)` / `textElevation(...)` |
+| `textColor(c)` / `textBaseline(b)` | `textColor(c)` / `textBaseline(b)` |
+
+每个方法只修改指定属性，保留 text、children、recognizer、语义、鼠标回调和 locale 等原生字段。
 
 ## Icon（`StyledIcon on Icon`）
 
@@ -86,6 +96,8 @@ exui 不提供 `TextSpan` 扩展，且 span 树不是 widget 树。`textStyle`�
 | --- | --- |
 | `iconSize(size)` | `withSize(size)`（Icon）或 `iconSized(size)`（IconData） |
 | `iconColor(color)` | `withColor(color)`（Icon）或 `iconColored(color)`（IconData） |
+
+Icon 扩展已修复 fontWeight 遗漏，size/color 连续修改保留其余全部原生属性。
 
 ## List（`StyledList on List<Widget>`）
 
@@ -105,36 +117,65 @@ exui 不提供 `TextSpan` 扩展，且 span 树不是 widget 树。`textStyle`�
 | `Stack(children: [...])` | `[...].stack(...)` | `alignment`、`textDirection`、`fit`、`clipBehavior` |
 | `Wrap(children: [...])` | `[...].toWrap(...)` | `direction`、`alignment`、`spacing`、`runAlignment`、`runSpacing`、`crossAxisAlignment`、`textDirection`、`verticalDirection`、`clipBehavior` |
 
-`toWrap` 是 `style_gap.dart` 的缺口适配；其余三项来自 exui 1.0.11 的 `List<Widget>` 扩展。带 `key` 的列表构造保留原生。
+`toWrap` 是 `style_gap.dart` 的缺口适配；其余三项来自 exui 1.0.11 的 `List<Widget>` 扩展。这四个列表方法均接受 key，完整传递已登记的原生参数。
 
-## 保留原生构造的用法
+## exui 基础补充
 
-- 带 `key` 的包装：exui 方法不接受 `key`，保留原组件（`Padding`、`DecoratedBox` 等）。
-- 命名构造（`SizedBox.shrink`、`Positioned.fill` 等）：语义独立或属于布局占位，保留原生。
-- `SizedBox` 纯占位（无 `child`）：保留原写法，lint 不报告。
-- `Padding` 使用非 `EdgeInsets` 参数：保留原组件。
-- `Text`、`Text.rich`、`TextSpan`：exui 文字方法每次重建 `Text`，只保留 data/style，其他属性会丢失，保留原生构造。
-- `Icon`：exui 只覆盖 size/color，且常与 key、语义和主题组合，保留原生。
-- `Visibility`、`Offstage`、`AspectRatio`、`FractionallySizedBox`、`LimitedBox`、`Card`、`ClipRect`、`Transform`：exui 无等价写法；`style_gap.dart` 的缺口适配仅供 styled_widget 兼容，不强制迁移。
-- `Container` 出现 `foregroundDecoration`、`transform`、`transformAlignment` 时保留原生（exui 无法表达）。
-- `ui/themes/` 的主题实现与 `ui/common/style/` 的适配实现按规则豁免。
+以下五项已选用并通过效果测试。
+
+| 原生构造 | exui 方法 | 支持范围 |
+| --- | --- | --- |
+| Container | container | 原生全部参数，包含 Decoration、foregroundDecoration、transform、transformAlignment、key。 |
+| ClipPath | clipPath | clipper、clipBehavior、key、child。 |
+| IntrinsicWidth | intrinsicWidth / intrinsicWidthWith | 后者支持 stepWidth、stepHeight、key，前者为默认参数快捷调用。 |
+| IntrinsicHeight | intrinsicHeight | key、child。 |
+| Hero | hero | Object tag、createRectTween、flightShuttleBuilder、placeholderBuilder、transitionOnUserGestures、key。 |
+
+## 动画对应
+
+先调用需要动画的链式方法，最后调用 animate(duration, curve)。方法名与静态方法分别列出，效果沿用 Flutter 原生插值。可连续组合多个 animated 方法。
+
+| 原能力的 animate 选项 | 新写法 |
+| --- | --- |
+| padding / paddingDirectional | animatedPadding(EdgeInsets / EdgeInsetsDirectional) |
+| opacity | animatedOpacity(value, alwaysIncludeSemantics: ...) |
+| alignment | animatedAlignment(alignment) |
+| backgroundColor / backgroundImage / backgroundGradient | animatedDecoration(BoxDecoration(color / image / gradient: ...)) |
+| backgroundLinearGradient / backgroundRadialGradient / backgroundSweepGradient | animatedDecoration(BoxDecoration(gradient: 对应 Gradient(...))) |
+| backgroundBlendMode / borderRadius / borderRadiusDirectional / border / decorated / boxShadow | animatedDecoration(BoxDecoration(...), position: ...) |
+| backgroundBlur | animatedBackgroundBlur(sigma) |
+| clipRRect | animatedClipRRect(borderRadius: ..., clipper: ..., clipBehavior: ...) |
+| neumorphism | neumorphism(..., animate: true) |
+| constrained / width / height | animatedConstraints(BoxConstraints(...).tighten(width: ..., height: ...)) |
+| rotate / scale / translate / transform | animatedTransform(transform: Matrix4..., origin: ..., alignment: ..., transformHitTests: ...) |
+| overflow | animatedOverflow(...) |
+| positioned / positionedDirectional | animatedPositioned(...) / animatedPositionedDirectional(...) |
+| Text 样式、缩放与行数 | 修改目标 Text 后调用 animatedText() |
+| Icon 大小与颜色 | 修改目标 Icon 后调用 animatedIcon() |
+
+上述 animated 方法均接受 key。Text 动画保留 Text.rich，支持 TextStyle、maxLines、旧 textScaleFactor 与当前 TextScaler 过渡。回调、语义和内容采用当前目标值。
+
+## 原生构造的适用条件
+
+- 命名构造按各自原生语义使用，例如 Card.filled、Positioned.fill、SizedBox.shrink。
+- 可空 child、显式 null child 和无 child 占位保留原生构造，链式接收者要求非空 Widget。
+- Text、Text.rich、TextSpan 和 Icon 的构造用于创建内容，后续样式可连续使用链式方法。
+- Visibility 的原生状态保留选项超出 exui visibleIf 的条件返回语义。
+- ui/themes/ 与 ui/common/style/ 为主题和适配实现边界。
 
 ## lint 规则表
 
-规则表来自锁定版 exui 1.0.11 的公开 API 全量盘点，与下文一一对应；`packages/style_lints` 的完整性测试校验规则表与固定豁免清单，缺项或按调用点追加都会失败。
+prefer_exui_chain 覆盖 28 个包装构造及 Row、Column、Stack、Wrap，共 32 项。包装条目为 Padding、DecoratedBox、Container、Center、Align、SizedBox、Expanded、Flexible、Positioned、SafeArea、Opacity、ClipRRect、ClipOval、ClipPath、ColoredBox、ConstrainedBox、FittedBox、IntrinsicWidth、IntrinsicHeight、Hero、GestureDetector、Offstage、AspectRatio、FractionallySizedBox、LimitedBox、Card、ClipRect、Transform。
 
-- 覆盖（25 项）：`Padding`、`DecoratedBox`、`Container`、`Center`、`Align`、`SizedBox`、`Expanded`、`Flexible`、`Positioned`、`SafeArea`、`Opacity`、`ClipRRect`、`ClipOval`、`ClipPath`、`ColoredBox`、`ConstrainedBox`、`FittedBox`、`IntrinsicWidth`、`IntrinsicHeight`、`Hero`、`GestureDetector`、`Row`、`Column`、`Stack`、`Wrap`。
-- 固定豁免（11 项，附原因）：`Text`、`TextSpan`、`Icon`、`Visibility`、`Offstage`、`AspectRatio`、`FractionallySizedBox`、`LimitedBox`、`Card`、`ClipRect`、`Transform`。
+解析元素必须来自 Flutter 或 material_ui。仅处理未命名构造，包装要求显式传入非空 Widget child，列表要求显式 children。key、Object Hero.tag、任意 Decoration 和方向边距均可链式表达，属于报告范围。Expanded 带 key 时使用 flex(key: ..., fit: FlexFit.tight)，原 expandedFlex 的可选位置参数保持兼容。
 
-## 验证
+## 测试与完整性检查
 
-- `app/test/ui/common/style/exui_mapping_test.dart`：链式顺序、参数、文字属性。
-- `app/test/ui/common/style/style_gap_test.dart`：每个缺口适配生成的 Flutter widget 与参数。
-- `app/test/arch/style_boundary_test.dart`：扩展定义位置与样式库依赖边界。
-- `packages/style_lints`：`prefer_exui_chain` 规则表完整性、逐项正反例、列表构造与临时 Flutter 工程挂载测试。
+- exui_mapping_test.dart 验证静态包装、全部 BoxDecoration 效果、布局、列表及文字方法。
+- style_gap_test.dart 验证补充方法生成的原生组件及参数。
+- style_contract_test.dart 验证 Text / Text.rich / TextSpan / Icon 的属性保留、真实手势回调与动画中间帧。
+- style_coverage_test.dart 从本表提取 82 项必需能力，核对具体效果测试的 tags，再核对五项 exui 补充。删除对应测试或漏登记会失败。
+- style_boundary_test.dart 验证扩展定义位置及样式库依赖边界。
+- packages/style_lints 的规则单测验证作用域、元素来源及可空输入，挂载测试逐项验证 32 条原生写法报告、对应链式写法通过和退出码。
 
-## 现状
-
-- 列表构造（`Row`/`Column`/`Stack`/`Wrap`）已迁移为 `row()`/`column()`/`stack()`/`toWrap()`；带 key 的构造保留原生。
-- Widget 包装（Padding、DecoratedBox、Container、Center、Align、SizedBox、Expanded、Flexible、Positioned、SafeArea、ConstrainedBox、ColoredBox、Opacity、ClipRRect/ClipOval/ClipPath、FittedBox、IntrinsicWidth/Height、Hero、GestureDetector）已迁移并按规则表拦截。
-- 本仓库当前没有 Text 样式、TextSpan 或 `animate` 的调用点；这些行按上面的限制保留原生写法。
+本地 exui 在 packages/exui 保留完整 1.0.11 上游实现与 LICENSE。定点修改为 Text / Icon 属性保留、包装 key、Padding 的 EdgeInsetsGeometry、Container 的完整 Decoration 与变换参数、Object Hero.tag、GestureDetector.onTapMove，以及 decoratedBoxDecoration 遗漏的 shape。实际验证见 docs/testing/。

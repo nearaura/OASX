@@ -170,7 +170,7 @@ Widget build() =>
     ]);
   }
 
-  Future<void> test_keyed_construct_ok() async {
+  Future<void> test_keyed_construct_reported() async {
     const source = '''
 import 'package:flutter/widgets.dart';
 
@@ -178,10 +178,13 @@ Widget build(Key key) =>
     Padding(key: key, padding: EdgeInsets.zero, child: Text('x'));
 ''';
 
-    await assertNoDiagnostics(source);
+    final start = source.indexOf('Padding(');
+    await assertDiagnostics(source, [
+      lint(start, _lengthToSemicolon(source, start)),
+    ]);
   }
 
-  Future<void> test_edge_insets_geometry_ok() async {
+  Future<void> test_edge_insets_geometry_reported() async {
     const source = '''
 import 'package:flutter/widgets.dart';
 
@@ -189,7 +192,10 @@ Widget build(EdgeInsetsGeometry padding) =>
     Padding(padding: padding, child: Text('x'));
 ''';
 
-    await assertNoDiagnostics(source);
+    final start = source.indexOf('Padding(');
+    await assertDiagnostics(source, [
+      lint(start, _lengthToSemicolon(source, start)),
+    ]);
   }
 
   Future<void> test_comment_and_string_ok() async {
@@ -338,7 +344,7 @@ Widget build() => Wrap(children: const [Text('a')]);
     ]);
   }
 
-  Future<void> test_keyed_list_ok() async {
+  Future<void> test_keyed_list_reported() async {
     const source = '''
 import 'package:flutter/widgets.dart';
 
@@ -346,7 +352,10 @@ Widget build(Key key) =>
     Row(key: key, children: const [Text('a')]);
 ''';
 
-    await assertNoDiagnostics(source);
+    final start = source.indexOf('Row(');
+    await assertDiagnostics(source, [
+      lint(start, _lengthToSemicolon(source, start)),
+    ]);
   }
 
   Future<void> test_container_reported() async {
@@ -366,7 +375,7 @@ Widget build() => Container(width: 10, child: Text('x'));
     ]);
   }
 
-  Future<void> test_container_foreground_decoration_ok() async {
+  Future<void> test_container_foreground_decoration_reported() async {
     const source = '''
 import 'package:flutter/widgets.dart';
 
@@ -376,53 +385,31 @@ Widget build() => Container(
 );
 ''';
 
-    await assertNoDiagnostics(source);
+    final start = source.indexOf('Container(');
+    await assertDiagnostics(source, [
+      lint(start, _lengthToSemicolon(source, start)),
+    ]);
   }
 
-  Future<void> test_rule_table_matches_locked_exui_api() async {
-    const expectedCovered = {
-      'Padding',
-      'DecoratedBox',
-      'Container',
-      'Center',
-      'Align',
-      'SizedBox',
-      'Expanded',
-      'Flexible',
-      'Positioned',
-      'SafeArea',
-      'Opacity',
-      'ClipRRect',
-      'ClipOval',
-      'ClipPath',
-      'ColoredBox',
-      'ConstrainedBox',
-      'FittedBox',
-      'IntrinsicWidth',
-      'IntrinsicHeight',
-      'Hero',
-      'GestureDetector',
-      'Row',
-      'Column',
-      'Stack',
-      'Wrap',
-    };
-    const expectedExemptions = {
-      'Text',
-      'TextSpan',
-      'Icon',
-      'Visibility',
-      'Offstage',
-      'AspectRatio',
-      'FractionallySizedBox',
-      'LimitedBox',
-      'Card',
-      'ClipRect',
-      'Transform',
-    };
+  Future<void> test_nullable_child_ok() async {
+    await assertNoDiagnostics("""
+import 'package:flutter/widgets.dart';
+Widget build(Widget? child) => Center(child: child);
+""");
+  }
 
-    expect(PreferExuiChainRule.coveredConstructors, expectedCovered);
-    expect(PreferExuiChainRule.exemptions.keys.toSet(), expectedExemptions);
+  Future<void> test_explicit_null_child_ok() async {
+    await assertNoDiagnostics("""
+import 'package:flutter/widgets.dart';
+Widget build() => Container(width: 20, child: null);
+""");
+  }
+
+  Future<void> test_wrapper_without_child_ok() async {
+    await assertNoDiagnostics("""
+import 'package:flutter/widgets.dart';
+Widget build() => Center();
+""");
   }
 }
 

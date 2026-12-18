@@ -10,7 +10,7 @@ class ThemeSurface extends StatelessWidget {
     this.margin = EdgeInsets.zero,
   });
   final Widget child;
-  final EdgeInsets margin;
+  final EdgeInsetsGeometry margin;
   @override
   Widget build(BuildContext context) {
     final Widget surface = GlassSurface(

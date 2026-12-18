@@ -395,10 +395,9 @@ packages:
   exui:
     dependency: "direct main"
     description:
-      name: exui
-      sha256: "2aaec869efcea5540c586016f2e5666e169284758025040a7ffc2d73ef0018a1"
-      url: "https://pub.dev"
-    source: hosted
+      path: "../packages/exui"
+      relative: true
+    source: path
     version: "1.0.11"
   fake_async:
     dependency: transitive
@@ -1714,4 +1713,4 @@ packages:
     version: "2.2.4"
 sdks:
   dart: ">=3.14.0 <4.0.0"
-  flutter: ">=3.50.0"
+  flutter: ">=3.50.1"
