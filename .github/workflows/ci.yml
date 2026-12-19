@@ -91,6 +91,28 @@ jobs:
         run: flutter test test/arch
       # 旧 vendored code_editor 已迁到 packages/，不再进入 app 包的分析范围；error/warning 仍然阻塞。
       - run: flutter analyze --no-fatal-infos
+      - name: exui pub get
+        working-directory: packages/exui
+        run: flutter pub get
+      - name: exui format
+        working-directory: packages/exui
+        run: dart format --output=none --set-exit-if-changed lib
+      - name: exui analyze
+        working-directory: packages/exui
+        run: flutter analyze --no-fatal-infos
+      # 样式插件独立验证，见 docs/openspec/changes/style-system/design.md「lint 与 CI」。
+      - name: style_lints pub get
+        working-directory: packages/style_lints
+        run: dart pub get
+      - name: style_lints format
+        working-directory: packages/style_lints
+        run: dart format --output=none --set-exit-if-changed lib test
+      - name: style_lints analyze
+        working-directory: packages/style_lints
+        run: dart analyze
+      - name: style_lints test
+        working-directory: packages/style_lints
+        run: dart test
 
   test:
     name: Flutter test

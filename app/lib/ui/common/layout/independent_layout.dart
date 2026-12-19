@@ -1,3 +1,4 @@
+import 'package:exui/exui.dart';
 import 'package:flutter/material.dart';
 import 'package:oasx/platform/desktop/desktop_host.dart';
 import 'package:oasx/ui/common/layout/app_title_bar.dart';
@@ -20,23 +21,15 @@ class IndependentLayout extends StatelessWidget {
       appBar: usesCustomWindowChrome
           ? AppTitleBar(title: 'OASX / $title')
           : null,
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 420),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: Image.asset(
-                      'assets/images/Icon-app.png',
-                      width: 44,
-                      height: 44,
-                    ),
-                  ),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(24),
+        child:
+            [
+                  Image.asset(
+                    'assets/images/Icon-app.png',
+                    width: 44,
+                    height: 44,
+                  ).align(alignment: Alignment.centerLeft),
                   const SizedBox(height: 24),
                   Text(
                     title,
@@ -46,12 +39,12 @@ class IndependentLayout extends StatelessWidget {
                   content,
                   const SizedBox(height: 24),
                   action,
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
+                ]
+                .column(crossAxisAlignment: CrossAxisAlignment.stretch)
+                .constrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 420),
+                ),
+      ).center().safeArea(),
     );
   }
 }

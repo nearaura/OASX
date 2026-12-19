@@ -1,7 +1,7 @@
 import 'package:auto_route/auto_route.dart';
+import 'package:exui/exui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
 import 'package:oasx/state/navigation_state.dart';
 import 'package:oasx/ui/common/navigator/menu_data.dart';
 import 'package:oasx/ui/common/navigator/tree_node.dart';
@@ -82,22 +82,16 @@ class PrimaryMenu extends ConsumerWidget {
               ),
             ),
         ],
-        trailing: Padding(
-          padding: const EdgeInsets.only(bottom: 8),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              for (final item in items)
-                if (item.pinned)
-                  IconButton(
-                    tooltip: item.label,
-                    isSelected: item.id == selected,
-                    icon: Icon(item.icon),
-                    onPressed: () => onSelect(item.id),
-                  ),
-            ],
-          ),
-        ),
+        trailing: [
+          for (final item in items)
+            if (item.pinned)
+              IconButton(
+                tooltip: item.label,
+                isSelected: item.id == selected,
+                icon: Icon(item.icon),
+                onPressed: () => onSelect(item.id),
+              ),
+        ].column(mainAxisSize: MainAxisSize.min).paddingOnly(bottom: 8),
       );
     }
 
@@ -114,21 +108,17 @@ class PrimaryMenu extends ConsumerWidget {
     return Material(
       key: const ValueKey('primary-menu'),
       type: MaterialType.transparency,
-      child: Column(
-        children: [
-          Expanded(
-            child: ListView(
-              padding: const EdgeInsets.symmetric(vertical: 8),
-              children: [
-                for (final item in items)
-                  if (!item.pinned) tile(item),
-              ],
-            ),
-          ),
-          for (final item in items)
-            if (item.pinned) tile(item),
-        ],
-      ),
+      child: [
+        ListView(
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          children: [
+            for (final item in items)
+              if (!item.pinned) tile(item),
+          ],
+        ).expandedFlex(),
+        for (final item in items)
+          if (item.pinned) tile(item),
+      ].column(),
     );
   }
 }

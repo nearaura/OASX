@@ -118,6 +118,8 @@ main.dart (ProviderScope)
 | 设置与平台 | `settings/` `platform/` | 应用设置、搜索与关于、各操作系统专属界面 |
 | 通用界面 | `themes/` `common/` | 品牌与主题、字体与动效、跨页复用的控件、反馈与弹层 |
 
+**链式样式**以 exui 为基础，完整覆盖 styled_widget 的 Widget、Text、TextSpan、Icon、列表、动画和手势组合能力，再补充选定的 exui 常用基础方法。优先复用 exui 的完整实现，效果、参数或属性保留存在缺口时允许最小适配或定点修正。迁移保留原配置值、key、文字全部属性及组件行为。prefer_exui_chain 依据已实现并通过等价测试的方法及参数范围约束 lib/ui/，超出当前支持范围的原生构造允许使用，必需能力缺口继续列为待办。详细要求见 [style-system 设计](openspec/changes/style-system/design.md)，能力与实现状态见 [映射表](openspec/changes/style-system/styled-widget-mapping.md)。
+
 **加新页面**
 
 - 先找用户从哪里进入、要完成什么，归到已有的 `ui/<域>/`。一个域可以有多个页面，面板、弹层和专用控件也跟着所属页面。形成独立使用场景时再新增一级目录，并更新上表。
@@ -169,6 +171,7 @@ main.dart (ProviderScope)
 cd app && flutter test test/arch/import_direction_test.dart
 ```
 
+- 写法守卫由 packages/style_lints 的 prefer_exui_chain 在 flutter analyze 与 IDE 中执行，结合实际元素身份、参数类型和支持范围要求使用链式写法。插件测试验证报告与合法原生输入放行。app/test/arch/style_boundary_test.dart 负责样式扩展定义位置和依赖边界，具体规则见 style-system 设计的「代码质量管理体系」。
 - 生成物（`*.gr.dart`、`*.g.dart`、`*.freezed.dart`）不参与分层判断：`app_router.gr.dart` 需要引用所有页面。
 - `ui/` 的一级目录就是层。新增业务域自动纳入规则，不用登记清单；`ui/` 根下的散文件不参与分层。
 - `_allowedExternal` 只记录已经存在的反向边，只减不增。import 消失后要同步删掉，否则测试会报"这条边已经不存在"。
@@ -406,6 +409,9 @@ OpenSpec 的进行中变更一般含 `proposal.md`、`specs/<capability>/spec.md
 |---|---|
 | 应用代码 | `cd app && flutter pub get && dart format --output=none --set-exit-if-changed lib test && flutter test test/arch && flutter analyze --no-fatal-infos && flutter test` |
 | 依赖方向 | `cd app && flutter test test/arch` |
+| 样式等价测试 | `cd app && flutter test test/ui/common/style` |
+| 样式写法守卫 | `cd app && flutter test test/arch`（含 `style_boundary_test.dart`） |
+| 样式插件 | `cd packages/style_lints && dart pub get && dart format --output=none --set-exit-if-changed lib test && dart analyze && dart test` |
 | 存储门面 lint | `cd app && dart run tool/check_store_boundary.dart` |
 | 格式 | `cd app && dart format --output=none --set-exit-if-changed lib test` |
 | lint | `cd app && flutter analyze --no-fatal-infos`（`analysis_options.yaml` 中提升为 error 的规则会阻断） |
@@ -413,7 +419,7 @@ OpenSpec 的进行中变更一般含 `proposal.md`、`specs/<capability>/spec.md
 | 移动构建 | `cd app && flutter build apk --release`（iOS 需 macOS） |
 | Web 构建 | `cd app && dart run tool/prepare_web_storage.dart && flutter build web --base-href="/OASX/"` |
 
-**CI 门禁**：`.github/workflows/ci.yml` 的 `ci-ok` job 汇总 `changes`、`analyze`、`test`。应用改动要求格式、结构守卫、lint 与静态分析、测试全部成功；纯文档改动要求这些 job 正确跳过；范围判定失败或必跑检查异常则汇总失败。`CI OK` 需由维护者在 GitHub 登记为 `solana` 的 PR 必需检查，登记前 CI 只是报告。
+**CI 门禁**：`.github/workflows/ci.yml` 的 `ci-ok` job 汇总 `changes`、`analyze`、`test`。应用改动要求格式、结构守卫、lint 与静态分析、测试全部成功；触及 `packages/style_lints/` 时 analyze job 还会执行插件依赖、格式、静态分析与测试。纯文档改动要求这些 job 正确跳过；范围判定失败或必跑检查异常则汇总失败。`CI OK` 需由维护者在 GitHub 登记为 `solana` 的 PR 必需检查，登记前 CI 只是报告。
 
 引用基线时必须说明口径，不能把「其余通过」写成「测试通过」。
 

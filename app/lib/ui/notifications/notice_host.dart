@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:ui' show PathMetric;
 
+import 'package:exui/exui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:oasx/notices/notice.dart';
@@ -40,44 +41,32 @@ class _NoticeHostState extends ConsumerState<NoticeHost> {
     });
     final banners =
         ref.watch(notificationsProvider).asData?.value.banners ?? [];
-    return Stack(
-      fit: StackFit.expand,
-      children: [
-        widget.child,
-        Positioned(
-          top: 12,
-          left: 12,
-          right: 12,
-          child: SafeArea(
-            bottom: false,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              spacing: 8,
-              children: [
-                for (final entry in banners.take(3))
-                  _NoticeBanner(
-                    key: ValueKey(entry.notice.identity),
-                    kind: entry.notice.kind,
-                    title: entry.notice.title,
-                    body: entry.notice.body,
-                    tone: entry.notice.tone,
-                    duration: entry.notice.requiresAttention
-                        ? const Duration(seconds: 5)
-                        : const Duration(seconds: 1),
-                    onTap: () => _activate(entry.notice),
-                    onDismiss: () => ref
-                        .read(notificationsProvider.notifier)
-                        .dismiss(entry.notice.identity),
-                    onExpire: () => ref
-                        .read(notificationsProvider.notifier)
-                        .expire(entry.notice.identity),
-                  ),
-              ],
-            ),
-          ),
-        ),
-      ],
-    );
+    return [
+      widget.child,
+      [
+            for (final entry in banners.take(3))
+              _NoticeBanner(
+                key: ValueKey(entry.notice.identity),
+                kind: entry.notice.kind,
+                title: entry.notice.title,
+                body: entry.notice.body,
+                tone: entry.notice.tone,
+                duration: entry.notice.requiresAttention
+                    ? const Duration(seconds: 5)
+                    : const Duration(seconds: 1),
+                onTap: () => _activate(entry.notice),
+                onDismiss: () => ref
+                    .read(notificationsProvider.notifier)
+                    .dismiss(entry.notice.identity),
+                onExpire: () => ref
+                    .read(notificationsProvider.notifier)
+                    .expire(entry.notice.identity),
+              ),
+          ]
+          .column(mainAxisSize: MainAxisSize.min, spacing: 8)
+          .safeArea(bottom: false)
+          .positioned(top: 12, left: 12, right: 12),
+    ].stack(fit: StackFit.expand);
   }
 
   Future<void> _activate(Notice notice) async {
@@ -182,66 +171,53 @@ class _NoticeBannerState extends State<_NoticeBanner>
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final flowColor = _flowColor(context);
-    return ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: 420),
-      child: CustomPaint(
-        key: const ValueKey('notice-banner-flow'),
-        foregroundPainter: _BannerFlowPainter(
-          progress: _flow,
-          color: flowColor,
-          radius: _bannerRadius,
-        ),
-        child: LiquidSurface.overlay(
-          radius: _bannerRadius,
-          child: InkWell(
-            borderRadius: BorderRadius.circular(_bannerRadius),
-            onTap: widget.onTap,
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 12, 12, 12),
-                  child: Icon(switch (widget.tone) {
-                    NoticeTone.success => Icons.check_circle_outline,
-                    NoticeTone.warning => Icons.warning_amber_rounded,
-                    NoticeTone.danger => Icons.error_outline,
-                    _ => Icons.info_outline,
-                  }),
-                ),
-                Flexible(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        widget.title,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.titleSmall,
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        widget.body,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.bodySmall,
-                      ),
-                    ],
+    return CustomPaint(
+      key: const ValueKey('notice-banner-flow'),
+      foregroundPainter: _BannerFlowPainter(
+        progress: _flow,
+        color: flowColor,
+        radius: _bannerRadius,
+      ),
+      child: LiquidSurface.overlay(
+        radius: _bannerRadius,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(_bannerRadius),
+          onTap: widget.onTap,
+          child: [
+            Icon(switch (widget.tone) {
+              NoticeTone.success => Icons.check_circle_outline,
+              NoticeTone.warning => Icons.warning_amber_rounded,
+              NoticeTone.danger => Icons.error_outline,
+              _ => Icons.info_outline,
+            }).padding(const EdgeInsets.fromLTRB(16, 12, 12, 12)),
+            [
+                  Text(
+                    widget.title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.titleSmall,
                   ),
-                ),
-                SizedBox(
-                  width: 48,
-                  child: IconButton(
-                    icon: const Icon(Icons.close),
-                    onPressed: widget.onDismiss,
+                  const SizedBox(height: 2),
+                  Text(
+                    widget.body,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.bodySmall,
                   ),
-                ),
-              ],
-            ),
-          ),
+                ]
+                .column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                )
+                .flex(),
+            IconButton(
+              icon: const Icon(Icons.close),
+              onPressed: widget.onDismiss,
+            ).sizedBox(width: 48),
+          ].row(mainAxisSize: MainAxisSize.min),
         ),
       ),
-    );
+    ).constrainedBox(constraints: const BoxConstraints(maxWidth: 420));
   }
 }
 

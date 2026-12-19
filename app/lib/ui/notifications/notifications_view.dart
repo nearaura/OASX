@@ -1,4 +1,5 @@
 import 'package:auto_route/auto_route.dart';
+import 'package:exui/exui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:oasx/notices/notice.dart';
@@ -25,7 +26,7 @@ class NotificationsView extends ConsumerWidget {
         ref.watch(notificationsProvider).asData?.value.entries ?? [];
     final notices = entries.reversed.toList(growable: false);
     if (notices.isEmpty) {
-      return const Center(child: Text('暂无通知'));
+      return const Text('暂无通知').center();
     }
     return ListView.builder(
       itemCount: notices.length,

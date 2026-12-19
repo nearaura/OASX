@@ -1,3 +1,4 @@
+import 'package:exui/exui.dart';
 import 'package:flutter/material.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:oasx/ui/common/surfaces/liquid_surface.dart';
@@ -16,10 +17,7 @@ Future<T?> showAppDialog<T>({
       elevation: 0,
       child: LiquidSurface.overlay(
         backgroundKey: backgroundKey,
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: builder(context),
-        ),
+        child: builder(context).paddingAll(16),
       ),
     ),
   );
@@ -36,17 +34,16 @@ Future<T?> showAppSheet<T>({
     isScrollControlled: true,
     builder: (context) => LiquidSurface.overlay(
       backgroundKey: backgroundKey,
-      child: SafeArea(
-        child: Padding(
-          padding: EdgeInsets.fromLTRB(
-            16,
-            16,
-            16,
-            16 + MediaQuery.viewInsetsOf(context).bottom,
-          ),
-          child: builder(context),
-        ),
-      ),
+      child: builder(context)
+          .padding(
+            EdgeInsets.fromLTRB(
+              16,
+              16,
+              16,
+              16 + MediaQuery.viewInsetsOf(context).bottom,
+            ),
+          )
+          .safeArea(),
     ),
   );
 }
@@ -56,14 +53,8 @@ Future<T?> showAppMenu<T>({
   required List<(String, T)> items,
 }) => showAppDialog<T>(
   context: context,
-  builder: (context) => Column(
-    mainAxisSize: MainAxisSize.min,
-    children: [
-      for (final (label, value) in items)
-        ListTile(
-          title: Text(label),
-          onTap: () => Navigator.pop(context, value),
-        ),
-    ],
-  ),
+  builder: (context) => [
+    for (final (label, value) in items)
+      ListTile(title: Text(label), onTap: () => Navigator.pop(context, value)),
+  ].column(mainAxisSize: MainAxisSize.min),
 );

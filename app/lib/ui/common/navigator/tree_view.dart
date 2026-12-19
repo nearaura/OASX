@@ -1,4 +1,5 @@
 // Adapted from treemenu2 0.0.2. See docs/openspec/changes/navigator/design.md#本地树组件.
+import 'package:exui/exui.dart';
 import 'package:flutter/widgets.dart';
 
 import 'package:oasx/ui/common/navigator/tree_node.dart';
@@ -17,16 +18,14 @@ class TreeView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SingleChildScrollView(
-    child: Column(
-      children: [
-        for (final node in nodes)
-          TreeNode(
-            key: ValueKey(node.path ?? node.label),
-            node: node,
-            selectedId: selectedId,
-            onTap: onTap,
-          ),
-      ],
-    ),
+    child: [
+      for (final node in nodes)
+        TreeNode(
+          key: ValueKey(node.path ?? node.label),
+          node: node,
+          selectedId: selectedId,
+          onTap: onTap,
+        ),
+    ].column(),
   );
 }

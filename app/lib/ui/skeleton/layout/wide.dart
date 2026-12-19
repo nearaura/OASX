@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:exui/exui.dart';
 import 'package:flutter/material.dart';
 import 'package:oasx/ui/common/layout/app_title_bar.dart';
 import 'package:oasx/ui/common/surfaces/theme_background.dart';
@@ -44,31 +45,23 @@ class WideLayout extends StatelessWidget {
           actions: status,
         ),
         body: ThemeBody(
-          child: SafeArea(
-            child: LayoutBuilder(
-              builder: (context, constraints) => Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  SizedBox(
-                    width: menusVisible
-                        ? math.min(
-                            MenuColumns.compactWidth,
-                            constraints.maxWidth / 2,
-                          )
-                        : 0,
-                    child: menusVisible
-                        ? MenuColumns(
-                            menu: menu,
-                            submenu: submenu,
-                            compact: true,
-                          )
-                        : null,
-                  ),
-                  Expanded(child: mainArea),
-                ],
-              ),
-            ),
-          ),
+          child: LayoutBuilder(
+            builder: (context, constraints) => [
+              menusVisible
+                  ? MenuColumns(
+                      menu: menu,
+                      submenu: submenu,
+                      compact: true,
+                    ).sizedBox(
+                      width: math.min(
+                        MenuColumns.compactWidth,
+                        constraints.maxWidth / 2,
+                      ),
+                    )
+                  : const SizedBox(width: 0),
+              mainArea.expandedFlex(),
+            ].row(crossAxisAlignment: CrossAxisAlignment.stretch),
+          ).safeArea(),
         ),
       ),
     );

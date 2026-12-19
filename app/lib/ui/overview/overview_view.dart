@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:auto_route/auto_route.dart';
+import 'package:exui/exui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:oasx/state/instance_state.dart';
@@ -23,7 +24,7 @@ class OverviewView extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final instanceId = context.routeData.params.getString('instanceId');
     final tasks = instanceTasks[instanceId];
-    if (tasks == null) return const Center(child: Text('找不到此实例'));
+    if (tasks == null) return const Text('找不到此实例').center();
 
     final provider = instanceOverviewProvider(instanceId);
     final overview = ref.watch(provider);
@@ -46,25 +47,16 @@ class OverviewView extends ConsumerWidget {
         onChanged: actions.selectPanel,
         panels: [
           taskPanel,
-          const ThemeSurface(
+          ThemeSurface(
             margin: EdgeInsets.zero,
-            child: Column(
-              children: [
-                Padding(padding: EdgeInsets.all(8), child: Text('实时画面')),
-                Expanded(
-                  child: Center(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(Icons.videocam_off_outlined, size: 32),
-                        SizedBox(height: 8),
-                        Text('无画面信号'),
-                      ],
-                    ),
-                  ),
-                ),
-              ],
-            ),
+            child: [
+              const Text('实时画面').paddingAll(8),
+              const <Widget>[
+                Icon(Icons.videocam_off_outlined, size: 32),
+                SizedBox(height: 8),
+                Text('无画面信号'),
+              ].column(mainAxisSize: MainAxisSize.min).center().expandedFlex(),
+            ].column(),
           ),
           logs,
         ],
@@ -73,23 +65,18 @@ class OverviewView extends ConsumerWidget {
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        return Padding(
-          padding: const EdgeInsets.fromLTRB(10, 0, 10, 10),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              SizedBox(
+        return [
+              taskPanel.sizedBox(
                 width: math.min(
                   280,
                   math.max(0, (constraints.maxWidth - 30) * .46),
                 ),
-                child: taskPanel,
               ),
               const SizedBox(width: 10),
-              Expanded(child: logs),
-            ],
-          ),
-        );
+              logs.expandedFlex(),
+            ]
+            .row(crossAxisAlignment: CrossAxisAlignment.stretch)
+            .padding(const EdgeInsets.fromLTRB(10, 0, 10, 10));
       },
     );
   }
@@ -124,41 +111,33 @@ class _PanelPagerState extends State<_PanelPager> {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    return Column(
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            for (var i = 0; i < widget.panels.length; i++)
-              Semantics(
-                selected: i == widget.initialPanel,
-                child: IconButton(
-                  tooltip: '面板 ${i + 1} / ${widget.panels.length}',
-                  onPressed: () => _controller.jumpToPage(i),
-                  icon: Icon(
-                    Icons.circle,
-                    size: 8,
-                    color: i == widget.initialPanel
-                        ? colors.primary
-                        : colors.outlineVariant,
-                  ),
-                ),
+    return [
+      [
+        for (var i = 0; i < widget.panels.length; i++)
+          Semantics(
+            selected: i == widget.initialPanel,
+            child: IconButton(
+              tooltip: '面板 ${i + 1} / ${widget.panels.length}',
+              onPressed: () => _controller.jumpToPage(i),
+              icon: Icon(
+                Icons.circle,
+                size: 8,
+                color: i == widget.initialPanel
+                    ? colors.primary
+                    : colors.outlineVariant,
               ),
-          ],
-        ),
-        Expanded(
-          child: PageView.builder(
-            key: const ValueKey('overview-panels'),
-            controller: _controller,
-            onPageChanged: widget.onChanged,
-            itemCount: widget.panels.length,
-            itemBuilder: (context, index) => Padding(
-              padding: const EdgeInsets.fromLTRB(8, 0, 8, 10),
-              child: widget.panels[index],
             ),
           ),
+      ].row(mainAxisAlignment: MainAxisAlignment.center),
+      PageView.builder(
+        key: const ValueKey('overview-panels'),
+        controller: _controller,
+        onPageChanged: widget.onChanged,
+        itemCount: widget.panels.length,
+        itemBuilder: (context, index) => widget.panels[index].padding(
+          const EdgeInsets.fromLTRB(8, 0, 8, 10),
         ),
-      ],
-    );
+      ).expandedFlex(),
+    ].column();
   }
 }

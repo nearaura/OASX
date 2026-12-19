@@ -1,5 +1,6 @@
 import 'dart:ui' show ImageFilter;
 
+import 'package:exui/exui.dart';
 import 'package:flutter/foundation.dart' show kIsWeb, visibleForTesting;
 import 'package:flutter/material.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
@@ -73,28 +74,28 @@ class LiquidSurface extends StatelessWidget {
             quality: GlassQuality.premium,
             child: content,
           );
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(radius),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: dark ? .18 : .06),
-            blurRadius: 16,
-            offset: const Offset(0, 4),
+    return glass
+        .decoratedBox(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(radius),
+            border: Border.all(
+              color: Colors.white.withValues(alpha: dark ? .18 : .75),
+              width: .75,
+            ),
           ),
-        ],
-      ),
-      child: DecoratedBox(
-        position: DecorationPosition.foreground,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(radius),
-          border: Border.all(
-            color: Colors.white.withValues(alpha: dark ? .18 : .75),
-            width: .75,
+          position: DecorationPosition.foreground,
+        )
+        .decoratedBox(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(radius),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: dark ? .18 : .06),
+                blurRadius: 16,
+                offset: const Offset(0, 4),
+              ),
+            ],
           ),
-        ),
-        child: glass,
-      ),
-    );
+        );
   }
 }
