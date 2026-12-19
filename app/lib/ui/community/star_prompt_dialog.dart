@@ -1,3 +1,4 @@
+import 'package:exui/exui.dart';
 import 'package:flutter/material.dart';
 import 'package:oasx/l10n/l10n.dart';
 import 'package:oasx/ui/common/app_overlay.dart';
@@ -149,76 +150,71 @@ class _StarPromptDialogState extends State<StarPromptDialog>
       opacity: _fade,
       child: AnimatedBuilder(
         animation: _pop,
-        child: ConstrainedBox(
-          key: const ValueKey('star-prompt-content'),
-          constraints: const BoxConstraints(maxWidth: 340),
-          child: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(
-                  _title(),
-                  textAlign: TextAlign.center,
-                  style: textTheme.titleLarge,
-                ),
-                const SizedBox(height: 12),
-                Text(
-                  _bodyKey().tr(),
-                  textAlign: TextAlign.center,
-                  style: textTheme.bodyMedium?.copyWith(
-                    color: colors.onSurfaceVariant,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  _pleaKey().tr(),
-                  textAlign: TextAlign.center,
-                  style: textTheme.bodyMedium?.copyWith(
-                    color: colors.primary,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                const SizedBox(height: 20),
-                FilledButton(
-                  onPressed: () =>
-                      Navigator.of(context).pop(StarPromptChoice.star),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(Icons.star_rounded, size: 18),
-                      const SizedBox(width: 8),
-                      Flexible(
-                        child: Text(
+        child:
+            SingleChildScrollView(
+              child:
+                  [
+                    Text(
+                      _title(),
+                      textAlign: TextAlign.center,
+                      style: textTheme.titleLarge,
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      _bodyKey().tr(),
+                      textAlign: TextAlign.center,
+                      style: textTheme.bodyMedium?.copyWith(
+                        color: colors.onSurfaceVariant,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      _pleaKey().tr(),
+                      textAlign: TextAlign.center,
+                      style: textTheme.bodyMedium?.copyWith(
+                        color: colors.primary,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: 20),
+                    FilledButton(
+                      onPressed: () =>
+                          Navigator.of(context).pop(StarPromptChoice.star),
+                      child: [
+                        const Icon(Icons.star_rounded, size: 18),
+                        const SizedBox(width: 8),
+                        Text(
                           'starPromptStar'.tr(),
                           textAlign: TextAlign.center,
-                        ),
+                        ).flex(),
+                      ].row(mainAxisSize: MainAxisSize.min),
+                    ),
+                    const SizedBox(height: 4),
+                    TextButton(
+                      onPressed: () =>
+                          Navigator.of(context).pop(StarPromptChoice.done),
+                      child: Text(
+                        'starPromptDone'.tr(),
+                        style: TextStyle(color: colors.primary),
                       ),
-                    ],
+                    ),
+                    TextButton(
+                      onPressed: () {
+                        Navigator.of(context).pop(StarPromptChoice.later);
+                      },
+                      child: Text(
+                        'starPromptLater'.tr(),
+                        style: TextStyle(color: colors.onSurfaceVariant),
+                      ),
+                    ),
+                  ].column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                   ),
-                ),
-                const SizedBox(height: 4),
-                TextButton(
-                  onPressed: () =>
-                      Navigator.of(context).pop(StarPromptChoice.done),
-                  child: Text(
-                    'starPromptDone'.tr(),
-                    style: TextStyle(color: colors.primary),
-                  ),
-                ),
-                TextButton(
-                  onPressed: () {
-                    Navigator.of(context).pop(StarPromptChoice.later);
-                  },
-                  child: Text(
-                    'starPromptLater'.tr(),
-                    style: TextStyle(color: colors.onSurfaceVariant),
-                  ),
-                ),
-              ],
+            ).constrainedBox(
+              key: const ValueKey('star-prompt-content'),
+              constraints: const BoxConstraints(maxWidth: 340),
             ),
-          ),
-        ),
         builder: (context, child) {
           final t = Curves.easeOutBack.transform(_pop.value);
           return Transform.translate(

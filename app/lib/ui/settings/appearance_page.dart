@@ -14,6 +14,7 @@ import 'package:oasx/themes/theme_library.dart';
 import 'package:oasx/themes/theme_pack.dart';
 import 'package:oasx/ui/common/app_overlay.dart';
 import 'package:oasx/ui/common/navigator/menu_destination.dart';
+import 'package:oasx/ui/common/style/style_gap.dart';
 import 'package:oasx/ui/themes/theme_reveal.dart';
 
 @RoutePage(name: 'AppearanceRoute')
@@ -195,66 +196,63 @@ class AppearancePage extends ConsumerWidget {
               ),
           ],
         ),
-        Wrap(
-          spacing: 8,
-          children: [
-            OutlinedButton.icon(
-              icon: const Icon(Icons.file_open_outlined),
-              label: const Text('导入主题'),
-              onPressed: () => _run(context, () async {
-                final files = await FilePicker.pickFiles(
-                  type: FileType.custom,
-                  allowedExtensions: ['zip'],
+        [
+          OutlinedButton.icon(
+            icon: const Icon(Icons.file_open_outlined),
+            label: const Text('导入主题'),
+            onPressed: () => _run(context, () async {
+              final files = await FilePicker.pickFiles(
+                type: FileType.custom,
+                allowedExtensions: ['zip'],
+              );
+              if (files.isEmpty) return;
+              final bytes = await files.single.readAsBytes();
+              final saved = await ref
+                  .read(themeLibraryProvider)
+                  .installBytes(bytes);
+              await actions.selectThemePack(saved.id);
+              await refreshLibrary();
+            }),
+          ),
+          OutlinedButton.icon(
+            icon: const Icon(Icons.file_download_outlined),
+            label: const Text('导出主题'),
+            onPressed: () => _run(context, () async {
+              final library = ref.read(themeLibraryProvider);
+              final id = ref.read(appearanceProvider).themePackId;
+              final Uint8List bytes;
+              if (id != null) {
+                bytes = await library.exportBytes(id);
+              } else {
+                final accent = ref.read(accentProvider);
+                final pack = ThemePack(
+                  id: 'default-glass',
+                  name: 'OASX',
+                  palette: ThemePaletteSpec(
+                    seed: accent.seed.toARGB32(),
+                    seedDark: accent.seedDark.toARGB32(),
+                    tintHue: accent.tintHue,
+                    tintChroma: accent.tintChroma,
+                  ),
                 );
-                if (files.isEmpty) return;
-                final bytes = await files.single.readAsBytes();
-                final saved = await ref
-                    .read(themeLibraryProvider)
-                    .installBytes(bytes);
-                await actions.selectThemePack(saved.id);
-                await refreshLibrary();
-              }),
-            ),
-            OutlinedButton.icon(
-              icon: const Icon(Icons.file_download_outlined),
-              label: const Text('导出主题'),
-              onPressed: () => _run(context, () async {
-                final library = ref.read(themeLibraryProvider);
-                final id = ref.read(appearanceProvider).themePackId;
-                final Uint8List bytes;
-                if (id != null) {
-                  bytes = await library.exportBytes(id);
-                } else {
-                  final accent = ref.read(accentProvider);
-                  final pack = ThemePack(
-                    id: 'default-glass',
-                    name: 'OASX',
-                    palette: ThemePaletteSpec(
-                      seed: accent.seed.toARGB32(),
-                      seedDark: accent.seedDark.toARGB32(),
-                      tintHue: accent.tintHue,
-                      tintChroma: accent.tintChroma,
+                final archive = Archive()
+                  ..add(
+                    ArchiveFile.bytes(
+                      'theme.json',
+                      utf8.encode(jsonEncode(pack.toJson())),
                     ),
                   );
-                  final archive = Archive()
-                    ..add(
-                      ArchiveFile.bytes(
-                        'theme.json',
-                        utf8.encode(jsonEncode(pack.toJson())),
-                      ),
-                    );
-                  bytes = Uint8List.fromList(ZipEncoder().encode(archive));
-                }
-                await FilePicker.saveFile(
-                  fileName: '${id ?? 'default-glass'}.zip',
-                  allowedExtensions: ['zip'],
-                  mimeType: 'application/zip',
-                  bytes: bytes,
-                );
-              }),
-            ),
-          ],
-        ),
+                bytes = Uint8List.fromList(ZipEncoder().encode(archive));
+              }
+              await FilePicker.saveFile(
+                fileName: '${id ?? 'default-glass'}.zip',
+                allowedExtensions: ['zip'],
+                mimeType: 'application/zip',
+                bytes: bytes,
+              );
+            }),
+          ),
+        ].toWrap(spacing: 8),
       ],
     );
   }

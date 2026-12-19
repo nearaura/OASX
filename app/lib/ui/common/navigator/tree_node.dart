@@ -1,3 +1,4 @@
+import 'package:exui/exui.dart';
 // Adapted from treemenu2 0.0.2. See docs/openspec/changes/navigator/design.md#本地树组件.
 import 'package:flutter/material.dart';
 
@@ -40,53 +41,42 @@ class _TreeNodeState extends State<TreeNode> {
     final path = node.path;
     final selected = node.id != null && node.id == widget.selectedId;
     if (path != null) {
-      return SizedBox(
-        width: double.infinity,
-        child: Semantics(
-          selected: selected,
-          child: TextButton(
-            style: TextButton.styleFrom(
-              alignment: Alignment.centerLeft,
-              padding: const EdgeInsets.only(left: 20),
-              backgroundColor: selected
-                  ? Theme.of(context).colorScheme.secondaryContainer
-                  : null,
-            ),
-            onPressed: () => widget.onTap(path),
-            child: Text(node.label),
+      return Semantics(
+        selected: selected,
+        child: TextButton(
+          style: TextButton.styleFrom(
+            alignment: Alignment.centerLeft,
+            padding: const EdgeInsets.only(left: 20),
+            backgroundColor: selected
+                ? Theme.of(context).colorScheme.secondaryContainer
+                : null,
           ),
+          onPressed: () => widget.onTap(path),
+          child: Text(node.label),
         ),
-      );
+      ).sizedBox(width: double.infinity);
     }
 
     final expanded =
         _expanded ??
         node.children.any((child) => child.id == widget.selectedId);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        TextButton.icon(
-          style: TextButton.styleFrom(alignment: Alignment.centerLeft),
-          onPressed: () => setState(() => _expanded = !expanded),
-          icon: Icon(expanded ? Icons.expand_more : Icons.chevron_right),
-          label: Text(node.label),
-        ),
-        if (expanded)
-          Padding(
-            padding: const EdgeInsets.only(left: 12),
-            child: Column(
-              children: [
-                for (final child in node.children)
-                  TreeNode(
-                    key: ValueKey(child.path),
-                    node: child,
-                    selectedId: widget.selectedId,
-                    onTap: widget.onTap,
-                  ),
-              ],
+    return [
+      TextButton.icon(
+        style: TextButton.styleFrom(alignment: Alignment.centerLeft),
+        onPressed: () => setState(() => _expanded = !expanded),
+        icon: Icon(expanded ? Icons.expand_more : Icons.chevron_right),
+        label: Text(node.label),
+      ),
+      if (expanded)
+        [
+          for (final child in node.children)
+            TreeNode(
+              key: ValueKey(child.path),
+              node: child,
+              selectedId: widget.selectedId,
+              onTap: widget.onTap,
             ),
-          ),
-      ],
-    );
+        ].column().paddingOnly(left: 12),
+    ].column(crossAxisAlignment: CrossAxisAlignment.stretch);
   }
 }

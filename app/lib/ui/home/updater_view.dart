@@ -1,6 +1,6 @@
 import 'package:auto_route/auto_route.dart';
+import 'package:exui/exui.dart';
 import 'package:flutter/widgets.dart';
-
 import 'package:oasx/ui/common/navigator/menu_destination.dart';
 
 @RoutePage(name: 'UpdaterRoute')
@@ -17,5 +17,5 @@ class UpdaterView extends StatelessWidget {
   };
 
   @override
-  Widget build(BuildContext context) => const Center(child: Text('暂无更新信息'));
+  Widget build(BuildContext context) => const Text('暂无更新信息').center();
 }

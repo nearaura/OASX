@@ -1,7 +1,7 @@
 import 'package:auto_route/auto_route.dart';
+import 'package:exui/exui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
 import 'package:oasx/state/appearance_state.dart';
 import 'package:oasx/state/navigation_state.dart';
 import 'package:oasx/ui/common/layout/window_layout.dart';
@@ -99,10 +99,7 @@ class _MainFrame extends ConsumerWidget {
       openMenu: () => open('/menu'),
       returnToMain: () => open(returnPath),
       status: ref.watch(showStatusTagProvider)
-          ? const Padding(
-              padding: EdgeInsets.only(right: 16),
-              child: Chip(label: Text('演示数据')),
-            )
+          ? const Chip(label: Text('演示数据')).paddingOnly(right: 16)
           : null,
     );
   }

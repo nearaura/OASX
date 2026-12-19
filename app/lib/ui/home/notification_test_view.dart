@@ -1,4 +1,5 @@
 import 'package:auto_route/auto_route.dart';
+import 'package:exui/exui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:oasx/notices/modal_gate.dart';
@@ -92,26 +93,23 @@ class _NotificationTestViewState extends ConsumerState<NotificationTestView> {
       if (!mounted || _disposed) return;
       await showAppDialog<void>(
         context: context,
-        builder: (dialogContext) => Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              '模态许可测试',
-              style: Theme.of(dialogContext).textTheme.headlineSmall,
-            ),
-            const SizedBox(height: 12),
-            const Text('当前许可由通知测试页持有。'),
-            const SizedBox(height: 16),
-            Align(
-              alignment: Alignment.centerRight,
-              child: TextButton(
+        builder: (dialogContext) =>
+            [
+              Text(
+                '模态许可测试',
+                style: Theme.of(dialogContext).textTheme.headlineSmall,
+              ),
+              const SizedBox(height: 12),
+              const Text('当前许可由通知测试页持有。'),
+              const SizedBox(height: 16),
+              TextButton(
                 onPressed: () => Navigator.of(dialogContext).pop(),
                 child: const Text('关闭'),
-              ),
+              ).align(alignment: Alignment.centerRight),
+            ].column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
             ),
-          ],
-        ),
       );
     } on ModalCancelled {
       // 页面关闭时，等待请求由 dispose 取消。
