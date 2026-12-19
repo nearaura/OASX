@@ -15,6 +15,9 @@ enum AppLogLevel { info, warning, error }
 
 enum AppEvent {
   startupStarted(AppLogLevel.info),
+  windowReady(AppLogLevel.info),
+  liquidGlassReady(AppLogLevel.info),
+  firstFrame(AppLogLevel.info),
   startupInitialized(AppLogLevel.info),
   appearanceLoaded(AppLogLevel.info),
   appearanceReadFailed(AppLogLevel.warning),

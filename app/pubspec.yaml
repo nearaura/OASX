@@ -71,7 +71,7 @@ dependencies:
   flutter_riverpod: ^3.5.0
   riverpod: 3.5.0
   auto_route: ^11.2.0
-  liquid_glass_widgets: 1.16.1
+  liquid_glass_widgets: ^1.31.0
   image: 4.12.0
   archive: ^4.7.1
   shared_preferences: 2.5.3

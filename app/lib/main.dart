@@ -1,4 +1,8 @@
 // ignore_for_file: depend_on_referenced_packages
+import 'dart:async';
+
+import 'package:flutter/foundation.dart'
+    show TargetPlatform, defaultTargetPlatform;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_driver/driver_extension.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -24,7 +28,16 @@ Future<void> main() async {
   final log = AppLog()..installErrorHandlers();
   log.record(AppEvent.startupStarted);
   await configureDesktopWindow();
-  await initializeLiquidGlass();
+  log.record(AppEvent.windowReady);
+  // Windows 的首帧前不等待液态玻璃初始化：premium 着色器在 Windows 上首次编译
+  // 需要数秒（flutter#193048），预热已改为平台策略（Windows auto，不强制预加载），
+  // 这里再把它挪到首帧后，保证启动窗口不被挡。其余平台维持 runApp 前预热，
+  // 移动端首帧可能直接带玻璃控件，不能推迟。
+  final deferGlassWarmUp = defaultTargetPlatform == TargetPlatform.windows;
+  if (!deferGlassWarmUp) {
+    await initializeLiquidGlass();
+    log.record(AppEvent.liquidGlassReady);
+  }
   log.record(AppEvent.startupInitialized);
   Widget app = LiquidGlassWidgets.wrap(
     brightnessResolver: Theme.maybeBrightnessOf,
@@ -45,4 +58,14 @@ Future<void> main() async {
     app = RepaintBoundary(key: FrameTrace.boundaryKey, child: app);
   }
   runApp(app);
+  WidgetsBinding.instance.addPostFrameCallback((_) {
+    log.record(AppEvent.firstFrame);
+    if (deferGlassWarmUp) {
+      unawaited(
+        initializeLiquidGlass().then((_) {
+          log.record(AppEvent.liquidGlassReady);
+        }),
+      );
+    }
+  });
 }
