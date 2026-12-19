@@ -49,6 +49,7 @@ class AppearancePage extends ConsumerWidget {
     final appearance = ref.watch(appearanceProvider);
     final actions = ref.read(appearanceProvider.notifier);
     final mode = ref.watch(settingsProvider).themeMode;
+    final glassMode = ref.watch(settingsProvider).glassRenderMode;
     final installed = ref.watch(userThemesProvider);
     final wallpaperAvailable = ref.watch(wallpaperAccentProvider).value != null;
     final selectedId = appearance.themePackId;
@@ -101,6 +102,29 @@ class AppearancePage extends ConsumerWidget {
                 context,
                 () => settings.setThemeMode(selected),
               );
+            }
+          }),
+        ),
+        ListTile(
+          title: const Text('玻璃渲染'),
+          subtitle: Text(switch (glassMode) {
+            GlassRenderMode.auto => '自动（按平台能力选择）',
+            GlassRenderMode.premium => '最高（premium 折射与色散）',
+            GlassRenderMode.standard => '标准（轻量毛玻璃）',
+          }),
+          onTap: () => _run(context, () async {
+            final selected = await showAppMenu<GlassRenderMode>(
+              context: context,
+              items: const [
+                ('自动', GlassRenderMode.auto),
+                ('最高', GlassRenderMode.premium),
+                ('标准', GlassRenderMode.standard),
+              ],
+            );
+            if (selected != null) {
+              await ref
+                  .read(settingsProvider.notifier)
+                  .setGlassRenderMode(selected);
             }
           }),
         ),

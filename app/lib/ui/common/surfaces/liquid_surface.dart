@@ -4,14 +4,12 @@ import 'package:exui/exui.dart';
 import 'package:flutter/foundation.dart'
     show TargetPlatform, defaultTargetPlatform, kIsWeb, visibleForTesting;
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
+import 'package:oasx/state/settings_state.dart';
 import 'package:oasx/themes/surfaces.dart';
 
 /// 启动时液态玻璃着色器预热模式。
-///
-/// Premium 多通道 shader 只在 Android、iOS 和 macOS 启用。Windows 与 Linux
-/// 在 liquid_glass_widgets 中限为 standard，启动时预热 premium shader 会拖延首帧。
-/// 见 docs/openspec/changes/theme/code-structure.md「液态玻璃接入」。
 @visibleForTesting
 GlassWarmUpMode liquidGlassWarmUpMode({
   required bool isWeb,
@@ -36,7 +34,43 @@ Future<void> initializeLiquidGlass() {
   );
 }
 
-class LiquidSurface extends StatelessWidget {
+/// 把渲染档位换算成库里的 [GlassQuality]。
+///
+/// 不支持 shader filter 的平台（Web / Skia）只能走 standard 轻量着色器，
+/// 选「最高」也会落到这里。
+@visibleForTesting
+GlassQuality liquidGlassQuality({
+  required GlassRenderMode mode,
+  required bool isWeb,
+  required TargetPlatform platform,
+  required bool shaderFilterSupported,
+}) {
+  if (isWeb || !shaderFilterSupported) return GlassQuality.standard;
+  return switch (mode) {
+    GlassRenderMode.premium => GlassQuality.premium,
+    GlassRenderMode.standard => GlassQuality.standard,
+    GlassRenderMode.auto =>
+      platform == TargetPlatform.android ||
+              platform == TargetPlatform.iOS ||
+              platform == TargetPlatform.macOS
+          ? GlassQuality.premium
+          : GlassQuality.standard,
+  };
+}
+
+/// 当前玻璃渲染档位对应的质量。设置在存储恢复后由 `settingsProvider` 给出，
+/// 所以这里读到的始终是持久化过的选择。
+final glassQualityProvider = Provider<GlassQuality>((ref) {
+  final mode = ref.watch(settingsProvider).glassRenderMode;
+  return liquidGlassQuality(
+    mode: mode,
+    isWeb: kIsWeb,
+    platform: defaultTargetPlatform,
+    shaderFilterSupported: ImageFilter.isShaderFilterSupported,
+  );
+});
+
+class LiquidSurface extends ConsumerWidget {
   const LiquidSurface.overlay({
     super.key,
     required this.child,
@@ -50,9 +84,10 @@ class LiquidSurface extends StatelessWidget {
   final double radius;
   final GlobalKey? backgroundKey;
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final theme = OasxSurfaces.of(context);
     final dark = Theme.of(context).brightness == Brightness.dark;
+    final quality = ref.watch(glassQualityProvider);
     final settings = LiquidGlassSettings(
       glassColor: theme.sheet.fill.withValues(alpha: dark ? .72 : .62),
       bodyMode: GlassBodyMode.clear,
@@ -77,9 +112,10 @@ class LiquidSurface extends StatelessWidget {
             child: content,
           )
         : AdaptiveGlass(
+            key: ValueKey(quality),
             shape: shape,
             settings: settings,
-            quality: GlassQuality.premium,
+            quality: quality,
             child: content,
           );
     return glass
