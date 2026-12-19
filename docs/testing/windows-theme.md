@@ -38,3 +38,24 @@
 验证：`flutter analyze` 仅 9 条既有 info（改动文件无告警）；`flutter test` 271 项通过，其中新增 4 项：旧页字号基线、400/700 字重、退役键忽略与导出丢弃、`TextButton` 字体同源于 `textTheme`。`flutter run -d windows` 启动正常，界面为系统字体（Segoe UI + 微软雅黑）。
 
 未验证：子菜单展开态的实际观感（本次启动时一级菜单收起，未用坐标点击展开）、深色主题、窄屏、Android／iOS／Linux／Web。字体族可用性只以注册表安装记录为准，未做渲染截图比对。
+
+## 2026-12-20 液态玻璃渲染生效验证
+
+`flutter test` 的测试引擎不提供 shader filter（`ImageFilter.isShaderFilterSupported == false`），只能覆盖 `LightweightLiquidGlass` 降级路径；Windows 真实引擎（Impeller）走的是 `AdaptiveGlass(quality: premium)` → `LiquidGlass.withOwnLayer`。新增集成测试 `app/integration_test/liquid_glass_windows_test.dart`，运行：
+
+```powershell
+cd app
+flutter test integration_test/liquid_glass_windows_test.dart -d windows
+```
+
+断言链：`ImageFilter.isShaderFilterSupported` 为 true；`initializeLiquidGlass()` 预热完成；`LiquidSurface` 渲染出 `AdaptiveGlass(quality: premium)`、没有 `LightweightLiquidGlass`、`GlassPerformanceMonitor.activePremiumCount > 0`（premium 渲染路径挂载）；抓取 RepaintBoundary 像素，玻璃中心颜色与纯背景角不同（确实画出了玻璃）。本次运行通过（Debug 构建，Windows 11，Flutter 3.50.1）。
+
+## 2026-12-20 升级 liquid_glass_widgets 1.31.0 与玻璃渲染档位
+
+排查起因是 PR #11 在 Windows 打开 `always` 预热后，启动数秒无法交互；完整过程（帧耗时/事件循环/指针探针 → debug 首帧光栅化 9.6 s → 首次 premium `toImage` 12~14 s → 上游 `flutter/flutter#193048` → 库 1.17.4 / 1.30.0 着色器修复）记在 `docs/openspec/changes/app-start/design.md` §1.5。
+
+- 依赖：`app/pubspec.yaml` 的 `liquid_glass_widgets` 由 `1.16.1` 升到 `^1.31.0`（锁定 1.31.0）。debug 首次 premium `toImage` 由 12~14 s 降到 4.3~4.9 s；冷进程启动点击集成测试通过（`startup→menu 1427 ms`，点击设置 → 外观立即跳到 `/settings/appearanceview`）。
+- 预热：`liquidGlassWarmUpMode` 改为仅 Android/iOS/macOS 在支持 shader filter 时 `always`；Windows/Linux 用 `auto`，不预加载 premium。Windows 的 `initializeLiquidGlass()` 仍放首帧后。
+- 档位：外观页新增「玻璃渲染」，`auto`（默认）/ `premium`（最高）/ `standard`（标准），存 `AppSettings.glassRenderMode`，由 `glassQualityProvider` 在存储恢复后给出。`auto` 在 Windows/Linux 解析为 standard，所以默认不再触发 premium 首次编译；选「最高」时接受首次进入玻璃页面的数秒编译（上游引擎缓存 PR #193419 未合并）。`LiquidSurface` 与主页展示页（`/homeview`）都跟随档位。
+- 集成测试调整：`Windows 上 LiquidSurface 走 premium 液态玻璃渲染` 用例用 `ProviderScope` 覆盖 `glassQualityProvider` 为 premium（默认 auto 在 Windows 是 standard），其余断言不变；启动点击用例仍排第一，避免进程内已编译 premium 掩盖冷卡顿。
+- 相关单测：`test/ui/common/surfaces/liquid_surface_test.dart`（档位换算 + 预热模式）、`test/themes/appearance_state_test.dart`（档位持久化与旧 `themeMode` 字符串兼容）全部通过；`test/page_skeleton_test.dart` 18 项通过。
