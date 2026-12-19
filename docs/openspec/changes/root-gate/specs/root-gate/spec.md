@@ -2,70 +2,156 @@
 
 ## Purpose
 
-让「启动后第一个界面」只有一个判定入口：只读本地已就绪状态，按固定优先级决定落在引导、登录还是主界面，并在任何异常下给出可用的安全落点。
+让「启动后第一个界面」只有一个入口、一个位置：`/gate` 的启动壳。壳亮着的时候，存储（含两项本地事实）与文案依次就绪，判定一次并切到目标路由。
+
+> 当前实施顺序于 2026-12-19 确定，见 design.md §3。
 
 ## ADDED Requirements
 
 ### Requirement: 单一判定入口
 
-启动后第一个路由 MUST 由 `root-gate` 的判定结果决定。router 的空路径重定向、`deepLinkBuilder` 与调用方 MUST NOT 各自决定首屏。
-
-#### Scenario: 空路径启动
-- **WHEN** 应用以空路径启动且没有深链
-- **THEN** 首屏由 `root-gate` 判定给出，而不是由写死的实例路径给出
+启动后第一个路由 MUST 由 `root-gate` 决定。`app.dart`、`app_router.dart` 与调用方 MUST NOT 自己选择入口，也 MUST NOT 保留 `switch (RootGate.resolve(...))` 这类入口分派。`app.dart` MUST 把所有冷启动入口委托给根门，保留完整 URI；应用完成初始化后收到的链接 SHALL 直接导航。
 
 #### Scenario: 新增一处首屏判断
-- **WHEN** 开发者在别处新增「启动时该去哪个页面」的判断
-- **THEN** 该判断必须收敛进 `root-gate`，否则审查不通过
 
-### Requirement: 只读本地状态
+- **WHEN** 开发者在装配层或路由层新增「启动时该去哪个页面」的判断
+- **THEN** 审查拒绝：判断必须收敛进根门
 
-判定 MUST 只使用本地已就绪的状态，MUST NOT 发起网络请求或等待远端结果。
+#### Scenario: 空路径启动
 
-#### Scenario: 网络不可用
-- **WHEN** 设备离线且从未连接过
-- **THEN** 判定照常完成，结果基于本地状态（无实例或未连接 → 引导或登录）
+- **WHEN** 应用以空路径启动
+- **THEN** 先进入 `/gate`，由根门决定最终落点
 
-#### Scenario: 存储尚未就绪
-- **WHEN** `storageReadyProvider` 仍在加载
-- **THEN** 首帧照常渲染外壳，判定在存储就绪后执行一次，不阻塞首帧
+### Requirement: 根门是路由
 
-### Requirement: 优先级
+根门 MUST 有独立路由 `/gate`，代码位于 `app/lib/ui/skeleton/gate/`。首帧 SHALL 是启动壳，本轮使用现有 `Icon-app.png` 与 OASX 字标，PNG 解码前显示字标；后续接入 `brand-mark`，MUST NOT 是转圈、空白或业务页。壳 MUST NOT 等待存储、文案或判定输入。
 
-判定 SHALL 按以下顺序：深链 > 显式 `initialScreen` > 持久状态（上次实例、引导完成、凭据存在）> 安全兜底。
+#### Scenario: 存储较慢
 
-#### Scenario: 深链与持久状态冲突
-- **WHEN** 深链指向某个实例，而上次活动实例是另一个
-- **THEN** 采用深链目标，并更新「上次活动实例」
+- **WHEN** 存储打开与迁移比预期慢
+- **THEN** 用户看到品牌壳，停留时间随加载延长，不出现转圈或白屏
 
-#### Scenario: 显式入口与持久状态冲突
-- **WHEN** 调用方传入 `initialScreen`（测试或布局预览）
-- **THEN** 采用显式入口，不读取持久状态
+### Requirement: 存储优先
 
-### Requirement: 上次实例恢复
+启动顺序 MUST 先等存储就绪（打开、迁移、清理、读出两项事实）。其中任一步失败时 MUST 进入 `/storage-error`，提供重试或清理入口，MUST NOT 落任何业务页（引导、登录、首页）。
 
-若存在上次活动实例且该实例仍存在，判定 SHALL 回到该实例；实例已不存在时 MUST NOT 落入不存在的路径。
+#### Scenario: 数据库打不开
 
-#### Scenario: 上次实例已被删除
-- **WHEN** 持久状态记录实例 A，但实例列表中没有 A
-- **THEN** 落到实例列表或引导，而不是请求 `instances/A/...`
+- **WHEN** 数据库打开、迁移或读取两项事实失败
+- **THEN** 进入 `/storage-error`，可重试或清理；不进入 `/setup`
 
-#### Scenario: 首次安装
-- **WHEN** 没有任何实例、没有完成引导
-- **THEN** 落到引导页
+#### Scenario: 存储恢复后
+
+- **WHEN** 用户在 `/storage-error` 重试成功
+- **THEN** 回到 `/gate` 继续判定，不要求重启应用
+
+### Requirement: 文案读取不阻塞
+
+文案缓存读取 MUST 在存储就绪后执行；读取失败或缓存缺失时 MUST 降级使用内置表，MUST NOT 报错、MUST NOT 停在启动壳。
+
+#### Scenario: 没有缓存
+
+- **WHEN** `i18n/{locale}.json` 不存在
+- **THEN** 用内置表继续判定，界面不因此停留
+
+### Requirement: 判定输入只有两项
+
+判定 MUST 只使用两项本地事实：
+
+1. 引导是否完成（本地完成标记）；
+2. 有没有本地凭据（`CredentialStore` 中是否有记录）。
+
+两项 MUST 在存储就绪后读取。引导标记 MUST 等待异步恢复完成，读取失败 MUST 传播到错误页。完成标记 MUST 持久保存且不因缓存 TTL 失效，写操作 MUST 等待落盘。MUST NOT 发起网络请求，MUST NOT 校验凭据是否仍然有效，MUST NOT 等待连接结果，MUST NOT 读取实例列表（实例由 OAS 提供，归首页）。
+
+#### Scenario: 凭据过期
+
+- **WHEN** 本地有凭据但已失效
+- **THEN** 仍按“有凭据”判定；失效由后续请求的 401 处理，不属于启动判定
+
+#### Scenario: 离线
+
+- **WHEN** 设备离线
+- **THEN** 判定照常完成，不把「连不上」当作落点条件
+
+### Requirement: 只判定一次
+
+判定 SHALL 在两项事实就绪后执行一次并切换路由。MUST NOT 在每次构建或每帧重新判定。
+
+#### Scenario: 启动后状态变化
+
+- **WHEN** 用户进入应用后新增实例或登录成功
+- **THEN** 路由不再被根门改写，由页面自己的导航处理
+
+### Requirement: 判定顺序
+
+判定 SHALL 按下列顺序执行，命中即返回：
+
+1. 所有冷启动先进入 `/gate`，保存完整目标 URI 与显式入口。
+2. 存储或事实恢复失败 → `/storage-error`，保留目标供重试。
+3. 等待本地文案初始化，失败使用内置表继续；网络同步不等待。
+4. 有可解析的业务深链 → 原目标，保留查询参数和 fragment。
+5. 显式入口或编译期入口 → 指定页。
+6. 引导未完成 → `/setup`。
+7. 没有本地凭据 → `/login`。
+8. 其余 → `/homeview`。
+
+#### Scenario: 冷启动深链
+
+- **WHEN** 冷启动链接指向 `/instances/X/overview?tab=log`
+- **THEN** 先显示启动壳并完成本地初始化，再进入原目标并保留查询参数
+
+#### Scenario: 深链初始化失败后重试
+
+- **WHEN** 冷启动深链因存储失败进入错误页，用户重试成功
+- **THEN** 完成本地初始化并进入原目标，保留参数
+
+#### Scenario: 热启动链接
+
+- **WHEN** 应用已完成初始化后收到新链接
+- **THEN** 直接进入目标，初始化不重复执行
+
+#### Scenario: 引导标记恢复较慢
+
+- **WHEN** 磁盘标记为已完成，但异步恢复尚未结束
+- **THEN** 留在启动壳，恢复后按真实标记判定，不因默认 false 进入引导
+
+#### Scenario: 实例从 OAS 获取
+
+- **WHEN** 本地有凭据，但实例缓存为空
+- **THEN** 仍进首页；首页向 OAS 同步实例，缓存空时显示空态
+
+### Requirement: 首页落点
+
+判定为“有凭据”时，落点 SHALL 是 `/homeview`。MUST NOT 落 `/instances/<id>/overview`，也 MUST NOT 读取“上次实例”来决定首屏。
+
+#### Scenario: 上次实例
+
+- **WHEN** 本地记录着上次使用过的实例
+- **THEN** 首屏仍是首页；上次实例由首页自己取用，不参与启动判定
+
+### Requirement: 不参与首屏判定的状态
+
+升级可用、依赖缺失、离线/连接失败 MUST NOT 参与首屏判定。它们 SHALL 在首帧之后由页面或全局提示表达。
+
+#### Scenario: OAS 依赖缺失
+
+- **WHEN** 已配置实例但本机 OAS 依赖不全
+- **THEN** 首屏仍按两项事实判定，缺失状态在首页或安装页表达
 
 ### Requirement: 安全兜底
 
-判定过程抛错或输入缺失时 MUST 落到可用界面（引导或主界面），MUST NOT 白屏、退出或停在空路由。
+启动链路出现未预期错误时 MUST 落到 `/storage-error` 并记录，MUST NOT 白屏、退出或停在空路由。
 
-#### Scenario: 持久状态读取失败
-- **WHEN** 实例或引导状态读取抛错
-- **THEN** 落到引导页并记录错误原因，用户可继续操作
+#### Scenario: 判定抛错
+
+- **WHEN** 判定函数内部抛错
+- **THEN** 按存储失败处理，记录错误，用户可重试
 
 ### Requirement: 判定可观测
 
-每次判定 SHALL 记录结果与原因（例如 `setup:no-instances`、`main:last-instance`），格式由测试锁定。
+每次判定 SHALL 记录结果与 reason（例如 `setup:first-run`、`login:no-credentials`、`home:ready`、`storage:failed`），格式由测试锁定。
 
 #### Scenario: 排查落点
-- **WHEN** 用户报告「打开就在登录页」
-- **THEN** 启动日志中能看到该次判定的结果与原因
+
+- **WHEN** 用户报告“打开就在登录页”
+- **THEN** 启动日志里能看到该次判定的结果与 reason

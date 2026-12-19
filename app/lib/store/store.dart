@@ -52,11 +52,14 @@ final storageMigrationProvider =
 /// 启动门闩：打开数据库、执行调用方提供的迁移、清理过期 KV。失败由 UI 提供重试入口，
 /// 见 `docs/openspec/changes/storage-architecture/specs/storage-architecture/spec.md`
 /// 「结构化读写必须异步且可失败」。
-final storageReadyProvider = FutureProvider<StructuredStore>((ref) async {
-  final store = ref.watch(structuredStoreProvider);
-  final migrate = ref.watch(storageMigrationProvider);
-  await store.schemaVersion();
-  await migrate?.call(store);
-  await store.deleteExpired();
-  return store;
-});
+final storageReadyProvider = FutureProvider<StructuredStore>(
+  retry: (_, _) => null,
+  (ref) async {
+    final store = ref.watch(structuredStoreProvider);
+    final migrate = ref.watch(storageMigrationProvider);
+    await store.schemaVersion();
+    await migrate?.call(store);
+    await store.deleteExpired();
+    return store;
+  },
+);
