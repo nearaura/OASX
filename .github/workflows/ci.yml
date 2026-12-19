@@ -133,6 +133,9 @@ jobs:
           channel: stable
           cache: true
       - run: flutter pub get
+      # 测量脚本的守卫测试：段定义、单位、≈0 规则、报告内容。纯 stdlib，无第三方依赖。
+      - name: Test measurement tools
+        run: python3 -m unittest discover -s tool/tests -p "test_*.py"
       - name: Check package Dart format
         working-directory: .
         run: dart format --output=none --set-exit-if-changed packages/oas_platform

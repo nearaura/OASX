@@ -102,7 +102,11 @@ flutter_launcher_icons:
 
 dev_dependencies:
   analyzer: ^13.3.0
+  flutter_driver:
+    sdk: flutter
   flutter_test:
+    sdk: flutter
+  integration_test:
     sdk: flutter
 
   # The "flutter_lints" package below contains a set of recommended lints to

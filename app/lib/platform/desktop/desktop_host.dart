@@ -1,31 +1,26 @@
-import 'dart:async';
-import 'dart:ui' show Color, Size;
+import 'dart:ui' show Size;
 
 import 'package:flutter/foundation.dart';
 import 'package:oasx/platform/desktop/window_chrome.dart';
+import 'package:oasx/themes/palette.dart';
 import 'package:window_manager/window_manager.dart';
 
 /// Windows 桌面使用自绘标题栏并隐藏原生标题栏；其余平台保留系统窗口边框。
 bool get usesCustomWindowChrome =>
     !kIsWeb && defaultTargetPlatform == TargetPlatform.windows;
 
-/// 在应用首帧前设置 Windows 的初始窗口尺寸、居中、透明背景和隐藏原生标题栏。
+/// docs/testing/windows-startup.md「窗口显示」。
 Future<void> configureDesktopWindow() async {
   if (!usesCustomWindowChrome) return;
   await windowManager.ensureInitialized();
   const options = WindowOptions(
     size: Size(1200, 800),
     center: true,
-    backgroundColor: Color(0x00000000),
+    backgroundColor: OasxPalette.mistTop,
     skipTaskbar: false,
     titleBarStyle: TitleBarStyle.hidden,
   );
-  unawaited(
-    windowManager.waitUntilReadyToShow(options, () async {
-      await windowManager.show();
-      await windowManager.focus();
-    }),
-  );
+  await windowManager.waitUntilReadyToShow(options);
 }
 
 /// 桌面窗口能力。`app.dart` 只依赖这一层，不直接引用 `window_manager`。

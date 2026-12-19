@@ -1,0 +1,141 @@
+/// 解析 `flutter run --profile --trace-startup` 产出的 `start_up_info.json`。
+///
+/// 字段与判定以 Flutter SDK 的 `flutter_tools/lib/src/tracing.dart` 的
+/// `downloadStartupTrace` 为准：所有时长都相对**引擎入口**（engine enter），
+/// 不含进程创建到引擎入口那一段。进程创建与 Dart `main` 的刻度不在这个文件里。
+class StartupReport {
+  const StartupReport({
+    required this.engineEnterTimestampMicros,
+    this.timeToFrameworkInitMicros,
+    this.timeToFirstFrameMicros,
+    this.timeToFirstFrameRasterizedMicros,
+    this.timeAfterFrameworkInitMicros,
+  });
+
+  /// 读取已解码的 JSON。缺引擎入口或出现负数/非整数时抛 [FormatException]；
+  /// 字段不完整或顺序不可能时不抛，交给 [problems] 标记为可疑。
+  factory StartupReport.fromJson(Map<String, Object?> json) {
+    final engineEnter = _requiredInt(json, 'engineEnterTimestampMicros');
+    return StartupReport(
+      engineEnterTimestampMicros: engineEnter,
+      timeToFrameworkInitMicros: _optionalInt(
+        json,
+        'timeToFrameworkInitMicros',
+      ),
+      timeToFirstFrameMicros: _optionalInt(json, 'timeToFirstFrameMicros'),
+      timeToFirstFrameRasterizedMicros: _optionalInt(
+        json,
+        'timeToFirstFrameRasterizedMicros',
+      ),
+      timeAfterFrameworkInitMicros: _optionalInt(
+        json,
+        'timeAfterFrameworkInitMicros',
+      ),
+    );
+  }
+
+  /// 引擎入口的绝对时间戳（trace 时钟，微秒）。只用于与同一次 trace 内的
+  /// 事件对齐，不与墙上时钟比较。
+  final int engineEnterTimestampMicros;
+
+  /// 引擎入口 → 框架初始化；旧版 Flutter 可能没有。
+  final int? timeToFrameworkInitMicros;
+
+  /// 引擎入口 → 首帧构建完成。
+  final int? timeToFirstFrameMicros;
+
+  /// 引擎入口 → 首帧光栅化完成（GPU 画完）。这**不是**用户看见：结果还在
+  /// GPU 缓冲里，窗口显示（上屏）是另一个节点，见 app-start 域的节点表。
+  final int? timeToFirstFrameRasterizedMicros;
+
+  /// 框架初始化 → 首帧构建，首屏代码的净开销。
+  final int? timeAfterFrameworkInitMicros;
+
+  bool get hasFirstFrame =>
+      timeToFirstFrameMicros != null &&
+      timeToFirstFrameRasterizedMicros != null;
+
+  double? get engineToFrameworkInitMs => _ms(timeToFrameworkInitMicros);
+
+  double? get engineToFirstFrameMs => _ms(timeToFirstFrameMicros);
+
+  double? get engineToFirstFrameRasterizedMs =>
+      _ms(timeToFirstFrameRasterizedMicros);
+
+  double? get frameworkInitToFirstFrameMs => _ms(timeAfterFrameworkInitMicros);
+
+  /// 光栅化比构建多出来的时间；缺一侧时为 null。
+  double? get rasterAfterBuildMs {
+    final built = timeToFirstFrameMicros;
+    final raster = timeToFirstFrameRasterizedMicros;
+    if (built == null || raster == null) return null;
+    return (raster - built) / 1000;
+  }
+
+  /// 该样本不能直接进基线的理由；空表示没发现问题。
+  ///
+  /// 这里只做「同一文件内的自洽」检查，跨来源（进程创建、Dart main）的
+  /// 校验属于测量脚本，不在本类。
+  List<String> get problems {
+    final found = <String>[];
+    final built = timeToFirstFrameMicros;
+    final raster = timeToFirstFrameRasterizedMicros;
+    final frameworkInit = timeToFrameworkInitMicros;
+    final afterInit = timeAfterFrameworkInitMicros;
+
+    if (built == null && raster == null) {
+      found.add('没有首帧数据：该产物不能用于启动基线');
+    } else if ((built == null) != (raster == null)) {
+      found.add('首帧字段不完整：构建与光栅化必须同时存在');
+    }
+    if (built != null && raster != null && raster < built) {
+      found.add('光栅化早于构建：时间戳不合理');
+    }
+    if (frameworkInit != null && built != null && frameworkInit > built) {
+      found.add('框架初始化晚于首帧构建：时间戳不合理');
+    }
+    if (afterInit != null && frameworkInit == null) {
+      found.add('有「框架初始化之后」的时长，却没有框架初始化时刻');
+    }
+    if (afterInit != null && built != null && afterInit > built) {
+      found.add('框架初始化之后的时长超过首帧总时长');
+    }
+    return found;
+  }
+
+  /// 报告一行摘要，便于贴进文档。缺失项输出 `unknown`。
+  String get summary {
+    String value(double? ms) =>
+        ms == null ? 'unknown' : '${ms.toStringAsFixed(1)}ms';
+    return '[startup-trace] engine_to_framework=${value(engineToFrameworkInitMs)} '
+        'engine_to_first_frame=${value(engineToFirstFrameMs)} '
+        'engine_to_rasterized=${value(engineToFirstFrameRasterizedMs)} '
+        'framework_to_first_frame=${value(frameworkInitToFirstFrameMs)}';
+  }
+
+  static double? _ms(int? micros) => micros == null ? null : micros / 1000;
+
+  static int _requiredInt(Map<String, Object?> json, String key) {
+    final value = json[key];
+    if (value == null) {
+      throw FormatException('缺少 $key：该文件不是 --trace-startup 的产物');
+    }
+    return _asMicros(key, value);
+  }
+
+  static int? _optionalInt(Map<String, Object?> json, String key) {
+    final value = json[key];
+    if (value == null) return null;
+    return _asMicros(key, value);
+  }
+
+  static int _asMicros(String key, Object value) {
+    if (value is! int) {
+      throw FormatException('$key 不是整数：${value.runtimeType}');
+    }
+    if (value < 0) {
+      throw FormatException('$key 为负数：$value');
+    }
+    return value;
+  }
+}
