@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh"><meta charset="utf-8">
+<title>启动报告</title>
+<style>
+body{font:14px/1.65 system-ui,"Segoe UI",sans-serif;margin:32px auto;max-width:1080px;color:#1d1f24;background:#fbfbfc}
+h1{font-size:22px;margin:0 0 2px} .sub{color:#666;margin:0 0 18px}
+.meta{display:grid;grid-template-columns:auto 1fr auto 1fr;gap:4px 12px;background:#fff;border:1px solid #e6e8ec;border-radius:8px;padding:12px 16px;margin-bottom:26px}
+.meta b{color:#555;font-weight:600} .meta span{color:#222}
+h2{font-size:15px;margin:26px 0 10px}
+.sample{margin-bottom:18px}
+.head{display:flex;justify-content:space-between;font-size:12px;color:#555;margin-bottom:4px}
+.head span{font-weight:600;color:#111}
+.track{display:flex;height:30px;border-radius:4px;overflow:hidden;background:#eef0f3}
+.track.post{position:relative;display:block;overflow:visible;background:#f4f5f7}
+.track.post .mark{position:absolute;top:0;width:2px;height:30px;background:#c0392b}
+.seg{display:flex;align-items:center;justify-content:center;color:#fff;font-size:11px;font-weight:600;white-space:nowrap;overflow:hidden}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:5px;font-size:12px;color:#444}
+.legend .item{white-space:nowrap} .legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px}
+.axis{position:relative;height:20px;margin:2px 0 2px 0;border-bottom:1px solid #d8dbe0}
+.axis span{position:absolute;transform:translateX(-50%);font-size:11px;color:#666}
+.axis-cap{font-size:12px;color:#666;margin:0 0 14px}
+table{border-collapse:collapse;background:#fff;margin-top:8px;width:100%}
+th,td{border:1px solid #e6e8ec;padding:7px 12px;text-align:right;font-variant-numeric:tabular-nums}
+th:first-child,td:first-child{text-align:left}
+tr:last-child td{font-weight:600}
+.note{color:#666;font-size:12px;margin-top:18px}
+</style>
+<h1>启动报告</h1>
+<p class="sub">双击图标到窗口显示。横轴从进程创建开始，单位毫秒；每段直接标出耗时，不需要悬停。</p>
+<div class="meta">
+  <b>采集时间</b><span>2026-12-19T21:09:53+08:00</span>
+  <b>机器</b><span>DESKTOP-QI2UOMV · AMD64 Family 25 Model 97 Stepping 2, AuthenticAMD</span>
+  <b>系统</b><span>Windows-11-10.0.26300-SP0</span>
+  <b>Flutter</b><span>Flutter 3.50.1 • channel stable • https://github.com/flutter/flutter.git</span>
+  <b>仓库</b><span>58ea4b8（有未提交改动）</span>
+  <b>构建</b><span>profile · build\windows\x64\runner\Profile\oasx.exe</span>
+  <b>样本</b><span>5 次 · 窗口轮询 5 ms</span>
+</div>
+<div class="axis"><span style="left:0.00%">0</span><span style="left:12.80%">100</span><span style="left:25.61%">200</span><span style="left:38.41%">300</span><span style="left:51.22%">400</span><span style="left:64.02%">500</span><span style="left:76.82%">600</span><span style="left:89.63%">700</span></div>
+<p class="axis-cap">横轴：0 = 进程创建，右端 = 窗口显示（毫秒）</p>
+<div class="sample"><div class="head">第 1 次<span>665 ms</span></div><div class="track"><span class="seg" style="width:18.92%;background:#8b8fa3">进程创建 → 引擎入口 148 ms</span><span class="seg" style="width:3.97%;background:#6a8caf"></span><span class="seg" style="width:30.04%;background:#c9a227">main() → 首帧构建 235 ms</span><span class="seg" style="width:31.84%;background:#c96f2b">首帧构建 → 光栅化 249 ms</span><span class="seg" style="width:0.32%;background:#4f9d69"></span></div><div class="legend"><span class="item"><i style="background:#8b8fa3"></i>进程创建 → 引擎入口 <b>148 ms</b></span><span class="item"><i style="background:#6a8caf"></i>引擎入口 → main() <b>31 ms</b></span><span class="item"><i style="background:#c9a227"></i>main() → 首帧构建 <b>235 ms</b></span><span class="item"><i style="background:#c96f2b"></i>首帧构建 → 光栅化 <b>249 ms</b></span><span class="item"><i style="background:#4f9d69"></i>光栅化 → 窗口显示 <b>≈0（≤5 ms）</b></span></div></div><div class="sample"><div class="head">第 2 次<span>658 ms</span></div><div class="track"><span class="seg" style="width:15.71%;background:#8b8fa3">进程创建 → 引擎入口 123 ms</span><span class="seg" style="width:5.08%;background:#6a8caf"></span><span class="seg" style="width:29.09%;background:#c9a227">main() → 首帧构建 227 ms</span><span class="seg" style="width:34.21%;background:#c96f2b">首帧构建 → 光栅化 267 ms</span><span class="seg" style="width:0.13%;background:#4f9d69"></span></div><div class="legend"><span class="item"><i style="background:#8b8fa3"></i>进程创建 → 引擎入口 <b>123 ms</b></span><span class="item"><i style="background:#6a8caf"></i>引擎入口 → main() <b>40 ms</b></span><span class="item"><i style="background:#c9a227"></i>main() → 首帧构建 <b>227 ms</b></span><span class="item"><i style="background:#c96f2b"></i>首帧构建 → 光栅化 <b>267 ms</b></span><span class="item"><i style="background:#4f9d69"></i>光栅化 → 窗口显示 <b>≈0（≤5 ms）</b></span></div></div><div class="sample"><div class="head">第 3 次<span>781 ms</span></div><div class="track"><span class="seg" style="width:30.45%;background:#8b8fa3">进程创建 → 引擎入口 238 ms</span><span class="seg" style="width:4.02%;background:#6a8caf"></span><span class="seg" style="width:32.88%;background:#c9a227">main() → 首帧构建 257 ms</span><span class="seg" style="width:32.54%;background:#c96f2b">首帧构建 → 光栅化 254 ms</span><span class="seg" style="width:0.10%;background:#4f9d69"></span></div><div class="legend"><span class="item"><i style="background:#8b8fa3"></i>进程创建 → 引擎入口 <b>238 ms</b></span><span class="item"><i style="background:#6a8caf"></i>引擎入口 → main() <b>31 ms</b></span><span class="item"><i style="background:#c9a227"></i>main() → 首帧构建 <b>257 ms</b></span><span class="item"><i style="background:#c96f2b"></i>首帧构建 → 光栅化 <b>254 ms</b></span><span class="item"><i style="background:#4f9d69"></i>光栅化 → 窗口显示 <b>≈0（≤5 ms）</b></span></div></div><div class="sample"><div class="head">第 4 次<span>660 ms</span></div><div class="track"><span class="seg" style="width:18.44%;background:#8b8fa3">进程创建 → 引擎入口 144 ms</span><span class="seg" style="width:4.02%;background:#6a8caf"></span><span class="seg" style="width:29.95%;background:#c9a227">main() → 首帧构建 234 ms</span><span class="seg" style="width:31.92%;background:#c96f2b">首帧构建 → 光栅化 249 ms</span><span class="seg" style="width:0.15%;background:#4f9d69"></span></div><div class="legend"><span class="item"><i style="background:#8b8fa3"></i>进程创建 → 引擎入口 <b>144 ms</b></span><span class="item"><i style="background:#6a8caf"></i>引擎入口 → main() <b>31 ms</b></span><span class="item"><i style="background:#c9a227"></i>main() → 首帧构建 <b>234 ms</b></span><span class="item"><i style="background:#c96f2b"></i>首帧构建 → 光栅化 <b>249 ms</b></span><span class="item"><i style="background:#4f9d69"></i>光栅化 → 窗口显示 <b>≈0（≤5 ms）</b></span></div></div><div class="sample"><div class="head">第 5 次<span>702 ms</span></div><div class="track"><span class="seg" style="width:21.27%;background:#8b8fa3">进程创建 → 引擎入口 166 ms</span><span class="seg" style="width:3.84%;background:#6a8caf"></span><span class="seg" style="width:31.46%;background:#c9a227">main() → 首帧构建 246 ms</span><span class="seg" style="width:33.15%;background:#c96f2b">首帧构建 → 光栅化 259 ms</span><span class="seg" style="width:0.19%;background:#4f9d69"></span></div><div class="legend"><span class="item"><i style="background:#8b8fa3"></i>进程创建 → 引擎入口 <b>166 ms</b></span><span class="item"><i style="background:#6a8caf"></i>引擎入口 → main() <b>30 ms</b></span><span class="item"><i style="background:#c9a227"></i>main() → 首帧构建 <b>246 ms</b></span><span class="item"><i style="background:#c96f2b"></i>首帧构建 → 光栅化 <b>259 ms</b></span><span class="item"><i style="background:#4f9d69"></i>光栅化 → 窗口显示 <b>≈0（≤5 ms）</b></span></div></div>
+<h2>首帧之后</h2>
+<p class="sub">窗口显示之后连抓 2000 ms：抓到 53 帧 / 期间渲染 63 帧 · 单帧回读 14.3 ms；
+判据为单通道差 &gt; 8、变化像素占比 &gt; 0.05%。</p>
+<div class="axis"><span style="left:0.00%">0</span><span style="left:25.00%">500</span><span style="left:50.00%">1000</span><span style="left:75.00%">1500</span><span style="left:100.00%">2000</span></div>
+<p class="axis-cap">横轴：首帧之后 0–2000 ms；红线 = 检测到变化的时刻</p>
+<div class="track post"><div class="mark" style="left:22.37%" title="第 2 帧 447 ms"></div><div class="mark" style="left:54.86%" title="第 3 帧 1097 ms"></div></div>
+<div class="legend"><span class="item"><i style="background:#c0392b"></i>447 ms · 79.02%（740078 px）</span><span class="item"><i style="background:#c0392b"></i>1097 ms · 0.09%（878 px）</span></div>
+<p class="note">帧图与差分图见 <a href="frame-trace.html">frame-trace.html</a>，图片只在 build/，不入库。</p>
+<h2>明细</h2>
+<table><tr><th>阶段</th><th>第 1 次</th><th>第 2 次</th><th>第 3 次</th><th>第 4 次</th><th>第 5 次</th><th>中位</th></tr><tr><td>进程创建 → 引擎入口</td><td>148 ms</td><td>123 ms</td><td>238 ms</td><td>144 ms</td><td>166 ms</td><td>148 ms</td></tr><tr><td>引擎入口 → main()</td><td>31 ms</td><td>40 ms</td><td>31 ms</td><td>31 ms</td><td>30 ms</td><td>31 ms</td></tr><tr><td>main() → 首帧构建</td><td>235 ms</td><td>227 ms</td><td>257 ms</td><td>234 ms</td><td>246 ms</td><td>235 ms</td></tr><tr><td>首帧构建 → 光栅化</td><td>249 ms</td><td>267 ms</td><td>254 ms</td><td>249 ms</td><td>259 ms</td><td>254 ms</td></tr><tr><td>光栅化 → 窗口显示</td><td>≈0（≤5 ms）</td><td>≈0（≤5 ms）</td><td>≈0（≤5 ms）</td><td>≈0（≤5 ms）</td><td>≈0（≤5 ms）</td><td>≈0（≤5 ms）</td></tr><tr><td>main() → 两次 await 结束</td><td>232 ms</td><td>225 ms</td><td>254 ms</td><td>232 ms</td><td>244 ms</td><td>232 ms</td></tr><tr><td>main() → 外观就绪</td><td>260 ms</td><td>302 ms</td><td>327 ms</td><td>288 ms</td><td>300 ms</td><td>300 ms</td></tr><tr><td>进程创建 → 窗口显示（总计）</td><td>665 ms</td><td>658 ms</td><td>781 ms</td><td>660 ms</td><td>702 ms</td><td>665 ms</td></tr></table>
+<p class="note">「引擎入口」由日志 startupStarted 减去框架初始化耗时反推，误差在毫秒级；DLL 加载没有单独标记，含在「进程创建 → 引擎入口」里；「光栅化 → 窗口显示」小于轮询间隔（5 ms）的一律记为 ≈0，不写负数。</p>
+</html>

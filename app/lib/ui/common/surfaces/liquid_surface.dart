@@ -1,20 +1,27 @@
 import 'dart:ui' show ImageFilter;
 
-import 'package:flutter/foundation.dart' show kIsWeb, visibleForTesting;
+import 'package:flutter/foundation.dart'
+    show TargetPlatform, defaultTargetPlatform, kIsWeb, visibleForTesting;
 import 'package:flutter/material.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:oasx/themes/surfaces.dart';
 
 /// 启动时液态玻璃着色器预热模式。
 ///
-/// Windows 等 `GlassWarmUpMode.auto` 会跳过多通道预加载的平台若支持 shader
-/// filter，需改为 `always`，避免首次打开弹层时才异步加载 premium 着色器。
+/// Premium 多通道 shader 只在 Android、iOS 和 macOS 启用。Windows 与 Linux
+/// 在 liquid_glass_widgets 中限为 standard，启动时预热 premium shader 会拖延首帧。
 /// 见 docs/openspec/changes/theme/code-structure.md「液态玻璃接入」。
 @visibleForTesting
 GlassWarmUpMode liquidGlassWarmUpMode({
   required bool isWeb,
+  required TargetPlatform platform,
   required bool shaderFilterSupported,
-}) => !isWeb && shaderFilterSupported
+}) =>
+    !isWeb &&
+        shaderFilterSupported &&
+        (platform == TargetPlatform.android ||
+            platform == TargetPlatform.iOS ||
+            platform == TargetPlatform.macOS)
     ? GlassWarmUpMode.always
     : GlassWarmUpMode.auto;
 
@@ -22,6 +29,7 @@ Future<void> initializeLiquidGlass() {
   return LiquidGlassWidgets.initialize(
     warmUpMode: liquidGlassWarmUpMode(
       isWeb: kIsWeb,
+      platform: defaultTargetPlatform,
       shaderFilterSupported: ImageFilter.isShaderFilterSupported,
     ),
   );

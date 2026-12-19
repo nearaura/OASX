@@ -1,0 +1,234 @@
+{
+  "kind": "startup-probe",
+  "meta": {
+    "collectedAt": "2026-12-19T21:09:53+08:00",
+    "host": "DESKTOP-QI2UOMV",
+    "os": "Windows-11-10.0.26300-SP0",
+    "cpu": "AMD64 Family 25 Model 97 Stepping 2, AuthenticAMD",
+    "flutter": "Flutter 3.50.1 • channel stable • https://github.com/flutter/flutter.git",
+    "commit": "58ea4b8",
+    "dirty": true,
+    "exe": "build\\windows\\x64\\runner\\Profile\\oasx.exe",
+    "mode": "profile",
+    "samples": 5,
+    "pollMs": 5
+  },
+  "samples": [
+    {
+      "pid": 25080,
+      "windowOuter": [
+        1200,
+        800
+      ],
+      "windowClient": [
+        1184,
+        791
+      ],
+      "p0ProcessCreated": 1797685730.4488277,
+      "p1EngineEnter": 1797685730.596595,
+      "p2Main": 1797685730.627636,
+      "p9FirstFrame": 1797685730.862188,
+      "p10Rasterized": 1797685731.110924,
+      "p11WindowVisible": 1797685731.11345,
+      "startupInitialized": 1797685730.859927,
+      "appearanceLoaded": 1797685730.887873,
+      "traceDurationsMs": {
+        "frameworkInit": 31.041,
+        "firstFrame": 265.593,
+        "rasterized": 514.329,
+        "afterFrameworkInit": 234.552
+      }
+    },
+    {
+      "pid": 31820,
+      "windowOuter": [
+        1200,
+        800
+      ],
+      "windowClient": [
+        1184,
+        791
+      ],
+      "p0ProcessCreated": 1797685743.9544582,
+      "p1EngineEnter": 1797685744.077192,
+      "p2Main": 1797685744.116864,
+      "p9FirstFrame": 1797685744.3440762,
+      "p10Rasterized": 1797685744.611311,
+      "p11WindowVisible": 1797685744.6123033,
+      "startupInitialized": 1797685744.341772,
+      "appearanceLoaded": 1797685744.418688,
+      "traceDurationsMs": {
+        "frameworkInit": 39.672,
+        "firstFrame": 266.884,
+        "rasterized": 534.119,
+        "afterFrameworkInit": 227.212
+      }
+    },
+    {
+      "pid": 41540,
+      "windowOuter": [
+        1200,
+        800
+      ],
+      "windowClient": [
+        1184,
+        791
+      ],
+      "p0ProcessCreated": 1797685757.665779,
+      "p1EngineEnter": 1797685757.903572,
+      "p2Main": 1797685757.935018,
+      "p9FirstFrame": 1797685758.1918662,
+      "p10Rasterized": 1797685758.445941,
+      "p11WindowVisible": 1797685758.4467678,
+      "startupInitialized": 1797685758.188883,
+      "appearanceLoaded": 1797685758.26232,
+      "traceDurationsMs": {
+        "frameworkInit": 31.446,
+        "firstFrame": 288.294,
+        "rasterized": 542.369,
+        "afterFrameworkInit": 256.848
+      }
+    },
+    {
+      "pid": 47912,
+      "windowOuter": [
+        1200,
+        800
+      ],
+      "windowClient": [
+        1184,
+        791
+      ],
+      "p0ProcessCreated": 1797685772.7024364,
+      "p1EngineEnter": 1797685772.846471,
+      "p2Main": 1797685772.877826,
+      "p9FirstFrame": 1797685773.111691,
+      "p10Rasterized": 1797685773.3609512,
+      "p11WindowVisible": 1797685773.3621137,
+      "startupInitialized": 1797685773.110088,
+      "appearanceLoaded": 1797685773.165755,
+      "traceDurationsMs": {
+        "frameworkInit": 31.355,
+        "firstFrame": 265.22,
+        "rasterized": 514.48,
+        "afterFrameworkInit": 233.865
+      }
+    },
+    {
+      "pid": 7556,
+      "windowOuter": [
+        1200,
+        800
+      ],
+      "windowClient": [
+        1184,
+        791
+      ],
+      "p0ProcessCreated": 1797685788.0774593,
+      "p1EngineEnter": 1797685788.243591,
+      "p2Main": 1797685788.273554,
+      "p9FirstFrame": 1797685788.5192811,
+      "p10Rasterized": 1797685788.7782252,
+      "p11WindowVisible": 1797685788.7797382,
+      "startupInitialized": 1797685788.517562,
+      "appearanceLoaded": 1797685788.573439,
+      "traceDurationsMs": {
+        "frameworkInit": 29.963,
+        "firstFrame": 275.69,
+        "rasterized": 534.634,
+        "afterFrameworkInit": 245.727
+      }
+    }
+  ],
+  "median": {
+    "processToEngine": 147.8,
+    "engineToMain": 31.4,
+    "mainToFirstFrame": 234.6,
+    "firstFrameToRaster": 254.1,
+    "rasterToVisible": 1.2,
+    "mainToInitialized": 232.3,
+    "mainToAppearance": 299.9,
+    "processToVisible": 664.6
+  },
+  "frameTrace": {
+    "generatedAt": "2026-12-19T13:09:59.459894Z",
+    "frames": 53,
+    "rendered": 63,
+    "skipped": 10,
+    "durationMs": 2000,
+    "pixelRatio": 1.0,
+    "readbackMs": 14.28,
+    "size": [
+      1184,
+      791
+    ],
+    "threshold": {
+      "channel": 8,
+      "ratio": 0.0005
+    },
+    "changedFrames": 2,
+    "startupMedian": {
+      "processToEngine": 147.8,
+      "engineToMain": 31.4,
+      "mainToFirstFrame": 234.6,
+      "firstFrameToRaster": 254.1,
+      "rasterToVisible": 1.2,
+      "mainToInitialized": 232.3,
+      "mainToAppearance": 299.9,
+      "processToVisible": 664.6
+    },
+    "startupMeta": {
+      "collectedAt": "2026-12-19T21:09:53+08:00",
+      "host": "DESKTOP-QI2UOMV",
+      "os": "Windows-11-10.0.26300-SP0",
+      "cpu": "AMD64 Family 25 Model 97 Stepping 2, AuthenticAMD",
+      "flutter": "Flutter 3.50.1 • channel stable • https://github.com/flutter/flutter.git",
+      "commit": "58ea4b8",
+      "dirty": true,
+      "exe": "build\\windows\\x64\\runner\\Profile\\oasx.exe",
+      "mode": "profile",
+      "samples": 5,
+      "pollMs": 5
+    },
+    "windowOuter": [
+      1200,
+      800
+    ],
+    "windowClient": [
+      1184,
+      791
+    ],
+    "changes": [
+      {
+        "frame": 2,
+        "previous": 1,
+        "offsetMs": 447.3,
+        "changedPixels": 740078,
+        "ratio": 79.022,
+        "meanDelta": 23.91,
+        "bbox": [
+          0,
+          0,
+          1184,
+          791
+        ],
+        "diffPng": "diff-0002.png"
+      },
+      {
+        "frame": 3,
+        "previous": 2,
+        "offsetMs": 1097.3,
+        "changedPixels": 878,
+        "ratio": 0.094,
+        "meanDelta": 62.41,
+        "bbox": [
+          56,
+          10,
+          86,
+          40
+        ],
+        "diffPng": "diff-0003.png"
+      }
+    ]
+  }
+}
