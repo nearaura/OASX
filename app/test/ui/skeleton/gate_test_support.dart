@@ -16,7 +16,7 @@ class GateTestRouter extends AppRouter {
     AutoRoute(path: '/gate', page: GateRoute.page),
     AutoRoute(path: '/storage-error', page: StorageErrorRoute.page),
     for (final path in [
-      '/setup',
+      '/onboarding',
       '/login',
       '/homeview',
       '/instances/:id/overview',

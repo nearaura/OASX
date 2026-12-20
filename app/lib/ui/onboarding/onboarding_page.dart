@@ -6,10 +6,10 @@ import 'package:oasx/state/onboarding_state.dart';
 import 'package:oasx/ui/common/layout/independent_layout.dart';
 
 @RoutePage()
-class SetupPage extends ConsumerWidget {
-  const SetupPage({super.key, this.fromConnection = false});
+class OnboardingPage extends ConsumerWidget {
+  const OnboardingPage({super.key, this.fromConnection = false});
 
-  static const path = '/setup';
+  static const path = '/onboarding';
 
   final bool fromConnection;
 

@@ -23,11 +23,11 @@ void main() {
   test('判定表使用字面量期望值覆盖事实组合与存储失败', () {
     final cases = <(GateFacts?, String, String)>[
       (null, '/storage-error', 'storage:failed'),
-      (newUser, '/setup', 'setup:first-run'),
+      (newUser, '/onboarding', 'onboarding:first-run'),
       (
         const GateFacts(onboardingDone: false, hasCredentials: true),
-        '/setup',
-        'setup:first-run',
+        '/onboarding',
+        'onboarding:first-run',
       ),
       (loggedOut, '/login', 'login:no-credentials'),
       (ready, '/homeview', 'home:ready'),
@@ -38,7 +38,7 @@ void main() {
     }
     for (final (entry, path, reason) in [
       (EntryScreen.main, '/homeview', 'explicit:main'),
-      (EntryScreen.setup, '/setup', 'explicit:setup'),
+      (EntryScreen.onboarding, '/onboarding', 'explicit:onboarding'),
       (EntryScreen.login, '/login', 'explicit:login'),
     ]) {
       final decision = decideAfterStorage(newUser, initialScreen: entry);
@@ -92,7 +92,7 @@ void main() {
   }
 
   for (final (facts, path) in [
-    (newUser, '/setup'),
+    (newUser, '/onboarding'),
     (loggedOut, '/login'),
     (ready, '/homeview'),
   ]) {
@@ -208,7 +208,7 @@ void main() {
     await open(tester);
     await tester.pumpAndSettle();
     expect(router.currentPath, '/gate');
-    expect(find.text('/setup'), findsNothing);
+    expect(find.text('/onboarding'), findsNothing);
     barrier.complete();
     await tester.pumpAndSettle();
     expect(router.currentPath, '/login');

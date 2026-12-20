@@ -493,13 +493,13 @@ void main() {
     expect(tester.widget<SwitchListTile>(setting).value, isFalse);
   });
 
-  testWidgets('resizing the setup page keeps the address draft', (
+  testWidgets('resizing the onboarding page keeps the address draft', (
     tester,
   ) async {
     await openApp(
       tester,
       const Size(1440, 900),
-      initialScreen: EntryScreen.setup,
+      initialScreen: EntryScreen.onboarding,
     );
     const address = 'https://oas.example.test';
     await tester.enterText(find.byType(TextField), address);
@@ -529,7 +529,7 @@ void main() {
     await tester.tap(find.text('首次配置'));
     await tester.pumpAndSettle();
     expect(find.text('首次配置'), findsOneWidget);
-    expect(appRouter(tester).currentPath, '/setup');
+    expect(appRouter(tester).currentPath, '/onboarding');
     await tester.tap(find.text('打开演示'));
     await tester.pumpAndSettle();
     expect(appRouter(tester).currentPath, '/homeview');

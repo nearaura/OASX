@@ -13,7 +13,7 @@ import 'package:oasx/ui/home/notification_test_view.dart';
 import 'package:oasx/ui/home/tool_view.dart';
 import 'package:oasx/ui/home/updater_view.dart';
 import 'package:oasx/ui/notifications/notifications_view.dart';
-import 'package:oasx/ui/onboarding/setup_page.dart';
+import 'package:oasx/ui/onboarding/onboarding_page.dart';
 import 'package:oasx/ui/overview/overview_view.dart';
 import 'package:oasx/ui/settings/appearance_page.dart';
 import 'package:oasx/ui/settings/connection_settings_page.dart';
@@ -141,7 +141,7 @@ class AppRouter extends RootStackRouter {
         ),
       ],
     ),
-    AutoRoute(path: SetupPage.path, page: SetupRoute.page),
+    AutoRoute(path: OnboardingPage.path, page: OnboardingRoute.page),
     AutoRoute(path: LoginPage.path, page: LoginRoute.page),
   ];
 }

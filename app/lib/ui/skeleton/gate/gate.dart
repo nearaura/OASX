@@ -1,4 +1,4 @@
-enum EntryScreen { main, setup, login }
+enum EntryScreen { main, onboarding, login }
 
 final class GateFacts {
   const GateFacts({required this.onboardingDone, required this.hasCredentials});
@@ -29,19 +29,22 @@ GateDecision decideAfterStorage(
       initialScreen ??
       switch (const String.fromEnvironment('OASX_LAYOUT_ENTRY')) {
         'main' => EntryScreen.main,
-        'setup' => EntryScreen.setup,
+        'onboarding' => EntryScreen.onboarding,
         'login' || 'disconnected' => EntryScreen.login,
         _ => null,
       };
   if (explicit != null) {
     return switch (explicit) {
       EntryScreen.main => const GateDecision('/homeview', 'explicit:main'),
-      EntryScreen.setup => const GateDecision('/setup', 'explicit:setup'),
+      EntryScreen.onboarding => const GateDecision(
+        '/onboarding',
+        'explicit:onboarding',
+      ),
       EntryScreen.login => const GateDecision('/login', 'explicit:login'),
     };
   }
   if (!facts.onboardingDone) {
-    return const GateDecision('/setup', 'setup:first-run');
+    return const GateDecision('/onboarding', 'onboarding:first-run');
   }
   if (!facts.hasCredentials) {
     return const GateDecision('/login', 'login:no-credentials');

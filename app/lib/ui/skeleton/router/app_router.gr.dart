@@ -20,11 +20,11 @@ import 'package:oasx/ui/home/notification_test_view.dart' as _i8;
 import 'package:oasx/ui/home/tool_view.dart' as _i15;
 import 'package:oasx/ui/home/updater_view.dart' as _i16;
 import 'package:oasx/ui/notifications/notifications_view.dart' as _i9;
-import 'package:oasx/ui/onboarding/setup_page.dart' as _i12;
-import 'package:oasx/ui/overview/overview_view.dart' as _i10;
+import 'package:oasx/ui/onboarding/onboarding_page.dart' as _i10;
+import 'package:oasx/ui/overview/overview_view.dart' as _i11;
 import 'package:oasx/ui/settings/appearance_page.dart' as _i1;
 import 'package:oasx/ui/settings/connection_settings_page.dart' as _i3;
-import 'package:oasx/ui/settings/settings_view.dart' as _i11;
+import 'package:oasx/ui/settings/settings_view.dart' as _i12;
 import 'package:oasx/ui/skeleton/gate/gate.dart' as _i19;
 import 'package:oasx/ui/skeleton/gate/gate_page.dart' as _i4;
 import 'package:oasx/ui/skeleton/gate/storage_error_page.dart' as _i14;
@@ -221,7 +221,59 @@ class NotificationsRoute extends _i17.PageRouteInfo<void> {
 }
 
 /// generated route for
-/// [_i10.OverviewView]
+/// [_i10.OnboardingPage]
+class OnboardingRoute extends _i17.PageRouteInfo<OnboardingRouteArgs> {
+  OnboardingRoute({
+    _i18.Key? key,
+    bool fromConnection = false,
+    List<_i17.PageRouteInfo>? children,
+  }) : super(
+         OnboardingRoute.name,
+         args: OnboardingRouteArgs(key: key, fromConnection: fromConnection),
+         initialChildren: children,
+       );
+
+  static const String name = 'OnboardingRoute';
+
+  static _i17.PageInfo page = _i17.PageInfo(
+    name,
+    builder: (data) {
+      final args = data.argsAs<OnboardingRouteArgs>(
+        orElse: () => const OnboardingRouteArgs(),
+      );
+      return _i10.OnboardingPage(
+        key: args.key,
+        fromConnection: args.fromConnection,
+      );
+    },
+  );
+}
+
+class OnboardingRouteArgs {
+  const OnboardingRouteArgs({this.key, this.fromConnection = false});
+
+  final _i18.Key? key;
+
+  final bool fromConnection;
+
+  @override
+  String toString() {
+    return 'OnboardingRouteArgs{key: $key, fromConnection: $fromConnection}';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! OnboardingRouteArgs) return false;
+    return key == other.key && fromConnection == other.fromConnection;
+  }
+
+  @override
+  int get hashCode => key.hashCode ^ fromConnection.hashCode;
+}
+
+/// generated route for
+/// [_i11.OverviewView]
 class OverviewRoute extends _i17.PageRouteInfo<void> {
   const OverviewRoute({List<_i17.PageRouteInfo>? children})
     : super(OverviewRoute.name, initialChildren: children);
@@ -231,13 +283,13 @@ class OverviewRoute extends _i17.PageRouteInfo<void> {
   static _i17.PageInfo page = _i17.PageInfo(
     name,
     builder: (data) {
-      return const _i10.OverviewView();
+      return const _i11.OverviewView();
     },
   );
 }
 
 /// generated route for
-/// [_i11.SettingsView]
+/// [_i12.SettingsView]
 class SettingsRoute extends _i17.PageRouteInfo<void> {
   const SettingsRoute({List<_i17.PageRouteInfo>? children})
     : super(SettingsRoute.name, initialChildren: children);
@@ -247,58 +299,9 @@ class SettingsRoute extends _i17.PageRouteInfo<void> {
   static _i17.PageInfo page = _i17.PageInfo(
     name,
     builder: (data) {
-      return const _i11.SettingsView();
+      return const _i12.SettingsView();
     },
   );
-}
-
-/// generated route for
-/// [_i12.SetupPage]
-class SetupRoute extends _i17.PageRouteInfo<SetupRouteArgs> {
-  SetupRoute({
-    _i18.Key? key,
-    bool fromConnection = false,
-    List<_i17.PageRouteInfo>? children,
-  }) : super(
-         SetupRoute.name,
-         args: SetupRouteArgs(key: key, fromConnection: fromConnection),
-         initialChildren: children,
-       );
-
-  static const String name = 'SetupRoute';
-
-  static _i17.PageInfo page = _i17.PageInfo(
-    name,
-    builder: (data) {
-      final args = data.argsAs<SetupRouteArgs>(
-        orElse: () => const SetupRouteArgs(),
-      );
-      return _i12.SetupPage(key: args.key, fromConnection: args.fromConnection);
-    },
-  );
-}
-
-class SetupRouteArgs {
-  const SetupRouteArgs({this.key, this.fromConnection = false});
-
-  final _i18.Key? key;
-
-  final bool fromConnection;
-
-  @override
-  String toString() {
-    return 'SetupRouteArgs{key: $key, fromConnection: $fromConnection}';
-  }
-
-  @override
-  bool operator ==(Object other) {
-    if (identical(this, other)) return true;
-    if (other is! SetupRouteArgs) return false;
-    return key == other.key && fromConnection == other.fromConnection;
-  }
-
-  @override
-  int get hashCode => key.hashCode ^ fromConnection.hashCode;
 }
 
 /// generated route for
