@@ -26,7 +26,7 @@ class ConnectionSettingsPage extends StatelessWidget {
           leading: const Icon(Icons.dns_outlined),
           title: const Text('设置 OAS 地址'),
           onTap: () =>
-              context.router.root.push(SetupRoute(fromConnection: true)),
+              context.router.root.push(OnboardingRoute(fromConnection: true)),
           trailing: const Icon(Icons.chevron_right),
         ),
       ],

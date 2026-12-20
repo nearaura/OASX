@@ -163,9 +163,9 @@ python tool/startup_probe.py --samples 5
 - `migrateLegacyPreferences` / `migrateThemeFolders` 完成后写版本哨兵，命中即跳过；
 - `deleteExpired()` 移到首帧之后。
 
-### 4.4 `StorageGate` 从整屏转圈改为壳 + 内容区
+### 4.4 存储/文案就绪的呈现
 
-首帧仍渲染，但画的是「窗口框架 + 背景 + 转圈」，不是透明背景上的转圈。收益在感知层，顺带修掉白屏感。
+`StorageGate`、`L10nGate` 已并入 `root-gate` 的启动管线（`/gate`），等待期由插画壳承担，不再有整屏转圈或空白。本条只保留验收口径：从壳出现到内容出现之间，不出现白屏、转圈或第二次跳变。
 
 ### 4.5 光栅化段（新增，需实测）
 
@@ -229,7 +229,7 @@ python tool/startup_probe.py --samples 5
 
 ## 7. 代码质量管理体系
 
-- **格式与静态检查**：`cd app && dart format --output=none --set-exit-if-changed lib/main.dart lib/ui/skeleton/storage_gate.dart`；`cd app && flutter analyze`。
+- **格式与静态检查**：`cd app && dart format --output=none --set-exit-if-changed lib/main.dart lib/ui/skeleton/gate/storage_gate.dart`；`cd app && flutter analyze`。
 - **单测守卫**：首帧依赖清单写成测试——`testWidgets` 断言「外观未加载时首帧可以渲染且无异常」；`StorageGate` 的 loading/error 两分支各有测试，避免把延后项写成永久转圈。
 - **架构守卫**：`app/test/arch` 增加规则：`main.dart` 中每个 `await` 必须在登记清单里，清单外的 `await` 使测试失败。
 - **CI 挂载**：`flutter analyze` + `flutter test` + `python -m unittest discover -s tool/tests -p "test_*.py"`。性能数字不在 CI 重测，但仓库里那份最新启动报告有预算守卫（≤ 700 ms），跑慢了提交不进去。
