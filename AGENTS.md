@@ -57,7 +57,7 @@ CI 会在 `v*` 标签上构建 Windows、MSIX 和 Android，并从 `master` 构�
 
 遵循 `app/analysis_options.yaml` 和 `flutter_lints` 规则。使用两个空格缩进，多行 Dart 表达式保留尾逗号；类型使用 `PascalCase`，成员和变量使用 `camelCase`，文件名使用 `snake_case.dart`（例如 `server_controller.dart`）。将各功能代码放在现有职责目录中。提交前从 `app/` 目录运行 `dart format lib test`。
 
-说明统一写在文档中，其他文件如需添加注释，请简短注明对应的文档路径和章节。
+说明统一写在原始设计文档中。代码里确需解释时，只写单行 `// <说明> 见 docs/<原文档>.md$<编号>`；详见 `docs/architecture.md` 第 7 节。
 
 ## 测试规范
 

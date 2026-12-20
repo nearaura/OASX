@@ -19,7 +19,7 @@ final oasTranslationSourceProvider = Provider<OasTranslationSource>(
   (ref) => FakeOasTranslationSource(),
 );
 
-/// 文案变化的版本号。widget watch 它即可精准重建，不整树 reassemble。
+// 文案变化的版本号。widget watch 它即可精准重建，不整树 reassemble。 见 docs/openspec/changes/dynamic-l10n/design.md
 final l10nRevisionProvider = NotifierProvider<L10nRevision, int>(
   L10nRevision.new,
 );
@@ -35,8 +35,7 @@ final localeControllerProvider = NotifierProvider<LocaleController, Locale>(
   LocaleController.new,
 );
 
-/// 启动门闩：先等语言偏好从 kv 恢复并按偏好定语言，再把本地缓存并进内存，
-/// 最后异步启动 OAS 订阅，不阻塞首帧。等偏好恢复是为了不闪切语言。
+// 启动门闩：先等语言偏好从 kv 恢复并按偏好定语言，再把本地缓存并进内存，最后异步启动 OAS 订阅，不阻塞首帧。等偏好恢复是为了不闪切语言。 见 docs/openspec/changes/dynamic-l10n/design.md
 final l10nReadyProvider = FutureProvider<void>(retry: (_, _) => null, (
   ref,
 ) async {
@@ -47,7 +46,7 @@ final l10nReadyProvider = FutureProvider<void>(retry: (_, _) => null, (
   unawaited(controller.syncFromOas());
 });
 
-/// 当前语言 + 翻译表。门面通过 [L10nBinding] 读它，widget 通过 revision 刷新。
+// 当前语言 + 翻译表。门面通过 [L10nBinding] 读它，widget 通过 revision 刷新。 见 docs/openspec/changes/dynamic-l10n/design.md
 final class LocaleController extends Notifier<Locale> {
   LocaleController() : _map = TranslationMap();
 
@@ -55,8 +54,7 @@ final class LocaleController extends Notifier<Locale> {
 
   @override
   Locale build() {
-    // 门闩在偏好恢复后才构建本 provider，这里读到的已是恢复值；
-    // 后续偏好变化经 listen 切换。不用 watch，避免 rebuild 与 listen 重复执行。
+    // 门闩在偏好恢复后才构建本 provider，这里读到的已是恢复值；后续偏好变化经 listen 切换。不用 watch，避免 rebuild 与 listen 重复执行。 见 docs/openspec/changes/dynamic-l10n/design.md
     ref.listen(localeModeProvider, (_, mode) => applyMode(mode));
     final initial = _localeForMode(ref.read(localeModeProvider));
     L10nBinding.install(_map, initial);
@@ -70,7 +68,7 @@ final class LocaleController extends Notifier<Locale> {
     ref.read(l10nRevisionProvider.notifier).bump();
   }
 
-  /// 把三选一偏好映射成实际 locale。
+  // 把三选一偏好映射成实际 locale。 见 docs/openspec/changes/dynamic-l10n/design.md
   void applyMode(LocaleMode mode) => setLocale(_localeForMode(mode));
 
   Locale _localeForMode(LocaleMode mode) {
@@ -86,7 +84,7 @@ final class LocaleController extends Notifier<Locale> {
     }
   }
 
-  /// 读 BlobStore 的 `i18n/{locale}.json`，合并进内存；缺文件用基础表。
+  // 读 BlobStore 的 `i18n/{locale}.json`，合并进内存；缺文件用基础表。 见 docs/openspec/changes/dynamic-l10n/design.md
   Future<void> loadFromDisk() async {
     final blobs = ref.read(blobStoreProvider);
     for (final locale in _map.locales.toList()) {
@@ -100,15 +98,14 @@ final class LocaleController extends Notifier<Locale> {
         }
         _map.merge(locale, entries);
       } on BlobMissing {
-        // 无缓存，沿用基础表。
+        // 无缓存，沿用基础表。 见 docs/openspec/changes/dynamic-l10n/design.md
       }
     }
     L10nBinding.install(_map, state);
     ref.read(l10nRevisionProvider.notifier).bump();
   }
 
-  /// 连接探针放行后订阅 OAS，每条 payload 合并内存并整目录原子写盘。
-  /// 订阅失败不影响启动：缓存与基础表继续可用。
+  // 连接探针放行后订阅 OAS，每条 payload 合并内存并整目录原子写盘。订阅失败不影响启动：缓存与基础表继续可用。 见 docs/openspec/changes/dynamic-l10n/design.md
   Future<void> syncFromOas() async {
     final reachable = await ref.read(oasConnectionProbeProvider).isReachable();
     if (!reachable) return;
@@ -131,7 +128,7 @@ final class LocaleController extends Notifier<Locale> {
         await ref.read(blobStoreProvider).writeFolder('i18n', files);
       }
     } on Object {
-      // OTA 是增强能力，订阅或写盘失败不阻断应用。
+      // OTA 是增强能力，订阅或写盘失败不阻断应用。 见 docs/openspec/changes/dynamic-l10n/design.md
     }
   }
 

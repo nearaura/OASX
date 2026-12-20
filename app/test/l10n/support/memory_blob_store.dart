@@ -2,7 +2,7 @@ import 'dart:typed_data';
 
 import 'package:oasx/store/store.dart';
 
-/// l10n 测试用的内存 BlobStore：只实现契约，不碰平台文件系统。
+// l10n 测试用的内存 BlobStore：只实现契约，不碰平台文件系统。 见 docs/openspec/changes/dynamic-l10n/design.md
 final class MemoryBlobStore implements BlobStore {
   final Map<String, Uint8List> files = <String, Uint8List>{};
 

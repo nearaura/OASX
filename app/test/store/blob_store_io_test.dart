@@ -5,8 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:oasx/store/blob_store/blob_store.dart';
 import 'package:oasx/store/blob_store/blob_store_io.dart';
 
-/// 原生 BlobStore：临时写入、原子提交、目录语义与路径校验，见
-/// `docs/openspec/changes/storage-architecture/tasks.md` 6.1。
+// 原生 BlobStore：临时写入、原子提交、目录语义与路径校验 6.1。 见 docs/openspec/changes/storage-architecture/tasks.md
 void main() {
   late Directory root;
   late IoBlobStore blobs;

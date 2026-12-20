@@ -1,8 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oasx/store/cache/memory_cache.dart';
 
-/// 内存缓存的 TTL、容量与清理，见
-/// `docs/openspec/changes/storage-architecture/tasks.md` 6.5。
+// 内存缓存的 TTL、容量与清理 6.5。 见 docs/openspec/changes/storage-architecture/tasks.md
 void main() {
   test('取值时过期的条目当作没有', () {
     var now = DateTime(2026);

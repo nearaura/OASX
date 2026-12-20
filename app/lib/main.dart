@@ -15,13 +15,14 @@ import 'package:oasx/platform/desktop/desktop_host.dart';
 import 'package:oasx/store/store.dart';
 import 'package:oasx/themes/legacy_preferences.dart';
 import 'package:oasx/themes/theme_migration.dart';
+import 'package:oasx/ui/common/component/third_party_licenses.dart';
 import 'package:oasx/ui/common/surfaces/liquid_surface.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  // 驱动扩展只在显式要求时启用：profile 下重复注册 ext.flutter.exit 会直接抛
-  // 异常，并且 --trace-startup 永远等不到首帧。需要时用
-  // --dart-define=OASX_DRIVER=true 打开。
+  // 第三方声明登记一次即可：`showLicensePage` 靠它列出迁入代码与字体。 见 docs/openspec/changes/component-system/design.md
+  registerThirdPartyLicenses();
+  // 驱动扩展只在显式要求时启用：profile 下重复注册 ext.flutter.exit 会直接抛 异常，并且 --trace-startup 永远等不到首帧。需要时用 --dart-define=OASX_DRIVER=true 打开。 见 docs/architecture.md
   if (const bool.fromEnvironment('OASX_DRIVER')) {
     enableFlutterDriverExtension();
   }
@@ -29,10 +30,7 @@ Future<void> main() async {
   log.record(AppEvent.startupStarted);
   await configureDesktopWindow();
   log.record(AppEvent.windowReady);
-  // Windows 的首帧前不等待液态玻璃初始化：premium 着色器在 Windows 上首次编译
-  // 需要数秒（flutter#193048），预热已改为平台策略（Windows auto，不强制预加载），
-  // 这里再把它挪到首帧后，保证启动窗口不被挡。其余平台维持 runApp 前预热，
-  // 移动端首帧可能直接带玻璃控件，不能推迟。
+  // Windows 首帧前不等待液态玻璃初始化：premium 着色器首次编译需数秒，预热已改为平台策略并挪到首帧后；其余平台仍在 runApp 前预热。 见 docs/openspec/changes/theme/code-structure.md
   final deferGlassWarmUp = defaultTargetPlatform == TargetPlatform.windows;
   if (!deferGlassWarmUp) {
     await initializeLiquidGlass();
@@ -52,7 +50,7 @@ Future<void> main() async {
       child: const OasxApp(),
     ),
   );
-  // 逐帧留图：只在这个开关下多包一层，平时渲染树与原来完全一致。
+  // 逐帧留图：只在这个开关下多包一层，平时渲染树与原来完全一致。 见 docs/architecture.md
   if (frameTraceEnabled) {
     FrameTrace.install();
     app = RepaintBoundary(key: FrameTrace.boundaryKey, child: app);

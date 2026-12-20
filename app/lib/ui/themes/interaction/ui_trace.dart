@@ -3,14 +3,13 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
-/// Opt-in geometry/gesture diagnostics. Never enabled in release builds.
+// Opt-in geometry/gesture diagnostics. Never enabled in release builds. 见 docs/openspec/changes/theme/design.md
 const uiTraceEnabled = !kReleaseMode && bool.fromEnvironment('OASX_UI_TRACE');
 
-/// A separate A/B probe for the existing opaque fallback, never release UI.
+// A separate A/B probe for the existing opaque fallback, never release UI. 见 docs/openspec/changes/theme/design.md
 const uiTraceNoBlur = !kReleaseMode && bool.fromEnvironment('OASX_UI_NO_BLUR');
 
-/// Callers pass only dimensions, booleans and fixed event names, never text,
-/// paths, session IDs or provider credentials.
+// Callers pass only dimensions, booleans and fixed event names, never text, paths, session IDs or provider credentials. 见 docs/openspec/changes/theme/design.md
 void uiTrace(String scope, String event, Map<String, Object?> values) {
   if (!uiTraceEnabled) return;
   final finite = values.map(
@@ -22,8 +21,7 @@ void uiTrace(String scope, String event, Map<String, Object?> values) {
   );
 }
 
-/// Observes notifications without consuming gestures or changing physics.
-/// When disabled this adds no render object or notification listener.
+// Observes notifications without consuming gestures or changing physics. When disabled this adds no render object or notification listener. 见 docs/openspec/changes/theme/design.md
 class UiTrace extends StatelessWidget {
   const UiTrace({super.key, required this.scope, required this.child});
 

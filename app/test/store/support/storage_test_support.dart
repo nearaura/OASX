@@ -16,7 +16,7 @@ openTestStructuredStore() {
 BlobStore createTestBlobStore(Directory root) =>
     IoBlobStore(root: () async => root);
 
-/// 见 `docs/architecture.md`「store/ 门面」。
+// 。 见 docs/architecture.md
 List<Override> storageOverrides() {
   final database = openTestStructuredStore();
   final blobs = Directory.systemTemp.createTempSync('oasx-widget-blobs');

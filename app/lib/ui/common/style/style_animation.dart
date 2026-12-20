@@ -3,7 +3,6 @@ import 'dart:ui' show ImageFilter, lerpDouble;
 import 'package:exui/exui.dart';
 import 'package:flutter/material.dart';
 
-// docs/openspec/changes/style-system/design.md
 extension StyleAnimation on Widget {
   Widget animate(Duration duration, Curve curve, {Key? key}) =>
       _StyleAnimationScope(

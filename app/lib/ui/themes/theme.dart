@@ -1,4 +1,4 @@
-/// 主题层统一出口:`import 'package:oasx/ui/theme/theme.dart';`
+// 主题层统一出口:`import 'package:oasx/ui/theme/theme.dart';`。 见 docs/openspec/changes/theme/design.md
 library;
 
 export '../../themes/accent.dart';

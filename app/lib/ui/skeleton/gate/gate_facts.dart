@@ -3,7 +3,7 @@ import 'package:oasx/state/onboarding_state.dart';
 import 'package:oasx/store/store.dart';
 import 'package:oasx/ui/skeleton/gate/gate.dart';
 
-// 登录域接线见 docs/openspec/changes/root-gate/design.md §5.3。
+// 登录域接线。 见 docs/openspec/changes/root-gate/design.md$5.3
 final hasCredentialsProvider = FutureProvider<bool>((ref) async => false);
 
 final gateFactsProvider = FutureProvider<GateFacts>(retry: (_, _) => null, (

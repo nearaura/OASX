@@ -7,8 +7,7 @@ class _PetArchiveEntry {
   final String name;
 }
 
-/// A ZIP directory inspected without extracting paths or decompressing entries.
-/// Headers are visited individually, before duplicate names can be collapsed.
+// A ZIP directory inspected without extracting paths or decompressing entries. Headers are visited individually, before duplicate names can be collapsed. 见 docs/roadmap.md
 class PetArchive {
   PetArchive._(this._bytes, this._entries, this._centralStart, this._offsets);
   final Uint8List _bytes;
@@ -18,7 +17,7 @@ class PetArchive {
 
   Set<String> get fileNames => Set.unmodifiable(_entries.keys);
 
-  /// An exact root name, or that name in one enclosing top folder.
+  // An exact root name, or that name in one enclosing top folder. 见 docs/roadmap.md
   List<String> manifestPaths(String basename) => _entries.keys
       .where(
         (n) =>
@@ -42,8 +41,7 @@ class PetArchive {
         files: false,
         verify: true,
       )) {
-        // The iterator allocates at most one header before this gate; never a
-        // list sized by a possibly forged declared member count.
+        // The iterator allocates at most one header before this gate; never a list sized by a possibly forged declared member count. 见 docs/roadmap.md
         _require(
           ++count <= petArchiveEntryCap &&
               directory.totalCentralDirectoryEntries <= petArchiveEntryCap,
@@ -73,8 +71,7 @@ class PetArchive {
           cursor + 46,
           cursor + 46 + nameLength,
         );
-        // Python zipfile (market CI) uses UTF-8 flag / CP437 and does not apply
-        // the optional Unicode Path extra field. Match that exact choice.
+        // Python zipfile (market CI) uses UTF-8 flag / CP437 and does not apply the optional Unicode Path extra field. Match that exact choice. 见 docs/roadmap.md
         final name = header.generalPurposeBitFlag & 0x800 != 0
             ? '${_hasUtf8Bom(rawName) ? '\uFEFF' : ''}${utf8.decode(rawName)}'
             : _cp437(rawName);
@@ -131,9 +128,7 @@ class PetArchive {
         directory.centralDirectoryOffset,
         offsets,
       );
-      // Even a dropped extra (or a directory) may claim another member's local
-      // header as its payload. Validate every declared interval before returning;
-      // actual decompression and CRC checks remain bounded, on-demand reads.
+      // Even a dropped extra (or a directory) may claim another member's local header as its payload. Validate every declared interval before returning; actual decompression and CRC checks remain bounded, on-demand reads. 见 docs/roadmap.md
       for (final entry in members) {
         archive._memberStart(entry);
       }
@@ -197,8 +192,7 @@ class PetArchive {
     return start;
   }
 
-  /// Reads only this member, with a hard output budget applied before each
-  /// inflate write. Declared lengths, actual EOF, trailing data and CRC agree.
+  // Reads only this member, with a hard output budget applied before each inflate write. Declared lengths, actual EOF, trailing data and CRC agree. 见 docs/roadmap.md
   Uint8List readFile(String path, {required int maxBytes}) {
     final entry = _entries[path];
     _require(entry != null, 'archive-member-missing', path);
@@ -241,8 +235,7 @@ class PetArchive {
   }
 }
 
-// CP437 bytes 128..255. ASCII/control bytes map to their Unicode code points,
-// as Python's codec does; these are not the DOS graphical control glyphs.
+// CP437 bytes 128..255. ASCII/control bytes map to their Unicode code points, as Python's codec does; these are not the DOS graphical control glyphs. 见 docs/roadmap.md
 String _cp437(Uint8List bytes) {
   const high =
       'ÇüéâäàåçêëèïîìÄÅÉæÆôöòûùÿÖÜ¢£¥₧ƒáíóúñÑªº¿⌐¬½¼¡«»░▒▓│┤╡╢╖╕╣║╗╝╜╛┐└┴┬├─┼╞╟╚╔╩╦╠═╬╧╨╤╥╙╘╒╓╫╪┘┌█▄▌▐▀αßΓπΣσµτΦΘΩδ∞φε∩≡±≥≤⌠⌡÷≈°∙·√ⁿ²■ ';
@@ -288,8 +281,7 @@ Uint8List _inflateAtMost(
   }
 }
 
-// It must extend OutputMemoryStream: archive's Inflate otherwise substitutes
-// an unbounded internal memory buffer before draining into the supplied sink.
+// It must extend OutputMemoryStream: archive's Inflate otherwise substitutes an unbounded internal memory buffer before draining into the supplied sink. 见 docs/roadmap.md
 class _PetBoundedOutput extends OutputMemoryStream {
   _PetBoundedOutput(this.cap, this.code, this.path, {required int initialSize})
     : _capacity = initialSize,
@@ -304,8 +296,7 @@ class _PetBoundedOutput extends OutputMemoryStream {
       var next = _capacity == 0 ? 128 : _capacity * 2;
       if (next < wanted) next = wanted;
       if (next > cap) next = cap;
-      // Reserve explicitly so OutputMemoryStream's private geometric growth
-      // never allocates past our cap. Empty metadata allocates no payload.
+      // Reserve explicitly so OutputMemoryStream's private geometric growth never allocates past our cap. Empty metadata allocates no payload. 见 docs/roadmap.md
       super.reserve(next);
       _capacity = next;
     }

@@ -1,12 +1,4 @@
-// Windows 液态玻璃与启动可交互性验证：需要真实 Impeller 引擎（shader filter），
-// `flutter test` 的测试引擎不支持 shader filter，只能验证降级路径。
-//
-// 运行（首次会编译，约 1-3 分钟）：
-//   cd app
-//   flutter test integration_test/liquid_glass_windows_test.dart -d windows
-//
-// 注意用例顺序：启动点击用例必须排在前面。premium 着色器在进程内首次使用时
-// 会阻塞光栅线程数秒，若先跑玻璃渲染用例会把着色器热起来，掩盖冷启动卡顿。
+// Windows 液态玻璃与启动可交互性验证：需真实 Impeller；运行方式、用例顺序与限制见 docs/testing/windows-theme.md
 import 'dart:io' show Platform;
 import 'dart:ui' as ui;
 
@@ -32,7 +24,7 @@ void main() {
     await app.main();
     await tester.pump();
 
-    // StorageGate 放行后菜单才出现；一出现就立刻点，不等 pumpAndSettle。
+    // StorageGate 放行后菜单才出现；一出现就立刻点，不等 pumpAndSettle。 见 docs/openspec/changes/root-gate/design.md$3
     final settingsButton = find.byTooltip('设置');
     while (settingsButton.evaluate().isEmpty) {
       expect(
@@ -44,7 +36,7 @@ void main() {
     }
     final appearedAt = DateTime.now();
 
-    // 立即连点设置入口，确认每次点击都被处理，随后切到“外观”路由。
+    // 立即连点设置入口，确认每次点击都被处理，随后切到“外观”路由。 见 docs/openspec/changes/root-gate/design.md$3
     for (var i = 0; i < 3; i++) {
       await tester.tap(settingsButton);
       await tester.pump();
@@ -142,7 +134,7 @@ void main() {
           pixels[offset + 3];
     }
 
-    // 背景角与玻璃中心：玻璃真画出来了，颜色就会和纯背景不同。
+    // 背景角与玻璃中心：玻璃真画出来了，颜色就会和纯背景不同。 见 docs/testing/windows-theme.md
     final background = pixelAt(4, 4);
     final glassCenter = pixelAt(image.width ~/ 2, image.height ~/ 2);
     expect(glassCenter, isNot(background));

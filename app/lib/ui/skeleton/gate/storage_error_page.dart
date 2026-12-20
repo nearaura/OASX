@@ -41,7 +41,7 @@ class _StorageErrorPageState extends ConsumerState<StorageErrorPage> {
       await context.router.root.replaceAll([
         GateRoute(target: widget.target, initialScreen: widget.initialScreen),
       ]);
-      // 恢复失败保留操作入口，见 docs/openspec/changes/root-gate/design.md §3。
+      // 恢复失败保留操作入口。 见 docs/openspec/changes/root-gate/design.md$3
       // ignore: avoid_catching_errors
     } on Object catch (error, stack) {
       if (!mounted) return;

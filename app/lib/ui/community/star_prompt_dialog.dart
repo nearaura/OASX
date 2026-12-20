@@ -4,7 +4,7 @@ import 'package:oasx/l10n/l10n.dart';
 import 'package:oasx/ui/common/app_overlay.dart';
 import 'package:oasx/ui/themes/motion.dart';
 
-/// 用户在提示里的三种选择；返回 null（返回键、点外面）按「下次再说」处理。
+// 用户在提示里的三种选择；返回 null（返回键、点外面）按「下次再说」处理。 见 docs/design/star-prompt.md
 enum StarPromptChoice { star, done, later }
 
 Future<StarPromptChoice?> showStarPrompt(
@@ -19,9 +19,7 @@ Future<StarPromptChoice?> showStarPrompt(
   );
 }
 
-/// 在接近中点处断成两行：不让「啦~」这类短尾巴单独占一行。
-///
-/// 中文按 2、其他字符按 1 估宽，只在空格后或两个中日韩字符之间断行。
+// 在接近中点处断成两行：不让「啦~」这类短尾巴单独占一行。中文按 2、其他字符按 1 估宽，只在空格后或两个中日韩字符之间断行。 见 docs/design/star-prompt.md
 String balanceTitle(String text) {
   if (text.contains('\n')) return text;
   final runes = text.runes.toList();
@@ -65,13 +63,13 @@ class StarPromptDialog extends StatefulWidget {
     super.key,
   });
 
-  /// 累计前台时长的小时数（向下取整），第一句写它。
+  // 累计前台时长的小时数（向下取整），第一句写它。 见 docs/design/star-prompt.md
   final int hours;
 
-  /// 第几次问（0 起），选正文和请求。
+  // 第几次问（0 起），选正文和请求。 见 docs/design/star-prompt.md
   final int ask;
 
-  /// 对话框真正出现时回写记录；显示失败时不会被调用。
+  // 对话框真正出现时回写记录；显示失败时不会被调用。 见 docs/design/star-prompt.md
   final VoidCallback onShown;
 
   @override

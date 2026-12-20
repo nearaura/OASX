@@ -61,16 +61,14 @@ class ThemeFonts {
         _loaded[key] = family;
         result[name] = family;
       } on Object {
-        // docs/openspec/changes/theme/code-structure.md：字体角色回退。
+        // 字体角色回退。 见 docs/openspec/changes/theme/code-structure.md
       }
     }
     return Map.unmodifiable(result);
   }
 }
 
-/// Web 主题库：包目录 = BlobStore 的 `themes/<id>/`，不再把整包 base64 写进
-/// `SharedPreferences`，见
-/// `docs/openspec/changes/storage-architecture/design.md`「Blob migration」。
+// Web 主题库：包目录 = BlobStore 的 `themes/<id>/`，不再把整包 base64 写进 `SharedPreferences`。 见 docs/openspec/changes/storage-architecture/design.md
 class ThemeLibrary {
   ThemeLibrary(this._blobs) {
     bindThemeBlobStore(_blobs);
@@ -96,7 +94,7 @@ class ThemeLibrary {
       try {
         packs.add(await _load(id));
       } on Object {
-        // 损坏包不列入可用主题，见 docs/openspec/changes/theme/code-structure.md。
+        // 损坏包不列入可用主题。 见 docs/openspec/changes/theme/code-structure.md
       }
     }
     return packs;
@@ -112,8 +110,9 @@ class ThemeLibrary {
     final folder = 'themes/$id';
     final bytes = await _blobs.read('$folder/theme.json');
     final json = jsonDecode(utf8.decode(bytes));
-    if (json is! Map<String, Object?>)
+    if (json is! Map<String, Object?>) {
       throw const FormatException('theme.json');
+    }
     final normalized = {...json, 'id': publicThemeIdFor(id)};
     final present = {
       for (final entry in await _blobs.list(folder))
@@ -168,7 +167,7 @@ class ThemeLibrary {
       try {
         merged[name] = await _blobs.read('$folder/$name');
       } on BlobMissing {
-        // 素材缺失交给下面的校验报错。
+        // 素材缺失交给下面的校验报错。 见 docs/openspec/changes/theme/design.md
       }
     }
     final checked = ThemePackValidator.validateParts({
@@ -222,7 +221,7 @@ class ThemeLibrary {
   }
 }
 
-/// 内容哈希：同一份 theme.json 得到同一个 revision，替换后自动失效。
+// 内容哈希：同一份 theme.json 得到同一个 revision，替换后自动失效。 见 docs/openspec/changes/theme/design.md
 int _revisionOf(Uint8List bytes) {
   var hash = 0x811c9dc5;
   for (final byte in bytes) {

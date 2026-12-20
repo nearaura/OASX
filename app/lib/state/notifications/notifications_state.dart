@@ -237,7 +237,7 @@ class NotificationsController extends AsyncNotifier<NotificationsState> {
     );
   }
 
-  /// 连续改动串行落盘，每步都以最新状态为基础，避免两次保存互相覆盖。
+  // 连续改动串行落盘，每步都以最新状态为基础，避免两次保存互相覆盖。 见 docs/architecture.md
   Future<void> updatePreferences(
     NoticePreferences Function(NoticePreferences) change,
   ) {
@@ -412,7 +412,7 @@ class NotificationsController extends AsyncNotifier<NotificationsState> {
         .firstOrNull;
     if (entry == null) return;
     _replaceEntry(id, (entry) => entry.copyWith(pending: false, hidden: true));
-    // 只有真正提交过系统通知的条目才需要撤回；应用内条目没有可撤回的通知。
+    // 只有真正提交过系统通知的条目才需要撤回；应用内条目没有可撤回的通知。 见 docs/architecture.md
     if (entry.target == NoticeTarget.system) {
       await _cancelNotice(id, state.requireValue);
     }
@@ -447,7 +447,7 @@ class NotificationsController extends AsyncNotifier<NotificationsState> {
         ],
       ),
     );
-    // 只有真正提交过系统通知的条目才需要撤回；应用内条目没有可撤回的通知。
+    // 只有真正提交过系统通知的条目才需要撤回；应用内条目没有可撤回的通知。 见 docs/architecture.md
     if (entry?.target == NoticeTarget.system) {
       unawaited(_cancelNotice(id, current));
     }

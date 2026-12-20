@@ -1,13 +1,4 @@
-// 壁纸烘焙：解码一次（按屏幕需要的尺寸，动图只取首帧）→ 取景、模糊画进一张屏幕大小的位图 →
-// 逐格量背景亮度，算出每格最少要叠多少页面色才让字够清楚（wallpaper_look.dart）→ 扩散、
-// 抹匀成一张小遮罩 → 和用户的提亮 / 压暗取大，叠上去，得到最终一张位图。
-//
-// 每帧只画这一张图：没有实时 BackdropFilter，也不再解码。越模糊烘得越小（模糊本来就不需要
-// 细节），轻量档（低端机、过热、用户选了轻量）模糊减半、封顶，按每 dp 一个像素烘。
-//
-// 用户关掉「自动保证文字清晰」（CustomWallpaper.guard）：不量、不叠遮罩，只有模糊和提亮 / 压暗，
-// 两个都是 0 就是原图；按屏幕自己的密度烘，轻量档也不降、模糊也不折减。正在播放的动图
-// （wallpaper_frames.dart）垫在底下的那张首帧同样不叠遮罩，和它的每一帧一个样。
+// 壁纸烘焙：解码一次（按屏幕需要的尺寸，动图只取首帧）→ 取景、模糊画进一张屏幕大小的位图 → 逐格量背景亮度，算出每格最少要叠多少页面色才让字够清楚（wallpaper_look.dart）→ 扩散、抹匀成一张小遮罩 → 和用户的提亮 / 压暗取大，叠上去，得到最终一张位图。每帧只画这一张图：没有实时 BackdropFilter，也不再解码。越模糊烘得越小（模糊本来就不需要 细节），轻量档（低端机、过热、用户选了轻量）模糊减半、封顶，按每 dp 一个像素烘。用户关掉「自动保证文字清晰」（CustomWallpaper.guard）：不量、不叠遮罩，只有模糊和提亮 / 压暗，两个都是 0 就是原图；按屏幕自己的密度烘，轻量档也不降、模糊也不折减。正在播放的动图 （wallpaper_frames.dart）垫在底下的那张首帧同样不叠遮罩，和它的每一帧一个样。 见 docs/openspec/changes/theme/design.md
 
 import 'dart:async';
 import 'dart:math' as math;
@@ -20,7 +11,7 @@ import 'package:oasx/ui/themes/wallpaper/custom_wallpaper.dart';
 import 'package:oasx/ui/themes/wallpaper/wallpaper_frames.dart';
 import 'package:oasx/ui/themes/wallpaper/wallpaper_look.dart';
 
-/// One screen in one mode: what a wallpaper is baked for.
+// One screen in one mode: what a wallpaper is baked for. 见 docs/openspec/changes/theme/design.md
 @immutable
 class WallpaperFrame {
   const WallpaperFrame({
@@ -33,30 +24,28 @@ class WallpaperFrame {
     this.motion = false,
   });
 
-  /// The screen, in dp.
+  // The screen, in dp. 见 docs/openspec/changes/theme/design.md
   final Size size;
   final double pixelRatio;
   final WallpaperLook look;
 
-  /// The bars over the picture, in dp: the status bar and the chat's header ([top]); the
-  /// composer and the navigation bar ([bottom]). They get [WallpaperLook.edgeBound].
+  // The bars over the picture, in dp: the status bar and the chat's header ([top]); the composer and the navigation bar ([bottom]). They get [WallpaperLook.edgeBound]. 见 docs/openspec/changes/theme/design.md
   final double top;
   final double bottom;
 
-  /// The performance profile's lightweight mode: less blur, fewer pixels.
+  // The performance profile's lightweight mode: less blur, fewer pixels. 见 docs/openspec/changes/theme/design.md
   final bool lightweight;
 
-  /// An animated picture may play here (motion isn't reduced).
+  // An animated picture may play here (motion isn't reduced). 见 docs/openspec/changes/theme/design.md
   final bool motion;
 
-  /// Whether [wallpaper] is an animation this device could play: one whose frames are too
-  /// large to keep decoding isn't ([WallpaperBake.motionSide]).
+  // Whether [wallpaper] is an animation this device could play: one whose frames are too large to keep decoding isn't ([WallpaperBake.motionSide]). 见 docs/openspec/changes/theme/design.md
   bool playable(CustomWallpaper wallpaper) =>
       wallpaper.animated &&
       math.max(wallpaper.width, wallpaper.height) <=
           WallpaperBake.motionSideFor(lightweight);
 
-  /// Whether [wallpaper] plays on this screen rather than showing its first frame.
+  // Whether [wallpaper] plays on this screen rather than showing its first frame. 见 docs/openspec/changes/theme/design.md
   bool plays(CustomWallpaper wallpaper) =>
       motion && wallpaper.play && playable(wallpaper);
 
@@ -87,54 +76,49 @@ class WallpaperFrame {
       Object.hash(size, pixelRatio, look, top, bottom, lightweight, motion);
 }
 
-/// The numbers of a bake.
+// The numbers of a bake. 见 docs/openspec/changes/theme/design.md
 abstract final class WallpaperBake {
-  /// The contrast map's cells, in dp.
+  // The contrast map's cells, in dp. 见 docs/openspec/changes/theme/design.md
   static const cell = 8.0;
 
-  /// How far (in cells) a cell's need spreads before it's smoothed; the smoothing reaches as far.
+  // How far (in cells) a cell's need spreads before it's smoothed; the smoothing reaches as far. 见 docs/openspec/changes/theme/design.md
   static const spread = 6;
 
-  /// The softest blur (σ, dp), at the slider's end.
+  // The softest blur (σ, dp), at the slider's end. 见 docs/openspec/changes/theme/design.md
   static const maxSigma = 36.0;
 
-  /// Lightweight mode: half the blur, at most this σ (dp).
+  // Lightweight mode: half the blur, at most this σ (dp). 见 docs/openspec/changes/theme/design.md
   static const lightSigma = 12.0;
 
-  /// Pixels per dp: at most the screen's own up to [maxDensity]; [lightDensity] when lightweight.
+  // Pixels per dp: at most the screen's own up to [maxDensity]; [lightDensity] when lightweight. 见 docs/openspec/changes/theme/design.md
   static const maxDensity = 3.0;
   static const lightDensity = 1.0;
 
-  /// The most the tone sliders lay over the picture (at 100%).
+  // The most the tone sliders lay over the picture (at 100%). 见 docs/openspec/changes/theme/design.md
   static const maxTone = 0.8;
 
-  /// Pictures are decoded no larger than this on the long side ([lightDecodeSide] when
-  /// lightweight).
+  // Pictures are decoded no larger than this on the long side ([lightDecodeSide] when lightweight). 见 docs/openspec/changes/theme/design.md
   static const decodeSide = 4096;
   static const lightDecodeSide = 2048;
 
-  /// A playing animation decodes every frame, and the engine decodes an animation's frames at
-  /// their own size whatever it is asked for. So one longer than this on a side doesn't play
-  /// ([lightMotionSide] when lightweight): its first frame is baked like any still.
+  // A playing animation decodes every frame, and the engine decodes an animation's frames at their own size whatever it is asked for. So one longer than this on a side doesn't play ([lightMotionSide] when lightweight): its first frame is baked like any still. 见 docs/openspec/changes/theme/design.md
   static const motionSide = 2048;
   static const lightMotionSide = 1280;
 
   static int motionSideFor(bool lightweight) =>
       lightweight ? lightMotionSide : motionSide;
 
-  /// σ in dp for a blur setting.
+  // σ in dp for a blur setting. 见 docs/openspec/changes/theme/design.md
   static double sigmaFor(double blur, {bool lightweight = false}) {
     final sigma = blur.clamp(0.0, 1.0) * maxSigma;
     return lightweight ? math.min(sigma * 0.5, lightSigma) : sigma;
   }
 
-  /// σ in dp for [w] on [frame]. Unguarded it is the slider's own, whatever the profile: the
-  /// picture is promised to be exactly what the sliders say.
+  // σ in dp for [w] on [frame]. Unguarded it is the slider's own, whatever the profile: the picture is promised to be exactly what the sliders say. 见 docs/openspec/changes/theme/design.md
   static double sigmaOf(CustomWallpaper w, WallpaperFrame frame) =>
       sigmaFor(w.blur, lightweight: frame.lightweight && w.guard);
 
-  /// Pixels per dp for [frame] at blur [sigma] ([densityAt]). [exact]: from the screen's own
-  /// density, whatever the profile.
+  // Pixels per dp for [frame] at blur [sigma] ([densityAt]). [exact]: from the screen's own density, whatever the profile. 见 docs/openspec/changes/theme/design.md
   static double densityFor(
     WallpaperFrame frame,
     double sigma, {
@@ -149,13 +133,11 @@ abstract final class WallpaperBake {
     return densityAt(k, sigma);
   }
 
-  /// [k] pixels per dp, or fewer under a blur: past σ 6 a picture loses nothing at a lower
-  /// resolution, so it bakes smaller (never under 0.75 px per dp for that reason).
+  // [k] pixels per dp, or fewer under a blur: past σ 6 a picture loses nothing at a lower resolution, so it bakes smaller (never under 0.75 px per dp for that reason). 见 docs/openspec/changes/theme/design.md
   static double densityAt(double k, double sigma) =>
       sigma <= 6 ? k : math.min(k, math.max(0.75, k * 6 / sigma));
 
-  /// What a playing [w] decodes its frames from: the file as it is ([WallpaperFrame.plays]
-  /// has seen to its size).
+  // What a playing [w] decodes its frames from: the file as it is ([WallpaperFrame.plays] has seen to its size). 见 docs/openspec/changes/theme/design.md
   static FrameSource motionSource(CustomWallpaper w) => FrameSource(
     path: w.path,
     coverWidth: w.width,
@@ -164,20 +146,18 @@ abstract final class WallpaperBake {
   );
 }
 
-/// Bakes wallpapers, one at a time, keeping the last decoded picture for the next bake.
+// Bakes wallpapers, one at a time, keeping the last decoded picture for the next bake. 见 docs/openspec/changes/theme/design.md
 class WallpaperRenderer {
   _Decoded? _source;
   Future<void> _queue = Future<void>.value();
 
-  /// How many times a picture was decoded, and how many bakes were asked for (tests).
+  // How many times a picture was decoded, and how many bakes were asked for (tests). 见 docs/openspec/changes/theme/design.md
   @visibleForTesting
   int decodes = 0;
   @visibleForTesting
   int bakes = 0;
 
-  /// [wallpaper] baked for [frame] ([density] pixels per dp, else [WallpaperBake.densityFor]);
-  /// null when the picture can't be read. The caller owns the image. [moving]: the still under
-  /// a playing animation, which gets no veil since its frames get none.
+  // [wallpaper] baked for [frame] ([density] pixels per dp, else [WallpaperBake.densityFor]); null when the picture can't be read. The caller owns the image. [moving]: the still under a playing animation, which gets no veil since its frames get none. 见 docs/openspec/changes/theme/design.md
   Future<ui.Image?> bake(
     CustomWallpaper wallpaper,
     WallpaperFrame frame, {
@@ -197,7 +177,7 @@ class WallpaperRenderer {
     return done.future;
   }
 
-  /// Drops the decoded picture.
+  // Drops the decoded picture. 见 docs/openspec/changes/theme/design.md
   void release() {
     _source?.image.dispose();
     _source = null;
@@ -211,8 +191,7 @@ class WallpaperRenderer {
   ) async {
     if (frame.size.isEmpty) return null;
     final sigma = WallpaperBake.sigmaOf(w, frame);
-    // Unguarded, nothing may soften the picture but its own blur: the lightweight profile's
-    // fewer pixels would.
+    // Unguarded, nothing may soften the picture but its own blur: the lightweight profile's fewer pixels would. 见 docs/openspec/changes/theme/design.md
     final exact = !w.guard && !moving;
     final k = density ?? WallpaperBake.densityFor(frame, sigma, exact: exact);
     final outW = math.max(1, (frame.size.width * k).round());
@@ -244,7 +223,7 @@ class WallpaperRenderer {
         lift: look.lift,
         user: tone,
       );
-      // Large bakes measure off the UI thread.
+      // Large bakes measure off the UI thread. 见 docs/openspec/changes/theme/design.md
       final alpha = outW * outH > 1 << 17
           ? await compute(veilAlpha, request)
           : veilAlpha(request);
@@ -259,7 +238,7 @@ class WallpaperRenderer {
     }
   }
 
-  /// The picture's first frame, decoded only as large as [outW] across the screen needs.
+  // The picture's first frame, decoded only as large as [outW] across the screen needs. 见 docs/openspec/changes/theme/design.md
   Future<ui.Image?> _decode(
     CustomWallpaper w,
     WallpaperFrame frame,
@@ -301,7 +280,7 @@ class WallpaperRenderer {
           );
         },
       );
-      // An animation: its first frame only.
+      // An animation: its first frame only. 见 docs/openspec/changes/theme/design.md
       final image = (await codec.getNextFrame()).image;
       decodes++;
       release();
@@ -315,8 +294,7 @@ class WallpaperRenderer {
     }
   }
 
-  /// The screen's part of [source], blurred to [sigmaPx], on the page's own gradient (a
-  /// see-through picture shows the page, not black), then [tone] of that gradient evenly over it.
+  // The screen's part of [source], blurred to [sigmaPx], on the page's own gradient (a see-through picture shows the page, not black), then [tone] of that gradient evenly over it. 见 docs/openspec/changes/theme/design.md
   static Future<ui.Image> _soften(
     ui.Image source,
     CustomWallpaper w,
@@ -338,7 +316,7 @@ class WallpaperRenderer {
     );
     final window = w.windowIn(bounds.size, frame.size);
     final scale = outW / window.width;
-    // Past the screen's edges the blur takes the picture itself, where there is more of it.
+    // Past the screen's edges the blur takes the picture itself, where there is more of it. 见 docs/openspec/changes/theme/design.md
     final src = sigmaPx > 0
         ? window.inflate(3 * sigmaPx / scale).intersect(bounds)
         : window;
@@ -349,8 +327,7 @@ class WallpaperRenderer {
       (src.bottom - window.top) * scale,
     );
     final paint = Paint()..filterQuality = FilterQuality.high;
-    // Blurred as it's drawn: the filter sees the whole drawn piece, past the screen's edges, and
-    // stretches the picture's own last pixels where it ends.
+    // Blurred as it's drawn: the filter sees the whole drawn piece, past the screen's edges, and stretches the picture's own last pixels where it ends. 见 docs/openspec/changes/theme/design.md
     if (sigmaPx > 0) {
       paint.imageFilter = ui.ImageFilter.blur(sigmaX: sigmaPx, sigmaY: sigmaPx);
     }
@@ -371,8 +348,7 @@ class WallpaperRenderer {
     }
   }
 
-  /// [soft] with the page's gradient laid over it through [mask] (one texel a cell, stretched
-  /// smoothly over the cells).
+  // [soft] with the page's gradient laid over it through [mask] (one texel a cell, stretched smoothly over the cells). 见 docs/openspec/changes/theme/design.md
   static Future<ui.Image> _compose(
     ui.Image soft,
     ui.Image mask,
@@ -457,7 +433,7 @@ class _Decoded {
   final int intrinsicHeight;
 }
 
-/// What [veilAlpha] measures: a blurred, unveiled bake and the bounds it must meet.
+// What [veilAlpha] measures: a blurred, unveiled bake and the bounds it must meet. 见 docs/openspec/changes/theme/design.md
 class VeilRequest {
   const VeilRequest({
     required this.rgba,
@@ -476,7 +452,7 @@ class VeilRequest {
     this.spread = WallpaperBake.spread,
   });
 
-  /// Opaque RGBA, [width] × [height].
+  // Opaque RGBA, [width] × [height]. 见 docs/openspec/changes/theme/design.md
   final Uint8List rgba;
   final int width;
   final int height;
@@ -487,14 +463,14 @@ class VeilRequest {
   final int topPx;
   final int bottomPx;
 
-  /// sRGB, 0–1.
+  // sRGB, 0–1. 见 docs/openspec/changes/theme/design.md
   final List<double> veilTop;
   final List<double> veilBottom;
 
-  /// The tone slider's own amount, 0–1.
+  // The tone slider's own amount, 0–1. 见 docs/openspec/changes/theme/design.md
   final double user;
 
-  /// White laid over the result by the lightest surface text sits on ([WallpaperLook.lift]).
+  // White laid over the result by the lightest surface text sits on ([WallpaperLook.lift]). 见 docs/openspec/changes/theme/design.md
   final double lift;
   final int spread;
 
@@ -502,13 +478,7 @@ class VeilRequest {
   int get rows => (height + cellPx - 1) ~/ cellPx;
 }
 
-/// How much of the page's gradient each cell of the bake gets, 0–255 a cell (row-major).
-///
-/// A cell's need is the least that brings its worst pixel within the bound: per channel the
-/// darkest (light mode) or lightest (dark mode) value in the cell is a colour no pixel there is
-/// worse than, and laying more veil over it only helps. Needs spread [VeilRequest.spread] + 1
-/// cells, then two box blurs reaching [VeilRequest.spread] between them smooth them: every
-/// cell, and every point the stretched mask interpolates within it, keeps at least its own need.
+// How much of the page's gradient each cell of the bake gets, 0–255 a cell (row-major). A cell's need is the least that brings its worst pixel within the bound: per channel the darkest (light mode) or lightest (dark mode) value in the cell is a colour no pixel there is worse than, and laying more veil over it only helps. Needs spread [VeilRequest.spread] + 1 cells, then two box blurs reaching [VeilRequest.spread] between them smooth them: every cell, and every point the stretched mask interpolates within it, keeps at least its own need. 见 docs/openspec/changes/theme/design.md
 Uint8List veilAlpha(VeilRequest r) {
   final cols = r.cols;
   final rows = r.rows;
@@ -552,7 +522,7 @@ Uint8List veilAlpha(VeilRequest r) {
     final y1 = math.min(r.height, (row + 1) * cell);
     final edge = y0 < r.topPx || y1 > r.height - r.bottomPx;
     final limit = edge ? r.edgeBound : r.bound;
-    // The veil's colour over this row: per channel its least favourable end.
+    // The veil's colour over this row: per channel its least favourable end. 见 docs/openspec/changes/theme/design.md
     double veil(int ch) {
       final a =
           r.veilTop[ch] + (r.veilBottom[ch] - r.veilTop[ch]) * (y0 / r.height);
@@ -590,9 +560,7 @@ Uint8List veilAlpha(VeilRequest r) {
   return out;
 }
 
-/// The least veil [a] for which the colour (r, g, b) blended toward (vr, vg, vb), then under
-/// [lift] of white, is within [limit]. Along the blend the luminance is convex, so the amounts that work are one interval
-/// ending at 1 (the veil itself is within the limit).
+// The least veil [a] for which the colour (r, g, b) blended toward (vr, vg, vb), then under [lift] of white, is within [limit]. Along the blend the luminance is convex, so the amounts that work are one interval ending at 1 (the veil itself is within the limit). 见 docs/openspec/changes/theme/design.md
 double _need(
   double r,
   double g,
@@ -604,7 +572,7 @@ double _need(
   bool dark,
   double lift,
 ) {
-  // Blended, then under the surface's white (which moves every channel up the same way).
+  // Blended, then under the surface's white (which moves every channel up the same way). 见 docs/openspec/changes/theme/design.md
   double up(double c) => c + (1 - c) * lift;
   bool ok(double a) {
     final l = _luminance(
@@ -635,7 +603,7 @@ double _luminance(double r, double g, double b) =>
 double _linear(double v) =>
     v <= 0.04045 ? v / 12.92 : math.pow((v + 0.055) / 1.055, 2.4).toDouble();
 
-/// Each cell the largest value within [radius] cells (a square).
+// Each cell the largest value within [radius] cells (a square). 见 docs/openspec/changes/theme/design.md
 Float64List _spreadMax(Float64List v, int cols, int rows, int radius) {
   final across = Float64List(v.length);
   for (var y = 0; y < rows; y++) {
@@ -668,7 +636,7 @@ Float64List _spreadMax(Float64List v, int cols, int rows, int radius) {
   return out;
 }
 
-/// Each cell the mean of the cells within [radius] (a square, cut off at the edges).
+// Each cell the mean of the cells within [radius] (a square, cut off at the edges). 见 docs/openspec/changes/theme/design.md
 Float64List _boxBlur(Float64List v, int cols, int rows, int radius) {
   if (radius <= 0) return v;
   final across = Float64List(v.length);

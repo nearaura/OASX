@@ -2,11 +2,7 @@ import 'package:flutter/widgets.dart';
 
 import 'package:oasx/ui/themes/backdrop.dart';
 
-/// A feathered top fade: fully [color] down to [solidUntil], then eases out to
-/// transparent at [height] along an ease-in-out curve, so neither end of the
-/// transition shows a crease (a linear ramp reads as a hard edge).
-///
-/// Used behind floating chrome (chat header, web controls) instead of a divider.
+// A feathered top fade: fully [color] down to [solidUntil], then eases out to transparent at [height] along an ease-in-out curve, so neither end of the transition shows a crease (a linear ramp reads as a hard edge). Used behind floating chrome (chat header, web controls) instead of a divider. 见 docs/openspec/changes/theme/design.md
 LinearGradient featherFade({
   required Color color,
   required double height,
@@ -30,13 +26,7 @@ LinearGradient featherFade({
   );
 }
 
-/// Page-coloured fade under the status bar and floating top buttons.
-///
-/// Shared by every top bar (secondary pages, chat) so they read the same: no
-/// slab, no divider; the page's own backdrop, solid behind the buttons and
-/// feathered out over the last 16dp.
-/// Callers fade it in only once content has scrolled under the bar, so at rest
-/// the page is one uninterrupted surface.
+// Page-coloured fade under the status bar and floating top buttons. Shared by every top bar (secondary pages, chat) so they read the same: no slab, no divider; the page's own backdrop, solid behind the buttons and feathered out over the last 16dp. Callers fade it in only once content has scrolled under the bar, so at rest the page is one uninterrupted surface. 见 docs/openspec/changes/theme/design.md
 class TopFade extends StatelessWidget {
   const TopFade({super.key, required this.height});
 

@@ -1,7 +1,6 @@
 part of 'theme_archive.dart';
 
-/// Header probe retained for callers; import validation always checks the
-/// complete PNG, including CRCs, bounded IDAT and an actual pixel decode.
+// Header probe retained for callers; import validation always checks the complete PNG, including CRCs, bounded IDAT and an actual pixel decode. 见 docs/roadmap.md
 (int, int)? pngSize(Uint8List bytes) {
   const signature = [137, 80, 78, 71, 13, 10, 26, 10];
   if (bytes.length < 24) return null;
@@ -13,8 +12,7 @@ part of 'theme_archive.dart';
   return (data.getUint32(16), data.getUint32(20));
 }
 
-/// Whether a sheet passes the same complete, bounded check used on import.
-/// Retained for existing callers; there is only one PNG validation path.
+// Whether a sheet passes the same complete, bounded check used on import. Retained for existing callers; there is only one PNG validation path. 见 docs/roadmap.md
 bool pngIntact(Uint8List bytes) {
   try {
     _validatePng(bytes, 'sheet');
@@ -56,9 +54,7 @@ bool pngIntact(Uint8List bytes) {
     path,
   );
   final idat = BytesBuilder(copy: false);
-  // The shared rules define a pixel decode of rendering chunks only. Every
-  // original chunk's CRC and compressed metadata are still checked first;
-  // unrelated ancillary handling must not differ between Pillow and Dart.
+  // The shared rules define a pixel decode of rendering chunks only. Every original chunk's CRC and compressed metadata are still checked first; unrelated ancillary handling must not differ between Pillow and Dart. 见 docs/roadmap.md
   final rendering = BytesBuilder(copy: false)
     ..add(Uint8List.sublistView(bytes, 0, 8));
   var at = 8, paletteEntries = 0, metadataBytes = 0;
@@ -162,7 +158,8 @@ bool pngIntact(Uint8List bytes) {
   }
   _require(ended && sawIdat, 'png-truncated', path);
   final bitsPerPixel = channels[color]! * depth;
-  final rows = <(int, int)>[]; // row byte count, pass height
+  // row byte count, pass height。 见 docs/roadmap.md
+  final rows = <(int, int)>[];
   if (interlace == 0) {
     rows.add(((w * bitsPerPixel + 7) ~/ 8, h));
   } else {

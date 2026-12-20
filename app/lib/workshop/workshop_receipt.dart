@@ -3,7 +3,7 @@ import 'dart:io';
 
 import 'package:oasx/workshop/workshop_models.dart';
 
-/// Kept beside the installed pack, never inside an exported archive.
+// Kept beside the installed pack, never inside an exported archive. 见 docs/roadmap.md
 const workshopReceiptName = '.workshop-source.json';
 
 class WorkshopReceipt {
@@ -74,8 +74,7 @@ class WorkshopReceipt {
   }
 }
 
-/// Called inside the existing installer's queue, immediately before staging
-/// is promoted. The catalog's public id is not the local folder identity.
+// Called inside the existing installer's queue, immediately before staging is promoted. The catalog's public id is not the local folder identity. 见 docs/roadmap.md
 Future<void> workshopCheckReplacement(
   Directory live,
   WorkshopReceipt next, {

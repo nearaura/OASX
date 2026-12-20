@@ -1,5 +1,4 @@
-// 规则与挂载方式见 docs/openspec/changes/style-system/design.md
-// 「自定义 lint（style_lints）」一节。
+// 规则与挂载方式。 见 docs/openspec/changes/style-system/design.md
 import 'package:analyzer/analysis_rule/analysis_rule.dart';
 import 'package:analyzer/analysis_rule/rule_context.dart';
 import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
@@ -9,11 +8,7 @@ import 'package:analyzer/dart/element/type.dart';
 import 'package:analyzer/dart/element/nullability_suffix.dart';
 import 'package:analyzer/error/error.dart';
 
-/// Widget 包装构造器 → exui 链式方法。
-///
-/// 由锁定版 exui 1.0.11 的公开 API 全量盘点得出，并与
-/// `docs/openspec/changes/style-system/styled-widget-mapping.md` 对应。
-/// 新增映射或升级 exui 时重新核对整表，不按页面调用点逐条追加。
+// Widget 包装构造器 → exui 链式方法：由锁定版 exui 1.0.11 的公开 API 全量盘点得出，并与映射表对应。 见 docs/openspec/changes/style-system/styled-widget-mapping.md
 const Map<String, String> wrapperReplacements = {
   'Padding': 'exui 的 padding / paddingAll / paddingOnly / paddingSymmetric',
   'DecoratedBox': 'exui 的 decoratedBox / decoratedBoxDecoration',
@@ -45,7 +40,7 @@ const Map<String, String> wrapperReplacements = {
   'Transform': 'transform',
 };
 
-/// `List<Widget>` 列表构造 → exui/缺口适配的列表扩展。
+// `List<Widget>` 列表构造 → exui/缺口适配的列表扩展。 见 docs/openspec/changes/style-system/styled-widget-mapping.md
 const Map<String, String> listReplacements = {
   'Row': '`[...].row()`',
   'Column': '`[...].column()`',
@@ -53,9 +48,7 @@ const Map<String, String> listReplacements = {
   'Wrap': '`[...].toWrap()`',
 };
 
-/// 固定豁免清单与原因：exui 无等价写法，或无法保持原有语义/属性。
-///
-/// 与映射表「保留原生构造的用法」一节同步维护；不得按调用点临时追加。
+// 固定豁免清单与原因：exui 无等价写法，或无法保持原有语义/属性；与映射表的保留用法同步维护。 见 docs/openspec/changes/style-system/styled-widget-mapping.md
 const Map<String, String> exuiExemptions = {
   'Text': 'Text 构造创建内容，样式修改使用保留属性的文字扩展',
   'TextSpan': 'TextSpan 构造创建 span 树，样式修改使用适配扩展',
@@ -80,13 +73,13 @@ class PreferExuiChainRule extends AnalysisRule {
         description: 'exui 已提供等价链式写法的 Flutter 原生写法不直接构造。',
       );
 
-  /// 规则表覆盖的构造器，供完整性测试对照锁定版 exui API。
+  // 规则表覆盖的构造器，供完整性测试对照锁定版 exui API。 见 docs/openspec/changes/style-system/design.md
   static Set<String> get coveredConstructors => {
     ...wrapperReplacements.keys,
     ...listReplacements.keys,
   };
 
-  /// 固定豁免清单，供完整性测试与文档核对。
+  // 固定豁免清单，供完整性测试与文档核对。 见 docs/openspec/changes/style-system/styled-widget-mapping.md
   static Map<String, String> get exemptions => exuiExemptions;
 
   @override
@@ -97,7 +90,7 @@ class PreferExuiChainRule extends AnalysisRule {
     RuleVisitorRegistry registry,
     RuleContext context,
   ) {
-    // 仅检查 app/lib/ui/；扩展实现（common/style/）与主题实现（themes/）豁免。
+    // 仅检查 app/lib/ui/；扩展实现与主题实现豁免。 见 docs/openspec/changes/style-system/design.md
     var path = context.definingUnit.file.path.replaceAll('\\', '/');
     if (!path.contains('/lib/ui/')) return;
     if (path.contains('/lib/ui/common/style/') ||
@@ -115,7 +108,7 @@ class _Visitor extends SimpleAstVisitor<void> {
 
   @override
   void visitInstanceCreationExpression(InstanceCreationExpression node) {
-    // 命名构造（SizedBox.shrink、Positioned.fill 等）语义独立，保留原生。
+    // 命名构造（SizedBox.shrink、Positioned.fill 等）语义独立，保留原生。 见 docs/openspec/changes/style-system/styled-widget-mapping.md
     if (node.constructorName.name != null) return;
     var type = node.staticType;
     if (type is! InterfaceType) return;

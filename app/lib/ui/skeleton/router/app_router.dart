@@ -8,6 +8,12 @@ import 'package:oasx/ui/common/navigator/menu_destination.dart';
 import 'package:oasx/ui/common/navigator/menu_view.dart';
 import 'package:oasx/ui/config/args_view.dart';
 import 'package:oasx/ui/connection/login_page.dart';
+import 'package:oasx/ui/home/component_gallery/component_basics_view.dart';
+import 'package:oasx/ui/home/component_gallery/component_feedback_view.dart';
+import 'package:oasx/ui/home/component_gallery/component_layout_view.dart';
+import 'package:oasx/ui/home/component_gallery/component_motion_view.dart';
+import 'package:oasx/ui/home/component_gallery/component_risk_view.dart';
+import 'package:oasx/ui/home/component_gallery/component_rows_view.dart';
 import 'package:oasx/ui/home/home_view.dart';
 import 'package:oasx/ui/home/notification_test_view.dart';
 import 'package:oasx/ui/home/tool_view.dart';
@@ -70,7 +76,7 @@ final appRouterProvider = Provider.autoDispose<AppRouter>((ref) {
 
 @AutoRouterConfig()
 class AppRouter extends RootStackRouter {
-  // 置位与生命周期见 docs/openspec/changes/root-gate/design.md §3。
+  // 置位与生命周期。 见 docs/openspec/changes/root-gate/design.md$3
   bool startupComplete = false;
 
   @override
@@ -97,6 +103,36 @@ class AppRouter extends RootStackRouter {
           path: HomeView.path,
           page: HomeRoute.page,
           meta: HomeView.routeMeta,
+        ),
+        AutoRoute(
+          path: ComponentBasicsView.path,
+          page: ComponentGalleryBasicsRoute.page,
+          meta: ComponentBasicsView.routeMeta,
+        ),
+        AutoRoute(
+          path: ComponentRowsView.path,
+          page: ComponentGalleryRowsRoute.page,
+          meta: ComponentRowsView.routeMeta,
+        ),
+        AutoRoute(
+          path: ComponentFeedbackView.path,
+          page: ComponentGalleryFeedbackRoute.page,
+          meta: ComponentFeedbackView.routeMeta,
+        ),
+        AutoRoute(
+          path: ComponentLayoutView.path,
+          page: ComponentGalleryLayoutRoute.page,
+          meta: ComponentLayoutView.routeMeta,
+        ),
+        AutoRoute(
+          path: ComponentMotionView.path,
+          page: ComponentGalleryMotionRoute.page,
+          meta: ComponentMotionView.routeMeta,
+        ),
+        AutoRoute(
+          path: ComponentRiskView.path,
+          page: ComponentGalleryRiskRoute.page,
+          meta: ComponentRiskView.routeMeta,
         ),
         AutoRoute(
           path: NotificationTestView.path,

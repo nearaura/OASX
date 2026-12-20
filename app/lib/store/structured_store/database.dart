@@ -5,11 +5,10 @@ import 'package:oasx/store/structured_store/tables.dart';
 
 part 'database.g.dart';
 
-/// 库文件名固定为 `<support>/db/oasx.sqlite`，见
-/// `docs/openspec/changes/storage-architecture/design.md`「Storage Layout」。
+// 库文件名固定为 `<support>/db/oasx.sqlite`。 见 docs/openspec/changes/storage-architecture/design.md
 const oasxDatabaseName = 'oasx';
 
-/// schema 版本。新增表或列时递增，并在 [OasxDatabase.migration] 补升级步骤。
+// schema 版本。新增表或列时递增，并在 [OasxDatabase.migration] 补升级步骤。 见 docs/openspec/changes/storage-architecture/design.md
 const oasxSchemaVersion = 1;
 
 @DriftDatabase(tables: [Kv])
@@ -24,16 +23,14 @@ class OasxDatabase extends _$OasxDatabase {
   MigrationStrategy get migration => MigrationStrategy(
     onCreate: (m) => m.createAll(),
     onUpgrade: (m, from, to) async {
-      // 版本升级只能靠这里补 DDL，不能用 destroyKey 丢弃用户数据，
-      // 见 design.md「Backup and restore」。
+      // 版本升级只能靠这里补 DDL，不能用 destroyKey 丢弃用户数据 design.md「Backup and restore」。 见 docs/openspec/changes/storage-architecture/design.md
       if (from < oasxSchemaVersion) {
         throw StateError('缺少 $from -> $to 的数据库迁移步骤。');
       }
     },
   );
 
-  /// Web 端实际选中的实现，原生端恒为 null。`inMemory` 表示浏览器没有
-  /// 给出持久化后端，见 design.md「Web verification」。
+  // Web 端实际选中的实现，原生端恒为 null。`inMemory` 表示浏览器没有 给出持久化后端 design.md「Web verification」。 见 docs/openspec/changes/storage-architecture/design.md
   static WasmStorageImplementation? chosenWebImplementation;
 
   static QueryExecutor _openConnection() {

@@ -9,9 +9,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../store/support/storage_test_support.dart';
 
-/// `theme_library_web.dart` 只依赖 `BlobStore` 接口，所以能在 VM 上用临时目录
-/// 跑同一份代码，见
-/// `docs/openspec/changes/storage-architecture/design.md`「Blob migration」。
+// `theme_library_web.dart` 只依赖 `BlobStore` 接口，所以能在 VM 上用临时目录 跑同一份代码。 见 docs/openspec/changes/storage-architecture/design.md
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUp(() => SharedPreferences.setMockInitialValues({}));

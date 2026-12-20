@@ -108,7 +108,7 @@ void main() {
   });
 
   test('下次再说后按档位再问，拖晚的下一档至少隔一小时', () async {
-    // 第一次拖到第 3 小时才弹：第二次不能紧跟着弹，最早第 4 小时。
+    // 第一次拖到第 3 小时才弹：第二次不能紧跟着弹，最早第 4 小时。 见 docs/architecture.md
     const delayed = StarPromptRecord(
       used: Duration(hours: 3),
       shows: 1,
@@ -121,7 +121,7 @@ void main() {
     );
     expect(delayed.copyWith(used: const Duration(hours: 4)).due, isTrue);
 
-    // 第一次按时在第 2 小时弹（shows=1 表示已问过一次，下一档是 2 小时档）。
+    // 第一次按时在第 2 小时弹（shows=1 表示已问过一次，下一档是 2 小时档）。 见 docs/architecture.md
     const onTime = StarPromptRecord(
       used: Duration(hours: 2),
       shows: 1,
@@ -129,7 +129,7 @@ void main() {
     );
     expect(onTime.nextAt, const Duration(hours: 3));
 
-    // 五档的最后一次。
+    // 五档的最后一次。 见 docs/architecture.md
     const last = StarPromptRecord(
       used: Duration(hours: 19, minutes: 59),
       shows: 4,

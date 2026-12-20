@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:oasx/state/instance_state.dart';
@@ -38,6 +38,41 @@ final secondaryMenuProvider = Provider.autoDispose
                   path: '/notificationtestview',
                 ),
                 (id: 'notifications', label: '通知', path: '/notificationsview'),
+              ],
+            ),
+            (
+              label: '组件',
+              items: [
+                (
+                  id: 'component_gallery_basics',
+                  label: '基础组件',
+                  path: '/componentbasicsview',
+                ),
+                (
+                  id: 'component_gallery_rows',
+                  label: '列表与卡片',
+                  path: '/componentrowsview',
+                ),
+                (
+                  id: 'component_gallery_feedback',
+                  label: '反馈与空态',
+                  path: '/componentfeedbackview',
+                ),
+                (
+                  id: 'component_gallery_layout',
+                  label: '布局与滚动',
+                  path: '/componentlayoutview',
+                ),
+                (
+                  id: 'component_gallery_motion',
+                  label: '动效与图形',
+                  path: '/componentmotionview',
+                ),
+                (
+                  id: 'component_gallery_risk',
+                  label: '风险与系统',
+                  path: '/componentriskview',
+                ),
               ],
             ),
           ];

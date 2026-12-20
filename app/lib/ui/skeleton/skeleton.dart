@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:auto_route/auto_route.dart';
 import 'package:exui/exui.dart';
 import 'package:flutter/material.dart';
@@ -53,7 +55,9 @@ class _MainFrame extends ConsumerWidget {
     final title = active?.title ?? '主页';
 
     void open(String path) {
-      if (router.currentPath != path) router.replacePath(path.substring(1));
+      if (router.currentPath != path) {
+        unawaited(router.replacePath(path.substring(1)));
+      }
     }
 
     if (page != NarrowPage.main &&

@@ -9,7 +9,7 @@ import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:oasx/state/settings_state.dart';
 import 'package:oasx/themes/surfaces.dart';
 
-/// 启动时液态玻璃着色器预热模式。
+// 启动时液态玻璃着色器预热模式：Premium 多通道 shader 只在 Android、iOS 和 macOS 启用，Windows 与 Linux 限为 standard，启动时预热 premium 会拖延首帧。 见 docs/openspec/changes/theme/code-structure.md
 @visibleForTesting
 GlassWarmUpMode liquidGlassWarmUpMode({
   required bool isWeb,
@@ -34,10 +34,7 @@ Future<void> initializeLiquidGlass() {
   );
 }
 
-/// 把渲染档位换算成库里的 [GlassQuality]。
-///
-/// 不支持 shader filter 的平台（Web / Skia）只能走 standard 轻量着色器，
-/// 选「最高」也会落到这里。
+// 把渲染档位换算成库里的 [GlassQuality]：不支持 shader filter 的平台（Web / Skia）只能走 standard 轻量着色器，选「最高」也会落到这里。 见 docs/openspec/changes/theme/code-structure.md
 @visibleForTesting
 GlassQuality liquidGlassQuality({
   required GlassRenderMode mode,
@@ -58,8 +55,7 @@ GlassQuality liquidGlassQuality({
   };
 }
 
-/// 当前玻璃渲染档位对应的质量。设置在存储恢复后由 `settingsProvider` 给出，
-/// 所以这里读到的始终是持久化过的选择。
+// 当前玻璃渲染档位对应的质量。设置在存储恢复后由 `settingsProvider` 给出，所以这里读到的始终是持久化过的选择。 见 docs/openspec/changes/theme/code-structure.md
 final glassQualityProvider = Provider<GlassQuality>((ref) {
   final mode = ref.watch(settingsProvider).glassRenderMode;
   return liquidGlassQuality(
@@ -100,7 +96,7 @@ class LiquidSurface extends ConsumerWidget {
     );
     final shape = LiquidRoundedSuperellipse(borderRadius: radius);
     final content = Material(type: MaterialType.transparency, child: child);
-    // docs/openspec/changes/theme/code-structure.md：Web 背景采样。
+    // Web 背景采样。 见 docs/openspec/changes/theme/code-structure.md
     final glass =
         !ImageFilter.isShaderFilterSupported &&
             !GlassAccessibilityData.of(context).reduceTransparency

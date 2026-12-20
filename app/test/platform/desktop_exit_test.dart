@@ -4,8 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:oasx/platform/desktop/desktop_host.dart';
 import 'package:oasx/platform/desktop/exit_sequence.dart';
 
-/// 假宿主记录调用顺序。实测（2026-12-14）：退出若走 `windowManager.destroy()`，
-/// Windows 上窗口要等约 3 秒才消失，期间界面不响应；走 `close()` 是 200 毫秒。
+// 假宿主记录调用顺序。实测（2026-12-14）：退出若走 `windowManager.destroy()`，Windows 上窗口要等约 3 秒才消失，期间界面不响应；走 `close()` 是 200 毫秒。 见 docs/architecture.md
 final class _FakeDesktopHost implements DesktopHost {
   final calls = <String>[];
   bool preventClose = true;
@@ -83,7 +82,7 @@ void main() {
     expect(window.calls.where((call) => call == 'close').length, 2);
   });
 
-  // 真实耗时由 tool/close_latency.py 测；这里只挡代码退回 destroy 路径。
+  // 真实耗时由 tool/close_latency.py 测；这里只挡代码退回 destroy 路径。 见 docs/architecture.md
   test('桌面层不再调用 windowManager.destroy', () {
     final sources = Directory('lib/platform/desktop')
         .listSync(recursive: true)
