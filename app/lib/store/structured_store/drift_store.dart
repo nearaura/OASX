@@ -3,9 +3,7 @@ import 'package:drift_flutter/drift_flutter.dart';
 import 'package:oasx/store/structured_store/database.dart';
 import 'package:oasx/store/structured_store/structured_store.dart';
 
-/// [StructuredStore] 的 Drift 实现。将通用结构化操作映射为数据库操作，
-/// 见 `docs/openspec/changes/storage-architecture/design.md`
-/// 「StructuredStore Boundary」。
+// [StructuredStore] 的 Drift 实现。将通用结构化操作映射为数据库操作。 见 docs/openspec/changes/storage-architecture/design.md
 final class DriftStructuredStore implements StructuredStore {
   DriftStructuredStore(this.database);
 
@@ -87,7 +85,7 @@ final class DriftStructuredStore implements StructuredStore {
     await _open();
     final pageCount = await _pragma('page_count');
     final pageSize = await _pragma('page_size');
-    // 原生 SQLite 的占用可精确读取；Web 的整体配额由 BlobStore 报。
+    // 原生 SQLite 的占用可精确读取；Web 的整体配额由 BlobStore 报。 见 docs/openspec/changes/storage-architecture/design.md
     return (used: pageCount * pageSize, quota: null);
   }
 
@@ -136,9 +134,7 @@ final class DriftStructuredStore implements StructuredStore {
         .go();
   }
 
-  /// 打开数据库并确认落到了持久化实现：drift 在首次查询时连接文件并执行
-  /// schema 升级，Web 上 `inMemory` 表示数据存不下来，
-  /// 见 design.md「Web verification」。
+  // 打开数据库并确认落到了持久化实现：drift 在首次查询时连接文件并执行 schema 升级，Web 上 `inMemory` 表示数据存不下来 design.md「Web verification」。 见 docs/openspec/changes/storage-architecture/design.md
   Future<void> _open() async {
     await database.customSelect('SELECT 1').get();
     if (OasxDatabase.chosenWebImplementation ==

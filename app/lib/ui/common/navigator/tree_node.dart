@@ -1,5 +1,5 @@
 import 'package:exui/exui.dart';
-// Adapted from treemenu2 0.0.2. See docs/openspec/changes/navigator/design.md#本地树组件.
+// Adapted from treemenu2 0.0.2. See。 见 docs/openspec/changes/navigator/design.md
 import 'package:flutter/material.dart';
 
 class TreeNodeData {

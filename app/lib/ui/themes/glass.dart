@@ -7,34 +7,7 @@ import 'package:oasx/ui/themes/interaction/ui_trace.dart';
 import 'package:oasx/ui/themes/motion.dart';
 import 'package:oasx/ui/themes/shapes.dart';
 
-/// 玻璃表面:**模糊背后的内容 → 叠半透明填充 → 发丝描边 + 顶边高光 → 外投影**。
-///
-/// ```dart
-/// GlassSurface(
-///   tier: GlassTier.chrome,
-///   stadium: true,
-///   onTap: openSessions,
-///   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-///   child: Text('修复登录重复提交'),
-/// )
-/// ```
-///
-/// ## 性能约定
-///
-/// - 只有 [GlassTier.chrome] / [GlassTier.sheet] 默认真模糊;同屏真模糊的
-///   元素控制在 3 个以内(顶栏、输入条、弹层)。
-/// - 同屏多个**互不重叠**的模糊件(顶栏左圆钮 + 标题胶囊 + 右圆钮)放进同一个
-///   `BackdropGroup`,并传 [grouped] = true,引擎只采一次背景。
-/// - 模糊用 `ImageFilterConfig.blur(bounded: true)`:采样不越出形状边界,
-///   边缘不会被外面的颜色"渗"进来(iOS 同款)。
-/// - 降级:主题里 `OasxSurfaces.blurEnabled == false`(设置"减少透明效果"/
-///   低端机)或系统高对比度时,不创建 `BackdropFilter`,改用近乎不透明的
-///   `fallbackFill` —— 观感是"磨砂纸",可读性不降。
-///
-/// ## 为什么阴影要单独画
-///
-/// 玻璃内部是半透明的,普通 `BoxShadow` 画在形状下方会透过玻璃、又被模糊
-/// 一次,玻璃中间发灰。这里用 even-odd 裁剪,只在形状**外部**画投影。
+// 玻璃表面:**模糊背后的内容 → 叠半透明填充 → 发丝描边 + 顶边高光 → 外投影**。`dart GlassSurface( tier: GlassTier.chrome, stadium: true, onTap: openSessions, padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10), child: Text('修复登录重复提交'), ) ` ## 性能约定 - 只有 [GlassTier.chrome] / [GlassTier.sheet] 默认真模糊;同屏真模糊的 元素控制在 3 个以内(顶栏、输入条、弹层)。- 同屏多个**互不重叠**的模糊件(顶栏左圆钮 + 标题胶囊 + 右圆钮)放进同一个 `BackdropGroup`,并传 [grouped] = true,引擎只采一次背景。- 模糊用 `ImageFilterConfig.blur(bounded: true)`:采样不越出形状边界, 边缘不会被外面的颜色"渗"进来(iOS 同款)。- 降级:主题里 `OasxSurfaces.blurEnabled == false`(设置"减少透明效果"/ 低端机)或系统高对比度时,不创建 `BackdropFilter`,改用近乎不透明的 `fallbackFill` —— 观感是"磨砂纸",可读性不降。## 为什么阴影要单独画 玻璃内部是半透明的,普通 `BoxShadow` 画在形状下方会透过玻璃、又被模糊 一次,玻璃中间发灰。这里用 even-odd 裁剪,只在形状**外部**画投影。 见 docs/openspec/changes/theme/design.md
 class GlassSurface extends StatelessWidget {
   const GlassSurface({
     super.key,
@@ -56,35 +29,31 @@ class GlassSurface extends StatelessWidget {
          'circle 与 stadium 只能二选一' /* l10n:keep developer-only assertion */,
        );
 
-  /// 材质层级,决定默认的填充 / 模糊 / 阴影 / 圆角。
+  // 材质层级,决定默认的填充 / 模糊 / 阴影 / 圆角。 见 docs/openspec/changes/theme/design.md
   final GlassTier tier;
 
-  /// 连续圆角半径。缺省按层级:chrome / sheet 用 xl(28)、card 用 md(14)、
-  /// pill 用胶囊。
+  // 连续圆角半径。缺省按层级:chrome / sheet 用 xl(28)、card 用 md(14)、pill 用胶囊。 见 docs/openspec/changes/theme/design.md
   final BorderRadiusGeometry? borderRadius;
   final ShapeBorder? shape;
 
-  /// 圆形(顶栏圆钮、发送键底座)。
+  // 圆形(顶栏圆钮、发送键底座)。 见 docs/openspec/changes/theme/design.md
   final bool circle;
 
-  /// 胶囊(半径永远等于高度一半)。
+  // 胶囊(半径永远等于高度一半)。 见 docs/openspec/changes/theme/design.md
   final bool stadium;
 
   final EdgeInsetsGeometry? padding;
 
-  /// 强制开 / 关模糊。null = 跟随层级默认值与主题总开关。
+  // 强制开 / 关模糊。null = 跟随层级默认值与主题总开关。 见 docs/openspec/changes/theme/design.md
   final bool? blur;
 
-  /// 与同一 `BackdropGroup` 下的其他玻璃共享一次背景采样。
+  // 与同一 `BackdropGroup` 下的其他玻璃共享一次背景采样。 见 docs/openspec/changes/theme/design.md
   final bool grouped;
 
-  /// 会动的玻璃(升起、被拖动的弹层)。0 = 在动:不采样背景,用不透明填充。
-  /// 停稳后走向 1:模糊立刻开,藏在近乎不透明的填充后面,填充渐变回玻璃,所以
-  /// 模糊出现时不跳。和 `blur: false` 不同,切换时模糊层留在树里,子树不重建。
-  /// null = 一直是玻璃。
+  // 会动的玻璃(升起、被拖动的弹层)。0 = 在动:不采样背景,用不透明填充。停稳后走向 1:模糊立刻开,藏在近乎不透明的填充后面,填充渐变回玻璃,所以 模糊出现时不跳。和 `blur: false` 不同,切换时模糊层留在树里,子树不重建。null = 一直是玻璃。 见 docs/openspec/changes/theme/design.md
   final double? settled;
 
-  /// 覆盖主题给的材质(极少用;例如审批卡要换警示色描边)。
+  // 覆盖主题给的材质(极少用;例如审批卡要换警示色描边)。 见 docs/openspec/changes/theme/design.md
   final GlassStyle? style;
 
   final VoidCallback? onTap;
@@ -132,8 +101,7 @@ class GlassSurface extends StatelessWidget {
     Widget content = child ?? const SizedBox.shrink();
     if (padding != null) content = Padding(padding: padding!, child: content);
     if (onTap != null || onLongPress != null) {
-      // Press feedback on the content, not the glass: scaling a surface that
-      // blurs would re-sample what is behind it at a new size every frame.
+      // Press feedback on the content, not the glass: scaling a surface that blurs would re-sample what is behind it at a new size every frame. 见 docs/openspec/changes/theme/design.md
       content = Material(
         type: MaterialType.transparency,
         child: InkWell(
@@ -219,21 +187,37 @@ class GlassSurface extends StatelessWidget {
     );
   }
 
-  /// 保亮度的饱和度矩阵(Rec. 709 权重)。
+  // 保亮度的饱和度矩阵(Rec. 709 权重)。 见 docs/openspec/changes/theme/design.md
   static List<double> _saturate(double s) {
     final r = 0.2126 * (1 - s);
     final g = 0.7152 * (1 - s);
     final b = 0.0722 * (1 - s);
     return <double>[
-      r + s, g, b, 0, 0, //
-      r, g + s, b, 0, 0, //
-      r, g, b + s, 0, 0, //
-      0, 0, 0, 1, 0, //
+      r + s,
+      g,
+      b,
+      0,
+      0,
+      r,
+      g + s,
+      b,
+      0,
+      0,
+      r,
+      g,
+      b + s,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
     ];
   }
 }
 
-/// 发丝描边 + 顶边高光。描边画在形状内侧,裁剪时不会被切掉一半。
+// 发丝描边 + 顶边高光。描边画在形状内侧,裁剪时不会被切掉一半。 见 docs/openspec/changes/theme/design.md
 class _GlassEdgePainter extends CustomPainter {
   _GlassEdgePainter({
     required this.shape,
@@ -290,7 +274,7 @@ class _GlassEdgePainter extends CustomPainter {
       old.textDirection != textDirection;
 }
 
-/// 只在形状外部画的投影。
+// 只在形状外部画的投影。 见 docs/openspec/changes/theme/design.md
 class _GlassShadowPainter extends CustomPainter {
   _GlassShadowPainter({
     required this.shape,
@@ -350,11 +334,7 @@ class _GlassShadowPainter extends CustomPainter {
   }
 }
 
-/// The glass of a panel that slides in and out on [motion] (0..1): an opaque fill while it
-/// moves, since a moving blur re-samples what is behind it every frame, and glass at rest.
-/// Once it stops, the opaque fill clears into glass over [AppMotion.glassIn]. Moving uses
-/// the opaque fill immediately so disabling the blur cannot expose sharp background text.
-/// The blur stays in the tree throughout, so the panel's content is not rebuilt either.
+// The glass of a panel that slides in and out on [motion] (0..1): an opaque fill while it moves, since a moving blur re-samples what is behind it every frame, and glass at rest. Once it stops, the opaque fill clears into glass over [AppMotion.glassIn]. Moving uses the opaque fill immediately so disabling the blur cannot expose sharp background text. The blur stays in the tree throughout, so the panel's content is not rebuilt either. 见 docs/openspec/changes/theme/design.md
 class SlidingGlass extends StatefulWidget {
   const SlidingGlass({
     super.key,
@@ -406,7 +386,7 @@ class _SlidingGlassState extends State<SlidingGlass>
   void _sync() {
     final value = widget.motion.value;
     if (value == 0) {
-      // Out of sight: nothing to fade, and no reason to keep sampling.
+      // Out of sight: nothing to fade, and no reason to keep sampling. 见 docs/openspec/changes/theme/design.md
       if (_settled.value != 0) _settled.value = 0;
     } else if (AppMotion.reduced(context)) {
       _settled.value = value == 1 ? 1 : 0;
@@ -430,9 +410,7 @@ class _SlidingGlassState extends State<SlidingGlass>
   );
 }
 
-/// [child]'s glass without its blur, for chrome floating over a web page: the page is a
-/// native view, which a backdrop filter can't see. It would blur whatever Flutter drew
-/// underneath instead, and show it through the key as a band.
+// [child]'s glass without its blur, for chrome floating over a web page: the page is a native view, which a backdrop filter can't see. It would blur whatever Flutter drew underneath instead, and show it through the key as a band. 见 docs/openspec/changes/theme/design.md
 class GlassOverNativeView extends StatelessWidget {
   const GlassOverNativeView({super.key, required this.child});
 

@@ -1,4 +1,4 @@
-// 平台包边界见 docs/architecture.md「平台包依赖边界」。
+// 平台包边界。 见 docs/architecture.md
 import 'dart:io';
 
 import 'package:analyzer/dart/analysis/utilities.dart';

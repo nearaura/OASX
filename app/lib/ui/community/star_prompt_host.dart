@@ -9,15 +9,13 @@ import 'package:oasx/state/notifications/notifications_state.dart';
 import 'package:oasx/ui/common/star_project_link.dart';
 import 'package:oasx/ui/community/star_prompt_dialog.dart';
 
-/// 挂在主骨架里：安静条件连续保持 3 秒后，申请共享模态许可并弹出求 star 提示。
-///
-/// 出现时机、频率与模态互斥见 docs/design/star-prompt.md §1、§2。
+// 挂在主骨架里：安静条件连续保持 3 秒后，申请共享模态许可并弹出求 star 提示。出现时机、频率与模态互斥。 见 docs/design/star-prompt.md$1
 class StarPromptHost extends ConsumerStatefulWidget {
   const StarPromptHost({required this.child, this.menuOpen = false, super.key});
 
   final Widget child;
 
-  /// 窄屏停在 `/menu`、`/menu/<分组>` 菜单页时为 true。
+  // 窄屏停在 `/menu`、`/menu/<分组>` 菜单页时为 true。 见 docs/design/star-prompt.md
   final bool menuOpen;
 
   @override
@@ -150,7 +148,7 @@ class _StarPromptHostState extends ConsumerState<StarPromptHost>
           break;
       }
     } on ModalCancelled {
-      // 等待期间条件失效或被销毁：退出，由 finally 收尾。
+      // 等待期间条件失效或被销毁：退出，由 finally 收尾。 见 docs/design/star-prompt.md
     } finally {
       _waiting = false;
       if (permit != null) gate.release(permit);

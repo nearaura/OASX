@@ -6,16 +6,15 @@ import 'package:oasx/store/store.dart';
 import 'package:oasx/themes/appearance_preferences.dart';
 import 'package:riverpod/experimental/persist.dart';
 
-/// 液态玻璃渲染档位。见 `docs/openspec/changes/theme/code-structure.md`
-/// 「液态玻璃接入」。
+// 液态玻璃渲染档位。 见 docs/openspec/changes/theme/code-structure.md
 enum GlassRenderMode {
-  /// 跟随平台能力：移动端走 premium，桌面端走 standard。
+  // 跟随平台能力：移动端走 premium，桌面端走 standard。 见 docs/openspec/changes/theme/code-structure.md
   auto,
 
-  /// 强制 premium 多通道着色器（首次编译有卡顿，Windows 上尤其明显）。
+  // 强制 premium 多通道着色器（首次编译有卡顿，Windows 上尤其明显）。 见 docs/openspec/changes/theme/code-structure.md
   premium,
 
-  /// 强制 standard 轻量着色器。
+  // 强制 standard 轻量着色器。 见 docs/openspec/changes/theme/code-structure.md
   standard,
 }
 
@@ -29,9 +28,7 @@ class AppSettings {
   final GlassRenderMode glassRenderMode;
 }
 
-/// 明暗模式与玻璃渲染档位。持久化走 Riverpod `persist` + `kv` 表，读是异步的：
-/// 首帧用默认值，恢复完成后由 `persist` 设置 state。见
-/// `docs/openspec/changes/storage-architecture/design.md`「Riverpod persistence」。
+// 明暗模式与玻璃渲染档位。持久化走 Riverpod `persist` + `kv` 表，读是异步的：首帧用默认值，恢复完成后由 `persist` 设置 state。 见 docs/openspec/changes/storage-architecture/design.md
 class SettingsController extends Notifier<AppSettings> {
   @override
   AppSettings build() {
@@ -58,7 +55,7 @@ class SettingsController extends Notifier<AppSettings> {
             );
           }
         } on FormatException {
-          // 落到默认值。
+          // 落到默认值。 见 docs/openspec/changes/storage-architecture/design.md
         }
         return const AppSettings();
       },

@@ -540,7 +540,6 @@ void main() {
       BoxDecoration(boxShadow: [BoxShadow(blurRadius: 10)]),
       BoxDecoration(shape: BoxShape.rectangle),
     ];
-    // docs/openspec/changes/style-system/styled-widget-mapping.md
     for (var i = 0; i < starts.length; i++) {
       Widget build(Decoration decoration) => Directionality(
         textDirection: TextDirection.ltr,

@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:oasx/store/store.dart';
 
-// 引导标记与恢复约定见 docs/openspec/changes/root-gate/design.md §5.3。
+// 引导标记与恢复约定。 见 docs/openspec/changes/root-gate/design.md$5.3
 abstract final class OnboardingKeys {
   static const done = 'onboarding.done';
   static const version = '1';

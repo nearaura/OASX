@@ -5,11 +5,10 @@ import 'package:archive/archive.dart';
 import 'package:oasx/store/blob_store/blob_store.dart';
 import 'package:oasx/store/structured_store/structured_store.dart';
 
-/// 备份包格式版本，见
-/// `docs/openspec/changes/storage-architecture/design.md`「Backup and restore」。
+// 备份包格式版本。 见 docs/openspec/changes/storage-architecture/design.md
 const backupFormat = 1;
 
-/// 恢复结果：写入了多少，哪些没对上。
+// 恢复结果：写入了多少，哪些没对上。 见 docs/openspec/changes/storage-architecture/design.md
 final class BackupRestoreReport {
   const BackupRestoreReport({
     required this.kvRecords,
@@ -22,10 +21,7 @@ final class BackupRestoreReport {
   final List<String> problems;
 }
 
-/// 顶层备份服务：唯一允许同时编排结构化域和 Blob 域的地方。
-///
-/// 包内容固定为 `manifest.json`、`structured.json` 与 `blobs/<逻辑路径>`；
-/// 凭据秘密值不在这里，也就不可能进包。
+// 顶层备份服务：唯一允许同时编排结构化域和 Blob 域的地方。包内容固定为 `manifest.json`、`structured.json` 与 `blobs/<逻辑路径>`；凭据秘密值不在这里，也就不可能进包。 见 docs/openspec/changes/storage-architecture/design.md
 final class BackupService {
   BackupService({required this.structured, required this.blobs});
 
@@ -77,7 +73,7 @@ final class BackupService {
       throw FormatException('备份来自更新的 schema 版本 $schemaVersion');
     }
     if (schemaVersion < current) {
-      // 目前只有 v1；升级 schema 时在这里按版本补字段迁移。
+      // 目前只有 v1；升级 schema 时在这里按版本补字段迁移。 见 docs/openspec/changes/storage-architecture/design.md
       problems.add('备份 schema $schemaVersion 低于当前 $current，未做字段迁移');
     }
 
@@ -98,7 +94,7 @@ final class BackupService {
       restoredBlobs++;
     }
 
-    // 写完之后按目录对账：索引里有的必须读得到，大小要和包里一致。
+    // 写完之后按目录对账：索引里有的必须读得到，大小要和包里一致。 见 docs/openspec/changes/storage-architecture/design.md
     final onDisk = {
       for (final entry in await blobs.list('')) entry.path: entry.size,
     };

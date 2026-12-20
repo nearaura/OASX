@@ -4,9 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oasx/ui/common/style/style_gap.dart';
 
-/// 缺口适配的行为对照：每个方法都只补 exui 1.0.11 没有的 styled_widget 效果，
-/// 生成的原生 widget 与参数必须与 styled_widget 0.4.1 的语义一致。
-/// 对照表见 docs/openspec/changes/style-system/styled-widget-mapping.md。
+// 缺口适配的行为对照：每个方法都只补 exui 1.0.11 没有的 styled_widget 效果，生成的原生 widget 与参数必须与 styled_widget 0.4.1 的语义一致。对照表。 见 docs/openspec/changes/style-system/styled-widget-mapping.md
 void main() {
   const child = Text('child');
 

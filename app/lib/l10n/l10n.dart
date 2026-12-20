@@ -1,12 +1,8 @@
 import 'package:oasx/l10n/translation_map.dart';
 
-/// 业务代码读取翻译的唯一入口。
-///
-/// 有 BuildContext 与无 BuildContext 的场景都用同一个全局入口；刷新由
-/// Riverpod 的 `localeControllerProvider` / `l10nRevisionProvider` 驱动，见
-/// `docs/openspec/changes/dynamic-l10n/design.md`「抽离 GetX 翻译层的结构」。
+// 业务代码读取翻译的唯一入口。有 BuildContext 与无 BuildContext 的场景都用同一个全局入口；刷新由 Riverpod 的 `localeControllerProvider` / `l10nRevisionProvider` 驱动。 见 docs/openspec/changes/dynamic-l10n/design.md
 extension L10nStrings on String {
-  /// 取当前语言的译文。[context] 只允许字母、数字和下划线，大小写敏感。
+  // 取当前语言的译文。[context] 只允许字母、数字和下划线，大小写敏感。 见 docs/openspec/changes/dynamic-l10n/design.md
   String tr([String? context]) => L10nBinding.lookup(this, context);
 }
 

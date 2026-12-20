@@ -4,7 +4,7 @@ import 'package:oasx/ui/themes/platform_fonts.dart';
 import 'package:oasx/ui/themes/theme_style.dart';
 import 'package:oasx/ui/themes/typography.dart';
 
-// docs/openspec/changes/theme/legacy-baseline.md：旧业务页消费约束。
+// 旧业务页消费约束。 见 docs/openspec/changes/theme/legacy-baseline.md
 ThemeData legacyPageTheme(ThemeData theme) {
   final text = Typography.material2021(platform: theme.platform);
   final baseText =
@@ -13,8 +13,7 @@ ThemeData legacyPageTheme(ThemeData theme) {
         displayColor: theme.colorScheme.onSurface,
       );
   final style = theme.extension<OasxThemeStyle>()!;
-  // 字体来源与字重规则同 app_theme：平台声明表 + 400/700 两档。
-  // 见 docs/openspec/changes/theme/design.md 第 6.3、8 节。
+  // 字体来源与字重规则同 app_theme：平台声明表 + 400/700 两档。 见 docs/openspec/changes/theme/design.md$6.3
   final textTheme = applyThemePackTypography(
     AppType.twoTierTheme(AppPlatformFonts.current.applyTo(baseText)),
     style.pack,
@@ -49,10 +48,7 @@ ThemeData legacyPageTheme(ThemeData theme) {
   );
 }
 
-/// 组件样式里的字体在 [buildLightTheme] 时被抄成了快照，替换 `textTheme` 后
-/// 不会跟随，界面因此出现两套字体（例如子菜单与正文不一致）。
-/// 这里用新的 [TextTheme] 重建字体属性，保留原有的字号、颜色与几何设置。
-/// 见 docs/openspec/changes/theme/design.md 第 9 节。
+// 组件样式里的字体在 [buildLightTheme] 时被抄成了快照，替换 `textTheme` 后 不会跟随，界面因此出现两套字体（例如子菜单与正文不一致）。这里用新的 [TextTheme] 重建字体属性，保留原有的字号、颜色与几何设置。 见 docs/openspec/changes/theme/design.md$9
 TextStyle _retarget(TextStyle source, TextStyle? was) {
   if (was == null) return source;
   return source.copyWith(

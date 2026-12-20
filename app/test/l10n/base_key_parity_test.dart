@@ -1,9 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oasx/l10n/base_messages.dart';
 
-/// 本地基础翻译必须所有语言一起做，不允许只做中文，见
-/// `docs/openspec/changes/dynamic-l10n/specs/dynamic-l10n/spec.md`
-/// 「内置基础翻译表必须所有语言 key 对齐」。
+// 本地基础翻译必须所有语言一起做，不允许只做中文。 见 docs/openspec/changes/dynamic-l10n/specs/dynamic-l10n/spec.md
 void main() {
   test('所有语言的基础 key 集合完全一致', () {
     expect(baseMessages, isNotEmpty);

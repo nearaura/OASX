@@ -7,57 +7,24 @@ import 'package:flutter/material.dart';
 
 import 'package:oasx/ui/themes/platform_fonts.dart';
 
-/// 字体规范:**系统无衬线负责一切文字,等宽只给代码**。
-///
-/// ## 为什么不打包中文字体、也不用衬线标题
-///
-/// - 思源黑体 / 宋体单字重 10–20 MB,APK 已经背着 Linux 运行时,不能再加;
-/// - 国产 ROM(MIUI/HyperOS、ColorOS、OriginOS、HarmonyOS)把系统字体换成了
-///   MiSans、OPPO Sans、vivo Sans、HarmonyOS Sans,质量都很好,而且自带配套的
-///   拉丁字形 —— 跟着系统走就是最协调的;
-/// - 这些 ROM 普遍**没有** Noto Serif CJK,衬线标题在它们上面会变成
-///   "拉丁是衬线、中文是黑体"的拼盘。所以标题用无衬线 + 字号 / 颜色分层。
-///
-/// ## 字重只用两档
-///
-/// AOSP / Pixel 只带 Noto Sans CJK **Regular** 一个字重,w500 会被就近映射回
-/// Regular,w600+ 走合成加粗。所以层级只靠 400 / 600 两档 + 字号 + 颜色,
-/// 不要指望 500 和 400 在中文上看得出区别。大号展示字用 300(在有多字重的
-/// 系统上更轻盈,没有时退回 400,不影响阅读)。
-///
-/// ## 等宽
-///
-/// JetBrains Mono(OFL,Regular + Medium + Bold 约 0.8 MB)。Android 的
-/// `monospace` 在不同机型上是 Droid Sans Mono / Cutive Mono,观感参差,代码
-/// 是这个 App 的主要内容之一,值得打包。缺失时回退系统等宽。
-///
-/// ## 汉字字形
-///
-/// 中日韩统一码同一个码位在不同地区字形不同(如「直」「写」)。务必在
-/// `MaterialApp` 里声明 `supportedLocales: [Locale('zh', 'CN'), ...]` 并接入
-/// `GlobalMaterialLocalizations`,否则在非中文系统语言下会取到日文字形。
+// 字体规范:**系统无衬线负责一切文字,等宽只给代码**。## 为什么不打包中文字体、也不用衬线标题 - 思源黑体 / 宋体单字重 10–20 MB,APK 已经背着 Linux 运行时,不能再加; - 国产 ROM(MIUI/HyperOS、ColorOS、OriginOS、HarmonyOS)把系统字体换成了 MiSans、OPPO Sans、vivo Sans、HarmonyOS Sans,质量都很好,而且自带配套的 拉丁字形 —— 跟着系统走就是最协调的; - 这些 ROM 普遍**没有** Noto Serif CJK,衬线标题在它们上面会变成 "拉丁是衬线、中文是黑体"的拼盘。所以标题用无衬线 + 字号 / 颜色分层。## 字重只用两档 AOSP / Pixel 只带 Noto Sans CJK **Regular** 一个字重,w500 会被就近映射回 Regular,w600+ 走合成加粗。所以层级只靠 400 / 600 两档 + 字号 + 颜色, 不要指望 500 和 400 在中文上看得出区别。大号展示字用 300(在有多字重的 系统上更轻盈,没有时退回 400,不影响阅读)。## 等宽 JetBrains Mono(OFL,Regular + Medium + Bold 约 0.8 MB)。Android 的 `monospace` 在不同机型上是 Droid Sans Mono / Cutive Mono,观感参差,代码 是这个 App 的主要内容之一,值得打包。缺失时回退系统等宽。## 汉字字形 中日韩统一码同一个码位在不同地区字形不同(如「直」「写」)。务必在 `MaterialApp` 里声明 `supportedLocales: [Locale('zh', 'CN'), ...]` 并接入 `GlobalMaterialLocalizations`,否则在非中文系统语言下会取到日文字形。 见 docs/openspec/changes/theme/design.md
 abstract final class AppType {
-  /// 无衬线族。`null` = 系统默认(Android:Roboto + 系统中文字体)。
-  /// 将来若打包拉丁 UI 字体,只改这一处。
+  // 无衬线族。`null` = 系统默认(Android:Roboto + 系统中文字体)。将来若打包拉丁 UI 字体,只改这一处。 见 docs/openspec/changes/theme/design.md
   static const String? sansFamily = null;
 
-  /// 打包的等宽族名(pubspec `fonts:` 里的 family)。
+  // 打包的等宽族名(pubspec `fonts:` 里的 family)。 见 docs/openspec/changes/theme/design.md
   static const monoFamily = 'JetBrainsMono';
 
-  /// Source operators remain separate glyphs (<=, !=, ->), not programming
-  /// ligatures. This changes shaping only, never the text copied or selected.
+  // Source operators remain separate glyphs (<=, !=, ->), not programming ligatures. This changes shaping only, never the text copied or selected. 见 docs/openspec/changes/theme/design.md
   static const monoFeatures = [
     FontFeature.disable('calt'),
     FontFeature.disable('liga'),
   ];
 
-  /// 等宽回退:平台等宽 → 中文(代码注释里的中文落到系统黑体)。
-  /// 见 docs/openspec/changes/theme/design.md 第 6.3 节。
+  // 等宽回退:平台等宽 → 中文(代码注释里的中文落到系统黑体)。 见 docs/openspec/changes/theme/design.md$6.3
   static List<String> get monoFallback => AppPlatformFonts.current.monoFallback;
 
-  /// 只有两档字重：500 及以下归 400，600 及以上归 700。
-  /// 中文字体普遍缺中间档，统一到两档才能在各端得到相同的层级关系，
-  /// 见 design.md 第 8 节。未指定的字重保持 null 以继续继承。
+  // 只有两档字重：500 及以下归 400，600 及以上归 700。中文字体普遍缺中间档，统一到两档才能在各端得到相同的层级关系 design.md。未指定的字重保持 null 以继续继承。 见 docs/openspec/changes/theme/design.md
   static FontWeight? snapWeight(FontWeight? weight) {
     if (weight == null) return null;
     return weight.index <= FontWeight.w500.index
@@ -72,7 +39,7 @@ abstract final class AppType {
         : style.copyWith(fontWeight: snapped);
   }
 
-  /// 把两档规则铺到整套字阶。Material 2021 的 15 个样式都会经过这里。
+  // 把两档规则铺到整套字阶。Material 2021 的 15 个样式都会经过这里。 见 docs/openspec/changes/theme/design.md
   static TextTheme twoTierTheme(TextTheme text) => TextTheme(
     displayLarge: twoTier(text.displayLarge ?? const TextStyle()),
     displayMedium: twoTier(text.displayMedium ?? const TextStyle()),
@@ -91,8 +58,7 @@ abstract final class AppType {
     labelSmall: twoTier(text.labelSmall ?? const TextStyle()),
   );
 
-  /// [t] with every style's glyph locale set to [locale] (null: unchanged).
-  /// The English UI passes zh_CN so Chinese content keeps Chinese shapes.
+  // [t] with every style's glyph locale set to [locale] (null: unchanged). The English UI passes zh_CN so Chinese content keeps Chinese shapes. 见 docs/openspec/changes/theme/design.md
   static TextTheme withGlyphLocale(TextTheme t, Locale? locale) {
     if (locale == null) return t;
     final s = TextStyle(locale: locale);
@@ -117,9 +83,7 @@ abstract final class AppType {
     );
   }
 
-  /// ThemeData merges Material's tracking in under [textTheme]. It's made for Roboto and reads loose
-  /// in San Francisco and PingFang, so iOS sets its own: none, and a little less on big titles, as
-  /// the system's own type does.
+  // ThemeData merges Material's tracking in under [textTheme]. It's made for Roboto and reads loose in San Francisco and PingFang, so iOS sets its own: none, and a little less on big titles, as the system's own type does. 见 docs/openspec/changes/theme/design.md
   static TextTheme tracked(TextTheme t) {
     if (defaultTargetPlatform != TargetPlatform.iOS) return t;
     const none = TextStyle(letterSpacing: 0);
@@ -145,7 +109,7 @@ abstract final class AppType {
     );
   }
 
-  /// 等宽样式统一出口 —— 业务代码禁止再写 fontFamily 字面量。
+  // 等宽样式统一出口 —— 业务代码禁止再写 fontFamily 字面量。 见 docs/openspec/changes/theme/design.md
   static TextStyle mono({
     double size = 13,
     FontWeight? weight,
@@ -164,18 +128,15 @@ abstract final class AppType {
     );
   }
 
-  /// 工具 / 终端输出正文。
+  // 工具 / 终端输出正文。 见 docs/openspec/changes/theme/design.md
   static TextStyle monoSmall({Color? color}) =>
       mono(size: 12, color: color, height: 1.5);
 
-  /// 参数摘要、命令行、路径 chip、diff 统计。
+  // 数摘要、命令行、路径 chip、diff 统计。 见 docs/openspec/changes/theme/design.md
   static TextStyle monoLabel({Color? color, FontWeight? weight}) =>
       mono(size: 12, color: color, weight: weight, height: 1.35);
 
-  /// 聊天正文(用户气泡与助手正文同源,流式 → 渲染完成不跳字号)。
-  ///
-  /// [scale] / [height] 来自用户设置(建议 scale 0.85–1.3,height 1.5–1.9);
-  /// 主题本身不依赖任何状态。
+  // 聊天正文(用户气泡与助手正文同源,流式 → 渲染完成不跳字号)。[scale] / [height] 来自用户设置(建议 scale 0.85–1.3,height 1.5–1.9); 主题本身不依赖任何状态。 见 docs/openspec/changes/theme/design.md
   static TextStyle chatBody(
     BuildContext context, {
     double scale = 1,
@@ -190,7 +151,7 @@ abstract final class AppType {
     );
   }
 
-  /// 欢迎语 / 空状态大字:大而轻,不靠粗。
+  // 欢迎语 / 空状态大字:大而轻,不靠粗。 见 docs/openspec/changes/theme/design.md
   static TextStyle display({double size = 28, Color? color}) => TextStyle(
     fontFamily: sansFamily,
     fontSize: size,
@@ -200,7 +161,7 @@ abstract final class AppType {
     leadingDistribution: TextLeadingDistribution.even,
   );
 
-  /// 字标「DSH」:无衬线粗体 + 轻微字距。
+  // 字标「DSH」:无衬线粗体 + 轻微字距。 见 docs/openspec/changes/theme/design.md
   static TextStyle wordmark({double size = 18, Color? color}) => TextStyle(
     fontFamily: sansFamily,
     fontSize: size,
@@ -210,7 +171,7 @@ abstract final class AppType {
     color: color,
   );
 
-  /// 分区小标题(「最近会话」「引擎」):小字号 + 字距,替代粗分割线。
+  // 分区小标题(「最近会话」「引擎」):小字号 + 字距,替代粗分割线。 见 docs/openspec/changes/theme/design.md
   static TextStyle eyebrow({Color? color}) => TextStyle(
     fontFamily: sansFamily,
     fontSize: 12,
@@ -221,28 +182,13 @@ abstract final class AppType {
     leadingDistribution: TextLeadingDistribution.even,
   );
 
-  /// 等宽数字(计时器、token 计数、百分比),防止数字跳动导致宽度抖。
+  // 等宽数字(计时器、token 计数、百分比),防止数字跳动导致宽度抖。 见 docs/openspec/changes/theme/design.md
   static TextStyle tabular(TextStyle style) =>
       style.copyWith(fontFeatures: const [FontFeature.tabularFigures()]);
 
   static const _even = TextLeadingDistribution.even;
 
-  /// Material 3 字阶(颜色在 app_theme 里按方案统一 apply)。
-  ///
-  /// | 角色 | 字号 / 行高 | 用途 |
-  /// |---|---|---|
-  /// | displaySmall | 28 / 1.25 w300 | 欢迎语、安装完成大字 |
-  /// | headlineMedium | 22 / 1.3 w600 | 页面标题(设置、引擎) |
-  /// | headlineSmall | 20 / 1.35 w600 | 对话框标题 |
-  /// | titleLarge | 18 / 1.4 w600 | 弹层标题、顶栏会话名(展开态) |
-  /// | titleMedium | 16 / 1.45 w600 | 卡片 / 列表标题、正文小标题 |
-  /// | titleSmall | 14 / 1.45 w600 | 工具行名、分组名 |
-  /// | bodyLarge | 16 / 1.65 | 聊天正文 |
-  /// | bodyMedium | 14 / 1.55 | 界面正文 |
-  /// | bodySmall | 12 / 1.5 | 说明、元信息 |
-  /// | labelLarge | 14 / 1.4 w600 | 按钮 |
-  /// | labelMedium | 12 / 1.35 w600 | Chip、胶囊 |
-  /// | labelSmall | 11 / 1.35 | 时间戳、角标 |
+  // Material 3 字阶(颜色在 app_theme 里按方案统一 apply)。| 角色 | 字号 / 行高 | 用途 | |---|---|---| | displaySmall | 28 / 1.25 w300 | 欢迎语、安装完成大字 | | headlineMedium | 22 / 1.3 w600 | 页面标题(设置、引擎) | | headlineSmall | 20 / 1.35 w600 | 对话框标题 | | titleLarge | 18 / 1.4 w600 | 弹层标题、顶栏会话名(展开态) | | titleMedium | 16 / 1.45 w600 | 卡片 / 列表标题、正文小标题 | | titleSmall | 14 / 1.45 w600 | 工具行名、分组名 | | bodyLarge | 16 / 1.65 | 聊天正文 | | bodyMedium | 14 / 1.55 | 界面正文 | | bodySmall | 12 / 1.5 | 说明、元信息 | | labelLarge | 14 / 1.4 w600 | 按钮 | | labelMedium | 12 / 1.35 w600 | Chip、胶囊 | | labelSmall | 11 / 1.35 | 时间戳、角标 |。 见 docs/openspec/changes/theme/design.md
   static const textTheme = TextTheme(
     displayLarge: TextStyle(
       fontSize: 36,

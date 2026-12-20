@@ -70,7 +70,7 @@ final appRouterProvider = Provider.autoDispose<AppRouter>((ref) {
 
 @AutoRouterConfig()
 class AppRouter extends RootStackRouter {
-  // 置位与生命周期见 docs/openspec/changes/root-gate/design.md §3。
+  // 置位与生命周期。 见 docs/openspec/changes/root-gate/design.md$3
   bool startupComplete = false;
 
   @override

@@ -21,7 +21,7 @@ void main() {
     blink.silence(3);
     expect(blink.shouldBlink(enabled: true, unreadCount: 2), isFalse);
     expect(blink.shouldBlink(enabled: true, unreadCount: 3), isTrue);
-    // 重新闪烁后读到一条，不应该因为数量回落又安静。
+    // 重新闪烁后读到一条，不应该因为数量回落又安静。 见 docs/architecture.md
     expect(blink.shouldBlink(enabled: true, unreadCount: 2), isTrue);
   });
 

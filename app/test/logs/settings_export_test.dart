@@ -29,7 +29,7 @@ void main() {
       ProviderScope(
         overrides: [
           appLogProvider.overrideWithValue(log),
-          // 导出测试不碰真实注册表；自启行为由 autostart_settings_test 覆盖。
+          // 导出测试不碰真实注册表；自启行为由 autostart_settings_test 覆盖。 见 docs/openspec/changes/logging-diagnostics/design.md
           autostartClientProvider.overrideWithValue(
             const UnsupportedAutostartClient(),
           ),

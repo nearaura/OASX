@@ -74,9 +74,11 @@ linter:
 # https://dart.dev/guides/language/analysis-options
 
 # 样式链式写法约束，规则见 docs/openspec/changes/style-system/design.md。
+# 注释来源约束见 docs/architecture.md 第 7 节。
 plugins:
   style_lints:
     path: ../packages/style_lints
     diagnostics:
       prefer_exui_chain: true
+      comment_doc_pointer: true
 

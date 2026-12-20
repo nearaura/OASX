@@ -1,9 +1,4 @@
-// 自定义壁纸：用户选的一张图片，铺在首页、对话和抽屉后面。文件在 App 私有目录
-// （`<support>/wallpaper/`），设置存在结构化存储的 `ui.wallpaper`（一条 JSON）。
-//
-// 取景（缩放 + 位置）按屏幕比例存成相对值，换屏幕尺寸、横竖屏都还对得上；模糊一份，
-// 提亮（浅色）和压暗（深色）各一份。「自动保证文字清晰」可以关掉，关掉后画面完全按这三个值来。
-// 动图记下是动图，可以选择播放还是只用第一帧。
+// 自定义壁纸：用户选的一张图片，铺在首页、对话和抽屉后面。文件在 App 私有目录 （`<support>/wallpaper/`），设置存在结构化存储的 `ui.wallpaper`（一条 JSON）。取景（缩放 + 位置）按屏幕比例存成相对值，换屏幕尺寸、横竖屏都还对得上；模糊一份，提亮（浅色）和压暗（深色）各一份。「自动保证文字清晰」可以关掉，关掉后画面完全按这三个值来。动图记下是动图，可以选择播放还是只用第一帧。 见 docs/openspec/changes/theme/design.md
 
 import 'dart:convert';
 import 'dart:ui';
@@ -12,7 +7,7 @@ import 'package:oasx/store/store.dart';
 import 'package:oasx/themes/appearance_preferences.dart';
 import 'package:oasx/themes/theme_assets.dart';
 
-/// The user's wallpaper and how it sits.
+// The user's wallpaper and how it sits. 见 docs/openspec/changes/theme/design.md
 class CustomWallpaper {
   const CustomWallpaper({
     required this.path,
@@ -31,63 +26,61 @@ class CustomWallpaper {
     this.on = true,
   });
 
-  /// Files over this are refused (the system picker's budget, too).
+  // Files over this are refused (the system picker's budget, too). 见 docs/openspec/changes/theme/design.md
   static const maxBytes = 15 * 1024 * 1024;
 
-  /// The closest it zooms in: a fifth of the picture across the screen.
+  // The closest it zooms in: a fifth of the picture across the screen. 见 docs/openspec/changes/theme/design.md
   static const maxZoom = 5.0;
 
   static const defaultBlur = 0.3;
   static const defaultLighten = 0.2;
   static const defaultDim = 0.2;
 
-  /// The copy in the app's own storage.
+  // The copy in the app's own storage. 见 docs/openspec/changes/theme/design.md
   final String path;
 
-  /// Pixel size of the picture (its first frame).
+  // Pixel size of the picture (its first frame). 见 docs/openspec/changes/theme/design.md
   final int width;
   final int height;
 
-  /// The colour along the picture's edges (ARGB), read on import; drawn while it loads.
+  // The colour along the picture's edges (ARGB), read on import; drawn while it loads. 见 docs/openspec/changes/theme/design.md
   final int? edge;
 
-  /// 1: the picture just covers the screen; up to [maxZoom].
+  // 1: the picture just covers the screen; up to [maxZoom]. 见 docs/openspec/changes/theme/design.md
   final double zoom;
 
-  /// Where the screen sits in the picture, -1 (left / top edge) to 1, like an [Alignment].
+  // Where the screen sits in the picture, -1 (left / top edge) to 1, like an [Alignment]. 见 docs/openspec/changes/theme/design.md
   final double alignX;
   final double alignY;
 
-  /// 0–1: how soft the picture is ([WallpaperLook.blurSigma]).
+  // 0–1: how soft the picture is ([WallpaperLook.blurSigma]). 见 docs/openspec/changes/theme/design.md
   final double blur;
 
-  /// 0–1: the page's own colour laid over the picture, in light mode ([lighten]) and in dark
-  /// mode ([dim]). With [guard], text keeps its contrast whatever these say ([WallpaperLook]).
+  // 0–1: the page's own colour laid over the picture, in light mode ([lighten]) and in dark mode ([dim]). With [guard], text keeps its contrast whatever these say ([WallpaperLook]). 见 docs/openspec/changes/theme/design.md
   final double lighten;
   final double dim;
 
-  /// The picture is calmed wherever text would lose contrast, and faint text colours move for
-  /// it. Off: [blur], [lighten] and [dim] are all that happens to it; at 0, the picture itself.
+  // The picture is calmed wherever text would lose contrast, and faint text colours move for it. Off: [blur], [lighten] and [dim] are all that happens to it; at 0, the picture itself. 见 docs/openspec/changes/theme/design.md
   final bool guard;
 
-  /// More than one frame (a GIF, an animated WebP or PNG), as read on import.
+  // More than one frame (a GIF, an animated WebP or PNG), as read on import. 见 docs/openspec/changes/theme/design.md
   final bool animated;
 
-  /// An [animated] picture plays; off, its first frame.
+  // An [animated] picture plays; off, its first frame. 见 docs/openspec/changes/theme/design.md
   final bool play;
 
-  /// In use. Off: the default backdrop, with this one kept to switch back to.
+  // In use. Off: the default backdrop, with this one kept to switch back to. 见 docs/openspec/changes/theme/design.md
   final bool on;
 
-  /// [lighten] or [dim], for a page in [brightness].
+  // [lighten] or [dim], for a page in [brightness]. 见 docs/openspec/changes/theme/design.md
   double toneFor(Brightness brightness) =>
       brightness == Brightness.dark ? dim : lighten;
 
-  /// The part of the picture (its pixels) a [screen]-shaped window shows.
+  // The part of the picture (its pixels) a [screen]-shaped window shows. 见 docs/openspec/changes/theme/design.md
   Rect window(Size screen) =>
       windowIn(Size(width.toDouble(), height.toDouble()), screen);
 
-  /// The same window in a picture [picture] large (a downscaled decode of it).
+  // The same window in a picture [picture] large (a downscaled decode of it). 见 docs/openspec/changes/theme/design.md
   Rect windowIn(Size picture, Size screen) {
     if (picture.isEmpty || screen.isEmpty) return Offset.zero & picture;
     final cover =
@@ -133,13 +126,13 @@ class CustomWallpaper {
     on: on ?? this.on,
   );
 
-  /// [tone] as the value for [brightness].
+  // [tone] as the value for [brightness]. 见 docs/openspec/changes/theme/design.md
   CustomWallpaper withTone(Brightness brightness, double tone) =>
       brightness == Brightness.dark
       ? copyWith(dim: tone)
       : copyWith(lighten: tone);
 
-  /// A new picture in place of this one: how it sits starts over, the look is kept.
+  // A new picture in place of this one: how it sits starts over, the look is kept. 见 docs/openspec/changes/theme/design.md
   CustomWallpaper replacedBy({
     required String path,
     required int width,
@@ -210,11 +203,11 @@ class CustomWallpaper {
     );
   }
 
-  /// The stored wallpaper (in use or not), or null (none, unreadable, or its file is gone).
+  // The stored wallpaper (in use or not), or null (none, unreadable, or its file is gone). 见 docs/openspec/changes/theme/design.md
   static Future<CustomWallpaper?> load(StructuredStore store) async {
     final record = await store.read(AppearancePreferences.wallpaper);
     if (record == null) return null;
-    // 存坏的记录当作没有壁纸；数据库本身的失败照常抛给调用方。
+    // 存坏的记录当作没有壁纸；数据库本身的失败照常抛给调用方。 见 docs/openspec/changes/theme/design.md
     final Object? decoded;
     try {
       decoded = jsonDecode(record.valueJson);

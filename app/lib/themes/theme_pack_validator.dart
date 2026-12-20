@@ -1,6 +1,4 @@
-// Strict validation for theme pack archives (theme.json + optional PNGs/fonts).
-// Shares the ZIP structure, Unicode alias, strict UTF-8 JSON and PNG integrity
-// gates with pet_pack_validator.dart and the Workshop Worker.
+// Strict validation for theme pack archives (theme.json + optional PNGs/fonts). Shares the ZIP structure, Unicode alias, strict UTF-8 JSON and PNG integrity gates with pet_pack_validator.dart and the Workshop Worker. 见 docs/openspec/changes/theme/design.md
 
 import 'dart:convert';
 import 'dart:typed_data';
@@ -59,14 +57,12 @@ bool _withinImageCaps(int w, int h) =>
     h <= themeImageSideCap &&
     w * h * 4 <= themeImageDecodedCap;
 
-/// The canvas a WebP or GIF decodes to (width, height), read from its header and, for a GIF,
-/// its first frame; null when that is cut short, a GIF has no frame, or a WebP is not one of
-/// the three layouts.
+// The canvas a WebP or GIF decodes to (width, height), read from its header and, for a GIF, its first frame; null when that is cut short, a GIF has no frame, or a WebP is not one of the three layouts. 见 docs/openspec/changes/theme/design.md
 (int, int)? themeImageCanvas(Uint8List bytes) {
   int le16(int at) => bytes[at] | (bytes[at + 1] << 8);
   int le24(int at) => le16(at) | (bytes[at + 2] << 16);
   if (_hasMagic(bytes, 'GIF8')) {
-    // The decoder grows the logical screen to hold a first frame that reaches past it.
+    // The decoder grows the logical screen to hold a first frame that reaches past it. 见 docs/openspec/changes/theme/design.md
     if (bytes.length < 13) return null;
     var at = 13 + (bytes[10] & 0x80 == 0 ? 0 : 3 << ((bytes[10] & 7) + 1));
     while (at + 9 < bytes.length) {
@@ -79,7 +75,7 @@ bool _withinImageCaps(int w, int h) =>
         );
       }
       if (bytes[at] != 0x21) return null;
-      // An extension: its label, then sub-blocks up to an empty one.
+      // An extension: its label, then sub-blocks up to an empty one. 见 docs/openspec/changes/theme/design.md
       at += 2;
       while (at < bytes.length && bytes[at] != 0) {
         at += bytes[at] + 1;
@@ -104,8 +100,7 @@ bool _withinImageCaps(int w, int h) =>
   return null;
 }
 
-/// Whether [bytes] open with the signature of the format that [name]'s
-/// extension claims, so a renamed file cannot pass as another image type.
+// Whether [bytes] open with the signature of the format that [name]'s extension claims, so a renamed file cannot pass as another image type. 见 docs/openspec/changes/theme/design.md
 bool themeImageHeaderMatches(String name, Uint8List bytes) {
   final lower = name.toLowerCase();
   if (lower.endsWith('.png')) return _hasMagic(bytes, '\x89PNG\r\n\x1a\n');
@@ -257,8 +252,7 @@ class ThemePackValidator {
       );
       total += bytes.length;
       _need(total <= themeTotalAssetByteCap, 'theme-asset-total-size');
-      // WebP and GIF are left to the engine's decoder; only PNG is read in full. Their canvas is
-      // still held to the PNG limits: a small file can declare one that takes hundreds of MB to decode.
+      // WebP and GIF are left to the engine's decoder; only PNG is read in full. Their canvas is still held to the PNG limits: a small file can declare one that takes hundreds of MB to decode. 见 docs/openspec/changes/theme/design.md
       if (!name.toLowerCase().endsWith('.png')) {
         _need(themeImageHeaderMatches(name, bytes), 'theme-image-header', name);
         final canvas = themeImageCanvas(bytes);

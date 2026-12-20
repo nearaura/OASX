@@ -5,18 +5,16 @@ import 'dart:typed_data';
 
 final _ansi = RegExp(r'\x1B\[[0-9;?]*[ -/]*[@-~]');
 
-/// Strips ANSI escape sequences (DSH and node colour their output).
+// Strips ANSI escape sequences (DSH and node colour their output). 见 docs/openspec/changes/logging-diagnostics/design.md
 String _stripAnsi(String line) => line.replaceAll(_ansi, '');
 
-/// What a removed value becomes.
+// What a removed value becomes. 见 docs/openspec/changes/logging-diagnostics/design.md
 const redactionMark = '•••';
 
-/// Longest line kept whole.
+// Longest line kept whole. 见 docs/openspec/changes/logging-diagnostics/design.md
 const maxLineLength = 2000;
 
-/// The launch-token mask the native side applies to every engine log line
-/// (`CrashClassifier.redact`): `token=•••`.
-// Singular token names are credentials except explicit counts and pagination cursors.
+// The launch-token mask the native side applies to every engine log line (`CrashClassifier.redact`): `token=•••`. Singular token names are credentials except explicit counts and pagination cursors. 见 docs/openspec/changes/logging-diagnostics/design.md
 const _tokenName =
     r'(?!(?:[A-Za-z0-9_.-]*[_.-])?'
     r'(?:(?:max|min|prompt|completion|input|output|next|prev|previous|continuation|page|cursor|total)[_-]?)+'
@@ -26,7 +24,7 @@ final _launchToken = RegExp(
   caseSensitive: false,
 );
 
-/// `Authorization: Bearer <credential>` (and `Basic`).
+// `Authorization: Bearer <credential>` (and `Basic`). 见 docs/openspec/changes/logging-diagnostics/design.md
 final _bearer = RegExp(
   r'\b(Bearer|Basic)\s+(?!•)[A-Za-z0-9._~+/=-]+',
   caseSensitive: false,
@@ -40,7 +38,7 @@ final _maskedAuthorization = RegExp(
   caseSensitive: false,
 );
 
-// ECMAScript whitespace, shared with the Kotlin scanner.
+// ECMAScript whitespace, shared with the Kotlin scanner. 见 docs/openspec/changes/logging-diagnostics/design.md
 const _space =
     '\u0009\u000A\u000B\u000C\u000D\u0020\u00A0\u1680'
     '\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007\u2008\u2009\u200A'
@@ -51,7 +49,7 @@ final _assignment = RegExp(
   r'''(?<![A-Za-z0-9_])([A-Za-z0-9_.-]*(?:passw(?:or)?d|passphrase|secret|credential|cookie|authorization|api[_-]?key|apikey|access[_-]?key|private[_-]?key|token)[A-Za-z0-9_.-]*)("?[^\S\r\n]*[:=])''',
   caseSensitive: false,
 );
-// `name=` at the end of a word is base64 padding (`YWJj=`), not an empty next field.
+// `name=` at the end of a word is base64 padding (`YWJj=`), not an empty next field. 见 docs/openspec/changes/logging-diagnostics/design.md
 final _nextAssignment = RegExp(
   r'''[A-Za-z0-9_.-]+"?[^\S\r\n]*(?:=(?![=\s]|$)|:(?=[^\S\r\n]))''',
 );
@@ -59,8 +57,7 @@ final _secretName = RegExp(
   r'passw(?:or)?d|passphrase|secret|credential|cookie|authorization',
   caseSensitive: false,
 );
-// Explicit credential names do not use value length or numeric content as a proxy.
-// Use the live log's token-name rule, including its count/cursor exclusions.
+// Explicit credential names do not use value length or numeric content as a proxy. Use the live log's token-name rule, including its count/cursor exclusions. 见 docs/openspec/changes/logging-diagnostics/design.md
 final _credentialKey = RegExp(
   r'^(?:(?:.*[_.-])?(?:api[_-]?key|access[_-]?key|private[_-]?key)|' +
       _tokenName +
@@ -70,8 +67,7 @@ final _credentialKey = RegExp(
 final _privateKeyBegin = RegExp(r'-----BEGIN [A-Z0-9 ]{0,40}PRIVATE KEY-----');
 final _privateKeyEnd = RegExp(r'-----END [A-Z0-9 ]{0,40}PRIVATE KEY-----');
 
-/// Known credential prefixes kept in front of the mark, so a reader still
-/// sees which kind of key was there (`sk-•••`).
+// Known credential prefixes kept in front of the mark, so a reader still sees which kind of key was there (`sk-•••`). 见 docs/openspec/changes/logging-diagnostics/design.md
 const _prefixes = [
   'github_pat_',
   'sk_live_',
@@ -100,20 +96,7 @@ const _prefixes = [
   'AKID',
 ];
 
-/// [text] with every credential removed:
-///
-/// - colour escapes stripped;
-/// - API-key-shaped strings (the official secret-mask formats: `sk-…`,
-///   `AIza…`, `ghp_…`, JWTs, private-key blocks, passwords in URLs) replaced
-///   whole, keeping only a known prefix (`sk-•••`) or a key block's
-///   BEGIN / END lines;
-/// - the launch token, as the engine log already masks it (`token=•••`);
-/// - `Bearer …` / `Basic …` credentials and the values of secret-named
-///   assignments.
-///
-/// Unlike the chat's display mask, nothing of a key's own characters stays.
-/// Lines longer than [maxLineLength] are cut first (an inlined image in a
-/// log line says nothing to a reader, and it keeps the scan short).
+// [text] with every credential removed: - colour escapes stripped; - API-key-shaped strings (the official secret-mask formats: `sk-…`, `AIza…`, `ghp_…`, JWTs, private-key blocks, passwords in URLs) replaced whole, keeping only a known prefix (`sk-•••`) or a key block's BEGIN / END lines; - the launch token, as the engine log already masks it (`token=•••`); - `Bearer …` / `Basic …` credentials and the values of secret-named assignments. Unlike the chat's display mask, nothing of a key's own characters stays. Lines longer than [maxLineLength] are cut first (an inlined image in a log line says nothing to a reader, and it keeps the scan short). 见 docs/openspec/changes/logging-diagnostics/design.md
 String redactDiagnostics(String text) {
   var out = _stripAnsi(text);
   if (out.length > maxLineLength) {
@@ -124,7 +107,7 @@ String redactDiagnostics(String text) {
           var end = maxLineLength;
           final before = line.codeUnitAt(end - 1);
           final after = line.codeUnitAt(end);
-          // Keep a supplementary character whole at the truncation boundary.
+          // Keep a supplementary character whole at the truncation boundary. 见 docs/openspec/changes/logging-diagnostics/design.md
           if (before >= 0xd800 &&
               before <= 0xdbff &&
               after >= 0xdc00 &&
@@ -153,7 +136,7 @@ String redactDiagnostics(String text) {
   return _redactAssignments(out);
 }
 
-// Keep quoted values, including a value cut before its closing quote, in one mask.
+// Keep quoted values, including a value cut before its closing quote, in one mask. 见 docs/openspec/changes/logging-diagnostics/design.md
 String _redactAssignments(String text) {
   final out = StringBuffer();
   var copied = 0;
@@ -172,7 +155,7 @@ String _redactAssignments(String text) {
             name.toLowerCase() == 'set-cookie') &&
         match[2]!.endsWith(':') &&
         !match[2]!.startsWith('"');
-    // An empty assignment must not eat the next field or cross a log line.
+    // An empty assignment must not eat the next field or cross a log line. 见 docs/openspec/changes/logging-diagnostics/design.md
     if (!cookieHeader && at > start && _assignmentAt(text, at)) {
       cursor = at;
       continue;
@@ -263,14 +246,14 @@ String _redactAssignments(String text) {
           ? at + 1
           : at;
     } else {
-      // A value left readable (a cursor that is a URL) can carry a credential of its own.
+      // A value left readable (a cursor that is a URL) can carry a credential of its own. 见 docs/openspec/changes/logging-diagnostics/design.md
       cursor = valueStart;
     }
   }
   return (out..write(text.substring(copied))).toString();
 }
 
-// A generic URI scheme is a value, not an empty field followed by an assignment.
+// A generic URI scheme is a value, not an empty field followed by an assignment. 见 docs/openspec/changes/logging-diagnostics/design.md
 bool _assignmentAt(String text, int start) =>
     _nextAssignment.matchAsPrefix(text, start) != null ||
     _assignment.matchAsPrefix(text, start) != null;
@@ -287,15 +270,14 @@ int _maskedEnd(String text, int start) {
   return start;
 }
 
-/// Redacts the log together so private-key blocks retain their line context.
+// Redacts the log together so private-key blocks retain their line context. 见 docs/openspec/changes/logging-diagnostics/design.md
 List<String> redactLines(Iterable<String> lines) {
   final source = lines.toList();
   if (source.isEmpty) return source;
   return redactDiagnostics(source.join('\n')).split('\n');
 }
 
-/// A JSON-shaped value with every string through [redactDiagnostics]; keys
-/// and non-string values unchanged (`"hasApiKey": true` stays readable).
+// A JSON-shaped value with every string through [redactDiagnostics]; keys and non-string values unchanged (`"hasApiKey": true` stays readable). 见 docs/openspec/changes/logging-diagnostics/design.md
 Object? redactJson(Object? value) => switch (value) {
   String() => redactDiagnostics(value),
   Map() => {for (final e in value.entries) '${e.key}': redactJson(e.value)},
@@ -318,16 +300,7 @@ String _maskSpan(String secret) {
   return redactionMark;
 }
 
-/// [text] 里所有可识别的凭据,按位置排列、互不重叠。
-///
-/// 范围同官方:`sk-…`(至少一个数字)、`AIza…`、`ghp_` `github_pat_`
-/// `glpat-` `npm_` `hf_`、`AKIA` `ASIA` `LTAI` `AKID`、`xoxb-` `sk_live_`
-/// `rk_test_` `whsec_`、JWT、`-----BEGIN … PRIVATE KEY-----` 块、
-/// `scheme://user:password@host` 的密码。`password=…` 这类赋值没有公开格式,
-/// 不遮。
-///
-/// 线性:字面量扫描找候选起点,格式检查只做有界比较和"一类字符的连续段",
-/// 段尾、下一个数字、下一个 `END` 行按文本记忆,没有可回溯的部分。
+// [text] 里所有可识别的凭据,按位置排列、互不重叠。范围同官方:`sk-…`(至少一个数字)、`AIza…`、`ghp_` `github_pat_` `glpat-` `npm_` `hf_`、`AKIA` `ASIA` `LTAI` `AKID`、`xoxb-` `sk_live_` `rk_test_` `whsec_`、JWT、`-----BEGIN … PRIVATE KEY-----` 块、`scheme://user:password@host` 的密码。`password=…` 这类赋值没有公开格式, 不遮。线性:字面量扫描找候选起点,格式检查只做有界比较和"一类字符的连续段", 段尾、下一个数字、下一个 `END` 行按文本记忆,没有可回溯的部分。 见 docs/openspec/changes/logging-diagnostics/design.md
 List<({int start, int end})> _findSecrets(String text) {
   final spans = <({int start, int end})>[];
   final scanner = _Scanner(text);
@@ -341,20 +314,27 @@ List<({int start, int end})> _findSecrets(String text) {
   return spans;
 }
 
-// ---------------------------------------------------------------------------
-// 格式表
-
-// ASCII code unit classes, as bits.
-const _key = 1; // [A-Za-z0-9_-]
-const _alnum = 2; // [A-Za-z0-9]
-const _word = 4; // \w
-const _alnumDash = 8; // [A-Za-z0-9-]
-const _upperAlnum = 16; // [A-Z0-9]
-const _label = 32; // [A-Z0-9 ]
-const _scheme = 64; // [a-z0-9+.-]
-const _lower = 128; // [a-z]
-const _user = 256; // [^\s/:@?#]
-const _password = 512; // [^\s/@?#]
+// --------------------------------------------------------------------------- 格式表 ASCII code unit classes, as bits. 见 docs/openspec/changes/logging-diagnostics/design.md
+// [A-Za-z0-9_-]。 见 docs/openspec/changes/logging-diagnostics/design.md
+const _key = 1;
+// [A-Za-z0-9]。 见 docs/openspec/changes/logging-diagnostics/design.md
+const _alnum = 2;
+// \w。 见 docs/openspec/changes/logging-diagnostics/design.md
+const _word = 4;
+// [A-Za-z0-9-]。 见 docs/openspec/changes/logging-diagnostics/design.md
+const _alnumDash = 8;
+// [A-Z0-9]。 见 docs/openspec/changes/logging-diagnostics/design.md
+const _upperAlnum = 16;
+// [A-Z0-9 ]。 见 docs/openspec/changes/logging-diagnostics/design.md
+const _label = 32;
+// [a-z0-9+.-]。 见 docs/openspec/changes/logging-diagnostics/design.md
+const _scheme = 64;
+// [a-z]。 见 docs/openspec/changes/logging-diagnostics/design.md
+const _lower = 128;
+// [^\s/:@?#]。 见 docs/openspec/changes/logging-diagnostics/design.md
+const _user = 256;
+// [^\s/@?#]。 见 docs/openspec/changes/logging-diagnostics/design.md
+const _password = 512;
 
 final Uint16List _classes = () {
   final classes = Uint16List(128);
@@ -363,7 +343,7 @@ final Uint16List _classes = () {
     final lower = c >= 0x61 && c <= 0x7A;
     final digit = c >= 0x30 && c <= 0x39;
     final alnum = upper || lower || digit;
-    // `\s / @ ? #` end an address's user name and password; `:` ends the name.
+    // `\s / @ ? #` end an address's user name and password; `:` ends the name. 见 docs/openspec/changes/logging-diagnostics/design.md
     final authority =
         !((c >= 9 && c <= 13) ||
             c == 0x20 ||
@@ -387,30 +367,30 @@ final Uint16List _classes = () {
 }();
 
 enum _Kind {
-  /// A private key block from its `-----BEGIN` line.
+  // A private key block from its `-----BEGIN` line. 见 docs/openspec/changes/logging-diagnostics/design.md
   keyBlock,
 
-  /// The password of an address that carries credentials.
+  // The password of an address that carries credentials. 见 docs/openspec/changes/logging-diagnostics/design.md
   address,
 
-  /// A provider key or token after its fixed prefix.
+  // A provider key or token after its fixed prefix. 见 docs/openspec/changes/logging-diagnostics/design.md
   prefixed,
 }
 
 enum _Shape {
-  /// The whole run, at least `min`.
+  // The whole run, at least `min`. 见 docs/openspec/changes/logging-diagnostics/design.md
   run,
 
-  /// `min` to `max`, then `\b`.
+  // `min` to `max`, then `\b`. 见 docs/openspec/changes/logging-diagnostics/design.md
   bounded,
 
-  /// At least `min`, with a digit among the first 256.
+  // At least `min`, with a digit among the first 256. 见 docs/openspec/changes/logging-diagnostics/design.md
   sk,
 
-  /// Exactly `min`.
+  // Exactly `min`. 见 docs/openspec/changes/logging-diagnostics/design.md
   google,
 
-  /// Three runs joined by `.eyJ` and `.`.
+  // Three runs joined by `.eyJ` and `.`. 见 docs/openspec/changes/logging-diagnostics/design.md
   jwt,
 }
 
@@ -429,19 +409,18 @@ class _Format {
     this.max = 0,
   ]) : kind = _Kind.prefixed;
 
-  /// ASCII literal the candidate begins with; no literal occurs inside another.
+  // ASCII literal the candidate begins with; no literal occurs inside another. 见 docs/openspec/changes/logging-diagnostics/design.md
   final String literal;
   final _Kind kind;
   final _Shape shape;
 
-  /// Class bit of the run after the literal.
+  // Class bit of the run after the literal. 见 docs/openspec/changes/logging-diagnostics/design.md
   final int run;
   final int min;
   final int max;
 }
 
-/// Every prefixed format matches more than the 8 characters a mask leaves
-/// readable.
+// Every prefixed format matches more than the 8 characters a mask leaves readable. 见 docs/openspec/changes/logging-diagnostics/design.md
 const _formats = <_Format>[
   _Format('-----BEGIN ', _Kind.keyBlock),
   _Format('://', _Kind.address),
@@ -473,7 +452,7 @@ const _formats = <_Format>[
   _Format.prefixed('eyJ', _Shape.jwt, _key, 8, 2048),
 ];
 
-/// Formats by the first code unit of their literal.
+// Formats by the first code unit of their literal. 见 docs/openspec/changes/logging-diagnostics/design.md
 final List<List<int>?> _byFirst = () {
   final table = List<List<int>?>.filled(128, null);
   for (var i = 0; i < _formats.length; i++) {
@@ -482,9 +461,7 @@ final List<List<int>?> _byFirst = () {
   return table;
 }();
 
-/// Length of the longest proper suffix of each literal that begins a literal.
-/// The scan resumes there, so a key block whose first dash ends `sk-` is
-/// still seen.
+// Length of the longest proper suffix of each literal that begins a literal. The scan resumes there, so a key block whose first dash ends `sk-` is still seen. 见 docs/openspec/changes/logging-diagnostics/design.md
 final Uint8List _overlap = Uint8List.fromList([
   for (final format in _formats) _suffixOverlap(format.literal),
 ]);
@@ -497,10 +474,7 @@ int _suffixOverlap(String literal) {
   return 0;
 }
 
-/// Prefixed formats leave this many leading characters readable.
-
-// Memo layout: four `[A-Za-z0-9_-]` run pairs replaced in turn, then one pair
-// per other run class, the next digit, and the next key-block `END` line.
+// Prefixed formats leave this many leading characters readable. Memo layout: four `[A-Za-z0-9_-]` run pairs replaced in turn, then one pair per other run class, the next digit, and the next key-block `END` line. 见 docs/openspec/changes/logging-diagnostics/design.md
 const _keySlots = 0;
 const _keyNext = 8;
 const _alnumSlot = 9;
@@ -515,11 +489,11 @@ const _blockFrom = 23;
 const _blockEndStart = 24;
 const _blockEnd = 25;
 
-/// Start of the password that the last address check accepted.
+// Start of the password that the last address check accepted. 见 docs/openspec/changes/logging-diagnostics/design.md
 const _candidateStart = 26;
 const _memoSize = 27;
 
-/// `\s` above ASCII.
+// `\s` above ASCII. 见 docs/openspec/changes/logging-diagnostics/design.md
 bool _isWideSpace(int c) =>
     c == 0xA0 ||
     c == 0x1680 ||
@@ -531,9 +505,7 @@ bool _isWideSpace(int c) =>
     c == 0x3000 ||
     c == 0xFEFF;
 
-/// One text's scanning state. Run ends, the next digit and the next key-block
-/// `END` line are memoized, so each is measured once per text and the queries
-/// of one pass cost, together, time linear in the text.
+// One text's scanning state. Run ends, the next digit and the next key-block `END` line are memoized, so each is measured once per text and the queries of one pass cost, together, time linear in the text. 见 docs/openspec/changes/logging-diagnostics/design.md
 class _Scanner {
   _Scanner(this.text) : length = text.length;
 
@@ -541,17 +513,10 @@ class _Scanner {
   final int length;
   final Int32List _memo = Int32List(_memoSize)..fillRange(0, _memoSize, -1);
 
-  /// Format of the literal [_nextLiteral] found last.
+  // Format of the literal [_nextLiteral] found last. 见 docs/openspec/changes/logging-diagnostics/design.md
   int _found = 0;
 
-  /// The nearest credential at or after [from]. Overlapping candidates of any
-  /// format join the earliest one and take its mask, so no credential is drawn
-  /// half masked. Candidates arrive in start order; an address password waits
-  /// until the scan passes its start, and no other `://` can occur before
-  /// then, because a user name and a password exclude `/`. A password that
-  /// starts inside a range also ends inside it: the range holds the `:` before
-  /// the password, so it is a key block, whose `END` line has spaces, or one
-  /// that runs to the end of the text.
+  // The nearest credential at or after [from]. Overlapping candidates of any format join the earliest one and take its mask, so no credential is drawn half masked. Candidates arrive in start order; an address password waits until the scan passes its start, and no other `://` can occur before then, because a user name and a password exclude `/`. A password that starts inside a range also ends inside it: the range holds the `:` before the password, so it is a key block, whose `END` line has spaces, or one that runs to the end of the text. 见 docs/openspec/changes/logging-diagnostics/design.md
   ({int start, int end})? match(int from) {
     var start = -1;
     var end = -1;
@@ -599,8 +564,7 @@ class _Scanner {
     return (start: start, end: end);
   }
 
-  /// Offset of the first literal at or after [from], or -1; sets [_found].
-  /// At most one literal starts at any offset.
+  // Offset of the first literal at or after [from], or -1; sets [_found]. At most one literal starts at any offset. 见 docs/openspec/changes/logging-diagnostics/design.md
   int _nextLiteral(int from) {
     for (var i = from; i < length; i++) {
       final c = text.codeUnitAt(i);
@@ -617,21 +581,21 @@ class _Scanner {
     return -1;
   }
 
-  /// Code unit at [index]; -1 out of range.
+  // Code unit at [index]; -1 out of range. 见 docs/openspec/changes/logging-diagnostics/design.md
   int _codeAt(int index) =>
       index >= 0 && index < length ? text.codeUnitAt(index) : -1;
 
-  /// `\w` at [index]; out of range is not a word character.
+  // `\w` at [index]; out of range is not a word character. 见 docs/openspec/changes/logging-diagnostics/design.md
   bool _isWordAt(int index) {
     final c = _codeAt(index);
     return c >= 0 && c < 128 && _classes[c] & _word != 0;
   }
 
-  /// `[^\s/:@?#]` for one code unit.
+  // `[^\s/:@?#]` for one code unit. 见 docs/openspec/changes/logging-diagnostics/design.md
   bool _isUserCode(int c) =>
       c < 128 ? _classes[c] & _user != 0 : !_isWideSpace(c);
 
-  /// Offset after the run of [cls] characters at [start].
+  // Offset after the run of [cls] characters at [start]. 见 docs/openspec/changes/logging-diagnostics/design.md
   int _runEnd(int cls, int start) {
     var i = start;
     if (cls == _user || cls == _password) {
@@ -650,8 +614,7 @@ class _Scanner {
     return i;
   }
 
-  /// End of the `[A-Za-z0-9_-]` run at [start], through four memo pairs
-  /// replaced in turn (a JWT measures three runs).
+  // End of the `[A-Za-z0-9_-]` run at [start], through four memo pairs replaced in turn (a JWT measures three runs). 见 docs/openspec/changes/logging-diagnostics/design.md
   int _keyRunEnd(int start) {
     for (var slot = _keySlots; slot < _keyNext; slot += 2) {
       if (_memo[slot] <= start && start <= _memo[slot + 1]) {
@@ -666,7 +629,7 @@ class _Scanner {
     return end;
   }
 
-  /// End of the run of [cls] at [start], through the memo pair at [slot].
+  // End of the run of [cls] at [start], through the memo pair at [slot]. 见 docs/openspec/changes/logging-diagnostics/design.md
   int _memoRunEnd(int cls, int slot, int start) {
     if (_memo[slot] <= start && start <= _memo[slot + 1]) {
       return _memo[slot + 1];
@@ -685,7 +648,7 @@ class _Scanner {
     _ => _memoRunEnd(cls, _upperAlnumSlot, start),
   };
 
-  /// Offset of the first digit at or after [start], or the text length.
+  // Offset of the first digit at or after [start], or the text length. 见 docs/openspec/changes/logging-diagnostics/design.md
   int _nextDigit(int start) {
     if (_memo[_digitFrom] <= start && start <= _memo[_digitAt]) {
       return _memo[_digitAt];
@@ -701,8 +664,7 @@ class _Scanner {
     return i;
   }
 
-  /// Offset after `[A-Z0-9 ]{0,40}PRIVATE KEY-----` at [start], or -1; reads
-  /// at most 52 characters.
+  // Offset after `[A-Z0-9 ]{0,40}PRIVATE KEY-----` at [start], or -1; reads at most 52 characters. 见 docs/openspec/changes/logging-diagnostics/design.md
   int _labelEnd(int start) {
     final limit = math.min(length, start + 52);
     var i = start;
@@ -719,9 +681,7 @@ class _Scanner {
         : -1;
   }
 
-  /// End of the `-----BEGIN [A-Z0-9 ]{0,40}PRIVATE KEY-----` block at [at]:
-  /// after its first complete `END` line, or the end of the text; -1 for an
-  /// invalid header.
+  // End of the `-----BEGIN [A-Z0-9 ]{0,40}PRIVATE KEY-----` block at [at]: after its first complete `END` line, or the end of the text; -1 for an invalid header. 见 docs/openspec/changes/logging-diagnostics/design.md
   int _keyBlockEnd(int at) {
     final header = _labelEnd(at + 11);
     if (header < 0) return -1;
@@ -745,8 +705,7 @@ class _Scanner {
     return _memo[_blockEnd];
   }
 
-  /// Whether `\b[a-z][a-z0-9+.-]{1,15}` ends at [at]; reads at most 16
-  /// characters back.
+  // Whether `\b[a-z][a-z0-9+.-]{1,15}` ends at [at]; reads at most 16 characters back. 见 docs/openspec/changes/logging-diagnostics/design.md
   bool _schemeBefore(int at) {
     for (var start = at - 1; start >= 0 && start >= at - 16; start--) {
       final c = text.codeUnitAt(start);
@@ -759,10 +718,7 @@ class _Scanner {
     return false;
   }
 
-  /// The password in `\b[a-z][a-z0-9+.-]{1,15}://[^\s/:@?#]{0,256}:[^\s/@?#]+@`
-  /// for the `://` at [at]; neither part crosses `?` or `#`, where the
-  /// authority ends. Returns the password end with its start in the memo, or
-  /// -1.
+  // The password in `\b[a-z][a-z0-9+.-]{1,15}://[^\s/:@?#]{0,256}:[^\s/@?#]+@` for the `://` at [at]; neither part crosses `?` or `#`, where the authority ends. Returns the password end with its start in the memo, or -1. 见 docs/openspec/changes/logging-diagnostics/design.md
   int _addressPassword(int at) {
     if (!_schemeBefore(at)) return -1;
     final userStart = at + 3;
@@ -775,9 +731,7 @@ class _Scanner {
     return end;
   }
 
-  /// The address password at or after [from] whose `://` starts before
-  /// [from], as [_addressPassword] returns it. The walk back over the user
-  /// name runs only when a `:`, a password and `@` follow.
+  // The address password at or after [from] whose `://` starts before [from], as [_addressPassword] returns it. The walk back over the user name runs only when a `:`, a password and `@` follow. 见 docs/openspec/changes/logging-diagnostics/design.md
   int _addressBefore(int from) {
     if (from < 3) return -1;
     if (text.startsWith('://', from - 1)) return _addressPassword(from - 1);
@@ -808,7 +762,7 @@ class _Scanner {
         : -1;
   }
 
-  /// End of the prefixed credential whose literal starts at [at], or -1.
+  // End of the prefixed credential whose literal starts at [at], or -1. 见 docs/openspec/changes/logging-diagnostics/design.md
   int _prefixedEnd(_Format format, int at) {
     if (_isWordAt(at - 1)) return -1;
     final start = at + format.literal.length;

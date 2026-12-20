@@ -1,6 +1,4 @@
-// What leaves the phone in a diagnostics bundle: every line is masked by
-// `redactDiagnostics` (launch tokens as the engine log masks them, API-key
-// shapes, Bearer credentials, secret-named assignments).
+// What leaves the phone in a diagnostics bundle: every line is masked by `redactDiagnostics` (launch tokens as the engine log masks them, API-key shapes, Bearer credentials, secret-named assignments). 见 docs/openspec/changes/logging-diagnostics/design.md
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oasx/logs/log_redaction.dart';

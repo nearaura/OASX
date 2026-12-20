@@ -17,24 +17,7 @@ import 'package:oasx/ui/themes/wallpaper/wallpaper_frames.dart';
 import 'package:oasx/ui/themes/wallpaper/wallpaper_render.dart'
     show WallpaperBake;
 
-/// 全屏页面背景:**竖向雾蓝渐变 + 两团极淡的光**。
-///
-/// - 底层:`backdropTop → backdropBottom` 竖向渐变(浅色彩度 ≤ 0.019)。
-/// - 右上:主色光晕(跟随 accent)。左下:暮紫光晕。透明度都在 0.25–0.42,
-///   画在大半径径向渐变里,肉眼只觉得"有点透亮",看不出是两个圆。
-/// - 光晕的作用是给玻璃一点可"透"的颜色;纯平背景上的玻璃看起来只是白块。
-///
-/// **同一主题内所有页共用同一张背景**,
-/// 切 tab 时背景不动,只有前景内容在变 —— 切换顺滑的关键。
-///
-/// 内部自带一个透明 `Material`:子树里的 `InkWell` 水波画在背景**之上**。
-/// (若水波宿主是背景下面的 Scaffold,不透明的渐变会把水波整个盖住。)
-///
-/// 给了 [picture](自定义壁纸,lib/ui/wallpaper/wallpaper_backdrop.dart)就画那张
-/// 预先烘好的图,不画渐变;子树里的 [BackdropVeil] 跟着画同一张图。
-///
-/// 主题包自己的背景(光晕位置、纹理、背景图)也都由同一个 painter 画,[BackdropVeil]
-/// 的带子因此和它对得上;有壁纸时让给壁纸。
+// 全屏页面背景:**竖向雾蓝渐变 + 两团极淡的光**。- 底层:`backdropTop → backdropBottom` 竖向渐变(浅色彩度 ≤ 0.019)。- 右上:主色光晕(跟随 accent)。左下:暮紫光晕。透明度都在 0.25–0.42, 画在大半径径向渐变里,肉眼只觉得"有点透亮",看不出是两个圆。- 光晕的作用是给玻璃一点可"透"的颜色;纯平背景上的玻璃看起来只是白块。**同一主题内所有页共用同一张背景**, 切 tab 时背景不动,只有前景内容在变 —— 切换顺滑的关键。内部自带一个透明 `Material`:子树里的 `InkWell` 水波画在背景**之上**。(若水波宿主是背景下面的 Scaffold,不透明的渐变会把水波整个盖住。) 给了 [picture](自定义壁纸,lib/ui/wallpaper/wallpaper_backdrop.dart)就画那张 预先烘好的图,不画渐变;子树里的 [BackdropVeil] 跟着画同一张图。主题包自己的背景(光晕位置、纹理、背景图)也都由同一个 painter 画,[BackdropVeil] 的带子因此和它对得上;有壁纸时让给壁纸。 见 docs/openspec/changes/theme/design.md
 class AppBackdrop extends StatefulWidget {
   const AppBackdrop({
     super.key,
@@ -45,13 +28,13 @@ class AppBackdrop extends StatefulWidget {
 
   final Widget child;
 
-  /// 是否画光晕。全屏 WebView、安装页等自带背景的场景可以关掉。
+  // 是否画光晕。全屏 WebView、安装页等自带背景的场景可以关掉。 见 docs/openspec/changes/theme/design.md
   final bool glow;
 
-  /// A picture in place of the gradient; null: the gradient.
+  // A picture in place of the gradient; null: the gradient. 见 docs/openspec/changes/theme/design.md
   final BackdropPicture? picture;
 
-  /// How many blurred stills of a theme pack were softened for a page (tests).
+  // How many blurred stills of a theme pack were softened for a page (tests). 见 docs/openspec/changes/theme/design.md
   @visibleForTesting
   static int softened = 0;
 
@@ -60,7 +43,7 @@ class AppBackdrop extends StatefulWidget {
 }
 
 class _AppBackdropState extends State<AppBackdrop> {
-  /// The theme pack's picture as this page shows it, once a pack has had one.
+  // The theme pack's picture as this page shows it, once a pack has had one. 见 docs/openspec/changes/theme/design.md
   _PackShown? _shown;
 
   @override
@@ -69,8 +52,7 @@ class _AppBackdropState extends State<AppBackdrop> {
     super.dispose();
   }
 
-  /// The app's providers; null outside a [ProviderScope] (a bare preview), where a pack's
-  /// picture is left out rather than the page broken.
+  // The app's providers; null outside a [ProviderScope] (a bare preview), where a pack's picture is left out rather than the page broken. 见 docs/openspec/changes/theme/design.md
   ProviderContainer? _container() {
     try {
       return ProviderScope.containerOf(context, listen: false);
@@ -84,11 +66,11 @@ class _AppBackdropState extends State<AppBackdrop> {
     final s = OasxSurfaces.of(context);
     final picture = widget.picture;
     var pack = _PackLook.of(context);
-    // The wallpaper comes first: the pack's picture isn't even decoded under it.
+    // The wallpaper comes first: the pack's picture isn't even decoded under it. 见 docs/openspec/changes/theme/design.md
     final key = picture == null ? pack?.key : null;
     if (key != null || _shown != null) {
       final shown = _shown ??= _PackShown();
-      // A page under another one's route doesn't tick, and doesn't keep a decoder going either.
+      // A page under another one's route doesn't tick, and doesn't keep a decoder going either. 见 docs/openspec/changes/theme/design.md
       shown.show(
         key,
         key == null ? null : _container(),
@@ -125,13 +107,7 @@ class _AppBackdropState extends State<AppBackdrop> {
   }
 }
 
-/// What [AppBackdrop] paints instead of its gradient: [image], baked to the screen's size (the
-/// custom wallpaper), faded in at [fade] over [from] (the picture it replaces; null: the
-/// gradient). [image] null fades back to the gradient. The images belong to whoever made this;
-/// they must outlive it.
-///
-/// [live]: the picture moves. Its frames are painted in place of [image], which stays up until
-/// the first one is decoded.
+// What [AppBackdrop] paints instead of its gradient: [image], baked to the screen's size (the custom wallpaper), faded in at [fade] over [from] (the picture it replaces; null: the gradient). [image] null fades back to the gradient. The images belong to whoever made this; they must outlive it. [live]: the picture moves. Its frames are painted in place of [image], which stays up until the first one is decoded. 见 docs/openspec/changes/theme/design.md
 @immutable
 class BackdropPicture {
   const BackdropPicture({
@@ -158,9 +134,7 @@ class BackdropPicture {
   int get hashCode => Object.hash(image, from, fade, live);
 }
 
-/// A moving [BackdropPicture]: the frame up now, and what the bake did to its still (the
-/// framing, the blur, the tone), done to each frame as it is painted. Painted by the backdrop's
-/// own painter, so a [BackdropVeil] over it moves with it.
+// A moving [BackdropPicture]: the frame up now, and what the bake did to its still (the framing, the blur, the tone), done to each frame as it is painted. Painted by the backdrop's own painter, so a [BackdropVeil] over it moves with it. 见 docs/openspec/changes/theme/design.md
 @immutable
 class BackdropLive {
   const BackdropLive({
@@ -172,18 +146,18 @@ class BackdropLive {
     this.tone = 0,
   });
 
-  /// The frame to paint; a new one only repaints.
+  // The frame to paint; a new one only repaints. 见 docs/openspec/changes/theme/design.md
   final ValueListenable<ui.Image?> frames;
 
-  /// The part of a frame the screen shows, in fractions of the frame.
+  // The part of a frame the screen shows, in fractions of the frame. 见 docs/openspec/changes/theme/design.md
   final Rect window;
 
-  /// The page's gradient: under a see-through frame, and [tone] (0–1) of it over every frame.
+  // The page's gradient: under a see-through frame, and [tone] (0–1) of it over every frame. 见 docs/openspec/changes/theme/design.md
   final Color veilTop;
   final Color veilBottom;
   final double tone;
 
-  /// The blur's σ, in dp.
+  // The blur's σ, in dp. 见 docs/openspec/changes/theme/design.md
   final double sigma;
 
   @override
@@ -201,8 +175,7 @@ class BackdropLive {
       Object.hash(frames, window, veilTop, veilBottom, sigma, tone);
 }
 
-/// What a theme pack adds to the page's gradient: where the glows sit, a texture, a picture of
-/// its own. Null when the theme has none of these, and the page paints as it always has.
+// What a theme pack adds to the page's gradient: where the glows sit, a texture, a picture of its own. Null when the theme has none of these, and the page paints as it always has. 见 docs/openspec/changes/theme/design.md
 @immutable
 class _PackLook {
   const _PackLook({
@@ -223,36 +196,34 @@ class _PackLook {
   final ThemeGlowLayout glow;
   final ThemeBackdropPattern pattern;
 
-  /// The texture's colour, its opacity included.
+  // The texture's colour, its opacity included. 见 docs/openspec/changes/theme/design.md
   final Color ink;
 
-  /// The texture's period (a grain's size), in dp.
+  // The texture's period (a grain's size), in dp. 见 docs/openspec/changes/theme/design.md
   final double pitch;
   final double pixelRatio;
 
-  /// The pack's picture: the file, how a blurred still of it is softened for the page (null:
-  /// it isn't blurred), and what a page has of it to paint (null until [showing]).
+  // The pack's picture: the file, how a blurred still of it is softened for the page (null: it isn't blurred), and what a page has of it to paint (null until [showing]). 见 docs/openspec/changes/theme/design.md
   final FrameSource? source;
   final _Soften? soften;
   final _PackShown? picture;
   final double imageOpacity;
 
-  /// σ, in dp.
+  // σ, in dp. 见 docs/openspec/changes/theme/design.md
   final double imageBlur;
   final ThemeBackdropAlign imageAlign;
 
-  /// Tiled from the page's corner, a pixel of it a dp; else it covers the page.
+  // Tiled from the page's corner, a pixel of it a dp; else it covers the page. 见 docs/openspec/changes/theme/design.md
   final bool imageRepeat;
 
-  /// What [_packFramesProvider] is asked for.
+  // What [_packFramesProvider] is asked for. 见 docs/openspec/changes/theme/design.md
   (FrameSource, _Soften?)? get key => source == null ? null : (source!, soften);
 
-  /// A pack's picture is decoded for at most this many pixels per dp, this long a side (a tile
-  /// longer than that is drawn that much smaller).
+  // A pack's picture is decoded for at most this many pixels per dp, this long a side (a tile longer than that is drawn that much smaller). 见 docs/openspec/changes/theme/design.md
   static const _imageDensity = 2.0;
   static const _imageSide = 2048;
 
-  /// Decode sizes move in steps this large, so dragging a window's edge isn't a decode a frame.
+  // Decode sizes move in steps this large, so dragging a window's edge isn't a decode a frame. 见 docs/openspec/changes/theme/design.md
   static const _imageStep = 256;
 
   static _PackLook? of(BuildContext context) {
@@ -284,7 +255,7 @@ class _PackLook {
       int step(double px) => (px / _imageStep).ceil() * _imageStep;
       source = FrameSource(
         path: '$folder/$file',
-        // A tile keeps its own pixels.
+        // A tile keeps its own pixels. 见 docs/openspec/changes/theme/design.md
         coverWidth: s.backdropRepeat ? _imageSide : step(size.width * k),
         coverHeight: s.backdropRepeat ? _imageSide : step(size.height * k),
         maxSide: _imageSide,
@@ -326,7 +297,7 @@ class _PackLook {
     );
   }
 
-  /// This with [picture] as what a page has of its picture.
+  // This with [picture] as what a page has of its picture. 见 docs/openspec/changes/theme/design.md
   _PackLook showing(_PackShown picture) => _PackLook(
     glow: glow,
     pattern: pattern,
@@ -375,8 +346,7 @@ class _PackLook {
   );
 }
 
-/// How a blurred still of a pack's picture is softened for a page: the page (dp), the pixels a
-/// dp it is done at, and what the painter would otherwise do to the picture every time.
+// How a blurred still of a pack's picture is softened for a page: the page (dp), the pixels a dp it is done at, and what the painter would otherwise do to the picture every time. 见 docs/openspec/changes/theme/design.md
 @immutable
 class _Soften {
   const _Soften({
@@ -390,7 +360,7 @@ class _Soften {
   final Size page;
   final double density;
 
-  /// σ, in dp.
+  // σ, in dp. 见 docs/openspec/changes/theme/design.md
   final double sigma;
   final ThemeBackdropAlign align;
   final bool repeat;
@@ -408,9 +378,7 @@ class _Soften {
   int get hashCode => Object.hash(page, density, sigma, align, repeat);
 }
 
-/// A pack's picture ready to paint: its frames as they come, or, for a still that is blurred,
-/// the page's worth of it softened once ([soft]). A blur left to the painter is worked out
-/// again on every frame the page is drawn, whether or not anything moved.
+// A pack's picture ready to paint: its frames as they come, or, for a still that is blurred, the page's worth of it softened once ([soft]). A blur left to the painter is worked out again on every frame the page is drawn, whether or not anything moved. 见 docs/openspec/changes/theme/design.md
 class _PackFrames extends ChangeNotifier implements ValueListenable<ui.Image?> {
   _PackFrames(this._frames, this._soften) {
     _frames.addListener(_changed);
@@ -420,18 +388,18 @@ class _PackFrames extends ChangeNotifier implements ValueListenable<ui.Image?> {
   final FrameLoop _frames;
   final _Soften? _soften;
 
-  /// The softened page; this owns it.
+  // The softened page; this owns it. 见 docs/openspec/changes/theme/design.md
   ui.Image? _soft;
   bool _softening = false;
   bool _disposed = false;
 
-  /// Whether [value] is the softened page rather than a frame.
+  // Whether [value] is the softened page rather than a frame. 见 docs/openspec/changes/theme/design.md
   bool get soft => _soft != null;
 
-  /// No other frame is coming (a still).
+  // No other frame is coming (a still). 见 docs/openspec/changes/theme/design.md
   bool get still => _frames.settled;
 
-  /// The picture can't be read.
+  // The picture can't be read. 见 docs/openspec/changes/theme/design.md
   bool get broken => _frames.settled && _frames.value == null;
 
   @override
@@ -467,7 +435,7 @@ class _PackFrames extends ChangeNotifier implements ValueListenable<ui.Image?> {
     try {
       image = await recording.toImage(width, height);
     } on Object catch (error) {
-      // The frame itself is painted then, blurred as it goes.
+      // The frame itself is painted then, blurred as it goes. 见 docs/openspec/changes/theme/design.md
       debugPrint('backdrop: softening failed: $error');
     } finally {
       recording.dispose();
@@ -492,7 +460,7 @@ class _PackFrames extends ChangeNotifier implements ValueListenable<ui.Image?> {
   }
 }
 
-/// A pack's picture for every page that shows it at one size: one decoder, one softened still.
+// A pack's picture for every page that shows it at one size: one decoder, one softened still. 见 docs/openspec/changes/theme/design.md
 final _packFramesProvider = Provider.autoDispose
     .family<_PackFrames, (FrameSource, _Soften?)>((ref, key) {
       final frames = _PackFrames(
@@ -503,8 +471,7 @@ final _packFramesProvider = Provider.autoDispose
       return frames;
     });
 
-/// A pack's picture as one page shows it: what [_packFramesProvider] has of it, and until that
-/// has something (another decode size, the page uncovered again) the picture last shown here.
+// A pack's picture as one page shows it: what [_packFramesProvider] has of it, and until that has something (another decode size, the page uncovered again) the picture last shown here. 见 docs/openspec/changes/theme/design.md
 class _PackShown extends ChangeNotifier {
   (FrameSource, _Soften?)? _key;
   ProviderContainer? _container;
@@ -512,22 +479,20 @@ class _PackShown extends ChangeNotifier {
   _PackFrames? _frames;
   bool _watched = true;
 
-  /// The decoder was let go while nobody watches; it comes back when someone does.
+  // The decoder was let go while nobody watches; it comes back when someone does. 见 docs/openspec/changes/theme/design.md
   bool _rested = false;
 
-  /// This page's own handle on the picture it last showed, while [_frames] has none.
+  // This page's own handle on the picture it last showed, while [_frames] has none. 见 docs/openspec/changes/theme/design.md
   ui.Image? _held;
   bool _heldSoft = false;
 
-  /// The picture to paint now.
+  // The picture to paint now. 见 docs/openspec/changes/theme/design.md
   ui.Image? get image => _frames?.value ?? _held;
 
-  /// Whether [image] is the page already softened rather than a frame.
+  // Whether [image] is the page already softened rather than a frame. 见 docs/openspec/changes/theme/design.md
   bool get soft => _frames?.value != null ? _frames!.soft : _heldSoft;
 
-  /// Shows [key]'s picture out of [container]; either null (no picture, no providers): nothing.
-  /// Not [watched] (the page is covered), a still stays, and an animation's decoder is let go
-  /// with its frame left up.
+  // Shows [key]'s picture out of [container]; either null (no picture, no providers): nothing. Not [watched] (the page is covered), a still stays, and an animation's decoder is let go with its frame left up. 见 docs/openspec/changes/theme/design.md
   void show(
     (FrameSource, _Soften?)? key,
     ProviderContainer? container, {
@@ -544,7 +509,7 @@ class _PackShown extends ChangeNotifier {
     }
     var changed = false;
     if (key != _key || !identical(container, _container)) {
-      // The same file at another size or revision: what is up stays until that one is in.
+      // The same file at another size or revision: what is up stays until that one is in. 见 docs/openspec/changes/theme/design.md
       key.$1.path == _key?.$1.path ? _hold() : _release();
       _close();
       _key = key;
@@ -566,8 +531,7 @@ class _PackShown extends ChangeNotifier {
     if (changed) notifyListeners();
   }
 
-  /// With a picture in (or none coming) the one held meanwhile goes. A page nobody watches
-  /// then lets a decoder at work go and holds on to its frame.
+  // With a picture in (or none coming) the one held meanwhile goes. A page nobody watches then lets a decoder at work go and holds on to its frame. 见 docs/openspec/changes/theme/design.md
   void _settle() {
     final frames = _frames;
     if (frames == null) return;
@@ -614,26 +578,22 @@ class _PackShown extends ChangeNotifier {
   }
 }
 
-/// The tiles the textures are filled with: white on clear, a period (or a patch of grain)
-/// each, tinted as they are drawn so a theme fading between two inks makes no new ones. Made
-/// where one is first painted, once per texture, period and screen density, so a texture is
-/// there on the page's first frame.
+// The tiles the textures are filled with: white on clear, a period (or a patch of grain) each, tinted as they are drawn so a theme fading between two inks makes no new ones. Made where one is first painted, once per texture, period and screen density, so a texture is there on the page's first frame. 见 docs/openspec/changes/theme/design.md
 abstract final class _PatternTiles {
-  /// Least recently painted first. A tile goes with its shader (the grain's patch stays).
+  // Least recently painted first. A tile goes with its shader (the grain's patch stays). 见 docs/openspec/changes/theme/design.md
   static final _shaders =
       <(ThemeBackdropPattern, int, int), (ui.Shader, ui.Image?)>{};
 
-  /// Past this many (someone dragging a scale slider) the one painted longest ago goes.
+  // Past this many (someone dragging a scale slider) the one painted longest ago goes. 见 docs/openspec/changes/theme/design.md
   static const _most = 32;
 
-  /// A side of the grain's patch, in grains.
+  // A side of the grain's patch, in grains. 见 docs/openspec/changes/theme/design.md
   static const _grainSide = 128;
 
-  /// The grain's patch: the same at every grain size, so made once and kept.
+  // The grain's patch: the same at every grain size, so made once and kept. 见 docs/openspec/changes/theme/design.md
   static ui.Image? _grainPatch;
 
-  /// The fill for [pattern] at [period] device pixels a period (a grain), on a screen of
-  /// [pixelRatio].
+  // The fill for [pattern] at [period] device pixels a period (a grain), on a screen of [pixelRatio]. 见 docs/openspec/changes/theme/design.md
   static ui.Shader shader(
     ThemeBackdropPattern pattern,
     int period,
@@ -651,8 +611,7 @@ abstract final class _PatternTiles {
       final tile = grain
           ? (_grainPatch ??= _grain())
           : _tile(pattern, period, pixelRatio);
-      // Whole device pixels, from the page's corner: tiles meet without a seam, and a band of
-      // the page repainted elsewhere lands on the same pixels.
+      // Whole device pixels, from the page's corner: tiles meet without a seam, and a band of the page repainted elsewhere lands on the same pixels. 见 docs/openspec/changes/theme/design.md
       final k = (grain ? period : 1) / pixelRatio;
       final shader = ImageShader(
         tile,
@@ -663,7 +622,7 @@ abstract final class _PatternTiles {
       );
       entry = (shader, grain ? null : tile);
     }
-    // Back in at the end: the one just painted.
+    // Back in at the end: the one just painted. 见 docs/openspec/changes/theme/design.md
     _shaders[key] = entry;
     return entry.$1;
   }
@@ -677,7 +636,7 @@ abstract final class _PatternTiles {
     final canvas = Canvas(recorder);
     final p = period.toDouble();
     final white = Paint()..color = const Color(0xFFFFFFFF);
-    // Hairlines: half a dp, on whole pixels.
+    // Hairlines: half a dp, on whole pixels. 见 docs/openspec/changes/theme/design.md
     final hair = math.max(1, (0.5 * pixelRatio).round()).toDouble();
     var width = period;
     switch (pattern) {
@@ -692,7 +651,7 @@ abstract final class _PatternTiles {
         canvas.drawRect(Rect.fromLTWH(0, p - hair, 8, hair), white);
       case ThemeBackdropPattern.diagonal:
         final stroke = white..strokeWidth = math.max(1, 0.75 * pixelRatio);
-        // x + y = 0, p, 2p: the stripe and the two corners its neighbours cross.
+        // x + y = 0, p, 2p: the stripe and the two corners its neighbours cross. 见 docs/openspec/changes/theme/design.md
         for (var k = 0; k <= 2; k++) {
           canvas.drawLine(
             Offset(k * p + hair, -hair),
@@ -712,13 +671,13 @@ abstract final class _PatternTiles {
     final paint = Paint()
       ..blendMode = BlendMode.src
       ..isAntiAlias = false;
-    // xorshift32 from a fixed seed: the same grain on every device, every run, every frame.
+    // xorshift32 from a fixed seed: the same grain on every device, every run, every frame. 见 docs/openspec/changes/theme/design.md
     var x = 0x2545F491;
     for (var i = 0; i < _grainSide * _grainSide; i++) {
       x ^= (x << 13) & 0xFFFFFFFF;
       x ^= x >> 17;
       x ^= (x << 5) & 0xFFFFFFFF;
-      // A grain a pixel: white at that alpha.
+      // A grain a pixel: white at that alpha. 见 docs/openspec/changes/theme/design.md
       paint.color = Color.fromARGB(x & 0xFF, 255, 255, 255);
       canvas.drawRect(
         Rect.fromLTWH(
@@ -733,8 +692,7 @@ abstract final class _PatternTiles {
     return _image(recorder, _grainSide, _grainSide);
   }
 
-  /// What [recorder] drew, there for the frame being painted: an image made off the frame
-  /// lands a few frames late, and the texture with it.
+  // What [recorder] drew, there for the frame being painted: an image made off the frame lands a few frames late, and the texture with it. 见 docs/openspec/changes/theme/design.md
   static ui.Image _image(ui.PictureRecorder recorder, int width, int height) {
     final picture = recorder.endRecording();
     try {
@@ -745,7 +703,7 @@ abstract final class _PatternTiles {
   }
 }
 
-/// What the nearest [AppBackdrop] paints, for the [BackdropVeil]s over it.
+// What the nearest [AppBackdrop] paints, for the [BackdropVeil]s over it. 见 docs/openspec/changes/theme/design.md
 class _BackdropScope extends InheritedWidget {
   const _BackdropScope({
     required this.picture,
@@ -764,17 +722,7 @@ class _BackdropScope extends InheritedWidget {
       old.picture != picture || old.pack != pack;
 }
 
-/// [AppBackdrop] 的一角:同一张背景,只画底部 [solidHeight] + [feather] 这一条,
-/// 底部 [solidHeight] 实心,往上 [feather] 缓缓淡出。
-///
-/// 叠在滚动内容之上、浮动控件(输入条、思考胶囊)之下:内容滑到控件后面时
-/// 淡出,控件之间的缝里只露背景,底色不跟着滚动内容闪、也不出现割裂的缝。
-/// 不用遮罩去裁内容本身,是因为列表里的玻璃卡片要采样真背景做模糊。
-///
-/// 渐变和光晕按整屏尺寸算(与 [AppBackdrop] 相同),从页面顶端画起、只留
-/// 这一条,所以和真背景严丝合缝;键盘弹起页面变矮时也对得上。要求铺满
-/// 整页、和页面左上角对齐。分栏布局里的一栏(宽屏的聊天栏、详情栏)由
-/// [BackdropFrame] 告知它在整张背景里的位置,照样对得上。
+// [AppBackdrop] 的一角:同一张背景,只画底部 [solidHeight] + [feather] 这一条, 底部 [solidHeight] 实心,往上 [feather] 缓缓淡出。叠在滚动内容之上、浮动控件(输入条、思考胶囊)之下:内容滑到控件后面时 淡出,控件之间的缝里只露背景,底色不跟着滚动内容闪、也不出现割裂的缝。不用遮罩去裁内容本身,是因为列表里的玻璃卡片要采样真背景做模糊。渐变和光晕按整屏尺寸算(与 [AppBackdrop] 相同),从页面顶端画起、只留 这一条,所以和真背景严丝合缝;键盘弹起页面变矮时也对得上。要求铺满 整页、和页面左上角对齐。分栏布局里的一栏(宽屏的聊天栏、详情栏)由 [BackdropFrame] 告知它在整张背景里的位置,照样对得上。 见 docs/openspec/changes/theme/design.md
 class BackdropVeil extends StatelessWidget {
   const BackdropVeil({
     super.key,
@@ -783,8 +731,7 @@ class BackdropVeil extends StatelessWidget {
     this.glow = true,
   }) : fromTop = false;
 
-  /// 顶部版:从顶边往下 [height] 实心,再往下 [feather] 缓缓淡出(页面顶栏
-  /// 后面)。同样要铺满整页、和页面左上角对齐。
+  // 顶部版:从顶边往下 [height] 实心,再往下 [feather] 缓缓淡出(页面顶栏 后面)。同样要铺满整页、和页面左上角对齐。 见 docs/openspec/changes/theme/design.md
   BackdropVeil.top({
     super.key,
     required double height,
@@ -793,15 +740,14 @@ class BackdropVeil extends StatelessWidget {
   }) : solidHeight = _FixedHeight(height),
        fromTop = true;
 
-  /// 从底边往上实心的高度。由页面布局在排好浮动控件时写入:遮罩画在布局
-  /// 之后,不经过重建,这一帧就按新高度画,和控件严丝合缝。
+  // 从底边往上实心的高度。由页面布局在排好浮动控件时写入:遮罩画在布局 之后,不经过重建,这一帧就按新高度画,和控件严丝合缝。 见 docs/openspec/changes/theme/design.md
   final ValueListenable<double> solidHeight;
 
-  /// 实心区之外(底部版在上、顶部版在下)的淡出高度。
+  // 实心区之外(底部版在上、顶部版在下)的淡出高度。 见 docs/openspec/changes/theme/design.md
   final double feather;
   final bool glow;
 
-  /// 顶部版([BackdropVeil.top])。
+  // 顶部版([BackdropVeil.top])。 见 docs/openspec/changes/theme/design.md
   final bool fromTop;
 
   @override
@@ -810,8 +756,7 @@ class BackdropVeil extends StatelessWidget {
     final frame = BackdropFrame.maybeOf(context);
     final scope = _BackdropScope.of(context);
     return IgnorePointer(
-      // A layer of its own: a moving picture's next frame repaints the band, not the bars and
-      // the list around it.
+      // A layer of its own: a moving picture's next frame repaints the band, not the bars and the list around it. 见 docs/openspec/changes/theme/design.md
       child: RepaintBoundary(
         child: CustomPaint(
           size: Size.infinite,
@@ -827,8 +772,7 @@ class BackdropVeil extends StatelessWidget {
               area: frame?.area ?? MediaQuery.sizeOf(context),
               origin: frame?.origin ?? Offset.zero,
               picture: scope?.picture,
-              // The backdrop's own, its decoded picture with it; a band with no backdrop over it
-              // still gets the theme's glows and texture.
+              // The backdrop's own, its decoded picture with it; a band with no backdrop over it still gets the theme's glows and texture. 见 docs/openspec/changes/theme/design.md
               pack: scope == null ? _PackLook.of(context) : scope.pack,
             ),
           ),
@@ -838,7 +782,7 @@ class BackdropVeil extends StatelessWidget {
   }
 }
 
-/// A fixed height for [BackdropVeil.top].
+// A fixed height for [BackdropVeil.top]. 见 docs/openspec/changes/theme/design.md
 class _FixedHeight implements ValueListenable<double> {
   const _FixedHeight(this.value);
 
@@ -859,7 +803,7 @@ class _FixedHeight implements ValueListenable<double> {
   int get hashCode => value.hashCode;
 }
 
-/// [BackdropVeil] 的一条:底部实心,往上缓缓淡出(顶部版反过来)。
+// [BackdropVeil] 的一条:底部实心,往上缓缓淡出(顶部版反过来)。 见 docs/openspec/changes/theme/design.md
 class _VeilPainter extends CustomPainter {
   _VeilPainter({
     required this.solidHeight,
@@ -885,7 +829,7 @@ class _VeilPainter extends CustomPainter {
         ? Rect.fromLTWH(0, 0, size.width, band)
         : Rect.fromLTWH(0, size.height - band, size.width, band);
     final fade = (feather / band).clamp(0.0, 1.0);
-    // Eased ramp: a linear one reads as a crease at both ends.
+    // Eased ramp: a linear one reads as a crease at both ends. 见 docs/openspec/changes/theme/design.md
     const samples = 8;
     final stops = <double>[];
     final colors = <Color>[];
@@ -906,7 +850,7 @@ class _VeilPainter extends CustomPainter {
 
     canvas.saveLayer(rect, Paint());
     canvas.clipRect(rect);
-    // The whole backdrop from the page's top, so the band lines up with it.
+    // The whole backdrop from the page's top, so the band lines up with it. 见 docs/openspec/changes/theme/design.md
     backdrop.paint(canvas, size);
     canvas.drawRect(
       rect,
@@ -941,7 +885,7 @@ class _BackdropPainter extends CustomPainter {
     BackdropPicture? picture,
     _PackLook? pack,
   }) {
-    // A cross-fade, a moving picture's next frame, the pack's picture landing or moving.
+    // A cross-fade, a moving picture's next frame, the pack's picture landing or moving. 见 docs/openspec/changes/theme/design.md
     final extra = <Listenable?>[
       picture?.live?.frames,
       pack?.picture,
@@ -979,26 +923,26 @@ class _BackdropPainter extends CustomPainter {
   final Color? glowPrimary;
   final Color? glowSecondary;
 
-  /// The whole backdrop's size when this paints only a band of it.
+  // The whole backdrop's size when this paints only a band of it. 见 docs/openspec/changes/theme/design.md
   final Size? area;
 
-  /// Where the canvas sits inside [area] (a column of a split layout).
+  // Where the canvas sits inside [area] (a column of a split layout). 见 docs/openspec/changes/theme/design.md
   final Offset origin;
 
-  /// A picture in place of the gradient.
+  // A picture in place of the gradient. 见 docs/openspec/changes/theme/design.md
   final BackdropPicture? picture;
 
-  /// What the theme pack adds to the gradient.
+  // What the theme pack adds to the gradient. 见 docs/openspec/changes/theme/design.md
   final _PackLook? pack;
 
-  /// What this repaints on, for a [_VeilPainter] to repaint with it.
+  // What this repaints on, for a [_VeilPainter] to repaint with it. 见 docs/openspec/changes/theme/design.md
   final Listenable? signals;
 
   @override
   void paint(Canvas canvas, Size canvasSize) {
     final size = area ?? canvasSize;
     if (area != null) {
-      // Only the band: CustomPaint does not clip what is drawn outside it.
+      // Only the band: CustomPaint does not clip what is drawn outside it. 见 docs/openspec/changes/theme/design.md
       canvas.save();
       canvas.clipRect(Offset.zero & canvasSize);
       canvas.translate(-origin.dx, -origin.dy);
@@ -1035,7 +979,7 @@ class _BackdropPainter extends CustomPainter {
       _gradient(canvas, size);
       return;
     }
-    // Baked to the screen's shape; covers whatever else this is asked to fill.
+    // Baked to the screen's shape; covers whatever else this is asked to fill. 见 docs/openspec/changes/theme/design.md
     final w = image.width.toDouble();
     final h = image.height.toDouble();
     final scale = size.isEmpty
@@ -1054,8 +998,7 @@ class _BackdropPainter extends CustomPainter {
     );
   }
 
-  /// One frame of a moving picture, as the bake would have drawn it: the page's gradient under
-  /// it, its window blurred, the tone over it.
+  // One frame of a moving picture, as the bake would have drawn it: the page's gradient under it, its window blurred, the tone over it. 见 docs/openspec/changes/theme/design.md
   void _live(Canvas canvas, Size size, BackdropLive live, ui.Image frame) {
     final rect = Offset.zero & size;
     final veil = ui.Gradient.linear(rect.topLeft, rect.bottomLeft, [
@@ -1068,7 +1011,7 @@ class _BackdropPainter extends CustomPainter {
       ..drawRect(rect, Paint()..shader = veil);
     final w = frame.width.toDouble();
     final h = frame.height.toDouble();
-    // The screen's shape, like the bake; covers whatever else this is asked to fill.
+    // The screen's shape, like the bake; covers whatever else this is asked to fill. 见 docs/openspec/changes/theme/design.md
     final shown = Rect.fromLTRB(
       live.window.left * w,
       live.window.top * h,
@@ -1095,8 +1038,7 @@ class _BackdropPainter extends CustomPainter {
     canvas.restore();
   }
 
-  /// The largest part of a [picture] with the shape of [size]: centred across, and down it at
-  /// [alignY] (-1 the top, 1 the bottom).
+  // The largest part of a [picture] with the shape of [size]: centred across, and down it at [alignY] (-1 the top, 1 the bottom). 见 docs/openspec/changes/theme/design.md
   static Rect _cover(Size picture, Size size, double alignY) {
     if (size.isEmpty) return Offset.zero & picture;
     final scale = math.min(
@@ -1113,8 +1055,7 @@ class _BackdropPainter extends CustomPainter {
     );
   }
 
-  /// [window] of [image] over the whole of [size] with [paint], blurred to [sigma] (dp). The
-  /// caller clips to the page.
+  // [window] of [image] over the whole of [size] with [paint], blurred to [sigma] (dp). The caller clips to the page. 见 docs/openspec/changes/theme/design.md
   static void _fill(
     Canvas canvas,
     ui.Image image,
@@ -1130,7 +1071,7 @@ class _BackdropPainter extends CustomPainter {
       image.width.toDouble(),
       image.height.toDouble(),
     );
-    // Past the page's edges the blur takes the picture itself, where there is more of it.
+    // Past the page's edges the blur takes the picture itself, where there is more of it. 见 docs/openspec/changes/theme/design.md
     final src = sigma > 0
         ? window.inflate(3 * sigma / scale).intersect(bounds)
         : window;
@@ -1217,8 +1158,7 @@ class _BackdropPainter extends CustomPainter {
     );
   }
 
-  /// A pack's own picture over [page]: covering it (what doesn't fit cut off at [align]), or
-  /// tiled from its corner, a pixel of the picture a dp. Blurred to [sigma] (dp) as it is drawn.
+  // A pack's own picture over [page]: covering it (what doesn't fit cut off at [align]), or tiled from its corner, a pixel of the picture a dp. Blurred to [sigma] (dp) as it is drawn. 见 docs/openspec/changes/theme/design.md
   static void paintPicture(
     Canvas canvas,
     Rect page,
@@ -1235,7 +1175,7 @@ class _BackdropPainter extends CustomPainter {
       ..save()
       ..clipRect(page);
     if (repeat) {
-      // In dp, so a tile is as large in the hand on every screen.
+      // In dp, so a tile is as large in the hand on every screen. 见 docs/openspec/changes/theme/design.md
       final tiles = ImageShader(
         image,
         TileMode.repeated,
@@ -1247,9 +1187,9 @@ class _BackdropPainter extends CustomPainter {
       if (sigma > 0) {
         paint.imageFilter = ui.ImageFilter.blur(sigmaX: sigma, sigmaY: sigma);
       }
-      // Wider than the page, so the blur's own edge falls outside it.
+      // Wider than the page, so the blur's own edge falls outside it. 见 docs/openspec/changes/theme/design.md
       canvas.drawRect(page.inflate(3 * sigma), paint);
-      // What was drawn keeps what it needs of it.
+      // What was drawn keeps what it needs of it. 见 docs/openspec/changes/theme/design.md
       tiles.dispose();
     } else {
       final window = _cover(
@@ -1268,8 +1208,7 @@ class _BackdropPainter extends CustomPainter {
     ThemeBackdropAlign.bottom => 1.0,
   };
 
-  /// A still already softened for the page ([_PackFrames]), as it is. One made for a page of
-  /// another shape (the window is being resized) covers this one, cut the same way.
+  // A still already softened for the page ([_PackFrames]), as it is. One made for a page of another shape (the window is being resized) covers this one, cut the same way. 见 docs/openspec/changes/theme/design.md
   void _softened(
     Canvas canvas,
     Rect page,
@@ -1288,7 +1227,7 @@ class _BackdropPainter extends CustomPainter {
     canvas.drawImageRect(image, window, page, paint);
   }
 
-  /// The pack's texture over all of that: one tile, repeated from the page's corner.
+  // The pack's texture over all of that: one tile, repeated from the page's corner. 见 docs/openspec/changes/theme/design.md
   void _pattern(Canvas canvas, Rect page, _PackLook pack) {
     final grain = pack.pattern == ThemeBackdropPattern.grain;
     final period = math.max(

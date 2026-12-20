@@ -8,35 +8,34 @@ import 'package:flutter/semantics.dart';
 
 import 'package:oasx/ui/common/style/style_animation.dart';
 
-/// docs/openspec/changes/style-system/design.md
 extension WidgetGapStyle on Widget {
   GestureDetector gestures({
     Key? key,
     ValueChanged<bool>? onTapChange,
-    // Tap gestures
+    // Tap gestures。 见 docs/openspec/changes/style-system/design.md
     GestureTapDownCallback? onTapDown,
     GestureTapUpCallback? onTapUp,
     GestureTapMoveCallback? onTapMove,
     GestureTapCancelCallback? onTapCancel,
     GestureTapCallback? onTap,
 
-    // Secondary tap gestures
+    // Secondary tap gestures。 见 docs/openspec/changes/style-system/design.md
     GestureTapDownCallback? onSecondaryTapDown,
     GestureTapUpCallback? onSecondaryTapUp,
     GestureTapCancelCallback? onSecondaryTapCancel,
     GestureTapCallback? onSecondaryTap,
 
-    // Tertiary tap gestures
+    // Tertiary tap gestures。 见 docs/openspec/changes/style-system/design.md
     GestureTapDownCallback? onTertiaryTapDown,
     GestureTapUpCallback? onTertiaryTapUp,
     GestureTapCancelCallback? onTertiaryTapCancel,
 
-    // Double tap gestures
+    // Double tap gestures。 见 docs/openspec/changes/style-system/design.md
     GestureTapDownCallback? onDoubleTapDown,
     GestureTapCallback? onDoubleTap,
     GestureTapCancelCallback? onDoubleTapCancel,
 
-    // Long press gestures
+    // Long press gestures。 见 docs/openspec/changes/style-system/design.md
     GestureLongPressDownCallback? onLongPressDown,
     GestureLongPressCancelCallback? onLongPressCancel,
     GestureLongPressCallback? onLongPress,
@@ -45,7 +44,7 @@ extension WidgetGapStyle on Widget {
     GestureLongPressUpCallback? onLongPressUp,
     GestureLongPressEndCallback? onLongPressEnd,
 
-    // Secondary long press gestures
+    // Secondary long press gestures。 见 docs/openspec/changes/style-system/design.md
     GestureLongPressDownCallback? onSecondaryLongPressDown,
     GestureLongPressCancelCallback? onSecondaryLongPressCancel,
     GestureLongPressCallback? onSecondaryLongPress,
@@ -54,7 +53,7 @@ extension WidgetGapStyle on Widget {
     GestureLongPressUpCallback? onSecondaryLongPressUp,
     GestureLongPressEndCallback? onSecondaryLongPressEnd,
 
-    // Tertiary long press gestures
+    // Tertiary long press gestures。 见 docs/openspec/changes/style-system/design.md
     GestureLongPressDownCallback? onTertiaryLongPressDown,
     GestureLongPressCancelCallback? onTertiaryLongPressCancel,
     GestureLongPressCallback? onTertiaryLongPress,
@@ -63,39 +62,39 @@ extension WidgetGapStyle on Widget {
     GestureLongPressUpCallback? onTertiaryLongPressUp,
     GestureLongPressEndCallback? onTertiaryLongPressEnd,
 
-    // Vertical drag gestures
+    // Vertical drag gestures。 见 docs/openspec/changes/style-system/design.md
     GestureDragDownCallback? onVerticalDragDown,
     GestureDragStartCallback? onVerticalDragStart,
     GestureDragUpdateCallback? onVerticalDragUpdate,
     GestureDragEndCallback? onVerticalDragEnd,
     GestureDragCancelCallback? onVerticalDragCancel,
 
-    // Horizontal drag gestures
+    // Horizontal drag gestures。 见 docs/openspec/changes/style-system/design.md
     GestureDragDownCallback? onHorizontalDragDown,
     GestureDragStartCallback? onHorizontalDragStart,
     GestureDragUpdateCallback? onHorizontalDragUpdate,
     GestureDragEndCallback? onHorizontalDragEnd,
     GestureDragCancelCallback? onHorizontalDragCancel,
 
-    // Pan gestures
+    // Pan gestures。 见 docs/openspec/changes/style-system/design.md
     GestureDragDownCallback? onPanDown,
     GestureDragStartCallback? onPanStart,
     GestureDragUpdateCallback? onPanUpdate,
     GestureDragEndCallback? onPanEnd,
     GestureDragCancelCallback? onPanCancel,
 
-    // Scale gestures
+    // Scale gestures。 见 docs/openspec/changes/style-system/design.md
     GestureScaleStartCallback? onScaleStart,
     GestureScaleUpdateCallback? onScaleUpdate,
     GestureScaleEndCallback? onScaleEnd,
 
-    // Force press gestures
+    // Force press gestures。 见 docs/openspec/changes/style-system/design.md
     GestureForcePressStartCallback? onForcePressStart,
     GestureForcePressPeakCallback? onForcePressPeak,
     GestureForcePressUpdateCallback? onForcePressUpdate,
     GestureForcePressEndCallback? onForcePressEnd,
 
-    // Behavior and settings
+    // Behavior and settings。 见 docs/openspec/changes/style-system/design.md
     HitTestBehavior? behavior,
     bool excludeFromSemantics = false,
     DragStartBehavior dragStartBehavior = DragStartBehavior.start,
@@ -185,11 +184,10 @@ extension WidgetGapStyle on Widget {
     supportedDevices: supportedDevices,
   );
 
-  /// styled_widget 的 `parent`：把当前 widget 交给一个父级构造器。
+  // styled_widget 的 `parent`：把当前 widget 交给一个父级构造器。 见 docs/openspec/changes/style-system/design.md
   Widget parent(Widget Function({required Widget child}) parent) =>
       parent(child: this);
 
-  /// docs/openspec/changes/style-system/styled-widget-mapping.md
   Widget paddingDirectional({
     Key? key,
     double? all,

@@ -9,8 +9,7 @@ import 'package:oasx/store/blob_store/blob_store_io.dart';
 import 'package:oasx/store/structured_store/database.dart';
 import 'package:oasx/store/structured_store/drift_store.dart';
 
-/// 备份与恢复：包结构、版本、对账，见
-/// `docs/openspec/changes/storage-architecture/tasks.md` 第 5 节。
+// 备份与恢复：包结构、版本、对账。 见 docs/openspec/changes/storage-architecture/tasks.md$5
 void main() {
   late Directory root;
   late OasxDatabase database;
