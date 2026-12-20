@@ -8,6 +8,8 @@ import 'package:oasx/logs/native_log_files.dart'
     if (dart.library.js_interop) 'package:oasx/logs/web_log_files.dart';
 import 'package:oasx/ui/settings/autostart_state.dart';
 import 'package:oasx/ui/settings/settings_view.dart';
+import 'package:oasx/ui/settings/settings_widgets.dart';
+import 'package:oasx/ui/themes/app_theme.dart';
 
 import '../../store/support/storage_test_support.dart';
 
@@ -53,17 +55,20 @@ Future<void> _pumpSettings(WidgetTester tester, _FakeAutostart fake) async {
         appLogProvider.overrideWithValue(AppLog(files: _NoLogFiles())),
         autostartClientProvider.overrideWithValue(fake),
       ],
-      child: const MaterialApp(home: Scaffold(body: SettingsView())),
+      child: MaterialApp(
+        theme: buildLightTheme(),
+        home: const Scaffold(body: SettingsView()),
+      ),
     ),
   );
   await tester.pumpAndSettle();
 }
 
-SwitchListTile _autostartTile(WidgetTester tester) =>
-    tester.widget<SwitchListTile>(
+SettingsSwitchTile _autostartTile(WidgetTester tester) =>
+    tester.widget<SettingsSwitchTile>(
       find.ancestor(
         of: find.text('开机时自动启动 OASX'),
-        matching: find.byType(SwitchListTile),
+        matching: find.byType(SettingsSwitchTile),
       ),
     );
 
