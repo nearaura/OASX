@@ -13,7 +13,7 @@ import 'package:oasx/store/store.dart';
 import 'package:oasx/themes/legacy_preferences.dart';
 import 'package:oasx/themes/theme_library.dart';
 import 'package:oasx/ui/common/surfaces/liquid_surface.dart';
-import 'package:oasx/ui/skeleton/root_gate.dart';
+import 'package:oasx/ui/skeleton/gate/gate.dart';
 import 'package:oasx/ui/skeleton/router/app_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -29,10 +29,11 @@ Future<void> openApp(
   final dispatcher = tester.binding.platformDispatcher;
   dispatcher.localeTestValue = const Locale('zh', 'CN');
   addTearDown(dispatcher.clearLocaleTestValue);
-  if (initialPath != null) {
-    dispatcher.defaultRouteNameTestValue = initialPath;
-    addTearDown(dispatcher.clearDefaultRouteNameTestValue);
-  }
+  final path =
+      initialPath ??
+      (initialScreen == EntryScreen.main ? '/instances/oas1/overview' : '/');
+  dispatcher.defaultRouteNameTestValue = path;
+  addTearDown(dispatcher.clearDefaultRouteNameTestValue);
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = size;
   addTearDown(tester.view.resetPhysicalSize);
@@ -492,13 +493,13 @@ void main() {
     expect(tester.widget<SwitchListTile>(setting).value, isFalse);
   });
 
-  testWidgets('resizing the setup page keeps the address draft', (
+  testWidgets('resizing the onboarding page keeps the address draft', (
     tester,
   ) async {
     await openApp(
       tester,
       const Size(1440, 900),
-      initialScreen: EntryScreen.setup,
+      initialScreen: EntryScreen.onboarding,
     );
     const address = 'https://oas.example.test';
     await tester.enterText(find.byType(TextField), address);
@@ -528,10 +529,10 @@ void main() {
     await tester.tap(find.text('首次配置'));
     await tester.pumpAndSettle();
     expect(find.text('首次配置'), findsOneWidget);
-    expect(appRouter(tester).currentPath, '/setup');
+    expect(appRouter(tester).currentPath, '/onboarding');
     await tester.tap(find.text('打开演示'));
     await tester.pumpAndSettle();
-    expect(appRouter(tester).currentPath, '/instances/oas1/overview');
+    expect(appRouter(tester).currentPath, '/homeview');
     expect(find.byType(NavigationBar), findsOneWidget);
   });
 

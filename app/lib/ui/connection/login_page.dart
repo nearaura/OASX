@@ -52,7 +52,7 @@ class _LoginPageState extends State<LoginPage> {
     action: [
       FilledButton(onPressed: _submit, child: const Text('登录')),
       TextButton(
-        onPressed: () => context.router.replacePath('/setup'),
+        onPressed: () => context.router.replacePath('/onboarding'),
         child: const Text('首次配置'),
       ),
     ].column(crossAxisAlignment: CrossAxisAlignment.stretch),

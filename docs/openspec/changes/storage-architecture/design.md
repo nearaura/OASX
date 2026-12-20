@@ -95,7 +95,7 @@ abstract interface class StructuredStore {
 
 `JsonSqlStorage implements Storage<String, String>` 将 Riverpod `PersistedData` 的 `data`、`destroyKey` 和 `expireAt` 映射到 `kv` 表。`persist()` 只适用于 provider 状态恢复，不是所有结构化数据的统一入口。需要按字段查询的业务记录走业务域的 Repository，不塞进 `kv`。
 
-结构化读写全部异步。应用使用恢复门闩等待数据库打开和初始读取。门闩只有成功和失败两个终态。失败时必须显示错误并提供重试或清理入口，不能永久等待。
+结构化读写全部异步。存储就绪由一个恢复门闩负责：打开数据库并完成初始读取，只有成功和失败两个终态；失败时必须显示错误并提供重试或清理入口，不能永久等待。**启动后第一个路由的判定归 [`root-gate`](../root-gate/design.md)，不在这里定义**；存储失败不改变落点，只改变目标页面里的内容。
 
 ## BlobStore
 

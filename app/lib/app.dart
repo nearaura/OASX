@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:oas_platform/oas_platform.dart';
@@ -17,11 +16,9 @@ import 'package:oasx/state/tray/tray_blink.dart';
 import 'package:oasx/state/tray/tray_state.dart';
 import 'package:oasx/ui/common/surfaces/theme_background.dart';
 import 'package:oasx/ui/notifications/notice_host.dart';
-import 'package:oasx/ui/skeleton/l10n_gate.dart';
-import 'package:oasx/ui/skeleton/root_gate.dart';
+import 'package:oasx/ui/skeleton/gate/gate.dart';
+import 'package:oasx/ui/skeleton/gate/gate_page.dart';
 import 'package:oasx/ui/skeleton/router/app_router.dart';
-import 'package:oasx/ui/skeleton/router/app_router.gr.dart';
-import 'package:oasx/ui/skeleton/storage_gate.dart';
 import 'package:oasx/ui/themes/app_theme.dart';
 import 'package:oasx/ui/themes/legacy_theme.dart';
 import 'package:oasx/ui/themes/motion.dart';
@@ -276,28 +273,19 @@ class _OasxAppState extends ConsumerState<OasxApp> with WidgetsBindingObserver {
               onRoute: (route) => router.navigatePath(
                 '/instances/${Uri.encodeComponent(route.hostId)}/overview',
               ),
-              child: ThemeRevealHost(
-                child: ThemeBackground(
-                  child: StorageGate(child: L10nGate(child: child!)),
-                ),
-              ),
+              child: ThemeRevealHost(child: ThemeBackground(child: child!)),
             ),
           ),
         ),
       ),
       routerConfig: router.config(
+        placeholder: (_) => const GateShell(),
         navigatorObservers: () => [
           _NoticeOverlayObserver(_observeModalOverlay),
         ],
         rebuildStackOnDeepLink: true,
-        deepLinkBuilder: (link) {
-          if (link.path != '/') return link;
-          return switch (RootGate.resolve(widget.initialScreen)) {
-            EntryScreen.main => link,
-            EntryScreen.setup => DeepLink.single(SetupRoute()),
-            EntryScreen.login => DeepLink.single(const LoginRoute()),
-          };
-        },
+        deepLinkBuilder: (link) =>
+            buildGateDeepLink(link, router, widget.initialScreen),
       ),
     );
   }
