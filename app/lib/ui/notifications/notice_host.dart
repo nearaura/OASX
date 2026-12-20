@@ -163,6 +163,7 @@ class _NoticeBannerState extends State<_NoticeBanner>
       NoticeKind.approval => colors.warning,
       NoticeKind.question ||
       NoticeKind.announcement ||
+      NoticeKind.update ||
       NoticeKind.host => colors.info,
     };
   }
