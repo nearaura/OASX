@@ -1,8 +1,6 @@
 import 'package:oasx/platform/desktop/desktop_host.dart';
 
-/// 退出编排：先摘托盘图标，再让系统关闭窗口。
-/// 不要用 `destroy()`：Windows 上它只是 `PostQuitMessage`，窗口会停在屏幕上等约 3 秒。
-/// 见 docs/testing/notifications-windows.md「退出」。
+// 退出编排：先摘托盘图标，再让系统关闭窗口。不要用 `destroy()`：Windows 上它只是 `PostQuitMessage`，窗口会停在屏幕上等约 3 秒。 见 docs/testing/notifications-windows.md
 final class ExitSequence {
   ExitSequence({required this.releaseTray, required this.window});
 

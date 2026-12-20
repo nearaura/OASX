@@ -41,7 +41,7 @@ Future<void> openApp(
     ProviderScope(
       overrides: [
         ...storageOverrides(),
-        // 这些测试只验页面骨架，OTA 缓存读取在 test/l10n 单独覆盖。
+        // 这些测试只验页面骨架，OTA 缓存读取在 test/l10n 单独覆盖。 见 docs/architecture.md
         l10nReadyProvider.overrideWith((ref) async {}),
         storageMigrationProvider.overrideWithValue(migrateLegacyPreferences),
         userThemesProvider.overrideWith((ref) async => []),
@@ -193,7 +193,7 @@ void main() {
 
       await tester.tap(find.text('模拟正在查看目标会话'));
       await tester.pumpAndSettle();
-      // 同屏最多渲染 3 条横幅；把要点击的那条放在前三条里。
+      // 同屏最多渲染 3 条横幅；把要点击的那条放在前三条里。 见 docs/architecture.md
       for (final label in ['触发任务失败', '触发待审批', '触发任务完成', '触发提问']) {
         await tester.tap(find.text(label));
         await tester.pump();
@@ -229,7 +229,7 @@ void main() {
       expect(find.text('模态许可测试'), findsOneWidget);
       await tester.tap(find.text('关闭'));
       await tester.pumpAndSettle();
-      // 连点：同一帧内点两次，第二次申请应被忽略，不抛出未捕获异常。
+      // 连点：同一帧内点两次，第二次申请应被忽略，不抛出未捕获异常。 见 docs/architecture.md
       await tester.tap(find.text('申请模态许可'));
       await tester.tap(find.text('申请模态许可'));
       await tester.pumpAndSettle();
@@ -237,7 +237,7 @@ void main() {
       expect(find.text('模态许可测试'), findsOneWidget);
       await tester.tap(find.text('关闭'));
       await tester.pumpAndSettle();
-      // 通知测试页又多了预览行，窗口高度不足时要先滚到底部。
+      // 通知测试页又多了预览行，窗口高度不足时要先滚到底部。 见 docs/architecture.md
       await tester.ensureVisible(find.text('全部已读'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('全部已读'));

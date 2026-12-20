@@ -9,8 +9,7 @@ import 'package:oasx/ui/skeleton/storage_gate.dart';
 
 import '../../store/support/storage_test_support.dart';
 
-/// 启动门闩的加载、错误和重试形态，见
-/// `docs/openspec/changes/storage-architecture/tasks.md` 2.6。
+// 启动门闩的加载、错误和重试形态 2.6。 见 docs/openspec/changes/storage-architecture/tasks.md
 void main() {
   Widget gate(Override override) => ProviderScope(
     overrides: [override],

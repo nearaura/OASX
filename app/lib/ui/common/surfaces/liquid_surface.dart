@@ -7,11 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:oasx/themes/surfaces.dart';
 
-/// 启动时液态玻璃着色器预热模式。
-///
-/// Premium 多通道 shader 只在 Android、iOS 和 macOS 启用。Windows 与 Linux
-/// 在 liquid_glass_widgets 中限为 standard，启动时预热 premium shader 会拖延首帧。
-/// 见 docs/openspec/changes/theme/code-structure.md「液态玻璃接入」。
+// 启动时液态玻璃着色器预热模式。Premium 多通道 shader 只在 Android、iOS 和 macOS 启用。Windows 与 Linux 在 liquid_glass_widgets 中限为 standard，启动时预热 premium shader 会拖延首帧。 见 docs/openspec/changes/theme/code-structure.md
 @visibleForTesting
 GlassWarmUpMode liquidGlassWarmUpMode({
   required bool isWeb,
@@ -65,7 +61,7 @@ class LiquidSurface extends StatelessWidget {
     );
     final shape = LiquidRoundedSuperellipse(borderRadius: radius);
     final content = Material(type: MaterialType.transparency, child: child);
-    // docs/openspec/changes/theme/code-structure.md：Web 背景采样。
+    // Web 背景采样。 见 docs/openspec/changes/theme/code-structure.md
     final glass =
         !ImageFilter.isShaderFilterSupported &&
             !GlassAccessibilityData.of(context).reduceTransparency

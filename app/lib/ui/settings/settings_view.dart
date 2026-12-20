@@ -233,7 +233,7 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
     );
   }
 
-  /// 开关读数来自系统；不支持的平台不展示，打包版给出不可操作的原因。
+  // 开关读数来自系统；不支持的平台不展示，打包版给出不可操作的原因。 见 docs/openspec/changes/skeleton/design.md
   Widget _autostartTile(AsyncValue<AutostartStatus> status) {
     if (status.isLoading) return const SizedBox.shrink();
     if (status.hasError) {

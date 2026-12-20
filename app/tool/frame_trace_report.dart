@@ -6,15 +6,7 @@ import 'package:image/image.dart' as img;
 import 'package:oasx/dev/frame_diff.dart';
 import 'package:path/path.dart' as p;
 
-/// 把 `build/frame-trace/latest/` 里的帧序列做成：
-///   - 逐帧差分图（只在有变化时生成）
-///   - `changes.jsonl`：给 agent 读的结构化变化清单
-///   - `summary.json`：帧数、跳过数、阈值、启动中位
-///   - `report.html`：给人看的报告，同时复制一份到 docs
-///
-/// 用法（在 app/ 下）：
-///   dart run tool/frame_trace_report.dart
-///   dart run tool/frame_trace_report.dart --dir build/frame-trace/latest --docs ../docs/assets/performance
+// 把 `build/frame-trace/latest/` 里的帧序列做成：- 逐帧差分图（只在有变化时生成） - `changes.jsonl`：给 agent 读的结构化变化清单 - `summary.json`：帧数、跳过数、阈值、启动中位 - `report.html`：给人看的报告，同时复制一份到 docs 用法（在 app/ 下）：dart run tool/frame_trace_report.dart dart run tool/frame_trace_report.dart --dir build/frame-trace/latest --docs ../docs/assets/performance。 见 docs/openspec/changes/performance-measurement/design.md
 void main(List<String> argv) {
   final dirPath = _arg(argv, '--dir', 'build/frame-trace/latest');
   final docsPath = _arg(argv, '--docs', '../docs/assets/performance');
@@ -195,7 +187,7 @@ List<_Frame> _readFrames(Directory dir) {
   return frames;
 }
 
-/// 灰底 + 放大差异 + 青色包围盒，便于人眼定位。
+// 灰底 + 放大差异 + 青色包围盒，便于人眼定位。 见 docs/openspec/changes/performance-measurement/design.md
 img.Image _renderDiff(
   Uint8List previous,
   Uint8List current,
@@ -269,7 +261,7 @@ class _Frame {
 
   final int index;
 
-  /// 旧格式：抓帧直接写 PNG。新格式为 `file` 指向原始 RGBA。
+  // 旧格式：抓帧直接写 PNG。新格式为 `file` 指向原始 RGBA。 见 docs/openspec/changes/performance-measurement/design.md
   final String? png;
   final String file;
   final int width;
@@ -289,7 +281,7 @@ double? _median(List<double> values) {
       : (sorted[middle - 1] + sorted[middle]) / 2;
 }
 
-/// 读一帧：优先已转换的 PNG，其次原始 RGBA；原始帧转成 PNG 后删掉，控制磁盘占用。
+// 读一帧：优先已转换的 PNG，其次原始 RGBA；原始帧转成 PNG 后删掉，控制磁盘占用。 见 docs/openspec/changes/performance-measurement/design.md
 img.Image? _loadFrame(Directory dir, _Frame frame) {
   final pngFile = frame.png == null ? null : File(p.join(dir.path, frame.png!));
   if (pngFile != null && pngFile.existsSync()) {

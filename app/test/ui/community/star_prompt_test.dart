@@ -136,7 +136,7 @@ Future<_Harness> _pumpHost(
   return harness;
 }
 
-/// 走完「安静 3 秒 → 拿许可 → 弹窗出现」。
+// 走完「安静 3 秒 → 拿许可 → 弹窗出现」。 见 docs/design/star-prompt.md
 Future<void> _settleAndShow(WidgetTester tester) async {
   await tester.pump(_settle);
   await tester.pump();
@@ -147,7 +147,7 @@ Future<void> _settleAndShow(WidgetTester tester) async {
 Future<void> _closeHost(WidgetTester tester) =>
     tester.pumpWidget(const SizedBox.shrink());
 
-/// 只属于提示的按钮文案：比标题里的「不知火」更不容易误判。
+// 只属于提示的按钮文案：比标题里的「不知火」更不容易误判。 见 docs/design/star-prompt.md
 Finder _dialog() => find.text(_zh['starPromptLater']!);
 
 void main() {

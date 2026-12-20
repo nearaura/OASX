@@ -1,5 +1,4 @@
-// The v1 wire contract is services/share-worker/docs/workshop-api.md.
-// Nothing here reads credentials, local preferences or a widget tree.
+// The v1 wire contract is services/share-worker/. Nothing here reads credentials, local preferences or a widget tree. 见 docs/roadmap.md
 
 const workshopArchiveBytes = 50 * 1024 * 1024;
 const workshopExpandedBytes = 256 * 1024 * 1024;
@@ -22,7 +21,7 @@ const workshopLicenses = {
   'LicenseRef-Author-Permission',
 };
 
-/// Stable codes only: never put a key, server body or local path in an error.
+// Stable codes only: never put a key, server body or local path in an error. 见 docs/roadmap.md
 class WorkshopException implements Exception {
   const WorkshopException(
     this.code, {
@@ -35,11 +34,10 @@ class WorkshopException implements Exception {
   final int? status;
   final Duration? retryAfter;
 
-  /// A write may have reached the server. Reconcile before claiming failure.
+  // A write may have reached the server. Reconcile before claiming failure. 见 docs/roadmap.md
   final bool resultUnknown;
 
-  /// Preflight proved this mutation call did not reach the HTTP transport.
-  /// Earlier attempts with the same requestId may still have reached the server.
+  // Preflight proved this mutation call did not reach the HTTP transport. Earlier attempts with the same requestId may still have reached the server. 见 docs/roadmap.md
   final bool mutationNotSent;
   @override
   String toString() => 'WorkshopException($code)';
@@ -77,8 +75,7 @@ Uri workshopOrigin(Uri value) {
 }
 
 String _workshopOriginHost(String host) {
-  // Uri already validated the host. Normalize ordinary IPv6 by value; zone
-  // identifiers and IPvFuture keep their existing handling and support limits.
+  // Uri already validated the host. Normalize ordinary IPv6 by value; zone identifiers and IPvFuture keep their existing handling and support limits. 见 docs/roadmap.md
   if (!host.contains(':') || host.contains('%') || host.startsWith('[')) {
     return host;
   }
@@ -123,8 +120,7 @@ bool workshopSource(Object? value) {
       uri.userInfo.isEmpty;
 }
 
-/// The server permits 80-character SemVer, including numeric identifiers
-/// larger than int64. Compare their digit strings without losing precision.
+// The server permits 80-character SemVer, including numeric identifiers larger than int64. Compare their digit strings without losing precision. 见 docs/roadmap.md
 class WorkshopVersion implements Comparable<WorkshopVersion> {
   WorkshopVersion._(this.value, this.core, this.pre);
   final String value;
@@ -226,8 +222,7 @@ class WorkshopMetadata {
     final description = m.containsKey('description') ? m['description'] : '';
     final tags = m.containsKey('tags') ? m['tags'] : const <String>[];
     final supported = const {'pet', 'companion', 'theme'}.contains(m['kind']);
-    // Unknown public kinds retain their existing unsupported-kind projection;
-    // this client does not interpret their future preview source modes.
+    // Unknown public kinds retain their existing unsupported-kind projection; this client does not interpret their future preview source modes. 见 docs/roadmap.md
     final previewSource = supported ? m['previewSource'] : null;
     if (!workshopId(m['kind']) ||
         !workshopId(m['id']) ||
@@ -302,7 +297,7 @@ class WorkshopMetadata {
   };
 }
 
-/// A registered public PNG. Its path is bound to this exact archive and image.
+// A registered public PNG. Its path is bound to this exact archive and image. 见 docs/roadmap.md
 class WorkshopPreview {
   WorkshopPreview._(this.path, this.sha256, this.size, this.width, this.height);
   factory WorkshopPreview.fromJson(
@@ -415,8 +410,7 @@ class WorkshopCatalog {
     this.withdrawn,
   );
   factory WorkshopCatalog.fromJson(Object? value) {
-    // Entries over 20 MiB come in largeEntries, which apps from before the
-    // 50 MiB cap ignore (one such entry made their whole catalog invalid).
+    // Entries over 20 MiB come in largeEntries, which apps from before the 50 MiB cap ignore (one such entry made their whole catalog invalid). 见 docs/roadmap.md
     final m = workshopMap(value),
         small = m['entries'],
         large = m['largeEntries'] ?? const <Object?>[],
@@ -467,8 +461,7 @@ class WorkshopCatalog {
     if (installedApp.compareTo(WorkshopVersion.tryParse(m.minApp)!) < 0) {
       return 'workshop_min_app';
     }
-    // The server may take larger uploads than this build: such an entry waits
-    // for an update instead of making the whole catalog unreadable.
+    // The server may take larger uploads than this build: such an entry waits for an update instead of making the whole catalog unreadable. 见 docs/roadmap.md
     if (m.size > workshopArchiveBytes) return 'workshop_app_too_old';
     return null;
   }
@@ -506,8 +499,7 @@ class WorkshopPreviewCapabilities {
   final bool petIdleDownscale;
 }
 
-/// Where authors sign in. A null [clientId] means this deployment has not
-/// registered a GitHub OAuth App, so nobody can sign in to it yet.
+// Where authors sign in. A null [clientId] means this deployment has not registered a GitHub OAuth App, so nobody can sign in to it yet. 见 docs/roadmap.md
 class WorkshopAccountCapabilities {
   WorkshopAccountCapabilities._(this.origin, this.clientId);
   factory WorkshopAccountCapabilities.fromJson(Object? value) {

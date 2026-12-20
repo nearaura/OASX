@@ -21,7 +21,7 @@ void main() {
   });
   tearDown(() => database.close());
 
-  /// 同一个内存库跨两个容器，等价于重启后读回同一份数据。
+  // 同一个内存库跨两个容器，等价于重启后读回同一份数据。 见 docs/openspec/changes/theme/design.md
   ProviderContainer container() {
     final container = ProviderContainer(
       overrides: [structuredStoreProvider.overrideWithValue(database.store)],

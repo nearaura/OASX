@@ -1,5 +1,4 @@
-// Projects a declarative ThemePack onto Flutter's ThemeData, OasxSurfaces,
-// OasxColors, Typography and per-component visual styles.
+// Projects a declarative ThemePack onto Flutter's ThemeData, OasxSurfaces, OasxColors, Typography and per-component visual styles. 见 docs/openspec/changes/theme/design.md
 
 import 'package:flutter/material.dart';
 import 'package:oasx/l10n/l10n.dart';
@@ -50,7 +49,7 @@ class OasxThemeStyle extends ThemeExtension<OasxThemeStyle> {
   final Color? assistantBubble;
   final Color? onAssistantBubble;
 
-  /// Component tokens for the current brightness; null keeps the component's own colour.
+  // Component tokens for the current brightness; null keeps the component's own colour. 见 docs/openspec/changes/theme/design.md
   final Color? link;
   final Color? heading;
   final Color? rule;
@@ -63,7 +62,7 @@ class OasxThemeStyle extends ThemeExtension<OasxThemeStyle> {
   final Color? inlineCodeBg;
   final Color? inlineCodeFg;
 
-  /// The pack's code highlighting colours; null when it sets none of them.
+  // The pack's code highlighting colours; null when it sets none of them. 见 docs/openspec/changes/theme/design.md
   final ThemeSyntaxColors? syntax;
 
   static OasxThemeStyle of(BuildContext context) =>
@@ -73,11 +72,11 @@ class OasxThemeStyle extends ThemeExtension<OasxThemeStyle> {
   String? get folderPath => pack?.folderPath;
   int get assetRevision => pack?.assetRevision ?? 0;
 
-  /// The pack's own copy in the app's language.
+  // The pack's own copy in the app's language. 见 docs/openspec/changes/theme/design.md
   String? localized(ThemeLocalizedText? text) =>
       text?.resolve(AppLocale.isEnglish ? 'en' : 'zh');
 
-  /// A bundled image, or null for a built-in pack (it has no folder).
+  // A bundled image, or null for a built-in pack (it has no folder). 见 docs/openspec/changes/theme/design.md
   ThemeAssetFile? assetFile(String? name) {
     final folder = folderPath;
     return folder == null || name == null
@@ -85,7 +84,7 @@ class OasxThemeStyle extends ThemeExtension<OasxThemeStyle> {
         : themeAssetFile('$folder/$name');
   }
 
-  /// Changes with the file's content, so a replaced same-name image reloads.
+  // Changes with the file's content, so a replaced same-name image reloads. 见 docs/openspec/changes/theme/design.md
   Key assetKey(String name) => ValueKey('$folderPath/$name#$assetRevision');
 
   ThemeSurfaceSpec get surfaces => pack?.surfaces ?? const ThemeSurfaceSpec();
@@ -106,18 +105,17 @@ class OasxThemeStyle extends ThemeExtension<OasxThemeStyle> {
   BorderRadius scaledBorderRadius(double base) =>
       BorderRadius.all(Radius.circular(scaleRadius(base)));
 
-  /// Per-component radii: the pack's absolute value, else the scaled step.
+  // Per-component radii: the pack's absolute value, else the scaled step. 见 docs/openspec/changes/theme/design.md
   double get bubbleRadius => shapes.bubbleRadius ?? scaleRadius(AppShape.lg);
   double get cardRadius => shapes.cardRadius ?? scaleRadius(AppShape.md);
   double get codeRadius => shapes.codeRadius ?? scaleRadius(AppShape.md);
   double get composerRadius =>
       shapes.composerRadius ?? scaleRadius(AppShape.xl);
 
-  /// A cut of half the radius reads as a chamfer; a full-radius cut turns
-  /// small boxes into diamonds.
+  // A cut of half the radius reads as a chamfer; a full-radius cut turns small boxes into diamonds. 见 docs/openspec/changes/theme/design.md
   static Radius _cut(Radius r) => Radius.circular((r.x * 0.5).clamp(0.0, 10.0));
 
-  /// The pack's corner style for a box with these radii.
+  // The pack's corner style for a box with these radii. 见 docs/openspec/changes/theme/design.md
   OutlinedBorder shapeFor(
     BorderRadius radius, [
     BorderSide side = BorderSide.none,
@@ -141,7 +139,7 @@ class OasxThemeStyle extends ThemeExtension<OasxThemeStyle> {
     ),
   };
 
-  /// Clips [child] to [shapeFor] of [radius].
+  // Clips [child] to [shapeFor] of [radius]. 见 docs/openspec/changes/theme/design.md
   Widget clipFor(double radius, Widget child) => switch (shapes.cornerStyle) {
     ThemeCornerStyle.squircle => Squircle.clip(radius: radius, child: child),
     ThemeCornerStyle.round => ClipRRect(
@@ -163,7 +161,7 @@ class OasxThemeStyle extends ThemeExtension<OasxThemeStyle> {
         : BorderSide(color: borderColor, width: width ?? borderWidth),
   );
 
-  /// The user bubble's four corners.
+  // The user bubble's four corners. 见 docs/openspec/changes/theme/design.md
   BorderRadius get bubbleBorderRadius {
     final r = Radius.circular(bubbleRadius);
     return switch (shapes.bubbleCorners) {
@@ -190,7 +188,7 @@ class OasxThemeStyle extends ThemeExtension<OasxThemeStyle> {
         : BorderSide(color: borderColor, width: width!),
   );
 
-  /// The chat header's keys and capsules; null is the theme's own chrome glass.
+  // The chat header's keys and capsules; null is the theme's own chrome glass. 见 docs/openspec/changes/theme/design.md
   GlassStyle? headerGlass(ColorScheme colors) =>
       switch (components.headerStyle) {
         ThemeHeaderStyle.glass => null,
@@ -215,7 +213,7 @@ class OasxThemeStyle extends ThemeExtension<OasxThemeStyle> {
         ),
       };
 
-  /// The composer's keys (send, attach); null is the default circle.
+  // The composer's keys (send, attach); null is the default circle. 见 docs/openspec/changes/theme/design.md
   OutlinedBorder? get keyShape => switch (components.sendButtonShape) {
     ThemeSendButtonShape.circle => null,
     ThemeSendButtonShape.squircle => const SquircleBorder(
@@ -251,7 +249,7 @@ class OasxThemeStyle extends ThemeExtension<OasxThemeStyle> {
     return base;
   }
 
-  /// The chat header's title in the role the pack picked for it.
+  // The chat header's title in the role the pack picked for it. 见 docs/openspec/changes/theme/design.md
   TextStyle headerTitleTextStyle(TextStyle base) =>
       switch (components.headerTitleFont) {
         ThemeHeaderTitleFont.ui => base,
@@ -302,8 +300,7 @@ class OasxThemeStyle extends ThemeExtension<OasxThemeStyle> {
   @override
   OasxThemeStyle lerp(OasxThemeStyle? other, double t) {
     if (other is! OasxThemeStyle) return this;
-    // An unset colour means "the component's own default", not transparent: with one end unset
-    // it switches with the pack instead of fading through see-through.
+    // An unset colour means "the component's own default", not transparent: with one end unset it switches with the pack instead of fading through see-through. 见 docs/openspec/changes/theme/design.md
     Color? blend(Color? a, Color? b) =>
         a == null || b == null ? (t < 0.5 ? a : b) : Color.lerp(a, b, t);
     return OasxThemeStyle(
@@ -322,7 +319,7 @@ class OasxThemeStyle extends ThemeExtension<OasxThemeStyle> {
       onSendButton: blend(onSendButton, other.onSendButton),
       inlineCodeBg: blend(inlineCodeBg, other.inlineCodeBg),
       inlineCodeFg: blend(inlineCodeFg, other.inlineCodeFg),
-      // Switched, not blended: every in-between value would highlight all the code on screen again.
+      // Switched, not blended: every in-between value would highlight all the code on screen again. 见 docs/openspec/changes/theme/design.md
       syntax: t < 0.5 ? syntax : other.syntax,
     );
   }
@@ -549,8 +546,7 @@ OasxSurfaces applyThemePackSurfaces(
   card = tuneTier(card, fillOpacity: s.cardOpacity);
   pill = tuneTier(pill, fillOpacity: s.pillOpacity);
 
-  // Explicit tokens win over the preset and its tuning. The no-blur fill has
-  // to stay opaque, so a translucent token is flattened onto the page.
+  // Explicit tokens win over the preset and its tuning. The no-blur fill has to stay opaque, so a translucent token is flattened onto the page. 见 docs/openspec/changes/theme/design.md
   GlassStyle tokens(GlassStyle style, int? fill) {
     if (fill == null && o.hairline == null) return style;
     return style.copyWith(
@@ -598,8 +594,7 @@ OasxSurfaces applyThemePackSurfaces(
   );
 }
 
-/// 字体角色暂不参与渲染，见 docs/openspec/changes/theme/design.md 第 7.4 节。
-/// 保留签名与调用点，启用时在此把角色映射回字阶即可。
+// 字体角色暂不参与渲染。保留签名与调用点，启用时在此把角色映射回字阶即可。 见 docs/openspec/changes/theme/design.md$7.4
 TextTheme applyThemePackTypography(
   TextTheme base,
   ThemePack? pack,

@@ -3,18 +3,11 @@ import 'dart:io';
 
 import 'package:oasx/dev/startup_report.dart';
 
-/// 把 `--trace-startup` 的产物读成一行摘要，可选写出规范化的 JSON。
-///
-/// 用法：
-///   dart run tool/perf_report.dart [文件] [--write]
-///
-/// 默认文件是 `build/start_up_info.json`（`flutter run -d <device>
-/// --profile --trace-startup` 的输出）。`--write` 时额外写一份到
-/// `build/performance/startup-<时间戳>.json`，字段见本域 design §6。
+// 把 `--trace-startup` 的产物读成一行摘要，可选写出规范化的 JSON。用法：dart run tool/perf_report.dart [文件] [--write] 默认文件是 `build/start_up_info.json`（`flutter run -d <device> --profile --trace-startup` 的输出）。`--write` 时额外写一份到 `build/performance/startup-<时间戳>.json`，字段 本域 design。 见 docs/openspec/changes/performance-measurement/design.md
 Future<void> main(List<String> args) async {
-  final path = args
-      .where((arg) => !arg.startsWith('--'))
-      .firstOrNull ?? 'build/start_up_info.json';
+  final path =
+      args.where((arg) => !arg.startsWith('--')).firstOrNull ??
+      'build/start_up_info.json';
   final write = args.contains('--write');
 
   final file = File(path);

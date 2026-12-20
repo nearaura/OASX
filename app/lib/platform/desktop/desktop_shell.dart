@@ -7,8 +7,7 @@ import 'package:oasx/platform/desktop/exit_sequence.dart';
 import 'package:oasx/platform/desktop/window_chrome.dart';
 import 'package:oasx/platform/tray/tray_adapter.dart';
 
-/// 桌面外壳：窗口、托盘和退出的唯一装配点，平台细节留在 `lib/platform/`。
-/// 见 docs/openspec/changes/desktop-tray/design.md §4。
+// 桌面外壳：窗口、托盘和退出的唯一装配点，平台细节留在 `lib/platform/`。 见 docs/openspec/changes/desktop-tray/design.md$4
 final class DesktopShell {
   DesktopShell._({
     required this.host,
@@ -18,7 +17,7 @@ final class DesktopShell {
     required this.onError,
   });
 
-  /// 非桌面平台（Web、移动端）返回 null。
+  // 非桌面平台（Web、移动端）返回 null。 见 docs/openspec/changes/desktop-tray/design.md
   static DesktopShell? create({
     required VoidCallback onClose,
     required ValueChanged<bool> onForeground,
@@ -43,7 +42,7 @@ final class DesktopShell {
   final DesktopHost host;
   final TrayAdapter tray;
 
-  /// 自绘标题栏的控制入口；宿主未实现窗口控制时为 null。
+  // 自绘标题栏的控制入口；宿主未实现窗口控制时为 null。 见 docs/openspec/changes/desktop-tray/design.md
   DesktopWindowChrome? get windowChrome =>
       host is DesktopWindowChrome ? host as DesktopWindowChrome : null;
   final ValueChanged<TrayMenuAction> onIntent;
@@ -59,7 +58,7 @@ final class DesktopShell {
     window: host,
   );
 
-  /// 初始化窗口和托盘。失败时已回收的部分由本方法清理，装配层只需处理提示和关闭偏好。
+  // 初始化窗口和托盘。失败时已回收的部分由本方法清理，装配层只需处理提示和关闭偏好。 见 docs/openspec/changes/desktop-tray/design.md
   Future<void> start() async {
     try {
       await host.initialize();

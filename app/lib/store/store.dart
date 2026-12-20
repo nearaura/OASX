@@ -23,16 +23,15 @@ final structuredStoreProvider = Provider<StructuredStore>((ref) {
   return DriftStructuredStore(database);
 });
 
-/// 大容量素材。原生走文件系统，Web 走 OPFS / IndexedDB，由 `blob.dart` 条件出口
-/// 选实现。
+// 大容量素材。原生走文件系统，Web 走 OPFS / IndexedDB，由 `blob.dart` 条件出口 选实现。 见 docs/openspec/changes/storage-architecture/design.md
 final blobStoreProvider = Provider<BlobStore>((ref) => createBlobStore());
 
-/// 秘密值，和结构化存储互不相干。
+// 秘密值，和结构化存储互不相干。 见 docs/openspec/changes/storage-architecture/design.md
 final credentialStoreProvider = Provider<CredentialStore>(
   (ref) => PlatformCredentialStore(),
 );
 
-/// 备份与恢复：这里是唯一同时看结构化域和 Blob 域的地方。
+// 备份与恢复：这里是唯一同时看结构化域和 Blob 域的地方。 见 docs/openspec/changes/storage-architecture/design.md
 final backupServiceProvider = Provider<BackupService>(
   (ref) => BackupService(
     structured: ref.watch(structuredStoreProvider),
@@ -40,8 +39,7 @@ final backupServiceProvider = Provider<BackupService>(
   ),
 );
 
-/// Riverpod `persist` 用的存储，映射到 `kv` 表。给 Future 是有意的：`persist`
-/// 的首次读取必须排在启动迁移之后，否则会读到迁移前的记录。
+// Riverpod `persist` 用的存储，映射到 `kv` 表。给 Future 是有意的：`persist` 的首次读取必须排在启动迁移之后，否则会读到迁移前的记录。 见 docs/openspec/changes/storage-architecture/design.md
 final jsonSqlStorageProvider = Provider<Future<Storage<String, String>>>(
   (ref) => ref.watch(storageReadyProvider.future).then(JsonSqlStorage.new),
 );
@@ -49,9 +47,7 @@ final jsonSqlStorageProvider = Provider<Future<Storage<String, String>>>(
 final storageMigrationProvider =
     Provider<Future<void> Function(StructuredStore)?>((ref) => null);
 
-/// 启动门闩：打开数据库、执行调用方提供的迁移、清理过期 KV。失败由 UI 提供重试入口，
-/// 见 `docs/openspec/changes/storage-architecture/specs/storage-architecture/spec.md`
-/// 「结构化读写必须异步且可失败」。
+// 启动门闩：打开数据库、执行调用方提供的迁移、清理过期 KV。失败由 UI 提供重试入口。 见 docs/openspec/changes/storage-architecture/specs/storage-architecture/spec.md
 final storageReadyProvider = FutureProvider<StructuredStore>((ref) async {
   final store = ref.watch(structuredStoreProvider);
   final migrate = ref.watch(storageMigrationProvider);

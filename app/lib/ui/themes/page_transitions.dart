@@ -1,6 +1,4 @@
-// The push itself follows the shape of
-// Flutter's CupertinoPageTransition; the back gesture reuses the framework's
-// public PredictiveBackRoute hooks on TransitionRoute.
+// The push itself follows the shape of Flutter's CupertinoPageTransition; the back gesture reuses the framework's public PredictiveBackRoute hooks on TransitionRoute. 见 docs/openspec/changes/theme/design.md
 
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/gestures.dart';
@@ -12,37 +10,14 @@ import 'package:oasx/ui/themes/motion.dart';
 import 'package:oasx/ui/themes/shapes.dart';
 import 'package:oasx/ui/themes/sheet_recede.dart';
 
-/// Secondary pages push in from the right, iOS style: the new page slides over
-/// with a soft shadow on its leading edge while the page underneath drifts a
-/// quarter to the left and dims a little.
-///
-/// The back gesture follows the finger, two ways:
-///
-/// - Android's system back gesture (Android 14+, when the app opts into
-///   predictive back with `android:enableOnBackInvokedCallback="true"`) drives
-///   the same transition through the framework's predictive-back hooks;
-/// - a 20dp strip at the leading edge takes an in-app swipe (three-button
-///   navigation, tablets, desktop).
-///
-/// Release past the middle, or fling right, and the page leaves; otherwise it
-/// settles back. The in-app swipe hands its speed to a spring for either.
-///
-/// The fluid tier ([AppMotion.fluid]) adds two things:
-///
-/// - the page underneath is drawn from a snapshot while it moves, so its glass
-///   doesn't re-sample the backdrop every frame (the transition gets cheaper);
-/// - a page pushed from a card ([CardOrigin]) grows out of that card, and shrinks
-///   back into it on the way out.
+// Secondary pages push in from the right, iOS style: the new page slides over with a soft shadow on its leading edge while the page underneath drifts a quarter to the left and dims a little. The back gesture follows the finger, two ways: - Android's system back gesture (Android 14+, when the app opts into predictive back with `android:enableOnBackInvokedCallback="true"`) drives the same transition through the framework's predictive-back hooks; - a 20dp strip at the leading edge takes an in-app swipe (three-button navigation, tablets, desktop). Release past the middle, or fling right, and the page leaves; otherwise it settles back. The in-app swipe hands its speed to a spring for either. The fluid tier ([AppMotion.fluid]) adds two things: - the page underneath is drawn from a snapshot while it moves, so its glass doesn't re-sample the backdrop every frame (the transition gets cheaper); - a page pushed from a card ([CardOrigin]) grows out of that card, and shrinks back into it on the way out. 见 docs/openspec/changes/theme/design.md
 class AppPageTransitionsBuilder extends PageTransitionsBuilder {
   const AppPageTransitionsBuilder() : _duration = AppMotion.push;
 
-  /// The same transition taking no time, for [AppMotion.reduced]. A builder has
-  /// no context to ask, and the route reads this duration from the theme at
-  /// every push and pop, so the theme picks this one (lib/app.dart).
+  // The same transition taking no time, for [AppMotion.reduced]. A builder has no context to ask, and the route reads this duration from the theme at every push and pop, so the theme picks this one (lib/app.dart). 见 docs/openspec/changes/theme/design.md
   const AppPageTransitionsBuilder.instant() : _duration = Duration.zero;
 
-  /// A little more time on the fluid tier: a page growing out of a card has further
-  /// to go than one sliding in, and the route reads one duration for both.
+  // A little more time on the fluid tier: a page growing out of a card has further to go than one sliding in, and the route reads one duration for both. 见 docs/openspec/changes/theme/design.md
   const AppPageTransitionsBuilder.fluid() : _duration = AppMotion.pushFluid;
 
   final Duration _duration;
@@ -90,27 +65,22 @@ class AppPageTransitionsBuilder extends PageTransitionsBuilder {
   }
 }
 
-/// Where the page about to be pushed comes from: a card just tapped.
-///
-/// The card calls [remember] right before its `onTap`. If that tap pushes a page
-/// with this theme's transition in the same frame, the page takes the card as its
-/// origin; a tap that opens a sheet, or pushes after waiting for something, leaves
-/// it unused and gets the normal push. Only in the fluid tier.
+// Where the page about to be pushed comes from: a card just tapped. The card calls [remember] right before its `onTap`. If that tap pushes a page with this theme's transition in the same frame, the page takes the card as its origin; a tap that opens a sheet, or pushes after waiting for something, leaves it unused and gets the normal push. Only in the fluid tier. 见 docs/openspec/changes/theme/design.md
 class CardOrigin {
   CardOrigin._(this.rect, this.radius, this.source);
 
-  /// In the navigator's coordinates.
+  // In the navigator's coordinates. 见 docs/openspec/changes/theme/design.md
   final Rect rect;
   final double radius;
 
-  /// The page holding the card. It stays put while the card grows over it.
+  // The page holding the card. It stays put while the card grows over it. 见 docs/openspec/changes/theme/design.md
   final Route<dynamic>? source;
 
   static CardOrigin? _pending;
   static final _claims = Expando<_Claim>('CardOrigin.claims');
   static final _covers = Expando<int>('CardOrigin.covers');
 
-  /// [card]'s render box is the card's outline.
+  // [card]'s render box is the card's outline. 见 docs/openspec/changes/theme/design.md
   static void remember(BuildContext card, {double radius = AppShape.lg}) {
     if (!AppMotion.fluid(card)) return;
     final box = card.findRenderObject();
@@ -121,13 +91,13 @@ class CardOrigin {
       radius,
       ModalRoute.of(card),
     );
-    // Gone after the next frame, whether or not anything took it.
+    // Gone after the next frame, whether or not anything took it. 见 docs/openspec/changes/theme/design.md
     SchedulerBinding.instance
       ..addPostFrameCallback((_) => _pending = null)
       ..ensureVisualUpdate();
   }
 
-  /// The origin of [route], fixed the first time the route is built.
+  // The origin of [route], fixed the first time the route is built. 见 docs/openspec/changes/theme/design.md
   static CardOrigin? _claim(PageRoute<dynamic> route) {
     final known = _claims[route];
     if (known != null) return known.origin;
@@ -154,15 +124,13 @@ class CardOrigin {
       route != null && (_covers[route] ?? 0) > 0;
 }
 
-/// Expando can't hold null: "looked, no origin" needs a value of its own.
+// Expando can't hold null: "looked, no origin" needs a value of its own. 见 docs/openspec/changes/theme/design.md
 class _Claim {
   const _Claim(this.origin);
   final CardOrigin? origin;
 }
 
-/// A page growing out of its card: laid out at full size, drawn scaled to the
-/// card's width and cut to the card's height, until both reach the whole window.
-/// Linear (finger-driven) while a back gesture is in progress.
+// A page growing out of its card: laid out at full size, drawn scaled to the card's width and cut to the card's height, until both reach the whole window. Linear (finger-driven) while a back gesture is in progress. 见 docs/openspec/changes/theme/design.md
 class _CardMorph extends StatefulWidget {
   const _CardMorph({
     required this.animation,
@@ -181,8 +149,7 @@ class _CardMorph extends StatefulWidget {
 }
 
 class _CardMorphState extends State<_CardMorph> {
-  /// The page has faded in by this far along: the card is still small, so the
-  /// page seems to be the card from early on.
+  // The page has faded in by this far along: the card is still small, so the page seems to be the card from early on. 见 docs/openspec/changes/theme/design.md
   static const _fadeBy = 0.3;
 
   late CurvedAnimation _curved;
@@ -195,8 +162,7 @@ class _CardMorphState extends State<_CardMorph> {
 
   CurvedAnimation _curve() => CurvedAnimation(
     parent: widget.animation,
-    // Not the push's glide: most of that happens in the first 100ms, too quick to
-    // see where the page came from.
+    // Not the push's glide: most of that happens in the first 100ms, too quick to see where the page came from. 见 docs/openspec/changes/theme/design.md
     curve: widget.linear ? Curves.linear : AppMotion.std,
     reverseCurve: widget.linear ? Curves.linear : AppMotion.std.flipped,
   );
@@ -264,7 +230,7 @@ class _CardMorphState extends State<_CardMorph> {
   }
 }
 
-/// The top [height] of the page, rounded.
+// The top [height] of the page, rounded. 见 docs/openspec/changes/theme/design.md
 class _PageCut extends CustomClipper<RRect> {
   const _PageCut({required this.height, required this.radius});
 
@@ -282,8 +248,7 @@ class _PageCut extends CustomClipper<RRect> {
       old.height != height || old.radius != radius;
 }
 
-/// The incoming page: slides in from the right with a shadow on its leading
-/// edge. Linear (finger-driven) while a back gesture is in progress.
+// The incoming page: slides in from the right with a shadow on its leading edge. Linear (finger-driven) while a back gesture is in progress. 见 docs/openspec/changes/theme/design.md
 class _PushIn extends StatefulWidget {
   const _PushIn({
     required this.animation,
@@ -373,9 +338,7 @@ class _PushInState extends State<_PushIn> {
   }
 }
 
-/// The page underneath while another is pushed over it: drifts a quarter to the
-/// left and dims slightly. Under a page growing out of one of its cards it stays
-/// where it is, and that page does the dimming.
+// The page underneath while another is pushed over it: drifts a quarter to the left and dims slightly. Under a page growing out of one of its cards it stays where it is, and that page does the dimming. 见 docs/openspec/changes/theme/design.md
 class _Recede extends StatefulWidget {
   const _Recede({
     required this.animation,
@@ -396,8 +359,7 @@ class _Recede extends StatefulWidget {
 class _RecedeState extends State<_Recede> {
   late CurvedAnimation _curved;
 
-  /// Only while the page moves: it would otherwise hold a full-screen image for
-  /// as long as it is covered.
+  // Only while the page moves: it would otherwise hold a full-screen image for as long as it is covered. 见 docs/openspec/changes/theme/design.md
   final _snapshot = SnapshotController();
   bool _fluid = false;
 
@@ -416,7 +378,7 @@ class _RecedeState extends State<_Recede> {
   }
 
   void _syncSnapshot(AnimationStatus status) {
-    // CanvasKit renders on the UI thread: no gain there (see SnapshotWidget).
+    // CanvasKit renders on the UI thread: no gain there (see SnapshotWidget). 见 docs/openspec/changes/theme/design.md
     _snapshot.allowSnapshotting =
         !kIsWeb &&
         _fluid &&
@@ -490,8 +452,7 @@ class _RecedeState extends State<_Recede> {
   }
 }
 
-/// Drives the route's transition from a back gesture: Android's predictive back
-/// events, or a swipe from the leading edge.
+// Drives the route's transition from a back gesture: Android's predictive back events, or a swipe from the leading edge. 见 docs/openspec/changes/theme/design.md
 class _BackGesture extends StatefulWidget {
   const _BackGesture({required this.route, required this.child});
 
@@ -505,15 +466,16 @@ class _BackGesture extends StatefulWidget {
 class _BackGestureState extends State<_BackGesture>
     with WidgetsBindingObserver, SingleTickerProviderStateMixin {
   static const _edge = 20.0;
-  static const _minFlingVelocity = 1.0; // screen widths per second
+  // screen widths per second。 见 docs/openspec/changes/theme/design.md
+  static const _minFlingVelocity = 1.0;
 
   late final AnimationController _settle = AnimationController(vsync: this);
   HorizontalDragGestureRecognizer? _drag;
 
-  /// Route progress while the in-app swipe owns the route (1 = fully shown).
+  // Route progress while the in-app swipe owns the route (1 = fully shown). 见 docs/openspec/changes/theme/design.md
   double? _progress;
 
-  /// The start we must balance until commit/cancel hands it back to the route.
+  // The start we must balance until commit/cancel hands it back to the route. 见 docs/openspec/changes/theme/design.md
   NavigatorState? _gestureNavigator;
 
   PageRoute<dynamic> get _route => widget.route;
@@ -529,7 +491,7 @@ class _BackGestureState extends State<_BackGesture>
       if (_route.isCurrent) {
         _route.handleUpdateBackGestureProgress(progress: _settle.value);
       }
-      // Off screen: the rest of the spring has nothing to show, so don't wait.
+      // Off screen: the rest of the spring has nothing to show, so don't wait. 见 docs/openspec/changes/theme/design.md
       if (_settle.value == 0 && _settle.isAnimating) _settle.stop();
     });
   }
@@ -543,8 +505,7 @@ class _BackGestureState extends State<_BackGesture>
     _drag?.dispose();
     _settle.dispose();
     if (navigator != null) {
-      // The route can leave before the swipe or its spring finishes. Updating
-      // the surviving routes' IgnorePointer must wait until unmounting ends.
+      // The route can leave before the swipe or its spring finishes. Updating the surviving routes' IgnorePointer must wait until unmounting ends. 见 docs/openspec/changes/theme/design.md
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (navigator.mounted) navigator.didStopUserGesture();
       });
@@ -552,7 +513,7 @@ class _BackGestureState extends State<_BackGesture>
     super.dispose();
   }
 
-  // ── Android predictive back ────────────────────────────────────────────────
+  // ── Android predictive back ────────────────────────────────────────────────。 见 docs/openspec/changes/theme/design.md
 
   @override
   bool handleStartBackGesture(PredictiveBackEvent backEvent) {
@@ -583,7 +544,7 @@ class _BackGestureState extends State<_BackGesture>
     _route.handleCommitBackGesture();
   }
 
-  // ── In-app edge swipe ──────────────────────────────────────────────────────
+  // ── In-app edge swipe ──────────────────────────────────────────────────────。 见 docs/openspec/changes/theme/design.md
 
   void _onPointerDown(PointerDownEvent event) {
     if (!_canGesture || _settle.isAnimating) return;
@@ -632,7 +593,7 @@ class _BackGestureState extends State<_BackGesture>
     if (progress != null) _finish(from: progress, leave: false);
   }
 
-  /// [velocity]: route values a second.
+  // [velocity]: route values a second. 见 docs/openspec/changes/theme/design.md
   void _finish({
     required double from,
     required bool leave,

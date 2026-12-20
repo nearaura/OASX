@@ -81,7 +81,7 @@ class _NotificationTestViewState extends ConsumerState<NotificationTestView> {
   }
 
   Future<void> _showModal() async {
-    // 连点或对话框还在打开时再点一次时直接忽略，避免重复申请模态许可。
+    // 连点或对话框还在打开时再点一次时直接忽略，避免重复申请模态许可。 见 docs/openspec/changes/skeleton/design.md
     if (_requestingModal) return;
     _requestingModal = true;
     ref.read(notificationsProvider.notifier).setVisibility(foreground: true);
@@ -112,7 +112,7 @@ class _NotificationTestViewState extends ConsumerState<NotificationTestView> {
             ),
       );
     } on ModalCancelled {
-      // 页面关闭时，等待请求由 dispose 取消。
+      // 页面关闭时，等待请求由 dispose 取消。 见 docs/openspec/changes/skeleton/design.md
     } finally {
       _requestingModal = false;
       if (permit != null) gate.release(permit);

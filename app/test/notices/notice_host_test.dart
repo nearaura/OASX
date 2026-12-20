@@ -118,9 +118,9 @@ void main() {
       _entry('one'),
     ], padding: const FakeViewPadding(top: 24, left: 8, right: 8));
     final rect = tester.getRect(find.byType(LiquidSurface));
-    // 12 + 24 = 36；曾经外层加 padding.top、内层再套 SafeArea，渲染成 60。
+    // 12 + 24 = 36；曾经外层加 padding.top、内层再套 SafeArea，渲染成 60。 见 docs/openspec/changes/add-notification-system/design.md
     expect(rect.top, 36);
-    // 左右安全区只由 SafeArea 计入一次：内容居中，但不越过 12 + 8。
+    // 左右安全区只由 SafeArea 计入一次：内容居中，但不越过 12 + 8。 见 docs/openspec/changes/add-notification-system/design.md
     expect(rect.left, greaterThanOrEqualTo(20));
     expect(rect.right, lessThanOrEqualTo(1280 - 20));
     await tester.pumpWidget(const SizedBox.shrink());

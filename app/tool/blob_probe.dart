@@ -9,7 +9,7 @@ import 'package:web/web.dart' as web;
 @JS('oasxProbe')
 external set _probe(JSFunction? function);
 
-/// 临时探针：在浏览器里跑一遍 WebBlobStore，结果写进页面。
+// 临时探针：在浏览器里跑一遍 WebBlobStore，结果写进页面。 见 docs/openspec/changes/performance-measurement/design.md
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
   _probe = (() async {
@@ -43,7 +43,7 @@ void main() {
         report.add('badpath=ArgumentError');
       }
 
-      // 目录级提交：先装一个包，再用新版本整体替换。
+      // 目录级提交：先装一个包，再用新版本整体替换。 见 docs/openspec/changes/performance-measurement/design.md
       await store.writeFolder('packages/user-a', {
         'theme.json': Uint8List.fromList([1, 1]),
         'assets/logo.png': Uint8List.fromList([2, 2, 2]),

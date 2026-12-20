@@ -1,9 +1,6 @@
 import 'package:drift/drift.dart';
 
-/// KV 表，见 `docs/openspec/changes/storage-architecture/design.md`
-/// 「StructuredStore Boundary」。
-///
-/// 只承载偏好与 Riverpod persist 信封；需要查询的业务数据用独立业务表。
+// KV 表。只承载偏好与 Riverpod persist 信封；需要查询的业务数据用独立业务表。 见 docs/openspec/changes/storage-architecture/design.md
 class Kv extends Table {
   TextColumn get key => text()();
 

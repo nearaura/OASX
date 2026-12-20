@@ -10,9 +10,7 @@ class AppSettings {
   final ThemeMode themeMode;
 }
 
-/// 明暗模式。持久化走 Riverpod `persist` + `kv` 表，读是异步的：首帧用默认值，
-/// 恢复完成后由 `persist` 设置 state。见
-/// `docs/openspec/changes/storage-architecture/design.md`「Riverpod persistence」。
+// 明暗模式。持久化走 Riverpod `persist` + `kv` 表，读是异步的：首帧用默认值，恢复完成后由 `persist` 设置 state。 见 docs/openspec/changes/storage-architecture/design.md
 class SettingsController extends Notifier<AppSettings> {
   @override
   AppSettings build() {

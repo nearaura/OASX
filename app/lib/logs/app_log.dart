@@ -108,7 +108,7 @@ class AppLog {
       _history.addLast(line);
       if (!kIsWeb) unawaited(_persist(now, line));
       _console(line);
-      // 日志失败时，继续执行原错误处理器。
+      // 日志失败时，继续执行原错误处理器。 见 docs/openspec/changes/logging-diagnostics/design.md
       // ignore: avoid_catching_errors
     } on Object {
       return;

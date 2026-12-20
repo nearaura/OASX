@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart';
 
-/// 窗口宽高比断点，骨架与业务页共用。见 docs/architecture.md §2.5。
+// 窗口宽高比断点，骨架与业务页共用。 见 docs/architecture.md$2.5
 enum WindowLayout {
   wide,
   medium,

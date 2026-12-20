@@ -3,7 +3,7 @@ import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oasx/dev/frame_diff.dart';
 
-/// 生成一张纯色 RGBA 图。
+// 生成一张纯色 RGBA 图。 见 docs/architecture.md
 Uint8List _solid(int width, int height, int r, int g, int b, [int a = 255]) {
   final bytes = Uint8List(width * height * 4);
   for (var i = 0; i < width * height; i++) {
@@ -49,11 +49,13 @@ void main() {
   test('低于通道阈值的差异被当作噪声', () {
     final before = _solid(4, 4, 10, 20, 30);
     final after = Uint8List.fromList(before);
-    _pixel(after, 4, 0, 0, 18, 20, 30); // 差 8，等于阈值
+    // 差 8，等于阈值。 见 docs/architecture.md
+    _pixel(after, 4, 0, 0, 18, 20, 30);
     final diff = diffRgba(before, after, 4, 4);
     expect(diff.changedPixels, 0);
 
-    _pixel(after, 4, 0, 0, 19, 20, 30); // 差 9
+    // 差 9。 见 docs/architecture.md
+    _pixel(after, 4, 0, 0, 19, 20, 30);
     expect(diffRgba(before, after, 4, 4).changedPixels, 1);
   });
 

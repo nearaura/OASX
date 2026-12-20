@@ -2,7 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:oasx/store/store.dart';
 
-/// 临时探针：在真机/浏览器里跑一遍 PlatformCredentialStore，打印读写结果。
+// 临时探针：在真机/浏览器里跑一遍 PlatformCredentialStore，打印读写结果。 见 docs/openspec/changes/performance-measurement/design.md
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final container = ProviderContainer();

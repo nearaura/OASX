@@ -1,5 +1,4 @@
-// l10n 域的机器守卫，规则见
-// `docs/openspec/changes/dynamic-l10n/design.md`「代码质量管理体系」。
+// l10n 域的机器守卫，规则。 见 docs/openspec/changes/dynamic-l10n/design.md
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';

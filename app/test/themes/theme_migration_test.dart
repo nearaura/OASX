@@ -3,8 +3,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oasx/themes/theme_migration_io.dart';
 
-/// 旧 `<support>/themes/` 搬进 BlobStore 根下的 `themes/`，见
-/// `docs/openspec/changes/storage-architecture/design.md`「Blob migration」。
+// 旧 `<support>/themes/` 搬进 BlobStore 根下的 `themes/`。 见 docs/openspec/changes/storage-architecture/design.md
 void main() {
   late Directory root;
 

@@ -15,9 +15,7 @@ import 'package:oasx/ui/common/surfaces/liquid_surface.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  // 驱动扩展只在显式要求时启用：profile 下重复注册 ext.flutter.exit 会直接抛
-  // 异常，并且 --trace-startup 永远等不到首帧。需要时用
-  // --dart-define=OASX_DRIVER=true 打开。
+  // 驱动扩展只在显式要求时启用：profile 下重复注册 ext.flutter.exit 会直接抛 异常，并且 --trace-startup 永远等不到首帧。需要时用 --dart-define=OASX_DRIVER=true 打开。 见 docs/architecture.md
   if (const bool.fromEnvironment('OASX_DRIVER')) {
     enableFlutterDriverExtension();
   }
@@ -39,7 +37,7 @@ Future<void> main() async {
       child: const OasxApp(),
     ),
   );
-  // 逐帧留图：只在这个开关下多包一层，平时渲染树与原来完全一致。
+  // 逐帧留图：只在这个开关下多包一层，平时渲染树与原来完全一致。 见 docs/architecture.md
   if (frameTraceEnabled) {
     FrameTrace.install();
     app = RepaintBoundary(key: FrameTrace.boundaryKey, child: app);

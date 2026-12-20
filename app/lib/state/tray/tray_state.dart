@@ -64,7 +64,7 @@ class TraySettingsController extends AsyncNotifier<TraySettings> {
     state = AsyncData(state.requireValue.copyWith(available: value));
   }
 
-  /// 连续改动串行落盘，每步都以最新状态为基础，避免两次保存互相覆盖。
+  // 连续改动串行落盘，每步都以最新状态为基础，避免两次保存互相覆盖。 见 docs/architecture.md
   Future<void> _update(TraySettings Function(TraySettings) change) {
     final write = _writes.then((_) async {
       final next = change(state.requireValue);
