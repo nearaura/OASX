@@ -39,26 +39,7 @@ class SettingsController extends Notifier<AppSettings> {
         'themeMode': settings.themeMode.name,
         'glassRenderMode': settings.glassRenderMode.name,
       }),
-      decode: (encoded) {
-        final legacy = ThemeMode.values.asNameMap()[encoded];
-        if (legacy != null) return AppSettings(themeMode: legacy);
-        try {
-          final raw = jsonDecode(encoded);
-          if (raw is Map) {
-            return AppSettings(
-              themeMode:
-                  ThemeMode.values.asNameMap()[raw['themeMode']] ??
-                  ThemeMode.system,
-              glassRenderMode:
-                  GlassRenderMode.values.asNameMap()[raw['glassRenderMode']] ??
-                  GlassRenderMode.auto,
-            );
-          }
-        } on FormatException {
-          // 落到默认值。 见 docs/openspec/changes/storage-architecture/design.md
-        }
-        return const AppSettings();
-      },
+      decode: _decodeSettings,
       options: const StorageOptions(destroyKey: AppearancePreferences.version),
     );
     return const AppSettings();
@@ -79,6 +60,38 @@ class SettingsController extends Notifier<AppSettings> {
 final settingsProvider = NotifierProvider<SettingsController, AppSettings>(
   SettingsController.new,
 );
+
+AppSettings _decodeSettings(String encoded) {
+  final legacy = ThemeMode.values.asNameMap()[encoded];
+  if (legacy != null) return AppSettings(themeMode: legacy);
+  try {
+    final raw = jsonDecode(encoded);
+    if (raw is Map) {
+      return AppSettings(
+        themeMode:
+            ThemeMode.values.asNameMap()[raw['themeMode']] ?? ThemeMode.system,
+        glassRenderMode:
+            GlassRenderMode.values.asNameMap()[raw['glassRenderMode']] ??
+            GlassRenderMode.auto,
+      );
+    }
+  } on FormatException {
+    return const AppSettings();
+  }
+  return const AppSettings();
+}
+
+// 根门在设置恢复完成前读取同一份记录；destroyKey 不匹配或已过期的记录视为不存在。 见 docs/openspec/changes/root-gate/design.md$3.1
+Future<GlassRenderMode?> readPersistedGlassRenderMode(WidgetRef ref) async {
+  final storage = await ref.read(jsonSqlStorageProvider);
+  final record = await storage.read(AppearancePreferences.themeMode);
+  if (record == null || record.destroyKey != AppearancePreferences.version) {
+    return null;
+  }
+  final expireAt = record.expireAt;
+  if (expireAt != null && expireAt.isBefore(DateTime.now())) return null;
+  return _decodeSettings(record.data).glassRenderMode;
+}
 
 final showStatusTagProvider = NotifierProvider<ShowStatusTag, bool>(
   ShowStatusTag.new,

@@ -34,6 +34,11 @@ Future<void> initializeLiquidGlass() {
   );
 }
 
+// 只加载着色器资源，不触发编译；真正编译发生在首次绘制。 见 docs/openspec/changes/root-gate/design.md$3.1
+Future<void> warmUpPremiumLiquidGlass() {
+  return LiquidGlassWidgets.initialize(warmUpMode: GlassWarmUpMode.always);
+}
+
 // 把渲染档位换算成库里的 [GlassQuality]：不支持 shader filter 的平台（Web / Skia）只能走 standard 轻量着色器，选「最高」也会落到这里。 见 docs/openspec/changes/theme/code-structure.md
 @visibleForTesting
 GlassQuality liquidGlassQuality({
@@ -55,6 +60,10 @@ GlassQuality liquidGlassQuality({
   };
 }
 
+final glassShaderFilterSupportedProvider = Provider<bool>(
+  (ref) => ImageFilter.isShaderFilterSupported,
+);
+
 // 当前玻璃渲染档位对应的质量。设置在存储恢复后由 `settingsProvider` 给出，所以这里读到的始终是持久化过的选择。 见 docs/openspec/changes/theme/code-structure.md
 final glassQualityProvider = Provider<GlassQuality>((ref) {
   final mode = ref.watch(settingsProvider).glassRenderMode;
@@ -62,7 +71,7 @@ final glassQualityProvider = Provider<GlassQuality>((ref) {
     mode: mode,
     isWeb: kIsWeb,
     platform: defaultTargetPlatform,
-    shaderFilterSupported: ImageFilter.isShaderFilterSupported,
+    shaderFilterSupported: ref.watch(glassShaderFilterSupportedProvider),
   );
 });
 
@@ -72,18 +81,25 @@ class LiquidSurface extends ConsumerWidget {
     required this.child,
     this.radius = 12,
     this.backgroundKey,
+    this.quality,
   });
   const LiquidSurface.bottomBar({super.key, required this.child})
     : radius = 12,
-      backgroundKey = null;
+      backgroundKey = null,
+      quality = null;
   final Widget child;
   final double radius;
   final GlobalKey? backgroundKey;
+
+  // 覆盖 [glassQualityProvider]；根门预热时强制 premium，即使设置尚未恢复。 见 docs/openspec/changes/root-gate/design.md$3.1
+  final GlassQuality? quality;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = OasxSurfaces.of(context);
     final dark = Theme.of(context).brightness == Brightness.dark;
-    final quality = ref.watch(glassQualityProvider);
+    final GlassQuality resolvedQuality =
+        quality ?? ref.watch(glassQualityProvider);
     final settings = LiquidGlassSettings(
       glassColor: theme.sheet.fill.withValues(alpha: dark ? .72 : .62),
       bodyMode: GlassBodyMode.clear,
@@ -108,10 +124,10 @@ class LiquidSurface extends ConsumerWidget {
             child: content,
           )
         : AdaptiveGlass(
-            key: ValueKey(quality),
+            key: ValueKey(resolvedQuality),
             shape: shape,
             settings: settings,
-            quality: quality,
+            quality: resolvedQuality,
             child: content,
           );
     return glass

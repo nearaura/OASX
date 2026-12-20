@@ -1,16 +1,42 @@
 import 'dart:async';
+import 'dart:ui' show ImageFilter;
 
 import 'package:auto_route/auto_route.dart';
 import 'package:exui/exui.dart';
+import 'package:flutter/foundation.dart'
+    show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart'
+    show GlassQuality;
 import 'package:oasx/logs/app_log.dart';
+import 'package:oasx/state/settings_state.dart';
+import 'package:oasx/ui/common/surfaces/liquid_surface.dart';
 import 'package:oasx/ui/skeleton/gate/gate.dart';
 import 'package:oasx/ui/skeleton/gate/gate_facts.dart';
 import 'package:oasx/ui/skeleton/gate/l10n_gate.dart';
 import 'package:oasx/ui/skeleton/gate/storage_gate.dart';
 import 'package:oasx/ui/skeleton/router/app_router.dart';
 import 'package:oasx/ui/skeleton/router/app_router.gr.dart';
+
+typedef GlassWarmUp = Future<void> Function(GlobalKey boundaryKey);
+
+// 根门的 premium 预热：先让提示卡上屏，再加载着色器并用 toImage 逼出首帧。 见 docs/openspec/changes/root-gate/design.md$3.1
+final gateGlassWarmUpProvider = Provider<GlassWarmUp>(
+  (ref) => _warmUpPremiumGlass,
+);
+
+Future<void> _warmUpPremiumGlass(GlobalKey boundaryKey) async {
+  await warmUpPremiumLiquidGlass();
+  await WidgetsBinding.instance.endOfFrame;
+  // 给 shader 程序一个上屏机会，避免 toImage 抓到 fallback 就提前返回。 见 docs/openspec/changes/root-gate/design.md$3.1
+  await Future<void>.delayed(const Duration(milliseconds: 200));
+  final boundary = boundaryKey.currentContext?.findRenderObject();
+  if (boundary is! RenderRepaintBoundary) return;
+  final image = await boundary.toImage(pixelRatio: 1);
+  image.dispose();
+}
 
 DeepLink buildGateDeepLink(
   PlatformDeepLink link,
@@ -46,6 +72,12 @@ class GatePage extends ConsumerStatefulWidget {
 }
 
 class _GatePageState extends ConsumerState<GatePage> {
+  static const _warmUpTimeout = Duration(seconds: 90);
+
+  final _glassBoundaryKey = GlobalKey();
+  bool _warmingGlass = false;
+  GlassRenderMode? _glassMode;
+
   @override
   void initState() {
     super.initState();
@@ -60,6 +92,7 @@ class _GatePageState extends ConsumerState<GatePage> {
       await runStorageStage(ref);
       if (!mounted) return;
       facts = await ref.read(gateFactsProvider.future);
+      if (facts != null) _glassMode = await _readGlassMode();
       // 根门是启动错误出口。 见 docs/openspec/changes/root-gate/design.md$5.4
       // ignore: avoid_catching_errors
     } on Object catch (error, stack) {
@@ -93,29 +126,146 @@ class _GatePageState extends ConsumerState<GatePage> {
         ),
       ]);
     } else {
+      await _warmUpGlass();
+      if (!mounted) return;
       router.startupComplete = true;
       await router.replaceAll(router.buildPageRoutesStack(decision.path)!);
     }
   }
 
+  // 设置恢复异步，直接读同一份记录；读取失败只影响档位，不改变启动结果。 见 docs/openspec/changes/root-gate/design.md$3.1
+  Future<GlassRenderMode?> _readGlassMode() async {
+    try {
+      return await readPersistedGlassRenderMode(ref);
+      // ignore: avoid_catching_errors
+    } on Object catch (error, stack) {
+      ref
+          .read(appLogProvider)
+          .record(AppEvent.appearanceReadFailed, error: error, stack: stack);
+      return null;
+    }
+  }
+
+  bool get _needsGlassWarmUp {
+    if (kIsWeb || !ref.read(glassShaderFilterSupportedProvider)) return false;
+    final platform = defaultTargetPlatform;
+    if (platform != TargetPlatform.windows &&
+        platform != TargetPlatform.linux) {
+      return false;
+    }
+    return _glassMode == GlassRenderMode.premium;
+  }
+
+  Future<void> _warmUpGlass() async {
+    if (!_needsGlassWarmUp) return;
+    final log = ref.read(appLogProvider);
+    final watch = Stopwatch()..start();
+    log.record(AppEvent.glassWarmUpStarted);
+    setState(() => _warmingGlass = true);
+    await WidgetsBinding.instance.endOfFrame;
+    if (!mounted) return;
+    try {
+      await ref
+          .read(gateGlassWarmUpProvider)(_glassBoundaryKey)
+          .timeout(_warmUpTimeout);
+      log.record(
+        AppEvent.glassWarmUpFinished,
+        reason: '${watch.elapsedMilliseconds}ms',
+      );
+    } on TimeoutException {
+      log.record(AppEvent.glassWarmUpFinished, reason: 'timeout');
+      // ignore: avoid_catching_errors
+    } on Object catch (error, stack) {
+      log.record(AppEvent.glassWarmUpFinished, error: error, stack: stack);
+    } finally {
+      watch.stop();
+    }
+  }
+
   @override
-  Widget build(BuildContext context) => const GateShell();
+  Widget build(BuildContext context) => [
+    const GateShell(),
+    if (_warmingGlass)
+      RepaintBoundary(
+        key: _glassBoundaryKey,
+        child: const _GlassWarmUpNotice(),
+      ).positioned(right: 16, bottom: 16),
+  ].stack(fit: StackFit.expand);
+}
+
+class _GlassWarmUpNotice extends StatelessWidget {
+  const _GlassWarmUpNotice();
+
+  static const text = '正在编译液态玻璃…';
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final content =
+        [
+              Icon(
+                Icons.auto_awesome,
+                size: 18,
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+              [
+                    Text(text, style: theme.textTheme.labelLarge),
+                    Text('最高档位首次绘制需要编译着色器', style: theme.textTheme.bodySmall),
+                  ]
+                  .column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    spacing: 2,
+                  )
+                  .constrained(maxWidth: 240),
+            ]
+            .row(mainAxisSize: MainAxisSize.min, spacing: 10)
+            .paddingSymmetric(horizontal: 16, vertical: 12);
+    if (!ImageFilter.isShaderFilterSupported) {
+      return content.decoratedBox(
+        decoration: BoxDecoration(
+          color: theme.colorScheme.surface.withValues(alpha: 0.94),
+          borderRadius: BorderRadius.circular(12),
+        ),
+      );
+    }
+    return LiquidSurface.overlay(quality: GlassQuality.premium, child: content);
+  }
 }
 
 class GateShell extends StatelessWidget {
   const GateShell({super.key});
 
+  static const _imageScale = 0.3;
+  static const _minImageSize = 120.0;
+  static const _maxImageSize = 360.0;
+
   @override
-  Widget build(BuildContext context) => Scaffold(
-    body: [
-      Image.asset(
-        'assets/images/Icon-app.png',
-        width: 112,
-        height: 112,
-        excludeFromSemantics: true,
-      ),
-      const SizedBox(height: 20),
-      Text('OASX', style: Theme.of(context).textTheme.headlineMedium),
-    ].column(mainAxisSize: MainAxisSize.min).center(),
-  );
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final shortest = MediaQuery.sizeOf(context).shortestSide;
+    final imageSize = (shortest * _imageScale)
+        .clamp(_minImageSize, _maxImageSize)
+        .toDouble();
+    return Scaffold(
+      body: [
+        Image.asset(
+          'assets/images/hero-shiranui-chibi.png',
+          width: imageSize,
+          height: imageSize,
+          cacheWidth: (imageSize * MediaQuery.devicePixelRatioOf(context))
+              .round(),
+          filterQuality: FilterQuality.medium,
+          excludeFromSemantics: true,
+        ),
+        SizedBox(height: imageSize * 0.14),
+        Text(
+          'OASX',
+          style: theme.textTheme.headlineMedium?.copyWith(
+            fontSize: (imageSize * 0.14).clamp(24.0, 48.0).toDouble(),
+          ),
+        ),
+      ].column(mainAxisSize: MainAxisSize.min).center(),
+    );
+  }
 }

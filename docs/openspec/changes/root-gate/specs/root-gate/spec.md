@@ -24,7 +24,7 @@
 
 ### Requirement: 根门是路由
 
-根门 MUST 有独立路由 `/gate`，代码位于 `app/lib/ui/skeleton/gate/`。首帧 SHALL 是启动壳，本轮使用现有 `Icon-app.png` 与 OASX 字标，PNG 解码前显示字标；后续接入 `brand-mark`，MUST NOT 是转圈、空白或业务页。壳 MUST NOT 等待存储、文案或判定输入。
+根门 MUST 有独立路由 `/gate`，代码位于 `app/lib/ui/skeleton/gate/`。首帧 SHALL 是启动壳，本轮使用 `hero-shiranui-chibi.png` 与 OASX 字标，PNG 解码前显示字标；图标 SHALL 按窗口短边的 30% 缩放（120–360 逻辑像素），不写死像素尺寸。该图只用于 `/gate`，启动器 / 托盘 / 标题栏继续使用 `Icon-app.png`。后续接入 `brand-mark`，MUST NOT 是转圈、空白或业务页。壳 MUST NOT 等待存储、文案或判定输入；「最高」档位的玻璃预热是唯一例外，见下。
 
 #### Scenario: 存储较慢
 
@@ -119,6 +119,20 @@
 
 - **WHEN** 本地有凭据，但实例缓存为空
 - **THEN** 仍进首页；首页向 OAS 同步实例，缓存空时显示空态
+
+### Requirement: 最高档位预热
+
+在 Windows / Linux、持久化档位为「最高」且 shader filter 可用时，根门 SHALL 在判定完成后、导航前渲染右下角提示卡，并等待其首次光栅化完成。提示卡 MUST 使用真实液态玻璃（`LiquidSurface`，强制 premium 档），文字 MUST 说明正在编译；挂载 MUST 发生在启动壳首帧之后，MUST NOT 推迟窗口出现。等待 SHALL 有 90 秒超时；超时或渲染失败 MUST 记录日志并继续导航，MUST NOT 把用户锁在 `/gate`。其他平台、`standard` 档位或未知档位 MUST NOT 等待。
+
+#### Scenario: Windows 最高档位冷启动
+
+- **WHEN** 用户在 Windows 选择「最高」并冷启动
+- **THEN** 窗口立即出现启动壳；判定后右下角显示「正在编译液态玻璃…」，编译完成后进入目标页
+
+#### Scenario: 编译超时
+
+- **WHEN** 首次光栅化超过 90 秒仍未完成
+- **THEN** 记录 `glassWarmUpFinished | reason=timeout`，继续导航，不永久停在启动壳
 
 ### Requirement: 首页落点
 

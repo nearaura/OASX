@@ -1,5 +1,8 @@
 import 'dart:async';
+import 'dart:convert';
 
+import 'package:flutter/foundation.dart'
+    show TargetPlatform, debugDefaultTargetPlatformOverride;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -7,7 +10,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:oasx/l10n/locale_provider.dart';
 import 'package:oasx/logs/app_log.dart';
 import 'package:oasx/state/onboarding_state.dart';
+import 'package:oasx/state/settings_state.dart';
 import 'package:oasx/store/store.dart';
+import 'package:oasx/themes/appearance_preferences.dart';
+import 'package:oasx/ui/common/surfaces/liquid_surface.dart';
 import 'package:oasx/ui/skeleton/gate/gate.dart';
 import 'package:oasx/ui/skeleton/gate/gate_facts.dart';
 import 'package:oasx/ui/skeleton/gate/gate_page.dart';
@@ -66,6 +72,13 @@ void main() {
     router = GateTestRouter();
     log = GateTestLog();
   });
+
+  Future<void> setGlassMode(GlassRenderMode mode) => store.write(
+    AppearancePreferences.themeMode,
+    jsonEncode({'themeMode': 'system', 'glassRenderMode': mode.name}),
+    domain: 'riverpod',
+    destroyKey: AppearancePreferences.version,
+  );
 
   Future<void> open(
     WidgetTester tester, {
@@ -247,5 +260,99 @@ void main() {
     await tester.pumpAndSettle();
     expect(router.urlState.uri.toString(), '/instances/Y/overview?tab=new');
     expect(log.decisions, hasLength(1));
+  });
+
+  group('最高档位预热', () {
+    testWidgets('Windows premium 在根门等待并提示编译', (tester) async {
+      final previous = debugDefaultTargetPlatformOverride;
+      debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+      addTearDown(() => debugDefaultTargetPlatformOverride = previous);
+      await setGlassMode(GlassRenderMode.premium);
+      final warm = Completer<void>();
+      var calls = 0;
+      await open(
+        tester,
+        overrides: [
+          gateFactsProvider.overrideWith((ref) async => ready),
+          glassShaderFilterSupportedProvider.overrideWithValue(true),
+          gateGlassWarmUpProvider.overrideWithValue((_) {
+            calls++;
+            return warm.future;
+          }),
+        ],
+      );
+      await tester.pumpAndSettle();
+      expect(router.currentPath, '/gate');
+      expect(find.text('正在编译液态玻璃…'), findsOneWidget);
+      expect(calls, 1);
+      warm.complete();
+      await tester.pumpAndSettle();
+      expect(router.currentPath, '/homeview');
+      expect(log.decisions.single.reason, 'home:ready');
+    });
+
+    testWidgets('standard 不预热', (tester) async {
+      final previous = debugDefaultTargetPlatformOverride;
+      debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+      addTearDown(() => debugDefaultTargetPlatformOverride = previous);
+      await setGlassMode(GlassRenderMode.standard);
+      var calls = 0;
+      await open(
+        tester,
+        overrides: [
+          gateFactsProvider.overrideWith((ref) async => ready),
+          gateGlassWarmUpProvider.overrideWithValue((_) {
+            calls++;
+            return Future.value();
+          }),
+        ],
+      );
+      await tester.pumpAndSettle();
+      expect(router.currentPath, '/homeview');
+      expect(find.text('正在编译液态玻璃…'), findsNothing);
+      expect(calls, 0);
+    });
+
+    testWidgets('非桌面 premium 不预热', (tester) async {
+      final previous = debugDefaultTargetPlatformOverride;
+      debugDefaultTargetPlatformOverride = TargetPlatform.android;
+      addTearDown(() => debugDefaultTargetPlatformOverride = previous);
+      await setGlassMode(GlassRenderMode.premium);
+      var calls = 0;
+      await open(
+        tester,
+        overrides: [
+          gateFactsProvider.overrideWith((ref) async => ready),
+          gateGlassWarmUpProvider.overrideWithValue((_) {
+            calls++;
+            return Future.value();
+          }),
+        ],
+      );
+      await tester.pumpAndSettle();
+      expect(router.currentPath, '/homeview');
+      expect(find.text('正在编译液态玻璃…'), findsNothing);
+      expect(calls, 0);
+    });
+
+    testWidgets('预热失败仍导航', (tester) async {
+      final previous = debugDefaultTargetPlatformOverride;
+      debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+      addTearDown(() => debugDefaultTargetPlatformOverride = previous);
+      await setGlassMode(GlassRenderMode.premium);
+      await open(
+        tester,
+        overrides: [
+          gateFactsProvider.overrideWith((ref) async => ready),
+          glassShaderFilterSupportedProvider.overrideWithValue(true),
+          gateGlassWarmUpProvider.overrideWithValue(
+            (_) async => throw StateError('shader failed'),
+          ),
+        ],
+      );
+      await tester.pumpAndSettle();
+      expect(router.currentPath, '/homeview');
+      expect(log.decisions.single.reason, 'home:ready');
+    });
   });
 }
