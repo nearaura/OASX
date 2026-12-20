@@ -30,7 +30,7 @@ import 'package:oasx/ui/themes/wallpaper/wallpaper_render.dart'
 /// 内部自带一个透明 `Material`:子树里的 `InkWell` 水波画在背景**之上**。
 /// (若水波宿主是背景下面的 Scaffold,不透明的渐变会把水波整个盖住。)
 ///
-/// 给了 [picture](自定义壁纸,lib/ui/wallpaper/wallpaper_backdrop.dart)就画那张
+/// 给了 [picture](自定义壁纸,lib/ui/common/wallpaper/wallpaper_backdrop.dart)就画那张
 /// 预先烘好的图,不画渐变;子树里的 [BackdropVeil] 跟着画同一张图。
 ///
 /// 主题包自己的背景(光晕位置、纹理、背景图)也都由同一个 painter 画,[BackdropVeil]

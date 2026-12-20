@@ -18,6 +18,7 @@ class AppTitleBar extends StatelessWidget implements PreferredSizeWidget {
     this.toolbarHeight = kToolbarHeight,
     this.titleSpacing,
     this.titleStyle,
+    this.transparent = false,
   });
 
   final String title;
@@ -25,6 +26,7 @@ class AppTitleBar extends StatelessWidget implements PreferredSizeWidget {
   final Widget? actions;
   final double toolbarHeight;
   final double? titleSpacing;
+  final bool transparent;
   final TextStyle? titleStyle;
 
   @override
@@ -36,6 +38,10 @@ class AppTitleBar extends StatelessWidget implements PreferredSizeWidget {
   Widget build(BuildContext context) {
     if (!usesCustomWindowChrome) {
       return AppBar(
+        backgroundColor: transparent ? Colors.transparent : null,
+        surfaceTintColor: transparent ? Colors.transparent : null,
+        elevation: transparent ? 0 : null,
+        scrolledUnderElevation: transparent ? 0 : null,
         toolbarHeight: toolbarHeight,
         titleSpacing: titleSpacing,
         title: Text(title, style: titleStyle),

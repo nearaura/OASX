@@ -3,7 +3,6 @@ import 'dart:math' as math;
 import 'package:exui/exui.dart';
 import 'package:flutter/material.dart';
 import 'package:oasx/ui/common/layout/app_title_bar.dart';
-import 'package:oasx/ui/common/surfaces/theme_background.dart';
 import 'package:oasx/ui/skeleton/layout/menu_columns.dart';
 
 class WideLayout extends StatelessWidget {
@@ -28,42 +27,38 @@ class WideLayout extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Theme(
-      data: theme.copyWith(scaffoldBackgroundColor: Colors.transparent),
-      child: Scaffold(
-        appBar: AppTitleBar(
-          toolbarHeight: 50,
-          titleSpacing: 2,
-          title: title,
-          titleStyle: const TextStyle(fontSize: 16),
-          leading: IconButton(
-            tooltip: menusVisible ? '收起菜单' : '展开菜单',
-            icon: const Icon(Icons.menu),
-            onPressed: onToggleMenus,
-          ),
-          actions: status,
+    return Scaffold(
+      backgroundColor: Colors.transparent,
+      appBar: AppTitleBar(
+        transparent: true,
+        toolbarHeight: 50,
+        titleSpacing: 2,
+        title: title,
+        titleStyle: const TextStyle(fontSize: 16),
+        leading: IconButton(
+          tooltip: menusVisible ? '收起菜单' : '展开菜单',
+          icon: const Icon(Icons.menu),
+          onPressed: onToggleMenus,
         ),
-        body: ThemeBody(
-          child: LayoutBuilder(
-            builder: (context, constraints) => [
-              menusVisible
-                  ? MenuColumns(
-                      menu: menu,
-                      submenu: submenu,
-                      compact: true,
-                    ).sizedBox(
-                      width: math.min(
-                        MenuColumns.compactWidth,
-                        constraints.maxWidth / 2,
-                      ),
-                    )
-                  : const SizedBox(width: 0),
-              mainArea.expandedFlex(),
-            ].row(crossAxisAlignment: CrossAxisAlignment.stretch),
-          ).safeArea(),
-        ),
+        actions: status,
       ),
+      body: LayoutBuilder(
+        builder: (context, constraints) => [
+          menusVisible
+              ? MenuColumns(
+                  menu: menu,
+                  submenu: submenu,
+                  compact: true,
+                ).sizedBox(
+                  width: math.min(
+                    MenuColumns.compactWidth,
+                    constraints.maxWidth / 2,
+                  ),
+                )
+              : const SizedBox(width: 0),
+          mainArea.expandedFlex(),
+        ].row(crossAxisAlignment: CrossAxisAlignment.stretch),
+      ).safeArea(),
     );
   }
 }

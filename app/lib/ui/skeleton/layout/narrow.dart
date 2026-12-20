@@ -2,7 +2,6 @@ import 'package:exui/exui.dart';
 import 'package:flutter/material.dart';
 import 'package:oasx/ui/common/layout/app_title_bar.dart';
 import 'package:oasx/ui/common/surfaces/liquid_surface.dart';
-import 'package:oasx/ui/common/surfaces/theme_background.dart';
 
 enum NarrowPage { main, menu, submenu }
 
@@ -35,15 +34,17 @@ class NarrowLayout extends StatelessWidget {
       NarrowPage.submenu => submenuTitle,
     };
     return Scaffold(
+      backgroundColor: Colors.transparent,
       extendBody: true,
       appBar: AppTitleBar(
+        transparent: true,
         title: pageTitle,
         leading: page == NarrowPage.submenu
             ? BackButton(onPressed: openMenu)
             : null,
         actions: showMain ? status : null,
       ),
-      body: ThemeBody(child: mainArea.safeArea()),
+      body: mainArea.safeArea(),
       bottomNavigationBar: LiquidSurface.bottomBar(
         child: NavigationBar(
           backgroundColor: Colors.transparent,

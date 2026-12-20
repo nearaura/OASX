@@ -2,7 +2,6 @@ import 'package:exui/exui.dart';
 import 'package:flutter/material.dart';
 import 'package:oasx/ui/common/layout/app_title_bar.dart';
 import 'package:oasx/ui/common/surfaces/liquid_surface.dart';
-import 'package:oasx/ui/common/surfaces/theme_background.dart';
 import 'package:oasx/ui/skeleton/layout/menu_columns.dart';
 
 class MediumLayout extends StatelessWidget {
@@ -24,7 +23,9 @@ class MediumLayout extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: Colors.transparent,
       appBar: AppTitleBar(
+        transparent: true,
         title: title,
         leading: Builder(
           builder: (context) => IconButton(
@@ -48,7 +49,7 @@ class MediumLayout extends StatelessWidget {
           ).safeArea(),
         ),
       ),
-      body: ThemeBody(child: mainArea.safeArea()),
+      body: mainArea.safeArea(),
     );
   }
 }
