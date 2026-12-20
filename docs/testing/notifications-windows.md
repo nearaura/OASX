@@ -54,7 +54,24 @@ python tool/close_latency.py --exe build/windows/x64/runner/Debug/oasx.exe --sam
 
 `destroy()` 版本是临时改动后重新构建验证的，跑完已还原，没有留在工作区。这个检查依赖桌面会话（托盘图标要 `explorer.exe`），不在无图形会话的 CI 里跑；它也不进 `flutter test`，因为单测用的是假宿主，测不出原生耗时。`app/test/platform/desktop_exit_test.dart` 另有一条源码守卫，桌面层出现 `.destroy(` 就失败，防止代码退回旧路径。
 
+## 通知中心改版与常驻通知落盘（2026-12-20）
+
+用临时预览入口（`flutter run -d windows`，1280×860）逐项目视检查列表形态，三张截图取自该实例：
+
+| 形态 | 截图 |
+|---|---|
+| 深色 · 折叠 | [notifications-center-dark.png](notifications-center-dark.png) |
+| 浅色 · 折叠 | [notifications-center-light.png](notifications-center-light.png) |
+| 浅色 · 展开 | [notifications-center-light-expanded.png](notifications-center-light-expanded.png) |
+
+- 卡片左侧图标改成主题色：截取图标所在列，饱和像素全部落在同一蓝色系（`75,103,180` 及其抗锯齿过渡色），没有再出现按类型区分的绿/红/黄。
+- 折叠时正文两行省略，点卡片展开全文并标已读；同一行右侧依次是 `打开` 和 `删除`（扫描同一行 y 上蓝色「打开」在 x≈884–906、红色「删除」在 x≈923–944）。
+- 顶部筛选条含 `全部 / 待处理 / 结果 / 公告 / 更新`，`更新` 只筛出更新通知。
+
+常驻通知落盘：`flutter build windows` 的 Release 副本复制到桌面目录后双击启动，正常写入 `%APPDATA%\com.oas\oasx\db\oasx.sqlite`（本地存储可用，不是存储异常页）。
+
 ## Not covered
 
 - Windows 系统通知的显示、点击和撤回。调试实例没有包身份，撤回系统通知会记录 `UnsupportedError`（当前 Windows 程序无包身份，不支持撤回系统通知），需要带包身份的构建另行验证撤回。
 - Release 产物启动（本次只跑 debug 实例）。
+- 常驻通知的人工回环：Release 副本停在登录页，没有账号进不去通知中心，「收到更新 → 重启仍在 → 删除后消失」这一轮人工没有走完；跨启动恢复、已读保留和删除后不再出现由 `app/test/notices/notice_state_test.dart` 的内存存储用例覆盖。
