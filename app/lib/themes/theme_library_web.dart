@@ -110,8 +110,9 @@ class ThemeLibrary {
     final folder = 'themes/$id';
     final bytes = await _blobs.read('$folder/theme.json');
     final json = jsonDecode(utf8.decode(bytes));
-    if (json is! Map<String, Object?>)
+    if (json is! Map<String, Object?>) {
       throw const FormatException('theme.json');
+    }
     final normalized = {...json, 'id': publicThemeIdFor(id)};
     final present = {
       for (final entry in await _blobs.list(folder))
