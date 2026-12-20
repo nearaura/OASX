@@ -540,7 +540,7 @@ const themeAvatarDecodeWidth = 96;
 void evictThemeImage(File file) {
   final image = FileImage(file);
   PaintingBinding.instance.imageCache.evict(image);
-  ResizeImage(image, width: themeAvatarDecodeWidth).evict();
+  unawaited(ResizeImage(image, width: themeAvatarDecodeWidth).evict());
 }
 
 Future<void> _evictFolderImages(Directory dir) async {
