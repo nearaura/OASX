@@ -93,10 +93,8 @@ mobile platforms.
   For large libraries, export smaller, private libraries from a single top-level
   library.
 * **Library Organization:** Group related libraries in the same folder.
-* **API Documentation:** Add documentation comments to all public APIs,
-  including classes, constructors, methods, and top-level functions.
-* **Comments:** Write clear comments for complex or non-obvious code. Avoid
-  over-commenting.
+* **Comments:** 本仓库不写独立解释；确需说明时，写单行 `// <说明> 见 docs/<原文档>.md$<编号>`。详见 `docs/architecture.md` 第 7 节。
+* **API Documentation:** 本仓库不维护 `///` API 文档；不要添加 `///`。见 `AGENTS.md`。
 * **Trailing Comments:** Don't add trailing comments.
 * **Async/Await:** Ensure proper use of `async`/`await` for asynchronous
   operations with robust error handling.
@@ -680,56 +678,7 @@ textTheme: const TextTheme(
 
 ## Documentation
 
-* **`dartdoc`:** Write `dartdoc`-style comments for all public APIs.
-
-
-### Documentation Philosophy
-
-* **Comment wisely:** Use comments to explain why the code is written a certain
-  way, not what the code does. The code itself should be self-explanatory.
-* **Document for the user:** Write documentation with the reader in mind. If you
-  had a question and found the answer, add it to the documentation where you
-  first looked. This ensures the documentation answers real-world questions.
-* **No useless documentation:** If the documentation only restates the obvious
-  from the code's name, it's not helpful. Good documentation provides context
-  and explains what isn't immediately apparent.
-* **Consistency is key:** Use consistent terminology throughout your
-  documentation.
-
-### Commenting Style
-
-* **Use `///` for doc comments:** This allows documentation generation tools to
-  pick them up.
-* **Start with a single-sentence summary:** The first sentence should be a
-  concise, user-centric summary ending with a period.
-* **Separate the summary:** Add a blank line after the first sentence to create
-  a separate paragraph. This helps tools create better summaries.
-* **Avoid redundancy:** Don't repeat information that's obvious from the code's
-  context, like the class name or signature.
-* **Don't document both getter and setter:** For properties with both, only
-  document one. The documentation tool will treat them as a single field.
-
-### Writing Style
-
-* **Be brief:** Write concisely.
-* **Avoid jargon and acronyms:** Don't use abbreviations unless they are widely
-  understood.
-* **Use Markdown sparingly:** Avoid excessive markdown and never use HTML for
-  formatting.
-* **Use backticks for code:** Enclose code blocks in backtick fences, and
-  specify the language.
-
-### What to Document
-
-* **Public APIs are a priority:** Always document public APIs.
-* **Consider private APIs:** It's a good idea to document private APIs as well.
-* **Library-level comments are helpful:** Consider adding a doc comment at the
-  library level to provide a general overview.
-* **Include code samples:** Where appropriate, add code samples to illustrate usage.
-* **Explain parameters, return values, and exceptions:** Use prose to describe
-  what a function expects, what it returns, and what errors it might throw.
-* **Place doc comments before annotations:** Documentation should come before
-  any metadata annotations.
+本仓库的注释规则以 `AGENTS.md` 和 `docs/architecture.md` 第 7 节为准：说明写在原始设计文档，代码里确需解释时只写单行 `// <说明> 见 docs/<原文档>.md$<编号>`；不要写 `///`、`/* */` 或没有来源的正文。`comment_doc_pointer` lint 会拦截。
 
 ## Accessibility (A11Y)
 Implement accessibility features to empower all users, assuming a wide variety

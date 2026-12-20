@@ -347,6 +347,7 @@ Dart 侧 `xxx_bridge.dart` 对应原生侧同名类，通道名 `oasx/platform/x
 5. **协议改动**。同步核对 OAS `solana` 契约、客户端调用方和兼容性。业务状态以主题推送为准。见 §5。
 6. **平台能力**。在装配入口选择实现，缺失能力抛 `CapabilityMissing`。见 §3。
 7. **验证边界**。进程、窗口、权限和后台行为在受影响平台实跑，记录实际验证范围。见 §10。
+8. **注释**。确需解释时写单行 `// <说明> 见 docs/<原文档>.md$<编号>`，来源必须是已有设计文档。
 
 ## 8. 改哪儿：任务导航
 
@@ -414,7 +415,7 @@ OpenSpec 的进行中变更一般含 `proposal.md`、`specs/<capability>/spec.md
 | 样式插件 | `cd packages/style_lints && dart pub get && dart format --output=none --set-exit-if-changed lib test && dart analyze && dart test` |
 | 存储门面 lint | `cd app && dart run tool/check_store_boundary.dart` |
 | 格式 | `cd app && dart format --output=none --set-exit-if-changed lib test` |
-| lint | `cd app && flutter analyze --no-fatal-infos`（`analysis_options.yaml` 中提升为 error 的规则会阻断） |
+| lint | `cd app && flutter analyze --no-fatal-infos`（`analysis_options.yaml` 中提升为 warning / error 的规则会阻断） |
 | 桌面构建 | `cd app && flutter build windows`（另 macos / linux） |
 | 移动构建 | `cd app && flutter build apk --release`（iOS 需 macOS） |
 | Web 构建 | `cd app && dart run tool/prepare_web_storage.dart && flutter build web --base-href="/OASX/"` |
