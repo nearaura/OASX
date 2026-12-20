@@ -113,6 +113,10 @@ class NotificationsController extends AsyncNotifier<NotificationsState> {
   final _consumedTaps = <String>{};
   bool _permissionGranted = false;
   Future<void> _preferenceWrites = Future.value();
+  Future<void> _pinnedWrites = Future.value();
+
+  // 更新与公告跨启动保留，只有用户手动删除才会移除。 见 docs/openspec/changes/add-notification-system/design.md$3
+  static const _pinnedNoticesKey = 'oasx.notice.pinned';
 
   @override
   Future<NotificationsState> build() async {
@@ -123,6 +127,7 @@ class NotificationsController extends AsyncNotifier<NotificationsState> {
       final json = jsonDecode(record.valueJson) as Map<String, Object?>;
       preferences = NoticePreferences.fromJson(json);
     }
+    final pinned = await _restorePinnedNotices(store);
     final sink = ref.watch(noticeSinkProvider);
     String? launchTap;
     try {
@@ -138,7 +143,98 @@ class NotificationsController extends AsyncNotifier<NotificationsState> {
     scheduleMicrotask(() {
       if (ref.mounted) markInitialStateReady();
     });
-    return NotificationsState(preferences: preferences);
+    return NotificationsState(preferences: preferences, entries: pinned);
+  }
+
+  // 恢复上次进程留下的更新与公告；其余类别仍是进程内状态，退出即丢弃。 见 docs/openspec/changes/add-notification-system/design.md$3
+  Future<List<NoticeEntry>> _restorePinnedNotices(StructuredStore store) async {
+    final record = await store.read(_pinnedNoticesKey);
+    if (record == null) return const [];
+    try {
+      final json = jsonDecode(record.valueJson) as Map<String, Object?>;
+      final entries = [
+        for (final item in json['entries']! as List<Object?>)
+          _decodePinnedEntry(item! as Map<String, Object?>),
+      ];
+      for (final entry in entries) {
+        _seen.add(entry.notice.identity);
+      }
+      return entries;
+    } on Object catch (error) {
+      ref.read(appLogProvider).record(AppEvent.platformError, error: error);
+      return const [];
+    }
+  }
+
+  // 串行落盘：每次写入当前列表里的常驻条目，删完就清掉整条记录。 见 docs/openspec/changes/add-notification-system/design.md$3
+  Future<void> _persistPinnedNotices() {
+    final write = _pinnedWrites.then((_) async {
+      final entries = state.requireValue.entries
+          .where((entry) => entry.notice.pinned)
+          .toList(growable: false);
+      final store = await ref.read(storageReadyProvider.future);
+      if (entries.isEmpty) {
+        await store.delete(_pinnedNoticesKey);
+        return;
+      }
+      await store.write(
+        _pinnedNoticesKey,
+        jsonEncode({
+          'version': 1,
+          'entries': [for (final entry in entries) _encodePinnedEntry(entry)],
+        }),
+        domain: 'notifications',
+      );
+    });
+    _pinnedWrites = write.catchError((Object error) {
+      ref.read(appLogProvider).record(AppEvent.platformError, error: error);
+    });
+    return _pinnedWrites;
+  }
+
+  Map<String, Object?> _encodePinnedEntry(NoticeEntry entry) {
+    final notice = entry.notice;
+    final route = notice.route;
+    return {
+      'id': notice.id,
+      'kind': notice.kind.name,
+      'title': notice.title,
+      'body': notice.body,
+      'createdAt': notice.createdAt.toIso8601String(),
+      'hostId': notice.hostId,
+      'sessionId': notice.sessionId,
+      'accountId': notice.accountId,
+      'route': route == null
+          ? null
+          : {'hostId': route.hostId, 'sessionId': route.sessionId},
+      'unread': entry.unread,
+    };
+  }
+
+  NoticeEntry _decodePinnedEntry(Map<String, Object?> json) {
+    final route = json['route'];
+    return NoticeEntry(
+      notice: Notice(
+        id: json['id']! as String,
+        kind: NoticeKind.values.byName(json['kind']! as String),
+        title: json['title']! as String,
+        body: json['body']! as String,
+        createdAt: DateTime.parse(json['createdAt']! as String),
+        hostId: json['hostId'] as String?,
+        sessionId: json['sessionId'] as String?,
+        accountId: json['accountId'] as String?,
+        route: route is Map<String, Object?>
+            ? NoticeRoute(
+                hostId: route['hostId']! as String,
+                sessionId: route['sessionId'] as String?,
+              )
+            : null,
+      ),
+      target: NoticeTarget.inApp,
+      unread: json['unread'] as bool? ?? false,
+      // 恢复出来的常驻条目直接进列表，不再补一次启动横幅。 见 docs/openspec/changes/add-notification-system/design.md$3
+      dismissed: true,
+    );
   }
 
   // 连续改动串行落盘，每步都以最新状态为基础，避免两次保存互相覆盖。 见 docs/architecture.md
@@ -243,6 +339,9 @@ class NotificationsController extends AsyncNotifier<NotificationsState> {
         ],
       ),
     );
+    if (notice.pinned) {
+      await _persistPinnedNotices();
+    }
     if (target == NoticeTarget.system) {
       try {
         await ref.read(noticeSinkProvider).show(notice);
@@ -352,6 +451,9 @@ class NotificationsController extends AsyncNotifier<NotificationsState> {
     if (entry?.target == NoticeTarget.system) {
       unawaited(_cancelNotice(id, current));
     }
+    if (entry?.notice.pinned ?? false) {
+      unawaited(_persistPinnedNotices());
+    }
   }
 
   void dismiss(String id) {
@@ -366,6 +468,30 @@ class NotificationsController extends AsyncNotifier<NotificationsState> {
         ],
       ),
     );
+  }
+
+  // 删除一条常驻通知（更新、公告），没有删除入口的类别不调用。 见 docs/openspec/changes/add-notification-system/specs/notifications/spec.md
+  void remove(String id) {
+    final current = state.requireValue;
+    final entry = current.entries
+        .where((entry) => entry.notice.identity == id)
+        .firstOrNull;
+    if (entry == null) return;
+    state = AsyncData(
+      current.copyWith(
+        entries: [
+          for (final entry in current.entries)
+            if (entry.notice.identity != id) entry,
+        ],
+      ),
+    );
+    // 只有真正提交过系统通知的条目才需要撤回；应用内条目没有可撤回的通知。 见 docs/architecture.md
+    if (entry.target == NoticeTarget.system) {
+      unawaited(_cancelNotice(id, current));
+    }
+    if (entry.notice.pinned) {
+      unawaited(_persistPinnedNotices());
+    }
   }
 
   void clearPendingRoute() {

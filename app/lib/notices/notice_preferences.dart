@@ -22,7 +22,7 @@ final class NoticePreferences {
       NoticeKind.failure => failure,
       NoticeKind.approval => approval,
       NoticeKind.question => question,
-      NoticeKind.announcement || NoticeKind.host => true,
+      NoticeKind.announcement || NoticeKind.update || NoticeKind.host => true,
     };
   }
 

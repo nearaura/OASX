@@ -1,6 +1,14 @@
 import 'dart:convert';
 
-enum NoticeKind { complete, failure, approval, question, announcement, host }
+enum NoticeKind {
+  complete,
+  failure,
+  approval,
+  question,
+  announcement,
+  update,
+  host,
+}
 
 enum NoticeTone { info, success, warning, danger }
 
@@ -40,9 +48,15 @@ final class Notice {
     NoticeKind.complete => NoticeTone.success,
     NoticeKind.failure => NoticeTone.danger,
     NoticeKind.approval || NoticeKind.question => NoticeTone.warning,
-    NoticeKind.announcement || NoticeKind.host => NoticeTone.info,
+    NoticeKind.announcement ||
+    NoticeKind.update ||
+    NoticeKind.host => NoticeTone.info,
   };
 
   bool get requiresAttention =>
       kind == NoticeKind.approval || kind == NoticeKind.question;
+
+  // 更新与公告是常驻条目：不会自动消失，需要用户手动删除。 见 docs/openspec/changes/add-notification-system/specs/notifications/spec.md
+  bool get pinned =>
+      kind == NoticeKind.update || kind == NoticeKind.announcement;
 }
