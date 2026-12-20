@@ -85,19 +85,23 @@ OASX 是 OAS 的跨平台 Flutter 客户端。**OAS 是服务端，OASX 是客�
 ```text
 main.dart (ProviderScope)
     └─> app.dart (MaterialApp)
-          └─> RootGate (ui/skeleton/)
-                ├─ 首次引导 → 引导页
-                ├─ 尚未选择主机 → 主机选择页
-                └─ 已选择主机 → HomeSkeleton
-                                  └─ 导航 + 内容区 + 侧栏／抽屉
+          └─> GatePage (/gate)   全部冷启动共用品牌壳与初始化
+                ├─ 存储失败 → /storage-error（重试 / 清理）
+                ├─ 首装 / 续装 → /onboarding
+                ├─ 引导完成、无凭据 → /login
+                └─ 有凭据 → /homeview（首页）
+                                                └─ 导航 + 内容区 + 侧栏／抽屉
 ```
 
 | 入口 | 职责 |
 |---|---|
 | `app/lib/main.dart` | 初始化客户端资料与应用级错误出口，在根部装配 Riverpod 的 `ProviderScope`。 |
-| `app/lib/app.dart` | 装配应用根、主题、语言与路由。 |
-| `app/lib/ui/skeleton/` | 根据当前接入状态展示引导、主机选择或主界面，装配导航、内容区和侧栏。 |
+| `app/lib/app.dart` | 装配应用根、主题、语言与路由；启动入口只委托给根门。 |
+| `app/lib/ui/skeleton/gate/` | 启动壳与判定入口；存储及引导标记恢复、本地文案初始化；错误重试保留深链。 |
+| `app/lib/ui/skeleton/` | 主骨架：导航、内容区、侧栏与页面框，按布局装配。 |
 | `app/lib/ui/skeleton/layout/` | `layout.dart` 按窗口宽高比选择 `wide.dart`、`medium.dart` 或 `narrow.dart`。`independent_layout.dart` 接收独立页的标题、正文和操作。 |
+
+启动判定只认 [`root-gate`](openspec/changes/root-gate/design.md)：所有冷启动先到 `/gate`，完成存储、引导状态恢复与本地文案初始化，再进入深链、显式入口、引导、登录或首页；`app.dart` 不再选入口，其他文档描述启动落点时引用它，不另写一套。
 
 **装配入口只做装配。** `main.dart` 与 `app.dart` 只负责调用各层公开的初始化、装配接口并把入口连起来（如 `ProviderScope`、`MaterialApp`、`DesktopShell`、`DesktopWindowChromeScope`），不在其中写业务逻辑、平台通道细节、存储读写、窗口操作或临时适配实现。窗口、存储迁移、日志、主题等能力各自在所属目录对外提供接口，由入口调用；当入口文件开始出现具体实现或任务逻辑时，把实现下沉到对应目录，入口只保留接口调用。
 
@@ -107,7 +111,7 @@ main.dart (ProviderScope)
 
 | 分组 | 目录 | 说明 |
 |---|---|---|
-| 骨架与布局 | `skeleton/` `skeleton/layout/` `onboarding/` | 启动与首次引导、导航与抽屉、窗口与系统栏、跨端布局 |
+| 骨架与布局 | `skeleton/` `skeleton/gate/` `skeleton/layout/` `onboarding/` | 启动壳与判定、导航与抽屉、窗口与系统栏、跨端布局 |
 | 安装与接入 | `install/` `update/` `connection/` `hosts/` `engine/` `devices/` `remote/` | 安装与更新、登录与连接、主机切换、后端管理与救援、设备探测、远程配对与备份 |
 | 任务与执行 | `overview/` `tasks/` `config/` | 总览负责当前运行、任务启停、队列调整、优先级、中断与续跑、实时画面和日志。任务与实例管理归 `tasks/`，参数与计划归 `config/`。 |
 | 运行观测 | `statistics/` `audit/` `monitor/` | 运行统计、审计时间线、设备与环境状态 |

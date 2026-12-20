@@ -59,7 +59,7 @@
 
 ### Requirement: 结构化读写必须异步且可失败
 
-`StructuredStore` 和业务 Repository 的读写 MUST 返回 `Future` 或 `Stream`。数据库打开失败、迁移失败、WASM 加载失败、配额不足、数据损坏或不可用实现 MUST 进入可见失败状态。恢复门闩 MUST 提供重试或清理路径，不能永久等待。
+`StructuredStore` 和业务 Repository 的读写 MUST 返回 `Future` 或 `Stream`。数据库打开失败、迁移失败、WASM 加载失败、配额不足、数据损坏或不可用实现 MUST 进入可见失败状态。恢复门闩 MUST 提供重试或清理路径，不能永久等待。启动后第一个路由的判定归 `root-gate`（[design](../../../root-gate/design.md)），存储失败不改变落点。
 
 #### Scenario: 恢复成功
 

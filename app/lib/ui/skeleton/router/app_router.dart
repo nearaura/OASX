@@ -13,11 +13,13 @@ import 'package:oasx/ui/home/notification_test_view.dart';
 import 'package:oasx/ui/home/tool_view.dart';
 import 'package:oasx/ui/home/updater_view.dart';
 import 'package:oasx/ui/notifications/notifications_view.dart';
-import 'package:oasx/ui/onboarding/setup_page.dart';
+import 'package:oasx/ui/onboarding/onboarding_page.dart';
 import 'package:oasx/ui/overview/overview_view.dart';
 import 'package:oasx/ui/settings/appearance_page.dart';
 import 'package:oasx/ui/settings/connection_settings_page.dart';
 import 'package:oasx/ui/settings/settings_view.dart';
+import 'package:oasx/ui/skeleton/gate/gate_page.dart';
+import 'package:oasx/ui/skeleton/gate/storage_error_page.dart';
 import 'package:oasx/ui/skeleton/router/app_router.gr.dart';
 import 'package:oasx/ui/skeleton/skeleton.dart';
 
@@ -68,13 +70,17 @@ final appRouterProvider = Provider.autoDispose<AppRouter>((ref) {
 
 @AutoRouterConfig()
 class AppRouter extends RootStackRouter {
+  // 置位与生命周期。 见 docs/openspec/changes/root-gate/design.md$3
+  bool startupComplete = false;
+
   @override
   List<AutoRoute> get routes => [
+    AutoRoute(path: GatePage.path, page: GateRoute.page),
+    AutoRoute(path: StorageErrorPage.path, page: StorageErrorRoute.page),
     AutoRoute(
       path: Skeleton.path,
       page: SkeletonRoute.page,
       children: [
-        RedirectRoute(path: '', redirectTo: 'instances/oas1/overview'),
         AutoRoute(
           path: OverviewView.path,
           page: OverviewRoute.page,
@@ -135,7 +141,7 @@ class AppRouter extends RootStackRouter {
         ),
       ],
     ),
-    AutoRoute(path: SetupPage.path, page: SetupRoute.page),
+    AutoRoute(path: OnboardingPage.path, page: OnboardingRoute.page),
     AutoRoute(path: LoginPage.path, page: LoginRoute.page),
   ];
 }

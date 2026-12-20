@@ -74,6 +74,47 @@ python tool/startup_probe.py --samples 5
 
 早期「P2→外观约 575 ms」「两个 await 中位 89 ms」来自 `app-logs`，那是 debug 构建的日志。按本域规则，debug 数字不能与 profile 混用，本文不再引用，只在 `docs/testing/` 保留原始记录。
 
+### 1.4 分项实测：两个 await 与液态玻璃预热（2026-12-20）
+
+在 `startupStarted` 与 `startupInitialized` 之间新增 `windowReady` / `liquidGlassReady` 两个日志点（保留），Windows 桌面实测：
+
+| 项 | profile（5 样本中位） | release（5 次） |
+|---|---|---|
+| `configureDesktopWindow()` | 241.0 ms | ~240 ms（对照批次 228 ms，机器波动） |
+| `initializeLiquidGlass()` | 2.1 ms（`auto`）→ 3.4 ms（`always`） | 1.95 ms（`auto`）→ 3.0 ms（`always`） |
+| 两个 await 合计 | 串行 243.0 ms；`Future.wait` 并行 236.3 ms（−6.7 ms） | — |
+
+结论：
+
+- `main()` 的 243 ms 几乎全在 `configureDesktopWindow()`（~241 ms，内部是 `waitUntilReadyToShow` 的一串平台通道调用）；`initializeLiquidGlass()` 只有 2~3 ms。把两个 await 改成并行只省 6.7 ms（噪声量级），**不采纳**。
+- `initializeLiquidGlass()` 的 await 只有 2~3 ms，这只是加载资源的时间，**不代表着色器已经编译好**；真正的编译开销和输入卡顿排查见 §1.5。
+
+### 1.5 液态玻璃首用卡顿：从「启动后点不了」到升级库（2026-12-20）
+
+按发生顺序记录，方便后人别再走一遍弯路。
+
+1. **现象**：PR #11 给 Windows 打开 `GlassWarmUpMode.always`（强制预热 premium）后，用户报告启动后几秒点不了任何东西；此前只量到 `initializeLiquidGlass()` 的 await 2~3 ms，据此判断「无害」是错的——那只量了加载，没量真正编译和输入响应。
+2. **加探针定位**：帧耗时（`SchedulerBinding.addTimingsCallback`，记录 build/raster ≥16 ms 的帧）、事件循环（50 ms 定时器漂移 >100 ms）、全局指针（`pointerRouter` 记录 `PointerDownEvent`）。
+   - release + `always`：只有首帧一帧慢帧（raster 155~255 ms），之后 8 秒内无 >16 ms 帧；定时器无 >100 ms 漂移；窗口出现后真实鼠标点击 ~35 ms 到达 `pointerDown`。启动本身不卡。
+   - debug + `always`：**首帧光栅化 9.2~9.8 s**（`build=0 raster≈9.6s`），`auto` 首帧 ~330 ms。Windows 要等首帧光栅化完才显示窗口，所以表现为「启动后几秒点不了」。
+3. **第一次处理（不彻底）**：Windows 把 `initializeLiquidGlass()` 从 `runApp` 前挪到首帧之后（`main.dart` 的 `addPostFrameCallback`）。debug 首帧降到 33~51 ms、窗口 ~1.2 s 出现、点击 ~35 ms 到达。但冷进程跑集成测试「启动后立即点击导航」时，10 秒内菜单仍出不来：玻璃渲染用例首次 `toImage` 要 12.2~14.1 s，第二次只要 8 ms；profile 复测同样 ~13.1 s，不是 debug JIT 问题。说明**只是把阻塞从首帧挪到了「首次真正画 premium 玻璃」**。
+4. **对照**：把 `LiquidSurface` 降到 standard（`LightweightLiquidGlass`）首次渲染 `toImage` 只要 25 ms（`pumpAndSettle` 498 ms，总 ~0.5 s）。问题锁定为 premium 多通道着色器在 Windows 上的首次编译。
+5. **查上游与库**：
+   - `flutter/flutter#193048`（2026-09-19，open，P2）：Windows Impeller 上 `FragmentProgram.fromAsset` 只完成资源解析就返回，真正编译/链接被排到窗口显示后，光栅线程无法出帧；触发条件是 shader 同时含 `sampler2D` 与 early return，在 ANGLE 上编译要数秒，issue 给的规避方式是改 single-exit。
+   - `liquid_glass_widgets` 1.16.1 早于修复；changelog 记载 **1.17.4** 把 5 个 fragment shader 改成 single-exit，**1.30.0** 进一步压缩 geometry shader（Metal 产物 2.29 MB → 67 KB）并改为首次挂载懒编译 + 半透明 fallback。
+   - 引擎侧持久化缓存：`flutter/flutter#193419`（Windows 给 ANGLE 注册 `EGL_ANDROID_blob_cache` 磁盘缓存，目录 `%LOCALAPPDATA%\公司名\产品名\flutter_program_cache`，warm 启动首帧 1.6 s → 0.17 s）仍 open、未合并（CLA 未签、有冲突、默认开还是 opt-in 有争议），配套的 #193066 也已关闭未合；Flutter 3.50.1 用不上。
+6. **升级库**：`app/pubspec.yaml` 由 `liquid_glass_widgets: 1.16.1` 升到 `^1.31.0`（解析 1.31.0）。
+   - debug 首次 premium `toImage` 从 12~14 s 降到 4.3~4.9 s；
+   - 冷进程「启动后立即点击导航」用例：1.16.1 下 10 s 超时失败，1.31.0 下 `startup→menu 1427 ms`，连点设置、外观后立即跳到 `/settings/appearanceview`；
+   - release 冷启动日志：`startupStarted → windowReady 252 ms → firstFrame 2 ms → liquidGlassReady 5 ms → appearanceLoaded`，启动不卡；但**进入 premium 界面首次渲染仍要 4 秒左右**（fallback 只在 `fromAsset` 未返回时兜底，Windows 上 `fromAsset` 返回很快，真正编译在其之后，所以兜不住）。
+   - 1.31.0 更新日志：`GlassWarmUpMode` 的 `auto` 在 Web/Windows/Linux 跳过 premium 预加载；Windows/Linux 默认档位是 standard。
+7. **当前结论与落地**：
+   - 预热策略改回平台判断：Android/iOS/macOS 在支持 shader filter 时 `always`，Windows/Linux 保持 `auto`（不再强制预热 premium）；`initializeLiquidGlass()` 在 Windows 仍放首帧后执行，非 Windows 维持 `runApp` 前。见 `liquid_surface.dart`。
+   - 新增外观设置「玻璃渲染」三档：`GlassRenderMode.auto`（默认，移动端 premium / 桌面 standard）、`premium`（最高）、`standard`（标准）；存于 `AppSettings`，随 `settingsProvider` 在存储恢复后生效；`LiquidSurface` 和主页展示页都跟随该档位（`glassQualityProvider` / `liquidGlassQuality`）。
+   - Windows 默认（auto）走 standard，首次渲染不卡；用户主动选「最高」时接受首次 premium 编译的几秒。彻底消除要等 `#193048` / `#193419` 落地后升级引擎。
+   - 冷进程集成测试在 `app/integration_test/liquid_glass_windows_test.dart`：第一个用例必须放启动点击（premium 着色器一旦在本进程编译过，后续用例就测不到冷卡顿）。
+
+
 ## 2. 慢在哪
 
 5 样本中位的顺序：
@@ -106,7 +147,7 @@ python tool/startup_probe.py --samples 5
 
 ### 4.1 `main()` 两个 `await` 收敛（本次样本里收益最大）
 
-`configureDesktopWindow()` 现在 `await` 了 `waitUntilReadyToShow`（未提交改动），`initializeLiquidGlass()` 在 Windows 与 Linux 已跳过 premium 预热。把前者移到 `runApp` 之后（窗口无需在首帧前完成 show），并把玻璃初始化挪到首批玻璃控件之前，预计能拿回 231 ms 的大头。
+`configureDesktopWindow()` 现在 `await` 了 `waitUntilReadyToShow`，占了 241 ms 的绝大部分（见 §1.4）；`initializeLiquidGlass()` 只有 2~3 ms，Windows 已放首帧后执行（见 §1.5）。把前者移到 `runApp` 之后（窗口无需在首帧前完成 show），预计能拿回 231 ms 的大头。
 
 ### 4.2 外观偏好与存储解耦
 
@@ -122,13 +163,13 @@ python tool/startup_probe.py --samples 5
 - `migrateLegacyPreferences` / `migrateThemeFolders` 完成后写版本哨兵，命中即跳过；
 - `deleteExpired()` 移到首帧之后。
 
-### 4.4 `StorageGate` 从整屏转圈改为壳 + 内容区
+### 4.4 存储/文案就绪的呈现
 
-首帧仍渲染，但画的是「窗口框架 + 背景 + 转圈」，不是透明背景上的转圈。收益在感知层，顺带修掉白屏感。
+`StorageGate`、`L10nGate` 已并入 `root-gate` 的启动管线（`/gate`），等待期由插画壳承担，不再有整屏转圈或空白。本条只保留验收口径：从壳出现到内容出现之间，不出现白屏、转圈或第二次跳变。
 
 ### 4.5 光栅化段（新增，需实测）
 
-283.5 ms 的 `built → rasterized` 不在 Dart 里。候选：减少首帧的模糊/阴影层数、把 premium shader 预热放到首帧后、确认 Impeller 首帧着色器编译是否落在关键路径。**先测再改**，不要凭感觉删视觉。
+283.5 ms 的 `built → rasterized` 不在 Dart 里。候选：减少首帧的模糊/阴影层数、确认 Impeller 首帧着色器编译是否落在关键路径。**先测再改**，不要凭感觉删视觉。已知 premium 玻璃首次编译的排查见 §1.5；wide 首帧本身不含玻璃，那个问题发生在进入玻璃页面时，不在启动节点里。
 
 ### 4.6 首帧后逐帧留痕（测量能力，不是优化）
 
@@ -188,7 +229,7 @@ python tool/startup_probe.py --samples 5
 
 ## 7. 代码质量管理体系
 
-- **格式与静态检查**：`cd app && dart format --output=none --set-exit-if-changed lib/main.dart lib/ui/skeleton/storage_gate.dart`；`cd app && flutter analyze`。
+- **格式与静态检查**：`cd app && dart format --output=none --set-exit-if-changed lib/main.dart lib/ui/skeleton/gate/storage_gate.dart`；`cd app && flutter analyze`。
 - **单测守卫**：首帧依赖清单写成测试——`testWidgets` 断言「外观未加载时首帧可以渲染且无异常」；`StorageGate` 的 loading/error 两分支各有测试，避免把延后项写成永久转圈。
 - **架构守卫**：`app/test/arch` 增加规则：`main.dart` 中每个 `await` 必须在登记清单里，清单外的 `await` 使测试失败。
 - **CI 挂载**：`flutter analyze` + `flutter test` + `python -m unittest discover -s tool/tests -p "test_*.py"`。性能数字不在 CI 重测，但仓库里那份最新启动报告有预算守卫（≤ 700 ms），跑慢了提交不进去。

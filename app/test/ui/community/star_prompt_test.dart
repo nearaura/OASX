@@ -9,9 +9,12 @@ import 'package:oasx/notices/notice_decider.dart';
 import 'package:oasx/state/common/modal_overlay_state.dart';
 import 'package:oasx/state/community/star_prompt_state.dart';
 import 'package:oasx/state/notifications/notifications_state.dart';
+import 'package:oasx/state/settings_state.dart';
 import 'package:oasx/ui/community/star_prompt_dialog.dart';
 import 'package:oasx/ui/community/star_prompt_host.dart';
 import 'package:oasx/ui/themes/app_theme.dart';
+
+import '../../support/settings_test_support.dart';
 
 const _settle = StarPromptRules.settle;
 const _dialogIn = Duration(milliseconds: 700);
@@ -104,6 +107,7 @@ Future<_Harness> _pumpHost(
   late final _Harness harness;
   final container = ProviderContainer(
     overrides: [
+      settingsProvider.overrideWith(TestSettingsController.new),
       starPromptProvider.overrideWith(() => controller),
       modalOverlayProvider.overrideWith(() => _FakeOverlay(overlay)),
       notificationsProvider.overrideWith(() => notices),

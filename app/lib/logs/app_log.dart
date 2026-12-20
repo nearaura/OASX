@@ -15,7 +15,12 @@ enum AppLogLevel { info, warning, error }
 
 enum AppEvent {
   startupStarted(AppLogLevel.info),
+  windowReady(AppLogLevel.info),
+  liquidGlassReady(AppLogLevel.info),
+  firstFrame(AppLogLevel.info),
   startupInitialized(AppLogLevel.info),
+  startupDecided(AppLogLevel.info),
+  startupFailed(AppLogLevel.error),
   appearanceLoaded(AppLogLevel.info),
   appearanceReadFailed(AppLogLevel.warning),
   frameworkError(AppLogLevel.error),
@@ -75,7 +80,13 @@ class AppLog {
     };
   }
 
-  void record(AppEvent event, {Object? error, StackTrace? stack}) {
+  void record(
+    AppEvent event, {
+    Object? error,
+    StackTrace? stack,
+    String? path,
+    String? reason,
+  }) {
     if (_recording) return;
     _recording = true;
     try {
@@ -83,6 +94,8 @@ class AppLog {
       final text = StringBuffer(
         '${now.toIso8601String()} ${event.level.name} ${event.name}',
       );
+      if (path != null) text.write(' | path=${_field(() => path, 1024)}');
+      if (reason != null) text.write(' | reason=${_field(() => reason, 1024)}');
       if (error != null) {
         final type = _field(() => error.runtimeType.toString(), 128);
         final message = event == AppEvent.appearanceReadFailed

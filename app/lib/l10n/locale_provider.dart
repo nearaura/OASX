@@ -36,7 +36,9 @@ final localeControllerProvider = NotifierProvider<LocaleController, Locale>(
 );
 
 // 启动门闩：先等语言偏好从 kv 恢复并按偏好定语言，再把本地缓存并进内存，最后异步启动 OAS 订阅，不阻塞首帧。等偏好恢复是为了不闪切语言。 见 docs/openspec/changes/dynamic-l10n/design.md
-final l10nReadyProvider = FutureProvider<void>((ref) async {
+final l10nReadyProvider = FutureProvider<void>(retry: (_, _) => null, (
+  ref,
+) async {
   await ref.read(localeModeProvider.notifier).restored;
   final controller = ref.read(localeControllerProvider.notifier);
   controller.applyMode(ref.read(localeModeProvider));

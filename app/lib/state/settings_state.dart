@@ -1,33 +1,78 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:oasx/store/store.dart';
 import 'package:oasx/themes/appearance_preferences.dart';
 import 'package:riverpod/experimental/persist.dart';
 
-class AppSettings {
-  const AppSettings({this.themeMode = ThemeMode.system});
+// 液态玻璃渲染档位。 见 docs/openspec/changes/theme/code-structure.md
+enum GlassRenderMode {
+  // 跟随平台能力：移动端走 premium，桌面端走 standard。 见 docs/openspec/changes/theme/code-structure.md
+  auto,
 
-  final ThemeMode themeMode;
+  // 强制 premium 多通道着色器（首次编译有卡顿，Windows 上尤其明显）。 见 docs/openspec/changes/theme/code-structure.md
+  premium,
+
+  // 强制 standard 轻量着色器。 见 docs/openspec/changes/theme/code-structure.md
+  standard,
 }
 
-// 明暗模式。持久化走 Riverpod `persist` + `kv` 表，读是异步的：首帧用默认值，恢复完成后由 `persist` 设置 state。 见 docs/openspec/changes/storage-architecture/design.md
+class AppSettings {
+  const AppSettings({
+    this.themeMode = ThemeMode.system,
+    this.glassRenderMode = GlassRenderMode.auto,
+  });
+
+  final ThemeMode themeMode;
+  final GlassRenderMode glassRenderMode;
+}
+
+// 明暗模式与玻璃渲染档位。持久化走 Riverpod `persist` + `kv` 表，读是异步的：首帧用默认值，恢复完成后由 `persist` 设置 state。 见 docs/openspec/changes/storage-architecture/design.md
 class SettingsController extends Notifier<AppSettings> {
   @override
   AppSettings build() {
     persist(
       ref.watch(jsonSqlStorageProvider),
       key: AppearancePreferences.themeMode,
-      encode: (settings) => settings.themeMode.name,
-      decode: (encoded) => AppSettings(
-        themeMode: ThemeMode.values.asNameMap()[encoded] ?? ThemeMode.system,
-      ),
+      encode: (settings) => jsonEncode({
+        'themeMode': settings.themeMode.name,
+        'glassRenderMode': settings.glassRenderMode.name,
+      }),
+      decode: (encoded) {
+        final legacy = ThemeMode.values.asNameMap()[encoded];
+        if (legacy != null) return AppSettings(themeMode: legacy);
+        try {
+          final raw = jsonDecode(encoded);
+          if (raw is Map) {
+            return AppSettings(
+              themeMode:
+                  ThemeMode.values.asNameMap()[raw['themeMode']] ??
+                  ThemeMode.system,
+              glassRenderMode:
+                  GlassRenderMode.values.asNameMap()[raw['glassRenderMode']] ??
+                  GlassRenderMode.auto,
+            );
+          }
+        } on FormatException {
+          // 落到默认值。 见 docs/openspec/changes/storage-architecture/design.md
+        }
+        return const AppSettings();
+      },
       options: const StorageOptions(destroyKey: AppearancePreferences.version),
     );
     return const AppSettings();
   }
 
   Future<void> setThemeMode(ThemeMode mode) async {
-    state = AppSettings(themeMode: mode);
+    state = AppSettings(
+      themeMode: mode,
+      glassRenderMode: state.glassRenderMode,
+    );
+  }
+
+  Future<void> setGlassRenderMode(GlassRenderMode mode) async {
+    state = AppSettings(themeMode: state.themeMode, glassRenderMode: mode);
   }
 }
 

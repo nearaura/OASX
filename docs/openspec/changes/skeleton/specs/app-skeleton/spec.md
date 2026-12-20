@@ -33,7 +33,7 @@
 
 ### Requirement: 登录独立页与主视图切换
 
-应建立连接或登录时，应用 SHALL 显示独立的 `/login`，替代 `/disconnected`。`/setup` SHALL 继续用于首次配置。骨架 SHALL 通过单一路由出口显示当前主视图，主视图离开后需要恢复的状态由 Riverpod 保留。
+应建立连接或登录时，应用 SHALL 显示独立的 `/login`，替代 `/disconnected`。`/onboarding` SHALL 继续用于首次配置。骨架 SHALL 通过单一路由出口显示当前主视图，主视图离开后需要恢复的状态由 Riverpod 保留。
 
 #### Scenario: 打开登录
 

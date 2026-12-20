@@ -30,7 +30,7 @@ void main() {
     for (final file in _dartFiles(lib)) {
       final relative = _relative(file, lib);
       if (relative.startsWith('l10n/') ||
-          relative == 'ui/skeleton/l10n_gate.dart') {
+          relative == 'ui/skeleton/gate/l10n_gate.dart') {
         continue;
       }
       final source = file.readAsStringSync();

@@ -67,7 +67,11 @@ app/lib/
 
 ## 液态玻璃接入
 
-已接入 pub.dev 的 liquid_glass_widgets 1.16.1，源码参考仍为本地仓库。只通过库的公共入口绘制。支持 Impeller 的后端使用 AdaptiveGlass premium；Web／Skia 使用公开的 LightweightLiquidGlass，并显式绑定页面背景采样键。高对比度请求交由 AdaptiveGlass 使用库的无障碍降级。
+已接入 pub.dev 的 liquid_glass_widgets 1.31.0（2026-12-20 由 1.16.1 升级，修复 Windows premium 着色器首次编译十几秒的问题，排查见 `docs/openspec/changes/app-start/design.md` §1.5），源码参考仍为本地仓库。只通过库的公共入口绘制。支持 Impeller 的后端使用 AdaptiveGlass + `GlassQuality`；Web／Skia 使用公开的 LightweightLiquidGlass，并显式绑定页面背景采样键。高对比度请求交由 AdaptiveGlass 使用库的无障碍降级。
+
+玻璃渲染档位由外观设置里的「玻璃渲染」控制：`auto`（默认）、`premium`（最高）、`standard`（标准），存于 `AppSettings.glassRenderMode`，随存储恢复后由 `glassQualityProvider` 生效（`liquidGlassQuality` 换算：`auto` 在 Android/iOS/macOS 走 premium、Windows/Linux 走 standard；Web/不支持 shader filter 一律 standard）。`LiquidSurface` 与主页展示页都跟随该档位；用户选「最高」时，Windows 首次渲染 premium 仍有数秒编译（上游 `flutter/flutter#193048`，磁盘缓存 PR `#193419` 未合并）。见 `docs/openspec/changes/app-start/design.md` §1.5。
+
+启动时 `GlassWarmUpMode.always` 只保留给 Android/iOS/macOS（支持 shader filter 时）；Windows/Linux 用 `auto`，跳过 premium 预加载（PR #11 曾强制 Windows `always`，debug 首帧光栅化卡 ~9.6 s）。Windows 的 `initializeLiquidGlass()` 放在首帧之后执行。
 
 该库没有 Material／Cupertino 设计系统切换开关。Material 集成是亮度桥接（brightnessResolver: Theme.maybeBrightnessOf）及 Material 祖先支持，不会把 Glass 控件改成 Material 外观。GlassSurfaceStyle.solid 仅改变表面材质，也不是 Material 模式。
 

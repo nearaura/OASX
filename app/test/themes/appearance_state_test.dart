@@ -118,4 +118,37 @@ void main() {
       expect(lines.single, isNot(contains('fixture-disallowed-plaintext')));
     },
   );
+
+  test(
+    'glass render mode persists, legacy theme value still decodes',
+    () async {
+      await database.store.write(
+        AppearancePreferences.themeMode,
+        'dark',
+        domain: AppearancePreferences.domain,
+        destroyKey: AppearancePreferences.version,
+      );
+      final legacy = container();
+      legacy.read(settingsProvider);
+      await pumpEventQueue();
+      expect(legacy.read(settingsProvider).themeMode, ThemeMode.dark);
+      expect(
+        legacy.read(settingsProvider).glassRenderMode,
+        GlassRenderMode.auto,
+      );
+
+      await legacy
+          .read(settingsProvider.notifier)
+          .setGlassRenderMode(GlassRenderMode.premium);
+      await pumpEventQueue();
+      final second = container();
+      second.read(settingsProvider);
+      await pumpEventQueue();
+      expect(second.read(settingsProvider).themeMode, ThemeMode.dark);
+      expect(
+        second.read(settingsProvider).glassRenderMode,
+        GlassRenderMode.premium,
+      );
+    },
+  );
 }

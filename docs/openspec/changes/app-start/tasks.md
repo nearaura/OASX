@@ -1,4 +1,4 @@
-﻿# 任务：应用启动
+# 任务：应用启动
 
 ## 1. 先量
 
@@ -6,13 +6,15 @@
 - [x] 1.8 启动探针 `tool/startup_probe.py`（Windows）：跑 N 次 profile，采节点 + 日志桩，输出 `docs/assets/performance/` 下 HTML / MD / JSON；5 样本中位 626 ms
 - [x] 1.1 同一构建采 5 次热启动：中位 626.1 ms（608–648 ms），明细见 `docs/assets/performance/startup.md`
 - [ ] 1.2 采 5 次冷启动（重启或清页缓存后的第一次），与热启动分开记
-- [ ] 1.3 拆 `main()` 的 226 ms：`configureDesktopWindow()` 与 `initializeLiquidGlass()` 各占多少
+- [x] 1.3 拆 `main()` 的 226 ms：`configureDesktopWindow()` 241.0 ms，`initializeLiquidGlass()` 2.1 ms（profile 5 样本中位，见 `design.md` §1.4）
 - [x] 1.4 节点 10 → 11（窗口显示）已测：≈0（≤5 ms，轮询精度内）；首样本偶见进程创建 → 引擎入口 223 ms 的离群，保留并看中位
 - [x] 1.5 外部计时：进程创建与窗口显示已由探针覆盖（`GetProcessTimes` + `EnumWindows`），不再单独写脚本
 - [x] 1.6 5 次中位已写回 `design.md` §1.2，单样本标注已删除
-- [ ] 1.7 记录「试过但不采纳」的结论（照 dsh-Go 的做法，失败项也要留档）
-- [ ] 1.9 拆光栅化的 230 ms：首帧着色器编译、阴影层数、Impeller 路径（先测再改）
+- [x] 1.7 记录「试过但不采纳」的结论：并行两个 await 仅省 ~6.7 ms（噪声级），不采纳；`always` 预热在 debug 下让 Windows 首帧光栅化卡 ~9.6 s，挪到首帧后仍会在首次用 premium 时卡；最终由升级 `liquid_glass_widgets` 1.16.1 → 1.31.0 缓解，预热策略回退为平台判断（Windows/Linux `auto`），详见 `design.md` §1.5
+- [ ] 1.9 拆光栅化的 230 ms：首帧着色器编译、阴影层数、Impeller 路径（先测再改）；premium 首次编译已单独定位（`design.md` §1.5），不在 wide 首帧路径上
 - [x] 1.10 启动预算入库：进程创建 → 窗口显示中位 ≤ 700 ms（≥3 样本），`app/tool/tests/test_startup_baseline.py` 读仓库里最新的 `startup-latest.json` 守住（不重测）
+- [x] 1.11 液态玻璃 premium 首用卡顿排查：帧耗时/事件循环/指针探针 → debug 首帧光栅化 9.6 s → 冷进程集成测试暴露首次 `toImage` 12~14 s → 对照 standard 25 ms → 上游 flutter#193048 与库 changelog（1.17.4 single-exit、1.30.0 压缩+懒编译）→ 升级到 1.31.0（首次 ~4.3~4.9 s，启动点击用例通过）
+- [x] 1.12 Windows 渲染档位设置：外观页「玻璃渲染」auto / 最高 / 标准，默认 auto（Windows 走 standard），持久化在 `AppSettings` 并在存储恢复后由 `glassQualityProvider` 应用；`LiquidSurface` 与主页展示页跟随
 
 ## 2. 首帧依赖收敛
 
@@ -25,8 +27,8 @@
 
 ## 3. 感知层
 
-- [ ] 3.1 `StorageGate` 的 loading 改为「壳 + 内容区转圈」，不再整屏透明
-- [ ] 3.2 确认 `L10nGate` 是否阻塞首帧；若阻塞，评估把文案兜底放到首帧后
+- [ ] 3.1 确认 `/gate` 的插画壳覆盖存储与文案等待期；`StorageGate`/`L10nGate` 不再出现在路由外层（归 `root-gate`）
+- [ ] 3.2 确认文案读取失败走内置表、不阻塞壳（归 `root-gate`）
 - [ ] 3.3 首帧与外观切换之间不出现可见闪烁（截图对比）
 
 ## 4. 测试
