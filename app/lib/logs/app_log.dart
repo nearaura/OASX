@@ -20,6 +20,8 @@ enum AppEvent {
   firstFrame(AppLogLevel.info),
   startupInitialized(AppLogLevel.info),
   startupDecided(AppLogLevel.info),
+  glassWarmUpStarted(AppLogLevel.info),
+  glassWarmUpFinished(AppLogLevel.info),
   startupFailed(AppLogLevel.error),
   appearanceLoaded(AppLogLevel.info),
   appearanceReadFailed(AppLogLevel.warning),
