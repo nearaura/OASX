@@ -54,6 +54,9 @@ app.*.map.json
 # FVM Version Cache
 .fvm/
 
+# Python / uv
+.venv/
+
 # Local signing credentials
 **/upload-keystore.jks
 
