@@ -22,7 +22,7 @@
 
 | 不弹的情形 | 怎么判断 |
 |---|---|
-| 首次引导或启动门闩没过 | 提示挂在主骨架 `ui/skeleton/skeleton.dart` 上，引导页（`SetupRoute`）、登录页（`LoginRoute`）、存储门闩和本地化门闩未完成期间主骨架不在 |
+| 首次引导或启动落点不是主骨架 | 启动落点由 [`root-gate`](../openspec/changes/root-gate/design.md) 判定；提示挂在主骨架 `ui/skeleton/skeleton.dart` 上，引导页（`OnboardingRoute`）、登录页（`LoginRoute`）、存储与本地化就绪完成前主骨架不在 |
 | 应用不在前台可见 | `AppLifecycleState` 不是 `resumed`：桌面窗口最小化、失焦或隐藏到托盘；移动端切后台、锁屏；Web 标签页隐藏 |
 | 有弹层或占用页盖着 | 根导航栈顶是模态路由（`showAppDialog` 等 `PopupRoute`，由 `app.dart` 的导航观察者写入共享的 `modalOverlayProvider`）；窄屏停在 `/menu`、`/menu/<分组>` 菜单页（`StarPromptHost.menuOpen`） |
 | 正在打字 | 键盘弹着（`viewInsets.bottom > 0`），或有输入框持有焦点（参数表单、搜索等） |
