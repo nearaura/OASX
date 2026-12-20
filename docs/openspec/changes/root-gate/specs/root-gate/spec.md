@@ -38,7 +38,7 @@
 #### Scenario: 数据库打不开
 
 - **WHEN** 数据库打开、迁移或读取两项事实失败
-- **THEN** 进入 `/storage-error`，可重试或清理；不进入 `/setup`
+- **THEN** 进入 `/storage-error`，可重试或清理；不进入 `/onboarding`
 
 #### Scenario: 存储恢复后
 
@@ -91,7 +91,7 @@
 3. 等待本地文案初始化，失败使用内置表继续；网络同步不等待。
 4. 有可解析的业务深链 → 原目标，保留查询参数和 fragment。
 5. 显式入口或编译期入口 → 指定页。
-6. 引导未完成 → `/setup`。
+6. 引导未完成 → `/onboarding`。
 7. 没有本地凭据 → `/login`。
 8. 其余 → `/homeview`。
 
@@ -149,7 +149,7 @@
 
 ### Requirement: 判定可观测
 
-每次判定 SHALL 记录结果与 reason（例如 `setup:first-run`、`login:no-credentials`、`home:ready`、`storage:failed`），格式由测试锁定。
+每次判定 SHALL 记录结果与 reason（例如 `onboarding:first-run`、`login:no-credentials`、`home:ready`、`storage:failed`），格式由测试锁定。
 
 #### Scenario: 排查落点
 

@@ -10,6 +10,8 @@
 | `cd app && flutter run -d windows --no-pub` | 启动成功 | 实际应用与存储链路，日志为 `startupDecided`、`path=/setup`、`reason=setup:first-run` |
 | 运行中输入 `R` | `Restarted application in 964ms.` | 热重启后再次进入 `/setup`，启动管线正常 |
 
+> 2026-12-20 起该路由改名为 `/onboarding`，reason 改为 `onboarding:first-run`；上表保留改名前的实际运行输出。
+
 自动用例的持久化与网络边界使用测试输入。真实 OAS 登录尚未接入，默认凭据存在性为 false。
 
 ## 执行中遇到的失败

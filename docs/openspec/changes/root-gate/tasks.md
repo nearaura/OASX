@@ -20,7 +20,7 @@
 - [x] 3.1 存储阶段：打开 → 迁移 → 清理；失败切 `/storage-error`，重试成功回 `/gate` 重走。
 - [x] 3.2 文案阶段：读偏好与缓存；缺失/失败降级内置表，不停留、不报错。
 - [x] 3.3 两项事实的读取并入存储阶段；等待引导标记恢复完成，读取失败进入错误页；引导标记不设过期时间，写操作等待落盘。
-- [x] 3.4 引导完成时调用 `onboardingDoneProvider.notifier.complete()`（`SetupPage` 接线）。
+- [x] 3.4 引导完成时调用 `onboardingDoneProvider.notifier.complete()`（`OnboardingPage` 接线）。
 
 实例缓存及 OAS 同步由首页与连接域后续接入。
 
@@ -35,7 +35,7 @@
 
 ## 5. 测试与验收
 
-- [x] 5.1 widget 测试：壳先出现；引导未完成 → `/setup`；无凭据 → `/login`；有凭据 → `/homeview`。
+- [x] 5.1 widget 测试：壳先出现；引导未完成 → `/onboarding`；无凭据 → `/login`；有凭据 → `/homeview`。
 - [x] 5.2 管线测试：深链与显式入口等待初始化；存储失败重试保留目标和参数；文案缺失或失败走内置表；引导恢复延迟与读取失败回归。
 - [x] 5.3 `app/test/arch`：`app.dart` 不得出现 `RootGate.resolve` 或入口 `switch`；`gate/` 之外引用 `StorageGate`/`L10nGate` 为 0；`app_router.dart` 不得出现 `redirectTo: 'instances/`。
 - [ ] 5.4 `cd app && flutter analyze && flutter test`。

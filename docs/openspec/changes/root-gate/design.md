@@ -12,7 +12,7 @@
 
 | 场景 | 现在的实际行为 | 期望 |
 |---|---|---|
-| 全新安装、无实例 | 落到 `instances/oas1/overview`，实例不存在 | `/setup` |
+| 全新安装、无实例 | 落到 `instances/oas1/overview`，实例不存在 | `/onboarding` |
 | 老用户 | 落到 `oas1` | `/homeview` |
 | 存储打不开 | 路由外层的整屏错误 | `/storage-error` |
 | 深链 `/instances/X/...` | 正常进入 X | 同 |
@@ -44,8 +44,8 @@ app/lib/ui/skeleton/gate/
 | 1 | 存储 | 打开、迁移、过期清理、恢复引导标记与读取凭据，任一步失败 | `/storage-error`，保留目标与显式入口 | `storage:failed` |
 | 2 | 文案 | 恢复语言偏好并读取本地缓存 | 缺失或读取失败用内置表继续；网络同步在后台执行 | — |
 | 3 | 深链 | 有可解析的业务目标 URI | 进入原目标，保留查询参数和 fragment | `link:<path>` |
-| 4 | 显式入口 | `initialScreen` 或编译期 `OASX_LAYOUT_ENTRY` 指定入口 | 进入指定页；`main` 为 `/homeview` | `explicit:main/setup/login` |
-| 5 | 判定 | 引导未完成 | `/setup` | `setup:first-run` |
+| 4 | 显式入口 | `initialScreen` 或编译期 `OASX_LAYOUT_ENTRY` 指定入口 | 进入指定页；`main` 为 `/homeview` | `explicit:main/onboarding/login` |
+| 5 | 判定 | 引导未完成 | `/onboarding` | `onboarding:first-run` |
 | 6 | 判定 | 没有本地凭据 | `/login` | `login:no-credentials` |
 | 7 | 判定 | 其余 | `/homeview` | `home:ready` |
 
@@ -62,7 +62,7 @@ app/lib/ui/skeleton/gate/
 
 | 事实 | 归属 | 现在有没有真源 |
 |---|---|---|
-| 引导是否完成 | `onboardingDoneProvider`（`state/onboarding_state.dart`） | 本轮已接 `SetupPage`，写入成功后导航 |
+| 引导是否完成 | `onboardingDoneProvider`（`state/onboarding_state.dart`） | 本轮已接 `OnboardingPage`，写入成功后导航 |
 | 有没有本地凭据 | `CredentialStore`（`storage-architecture`） | 没有：键与写入点都归登录域，登录还是占位 |
 | 有没有实例 | 首页与连接域的 OAS 本地缓存 | 缓存与同步由对应域后续接入，仅供首页读取 |
 
@@ -128,7 +128,7 @@ GateDecision decideAfterStorage(
 - `gate_page.dart` 编排阶段与导航；`gate_facts.dart` 从 store 门面和引导状态读取事实。
 - `storage_gate.dart` 提供初始化与显式重试；`l10n_gate.dart` 读取 `l10nReadyProvider`。
 - `storage_error_page.dart` 保存目标参数，提供重试和清理过期数据并重试。
-- 测试替换事实、存储与文案 provider。恢复回归测试使用延迟的存储读取，独立断言已完成引导的用户不会进入 `/setup`。
+- 测试替换事实、存储与文案 provider。恢复回归测试使用延迟的存储读取，独立断言已完成引导的用户不会进入 `/onboarding`。
 
 ## 6. 首页与实例总览
 
@@ -140,7 +140,7 @@ GateDecision decideAfterStorage(
 
 - `deepLinkBuilder` 委托根门，冷启动传入完整 URI，已完成启动后原样放行。`/gate` 与 `/storage-error` 自身不作为业务目标。
 - 删除 `Skeleton` 下的 `RedirectRoute(path: '', redirectTo: 'instances/oas1/overview')`，不保留任何业务默认子路由。
-- `/setup` 完成后跳 `/homeview`（`SetupPage._complete` 的 `replacePath('/')` 一并改掉）。
+- `/onboarding` 完成后跳 `/homeview`（`OnboardingPage._complete` 的 `replacePath('/')` 一并改掉）。
 - `/storage-error` 是顶层路由，重试回 `/gate`，保留原始目标与显式入口。
 - `app.dart` 不保留入口 `switch`。
 
@@ -149,7 +149,7 @@ GateDecision decideAfterStorage(
 - **格式与静态检查**：`cd app && dart format --output=none --set-exit-if-changed lib/ui/skeleton/gate`；`flutter analyze`。
 - **表驱动单测**：§3 每条判定分支各一条，输入是字面量，断言 `(落点, reason)`。
 - **管线测试**：存储失败 → `/storage-error`；重试成功 → 回 `/gate` 重判；文案缺失 → 内置表，不停留。
-- **行为测试**：`testWidgets` 四条——壳先出现；引导未完成 → `/setup`；无凭据 → `/login`；有凭据 → `/homeview`。
+- **行为测试**：`testWidgets` 四条——壳先出现；引导未完成 → `/onboarding`；无凭据 → `/login`；有凭据 → `/homeview`。
 - **架构守卫**（`app/test/arch`）：
   - `app_router.dart` 不得出现 `redirectTo: 'instances/`；
   - `app.dart` 不得出现 `RootGate.resolve` 或入口 `switch`；
@@ -179,7 +179,7 @@ GateDecision decideAfterStorage(
 | 凭据还没有真源 | 写死 `hasCredentials = false`，完成引导后落 `/login`；键随登录域接入 |
 | 实例缓存没有写入方 | 门不读它；首页接入 OAS 同步后再用 |
 | 壳停留过久 | 插画壳本身就是等待画面；用启动打点确认最慢项 |
-| 存储错误路由与 `/setup` 职责混淆 | `/storage-error` 只做重试 / 清理，完成后回 `/gate`，不承载引导 |
+| 存储错误路由与 `/onboarding` 职责混淆 | `/storage-error` 只做重试 / 清理，完成后回 `/gate`，不承载引导 |
 | `app.dart` 又长出路由逻辑 | 架构守卫禁止入口 `switch`，只许委托 |
 | `main.dart` 与 `fix/startup-first-frame` 冲突 | 合并时以「并行发起 + 先出壳」为准，保留对方打点 |
 | 判定顺序调整 | 先同步 §3、规范与测试 |

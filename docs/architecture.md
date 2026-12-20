@@ -87,7 +87,7 @@ main.dart (ProviderScope)
     └─> app.dart (MaterialApp)
           └─> GatePage (/gate)   全部冷启动共用品牌壳与初始化
                 ├─ 存储失败 → /storage-error（重试 / 清理）
-                ├─ 首装 / 续装 → /setup
+                ├─ 首装 / 续装 → /onboarding
                 ├─ 引导完成、无凭据 → /login
                 └─ 有凭据 → /homeview（首页）
                                                 └─ 导航 + 内容区 + 侧栏／抽屉
