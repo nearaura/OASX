@@ -120,7 +120,8 @@ main.dart (ProviderScope)
 | 文件与工具 | `files/` `devtools/` `diagnostics/` | 文件与工作区、资源与识别调试、插件、自检、诊断与恢复 |
 | 通知与社区 | `notifications/` `share/` `community/` | 通知与公告、分享码与托管、活动日历、社区与 Star 提醒 |
 | 设置与平台 | `settings/` `platform/` | 应用设置、搜索与关于、各操作系统专属界面 |
-| 通用界面 | `themes/` `common/` | 品牌与主题、字体与动效、跨页复用的控件、反馈与弹层 |
+| 通用界面 | `themes/` `themes/interaction/` `common/` `common/component/` | 品牌与主题、字体与动效、交互层（`Pressable` / `UiTrace`）、跨页复用的入口与写法层、通用组件（31 个自 dsh-Go 迁入的控件，见 `openspec/changes/component-system/`） |
+| 组件展示 | `home/component_gallery/` | 通用组件与交互层的验收面：六个分类页直接挂在 home 二级菜单的「组件」分组下（不设单页入口），逐组件陈列状态，外观/配色走页头的设置入口 |
 
 **链式样式**以 exui 为基础，完整覆盖 styled_widget 的 Widget、Text、TextSpan、Icon、列表、动画和手势组合能力，再补充选定的 exui 常用基础方法。优先复用 exui 的完整实现，效果、参数或属性保留存在缺口时允许最小适配或定点修正。迁移保留原配置值、key、文字全部属性及组件行为。prefer_exui_chain 依据已实现并通过等价测试的方法及参数范围约束 lib/ui/，超出当前支持范围的原生构造允许使用，必需能力缺口继续列为待办。详细要求见 [style-system 设计](openspec/changes/style-system/design.md)，能力与实现状态见 [映射表](openspec/changes/style-system/styled-widget-mapping.md)。
 
@@ -396,7 +397,7 @@ docs/
 | `docs/research/` | 查临时调研；正式结论归入本文或相应规范 |
 | `docs/openspec/规划/` | 从《开发方式》了解改动流程，从功能树与能力清单查归属 |
 | `docs/openspec/specs/` | 查能力**当前**应有的行为与验收场景 |
-| `docs/openspec/changes/` | 查某次变更为什么做、怎么做、做到哪 |
+| `docs/openspec/changes/` | 查某次变更为什么做、怎么做、做到哪；通用组件的处置基准见 `changes/component-system/` |
 | `AGENTS.md` | 硬规则：分支、提交粒度、红线 |
 | `CONTRIBUTING.md` | 外部贡献者入口、环境准备与常用命令 |
 | `.agents/skills/review/references/` | 审查时的契约门禁、红线、验证映射 |
