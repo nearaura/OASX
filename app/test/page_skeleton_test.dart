@@ -213,6 +213,11 @@ void main() {
       await tester.tap(find.text('触发操作轻提示'));
       await tester.pumpAndSettle();
       expect(find.text('操作已保存'), findsOneWidget);
+      // 轻提示压在列表底部，等它收起，再把下面的条目滚进视口。
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
+      await tester.drag(find.text('触发操作轻提示'), const Offset(0, -200));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('申请模态许可'));
       await tester.pumpAndSettle();
       expect(find.text('模态许可测试'), findsOneWidget);

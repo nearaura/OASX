@@ -38,20 +38,23 @@ class _NotificationTestViewState extends ConsumerState<NotificationTestView> {
   bool _requestingModal = false;
   ModalGate? _gate;
 
-  Future<void> _send(NoticeKind kind) async {
+  Future<void> _send(NoticeKind kind, {String? title, String? body}) async {
     final id = 'manual-${kind.name}-${_nextId++}';
     final notice = Notice(
       id: id,
       kind: kind,
-      title: switch (kind) {
-        NoticeKind.complete => '任务已完成',
-        NoticeKind.failure => '任务失败',
-        NoticeKind.approval => '等待确认',
-        NoticeKind.question => 'OAS 有问题要问',
-        NoticeKind.announcement => '系统公告',
-        NoticeKind.host => '宿主事件',
-      },
-      body: '这是通知测试视图触发的临时提醒。',
+      title:
+          title ??
+          switch (kind) {
+            NoticeKind.complete => '任务已完成',
+            NoticeKind.failure => '任务失败',
+            NoticeKind.approval => '等待确认',
+            NoticeKind.question => 'OAS 有问题要问',
+            NoticeKind.announcement => '系统公告',
+            NoticeKind.update => '版本更新',
+            NoticeKind.host => '宿主事件',
+          },
+      body: body ?? '这是通知测试视图触发的临时提醒。',
       createdAt: DateTime.now(),
       hostId: 'oas1',
       sessionId: 'notification-test',
@@ -160,6 +163,16 @@ class _NotificationTestViewState extends ConsumerState<NotificationTestView> {
               onTap: () => _send(kind),
             ),
           ListTile(
+            title: const Text('触发超长更新通知'),
+            subtitle: const Text('正文是多段更新说明，用于验证卡片展开与「删除」。'),
+            trailing: const Icon(Icons.notes_rounded),
+            onTap: () => _send(
+              NoticeKind.update,
+              title: 'v0.9.0 更新说明',
+              body: _longUpdateBody,
+            ),
+          ),
+          ListTile(
             title: const Text('触发操作轻提示'),
             onTap: () => showFeedback(context, '操作已保存'),
           ),
@@ -196,6 +209,35 @@ class _NotificationTestViewState extends ConsumerState<NotificationTestView> {
     NoticeKind.approval => '待审批',
     NoticeKind.question => '提问',
     NoticeKind.announcement => '公告',
+    NoticeKind.update => '版本更新',
     NoticeKind.host => '宿主事件',
   };
 }
+
+const _longUpdateBody = '''
+本次更新包含 14 项改动，覆盖通知中心、连接稳定性、存储与界面细节。
+
+通知中心
+· 重做通知列表：改成卡片流，未读数、类型和来源一眼可见
+· 新增「更新」分类，更新和公告常驻列表，需要手动删除才会消失
+· 未读通知标题加重，正文默认折叠两行，点开卡片展开全文
+· 「全部已读」只清未读，不会移除任何条目
+
+连接与同步
+· 弱网重连后重新拉取一次会话快照，避免界面停在旧状态
+· 修复切换实例后仍收到上一个实例通知的问题
+· 心跳超时改为指数退避，最多重试 6 次
+
+存储
+· 过期键清理改为分批执行，启动时不再长时间占用数据库
+· 修复存储异常页在 Windows 上没有窗口标题栏的问题
+
+界面细节
+· 通知卡片左侧图标改为纯色，去掉方形底色
+· 深色主题下语义色对比度提升
+· 若干文案与间距调整
+
+已知问题
+· Windows 首次启动偶发窗口不居中，计划下个版本修复
+· 更新通知暂不渲染富文本，保留纯文本换行
+''';
