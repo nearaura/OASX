@@ -3,7 +3,9 @@ import 'package:exui/exui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:oasx/logs/app_log.dart';
+import 'package:oasx/platform/desktop/desktop_host.dart';
 import 'package:oasx/store/store.dart';
+import 'package:oasx/ui/common/layout/app_title_bar.dart';
 import 'package:oasx/ui/skeleton/gate/gate.dart';
 import 'package:oasx/ui/skeleton/gate/storage_gate.dart';
 import 'package:oasx/ui/skeleton/router/app_router.gr.dart';
@@ -55,6 +57,10 @@ class _StorageErrorPageState extends ConsumerState<StorageErrorPage> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
+    // Windows 隐藏了原生标题栏，独立页面要自带自绘标题栏，否则窗口无法拖动或关闭。
+    appBar: usesCustomWindowChrome
+        ? const AppTitleBar(title: 'OASX / 本地存储')
+        : null,
     body: [
       const Icon(Icons.storage_outlined, size: 40),
       const SizedBox(height: 16),
