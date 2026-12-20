@@ -84,7 +84,7 @@ app/lib/
 | quality minimal／standard／premium 与自适应、无障碍控制 | 利用库内已有渲染选择，不另建质量状态机；premium 依赖 Impeller，Skia／Web 使用轻量路径 |
 | 液态形变、弹簧、交互高光与过渡 | 只在允许区域采用，遵守减少动画；不默认启用整套苹果转场 |
 
-每个 Layout 实例持有自己的 LiquidGlassScope，ThemeBody 只采样页面背景和正文，排除底栏及弹层。不同保留路由不得共用一个采样键。showAppDialog／showAppSheet 在打开前获取页面采样键，显式传给弹层，避免 Navigator 的 Overlay 丢失局部 scope。浅色玻璃使用 clear 色彩模式保留雾蓝底色，避免库默认亮度归一化造成灰色实心观感。主题解析结果变化时重建轻量采样实例，防止底栏保留上一套明暗背景；滚动与动图的持续采样仍需单独验证。
+每个 Layout 实例持有自己的 LiquidGlassScope，ThemeBackdrop 只采样整屏背景，排除正文、底栏及弹层。不同保留路由不得共用一个采样键。showAppDialog／showAppSheet 在打开前获取页面采样键，显式传给弹层，避免 Navigator 的 Overlay 丢失局部 scope。浅色玻璃使用 clear 色彩模式保留雾蓝底色，避免库默认亮度归一化造成灰色实心观感。主题解析结果变化时重建轻量采样实例，防止底栏保留上一套明暗背景；滚动与动图的持续采样仍需单独验证。
 
 库还提供按钮、输入框、开关、列表和导航栈，但本项目不全面替换这些控件。应用初始化与全局玻璃配置在 App 入口完成，材质参数来自 surfaces.dart；弹层入口和窄屏底栏挂载材质，普通内容不会因位于全局配置下自动变玻璃。保留 skeleton 的路由和布局职责，不为接入材质直接替换整个骨架。
 
