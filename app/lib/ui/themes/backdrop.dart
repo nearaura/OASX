@@ -56,6 +56,7 @@ class _AppBackdropState extends State<AppBackdrop> {
   ProviderContainer? _container() {
     try {
       return ProviderScope.containerOf(context, listen: false);
+      // ignore: avoid_catching_errors
     } on StateError {
       return null;
     }

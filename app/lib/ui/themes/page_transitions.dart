@@ -1,5 +1,7 @@
 // The push itself follows the shape of Flutter's CupertinoPageTransition; the back gesture reuses the framework's public PredictiveBackRoute hooks on TransitionRoute. 见 docs/openspec/changes/theme/design.md
 
+import 'dart:async';
+
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
@@ -112,8 +114,10 @@ class CardOrigin {
       final source = origin.source;
       if (source != null) {
         _covers[source] = (_covers[source] ?? 0) + 1;
-        route.completed.whenComplete(
-          () => _covers[source] = (_covers[source] ?? 1) - 1,
+        unawaited(
+          route.completed.whenComplete(
+            () => _covers[source] = (_covers[source] ?? 1) - 1,
+          ),
         );
       }
     }

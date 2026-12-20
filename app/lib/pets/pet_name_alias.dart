@@ -6,7 +6,7 @@ import 'package:oasx/pets/pet_unicode_data.g.dart';
 
 // Unicode data is trusted, generated, and versioned with the market checker. 见 docs/roadmap.md
 final List<dynamic> _tables = jsonDecode(
-  utf8.decode(ZLibDecoder().decodeBytes(base64Decode(petUnicodeData))),
+  utf8.decode(const ZLibDecoder().decodeBytes(base64Decode(petUnicodeData))),
 ) as List<dynamic>;
 Map<String, dynamic> get _decomp => _tables[0] as Map<String, dynamic>;
 Map<String, dynamic> get _classes => _tables[1] as Map<String, dynamic>;

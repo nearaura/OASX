@@ -156,7 +156,7 @@ class _PressableState extends State<Pressable>
   }
 
   void _tap() {
-    if (widget.haptic) HapticFeedback.selectionClick();
+    if (widget.haptic) unawaited(HapticFeedback.selectionClick());
     widget.onTap?.call();
   }
 
