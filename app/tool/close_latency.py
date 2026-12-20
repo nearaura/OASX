@@ -24,9 +24,14 @@ from ctypes import wintypes
 
 WINDOW_CLASS = "FLUTTER_RUNNER_WIN32_WINDOW"
 WM_CLOSE = 0x0010
-CALLBACK = ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
 
-user32 = ctypes.WinDLL("user32", use_last_error=True)
+# WinDLL / WINFUNCTYPE 只有 Windows 有；CI 在 Linux 上跑纯判定测试，
+# 系统调用只在 win32 下加载（见 docs/testing/notifications-windows.md）。
+if sys.platform == "win32":
+    CALLBACK = ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
+    user32 = ctypes.WinDLL("user32", use_last_error=True)
+    shell32 = ctypes.WinDLL("shell32", use_last_error=True)
+    Shell_NotifyIconGetRect = shell32.Shell_NotifyIconGetRect
 
 
 class NOTIFYICONIDENTIFIER(ctypes.Structure):
@@ -45,10 +50,6 @@ class RECT(ctypes.Structure):
         ("right", wintypes.LONG),
         ("bottom", wintypes.LONG),
     ]
-
-
-shell32 = ctypes.WinDLL("shell32", use_last_error=True)
-Shell_NotifyIconGetRect = shell32.Shell_NotifyIconGetRect
 
 
 def find_window(pid: int):
@@ -123,6 +124,16 @@ def measure(exe: str, ready_timeout_s: float, timeout_s: float):
     )
 
 
+def medians(windows: list[int], processes: list[int]) -> tuple[int, int]:
+    """两组样本各取中位数，四舍五入到毫秒。"""
+    return round(statistics.median(windows)), round(statistics.median(processes))
+
+
+def verdict(window_ms: int, process_ms: int, budget_ms: int) -> int:
+    """任一指标超过预算返回 1；等于预算算通过。比较方向写反这道门就永远绿。"""
+    return 1 if max(window_ms, process_ms) > budget_ms else 0
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--exe", required=True, help="built executable path")
@@ -152,10 +163,9 @@ def main() -> int:
         print(f"close_latency: {error}")
         return 2
 
-    window_median = round(statistics.median(windows))
-    process_median = round(statistics.median(processes))
+    window_median, process_median = medians(windows, processes)
     print(f"median window_gone_ms={window_median} process_gone_ms={process_median}")
-    if max(window_median, process_median) > args.budget_ms:
+    if verdict(window_median, process_median, args.budget_ms):
         print(f"close_latency: exceed budget {args.budget_ms} ms")
         return 1
     return 0

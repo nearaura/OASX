@@ -2,9 +2,6 @@ import requests
 import os
 from pathlib import Path
 
-os.chdir(os.path.join(os.path.dirname(__file__), '../'))
-print(os.getcwd())
-
 
 bagde_html = '''
 <br>
@@ -56,7 +53,10 @@ def process_readme(readme_text: str):
 
 
 
-if __name__ == "__main__":
+def main() -> None:
+    os.chdir(os.path.join(os.path.dirname(__file__), '../'))
+    print(os.getcwd())
+
     owner = "runhey"
     repo = "OnmyojiAutoScript"
     readme = get_github_readme(owner, repo)
@@ -67,3 +67,7 @@ if __name__ == "__main__":
     readme = process_readme(readme)
     with open("lib/config/github_readme.dart", "w", encoding="utf-8") as f:
         f.write(readme)
+
+
+if __name__ == "__main__":
+    main()
