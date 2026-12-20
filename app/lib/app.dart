@@ -56,7 +56,7 @@ class _OasxAppState extends ConsumerState<OasxApp> with WidgetsBindingObserver {
       unawaited(_initializeDesktop());
     }
     if (starPromptEnabled) {
-      // 首次引导、登录页期间也要计时；提示本身挂在主骨架里。
+      // 首次引导、登录页期间也要计时；提示本身挂在主骨架里。 见 docs/architecture.md
       ref.listenManual(starPromptProvider, (_, _) {});
     }
   }
@@ -150,7 +150,7 @@ class _OasxAppState extends ConsumerState<OasxApp> with WidgetsBindingObserver {
     );
   }
 
-  /// 用户点了托盘图标就停下这一轮闪烁；未读并不因此变成已读。
+  // 用户点了托盘图标就停下这一轮闪烁；未读并不因此变成已读。 见 docs/architecture.md
   void _silenceTrayBlink() {
     _blink.silence(
       ref.read(notificationsProvider).asData?.value.unreadCount ?? 0,

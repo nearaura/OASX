@@ -7,8 +7,7 @@ import 'package:oasx/platform/desktop/window_chrome.dart';
 
 const double _desktopTitleBarHeight = 50;
 
-/// 页面顶栏。Windows 桌面渲染为可拖拽的自绘标题栏并带窗口按钮，
-/// 其余平台沿用原来的 AppBar。
+// 页面顶栏。Windows 桌面渲染为可拖拽的自绘标题栏并带窗口按钮，其余平台沿用原来的 AppBar。 见 docs/openspec/changes/skeleton/design.md
 class AppTitleBar extends StatelessWidget implements PreferredSizeWidget {
   const AppTitleBar({
     super.key,

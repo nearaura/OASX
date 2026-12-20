@@ -1,7 +1,4 @@
-// 页面背景：有用户壁纸时画烘好的静态图，没有就交还给原来的渐变 / 主题包背景。
-//
-// 壁纸只烘一张屏幕大小的位图；滚动、开合弹层、切页都不重新渲染。窗口尺寸或明暗模式变了才
-// 重新烘。高对比度模式下让回渐变，保证可读性。
+// 页面背景：有用户壁纸时画烘好的静态图，没有就交还给原来的渐变 / 主题包背景。 壁纸只烘一张屏幕大小的位图；滚动、开合弹层、切页都不重新渲染。窗口尺寸或明暗模式变了才 重新烘。高对比度模式下让回渐变，保证可读性。 见 docs/openspec/changes/add-wallpaper-background/design.md
 
 import 'dart:async';
 import 'dart:ui' as ui;
@@ -15,13 +12,13 @@ import 'package:oasx/ui/themes/wallpaper/wallpaper_look.dart';
 import 'package:oasx/ui/themes/wallpaper/wallpaper_render.dart';
 import 'package:oasx/wallpaper/custom_wallpaper.dart';
 
-/// 有壁纸时铺在 [child] 后面；否则什么也不加。
+// 有壁纸时铺在 [child] 后面；否则什么也不加。 见 docs/openspec/changes/add-wallpaper-background/design.md
 class WallpaperBackdrop extends ConsumerStatefulWidget {
   const WallpaperBackdrop({super.key, required this.child});
 
   final Widget child;
 
-  /// 当前这屏的烘焙参数。
+  // 当前这屏的烘焙参数。 见 docs/openspec/changes/add-wallpaper-background/design.md
   static WallpaperFrame frameOf(BuildContext context) => WallpaperFrame(
     size: MediaQuery.sizeOf(context),
     pixelRatio: MediaQuery.maybeDevicePixelRatioOf(context) ?? 1,

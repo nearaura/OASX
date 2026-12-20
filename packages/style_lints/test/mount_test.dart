@@ -7,7 +7,7 @@ import 'package:test/test.dart';
 import 'package:style_lints/src/prefer_exui_chain.dart';
 
 void main() {
-  // 挂载验证见 docs/openspec/changes/style-system/design.md「lint 插件测试」。
+  // 挂载验证。 见 docs/openspec/changes/style-system/design.md
   test('合法写法在临时 Flutter 工程中分析通过', () async {
     final result = await _analyze('''
 import 'package:flutter/widgets.dart';

@@ -1,13 +1,10 @@
-// Every palette (the six presets, custom picks across the hue circle, odd
-// picks) keeps the contrast rules of docs/design/polish-guide.md §1.1, in
-// light and dark. Mist stays byte-identical to the original Mist Glass tokens.
+// Every palette (the six presets, custom picks across the hue circle, odd picks) keeps the contrast rules of , in light and dark. Mist stays byte-identical to the original Mist Glass tokens. 见 docs/openspec/changes/theme/design.md
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oasx/ui/themes/theme.dart';
 
-/// Everything a palette can be: presets, a custom pick every 15°, and picks
-/// that stress the guard (near white, near black, grey, loud primaries).
+// Everything a palette can be: presets, a custom pick every 15°, and picks that stress the guard (near white, near black, grey, loud primaries). 见 docs/openspec/changes/theme/design.md
 final _palettes = <AppAccent>[
   ...AppAccent.presets,
   for (var h = 0; h < 360; h += 15)
@@ -110,7 +107,7 @@ void main() {
           scheme.surfaceContainerHighest,
         ];
 
-        // The guard: accent ≥ 3:1 on every ground, text on it ≥ 4.5:1.
+        // The guard: accent ≥ 3:1 on every ground, text on it ≥ 4.5:1. 见 docs/openspec/changes/theme/design.md
         for (final g in grounds) {
           expect(
             contrastRatio(scheme.primary, g),
@@ -126,7 +123,7 @@ void main() {
           contrastRatio(scheme.onPrimaryContainer, scheme.primaryContainer),
           greaterThanOrEqualTo(7),
         );
-        // Text tiers keep their steps on the page whatever the tint.
+        // Text tiers keep their steps on the page whatever the tint. 见 docs/openspec/changes/theme/design.md
         for (final g in [s.backdropTop, s.backdropBottom, card]) {
           expect(
             contrastRatio(scheme.onSurface, g),
@@ -156,7 +153,7 @@ void main() {
           contrastRatio(c.lineNumberFg, c.codeWellBg),
           greaterThanOrEqualTo(3),
         );
-        // The page stays quiet: neutrals are near-grey, not coloured.
+        // The page stays quiet: neutrals are near-grey, not coloured. 见 docs/openspec/changes/theme/design.md
         for (final g in [s.backdropTop, s.backdropBottom, scheme.surface]) {
           expect(
             Oklch.fromColor(g).c,
@@ -214,7 +211,7 @@ void main() {
   });
 
   test('guard only moves lightness, and only as far as needed', () {
-    // Already fine: returned as is.
+    // Already fine: returned as is. 见 docs/openspec/changes/theme/design.md
     const ok = Oklch(0.5, 0.1, 250);
     final kept = AppAccent.guard(
       ok,
@@ -223,7 +220,7 @@ void main() {
       onAccent: const Color(0xFFFFFFFF),
     );
     expect(kept, ok.toColor());
-    // Too light for white text: darkened to just past 4.5:1, hue kept.
+    // Too light for white text: darkened to just past 4.5:1, hue kept. 见 docs/openspec/changes/theme/design.md
     const pale = Oklch(0.8, 0.1, 90);
     final fixed = AppAccent.guard(
       pale,

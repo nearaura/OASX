@@ -17,20 +17,19 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 export 'settings_state.dart' show showStatusTagProvider;
 
-/// 配色从哪来。
+// 配色从哪来。 见 docs/architecture.md
 enum AccentSource {
-  /// 六套预设之一([AppearanceSettings.presetId])。
+  // 六套预设之一([AppearanceSettings.presetId])。 见 docs/architecture.md
   preset,
 
-  /// 用户挑的颜色([AppearanceSettings.customColor]),过对比度守卫。
+  // 用户挑的颜色([AppearanceSettings.customColor]),过对比度守卫。 见 docs/architecture.md
   custom,
 
-  /// 系统壁纸取色(Android 12 起)。
+  // 系统壁纸取色(Android 12 起)。 见 docs/architecture.md
   wallpaper,
 }
 
-/// 外观设置里的配色部分。外观模式(浅 / 深 / 跟随系统)仍在
-/// `settings_state.dart` 的 `themeMode`,只是界面挪到了外观页。
+// 外观设置里的配色部分。外观模式(浅 / 深 / 跟随系统)仍在 `settings_state.dart` 的 `themeMode`,只是界面挪到了外观页。 见 docs/architecture.md
 class AppearanceSettings {
   const AppearanceSettings({
     this.source = AccentSource.preset,
@@ -42,20 +41,19 @@ class AppearanceSettings {
 
   final AccentSource source;
 
-  /// 最近一次选的预设;切到自定义 / 壁纸再切回来时用。
+  // 最近一次选的预设;切到自定义 / 壁纸再切回来时用。 见 docs/architecture.md
   final String presetId;
 
-  /// 自定义色(ARGB),守卫之前的原色。
+  // 自定义色(ARGB),守卫之前的原色。 见 docs/architecture.md
   final int customColor;
 
-  /// 当前启用的主题包 ID(内置如 `paper` 或已安装如 `user-xxx`);null 表示默认玻璃主题。
+  // 当前启用的主题包 ID(内置如 `paper` 或已安装如 `user-xxx`);null 表示默认玻璃主题。 见 docs/architecture.md
   final String? themePackId;
 
-  /// 恢复完成:之前不把配色推给原生通知,免得推一版默认色再改。
+  // 恢复完成:之前不把配色推给原生通知,免得推一版默认色再改。 见 docs/architecture.md
   final bool loaded;
 
-  /// 自定义色的初值:一抹灰调的苔绿(色相 140°),第一次打开时和六套预设
-  /// 都不撞。
+  // 自定义色的初值:一抹灰调的苔绿(色相 140°),第一次打开时和六套预设 都不撞。 见 docs/architecture.md
   static const defaultCustom = 0xFF5F7A55;
 
   AppearanceSettings copyWith({
@@ -73,7 +71,7 @@ class AppearanceSettings {
     loaded: loaded ?? this.loaded,
   );
 
-  /// `kv` 里的形态，缺省字段按默认值补齐。
+  // `kv` 里的形态，缺省字段按默认值补齐。 见 docs/architecture.md
   Map<String, Object?> toJson() => {
     'source': source.name,
     'presetId': presetId,
@@ -101,11 +99,9 @@ class AppearanceSettings {
   }
 }
 
-/// 外观设置。持久化走 Riverpod `persist` + `kv` 表，读是异步的：恢复完成后
-/// `persist` 设置 state，`loaded` 随之为 true。
+// 外观设置。持久化走 Riverpod `persist` + `kv` 表，读是异步的：恢复完成后 `persist` 设置 state，`loaded` 随之为 true。 见 docs/architecture.md
 class AppearanceController extends Notifier<AppearanceSettings> {
-  /// 当前配色的浅色主色(ARGB),给原生通知的强调色读
-  /// (`DynamicColorPlugin.kt` 的 `ThemeAccent`)。
+  // 当前配色的浅色主色(ARGB),给原生通知的强调色读 (`DynamicColorPlugin.kt` 的 `ThemeAccent`)。 见 docs/architecture.md
   static const notifyColorKey = 'appearance.notify_color';
 
   @override
@@ -129,7 +125,7 @@ class AppearanceController extends Notifier<AppearanceSettings> {
       },
       options: const StorageOptions(destroyKey: AppearancePreferences.version),
     );
-    // 没有可恢复的记录时 decode 不会执行，`loaded` 靠这里放行。
+    // 没有可恢复的记录时 decode 不会执行，`loaded` 靠这里放行。 见 docs/architecture.md
     if (restored.future case final future?) {
       unawaited(
         future.whenComplete(() {
@@ -151,7 +147,7 @@ class AppearanceController extends Notifier<AppearanceSettings> {
     );
   }
 
-  /// 选中自定义;[color] 给了就同时换颜色(色相条、推荐色)。
+  // 选中自定义;[color] 给了就同时换颜色(色相条、推荐色)。 见 docs/architecture.md
   Future<void> selectCustom([int? color]) async {
     state = state.copyWith(
       source: AccentSource.custom,
@@ -167,12 +163,12 @@ class AppearanceController extends Notifier<AppearanceSettings> {
     );
   }
 
-  /// 启用或退出主题包(传 null 回到常规玻璃主题)。
+  // 启用或退出主题包(传 null 回到常规玻璃主题)。 见 docs/architecture.md
   Future<void> selectThemePack(String? id) async {
     state = state.copyWith(themePackId: id, clearThemePack: id == null);
   }
 
-  /// 关掉跟随壁纸:回到上一次的预设。
+  // 关掉跟随壁纸:回到上一次的预设。 见 docs/architecture.md
   Future<void> leaveWallpaper() => selectPreset(state.presetId);
 }
 
@@ -181,8 +177,7 @@ final appearanceProvider =
       AppearanceController.new,
     );
 
-/// 系统的壁纸取色(Android 12+ 的 `system_accent1_*`)。低版本、取不到时为
-/// null,外观页据此整行不显示「跟随壁纸」。
+// 系统的壁纸取色(Android 12+ 的 `system_accent1_*`)。低版本、取不到时为 null,外观页据此整行不显示「跟随壁纸」。 见 docs/architecture.md
 class DynamicColorChannel {
   const DynamicColorChannel([
     this._methods = const MethodChannel('oasx/dynamic_color'),
@@ -190,7 +185,7 @@ class DynamicColorChannel {
 
   final MethodChannel _methods;
 
-  /// 壁纸主色(accent1 的中间调);不支持时 null。
+  // 壁纸主色(accent1 的中间调);不支持时 null。 见 docs/architecture.md
   Future<Color?> wallpaperAccent() async {
     try {
       if (_methods.name != 'oasx/dynamic_color') {
@@ -214,14 +209,14 @@ final dynamicColorChannelProvider = Provider<DynamicColorChannel>(
   (ref) => const DynamicColorChannel(),
 );
 
-/// 壁纸主色;App 回到前台时重读(用户可能刚换了壁纸)。
+// 壁纸主色;App 回到前台时重读(用户可能刚换了壁纸)。 见 docs/architecture.md
 final wallpaperAccentProvider = FutureProvider<Color?>((ref) {
   final listener = AppLifecycleListener(onResume: ref.invalidateSelf);
   ref.onDispose(listener.dispose);
   return ref.watch(dynamicColorChannelProvider).wallpaperAccent();
 });
 
-/// 当前生效的主题包(未选择或已卸载时为 null)。
+// 当前生效的主题包(未选择或已卸载时为 null)。 见 docs/architecture.md
 final activeThemePackProvider = Provider<ThemePack?>((ref) {
   final id = ref.watch(appearanceProvider.select((s) => s.themePackId));
   if (id == null || id.isEmpty) return null;
@@ -230,7 +225,7 @@ final activeThemePackProvider = Provider<ThemePack?>((ref) {
   return ref.watch(themePackByIdProvider(id)).value;
 });
 
-/// 当前生效主题包已动态加载的包内字体族映射。
+// 当前生效主题包已动态加载的包内字体族映射。 见 docs/architecture.md
 final activeThemeFontsProvider = Provider<Map<String, String>>((ref) {
   final id = ref.watch(appearanceProvider.select((s) => s.themePackId));
   if (id == null || id.isEmpty || ThemePack.builtInById(id) != null) {
@@ -239,7 +234,7 @@ final activeThemeFontsProvider = Provider<Map<String, String>>((ref) {
   return ref.watch(themeLoadedFontsProvider(id)).value ?? const {};
 });
 
-/// 当前生效的配色。壁纸色还没读到(或读不到)时先用上一次的预设。
+// 当前生效的配色。壁纸色还没读到(或读不到)时先用上一次的预设。 见 docs/architecture.md
 final accentProvider = Provider<AppAccent>((ref) {
   final s = ref.watch(appearanceProvider);
   final themePack = ref.watch(activeThemePackProvider);
@@ -269,7 +264,7 @@ final accentProvider = Provider<AppAccent>((ref) {
 
 int? _published;
 
-/// 原生通知读这个值给小图标着色;只在变了时写。
+// 原生通知读这个值给小图标着色;只在变了时写。 见 docs/architecture.md
 Future<void> _publishNotifyColor(AppAccent accent) async {
   final argb = accent.seed.toARGB32();
   if (_published == argb) return;
@@ -280,6 +275,6 @@ Future<void> _publishNotifyColor(AppAccent accent) async {
       argb,
     );
   } on Object catch (_) {
-    // Tests: no backend.
+    // Tests: no backend. 见 docs/architecture.md
   }
 }

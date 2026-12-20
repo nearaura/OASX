@@ -1,6 +1,6 @@
 # OASX 打磨规范
 
-主题实现直接复制自 dsh-go 并改为 OASX 命名，本文件规定接入后的打磨要求。沿用其配色、材质层次、交互反馈和文案原则；布局、间距、字号、图标与卡片圆角使用旧 OASX 基线，不套用 dsh-go 的 12／16／20／28 等几何值。
+主题实现直接复制自 dsh-go 并改为 OASX 命名，本文件规定接入后的打磨要求。沿用其配色、材质层次、交互反馈和文案原则；布局、间距、字号、图标与卡片圆角使用旧 OASX 基线，不套用 dsh-go 的 12／16／20／28 等几何值；设置页分组卡片例外，统一使用 dsh-Go 的 `SettingsSection` / `SettingsTile` 结构，卡片沿用 OASX `GlassSurface(card)` 的 20 圆角，见 [add-wallpaper-background](../add-wallpaper-background/design.md) 的「设置 UI」。
 
 ## 1. 视觉
 

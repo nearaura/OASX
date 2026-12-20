@@ -610,7 +610,7 @@ extension TextExtensions on Text {
     decoration: TextDecoration.lineThrough,
   );
 
-  // docs/openspec/changes/style-system/design.md
+  // 按样式文档约束包装文本。 见 docs/openspec/changes/style-system/design.md
   Text withStyle(TextStyle value) => _copyWith(style: value);
 
   Text textStyle(TextStyle value) => _copyWith(

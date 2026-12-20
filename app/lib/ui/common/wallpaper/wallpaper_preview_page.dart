@@ -1,5 +1,4 @@
-// 设置 › 壁纸 › 预览：用聊天自己的材质（顶栏、输入条的 chrome 玻璃、用户气泡、工具卡、
-// 三档文字色）在整屏壁纸上画一小段对话。点任意处或返回关闭。
+// 设置 › 壁纸 › 预览：用聊天自己的材质（顶栏、输入条的 chrome 玻璃、用户气泡、工具卡、 三档文字色）在整屏壁纸上画一小段对话。点任意处或返回关闭。 见 docs/openspec/changes/add-wallpaper-background/design.md
 
 import 'package:exui/exui.dart';
 import 'package:flutter/material.dart';
@@ -45,7 +44,7 @@ class WallpaperPreviewPage extends StatelessWidget {
   );
 }
 
-/// 一小段对话，按聊天的排版：顶栏的几件、问一句、答一段、输入条。
+// 一小段对话，按聊天的排版：顶栏的几件、问一句、答一段、输入条。 见 docs/openspec/changes/add-wallpaper-background/design.md
 class WallpaperSampleChat extends StatelessWidget {
   const WallpaperSampleChat({super.key});
 
@@ -86,7 +85,7 @@ class WallpaperSampleChat extends StatelessWidget {
               .constrained(maxWidth: MediaQuery.sizeOf(context).width * 0.78)
               .align(alignment: AlignmentDirectional.centerEnd),
           20.0.gapVertical,
-          // 工具行，按聊天里的卡片画。
+          // 工具行，按聊天里的卡片画。 见 docs/openspec/changes/add-wallpaper-background/design.md
           GlassSurface(
             key: const ValueKey('wallpaper-sample-card'),
             tier: GlassTier.card,

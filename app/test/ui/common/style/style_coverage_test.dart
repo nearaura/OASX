@@ -2,7 +2,6 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
-// docs/openspec/changes/style-system/styled-widget-mapping.md
 void main() {
   test('styled_widget 必需项和选定 exui 基础方法均有可执行效果测试', () {
     final mapping = File(

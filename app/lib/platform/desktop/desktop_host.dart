@@ -5,11 +5,11 @@ import 'package:oasx/platform/desktop/window_chrome.dart';
 import 'package:oasx/themes/palette.dart';
 import 'package:window_manager/window_manager.dart';
 
-/// Windows 桌面使用自绘标题栏并隐藏原生标题栏；其余平台保留系统窗口边框。
+// Windows 桌面使用自绘标题栏并隐藏原生标题栏；其余平台保留系统窗口边框。 见 docs/openspec/changes/desktop-tray/design.md
 bool get usesCustomWindowChrome =>
     !kIsWeb && defaultTargetPlatform == TargetPlatform.windows;
 
-/// docs/testing/windows-startup.md「窗口显示」。
+// 。 见 docs/testing/windows-startup.md
 Future<void> configureDesktopWindow() async {
   if (!usesCustomWindowChrome) return;
   await windowManager.ensureInitialized();
@@ -23,7 +23,7 @@ Future<void> configureDesktopWindow() async {
   await windowManager.waitUntilReadyToShow(options);
 }
 
-/// 桌面窗口能力。`app.dart` 只依赖这一层，不直接引用 `window_manager`。
+// 桌面窗口能力。`app.dart` 只依赖这一层，不直接引用 `window_manager`。 见 docs/openspec/changes/desktop-tray/design.md
 abstract interface class DesktopHost {
   Future<void> initialize();
 
@@ -33,13 +33,13 @@ abstract interface class DesktopHost {
 
   Future<void> show();
 
-  /// 走系统关闭流程销毁窗口（`WM_CLOSE`）。
+  // 走系统关闭流程销毁窗口（`WM_CLOSE`）。 见 docs/openspec/changes/desktop-tray/design.md
   Future<void> close();
 
   Future<void> dispose();
 }
 
-/// 非桌面平台（Web、移动端）返回 null。
+// 非桌面平台（Web、移动端）返回 null。 见 docs/openspec/changes/desktop-tray/design.md
 DesktopHost? createDesktopHost({
   required VoidCallback onClose,
   required ValueChanged<bool> onForeground,

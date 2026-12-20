@@ -6,11 +6,7 @@ import 'dart:typed_data';
 import 'package:oasx/store/blob_store/blob_store.dart';
 import 'package:web/web.dart' as web;
 
-/// Web Blob 实现：优先 OPFS，拿不到时退到 IndexedDB，见
-/// `docs/openspec/changes/storage-architecture/design.md`「BlobStore」。
-///
-/// OPFS 的 `createWritable` 先写临时文件、`close` 时才替换目标，本身就有原子
-/// 提交语义；IndexedDB 一条记录一个路径，供不支持 OPFS 的浏览器兜底。
+// Web Blob 实现：优先 OPFS，拿不到时退到 IndexedDB。OPFS 的 `createWritable` 先写临时文件、`close` 时才替换目标，本身就有原子 提交语义；IndexedDB 一条记录一个路径，供不支持 OPFS 的浏览器兜底。 见 docs/openspec/changes/storage-architecture/design.md
 BlobStore createBlobStore() => WebBlobStore();
 
 Future<String> nativeBlobRootPath() async =>
@@ -23,11 +19,10 @@ final class WebBlobStore implements BlobStore {
     return _backend ??= () async {
       try {
         final root = await web.window.navigator.storage.getDirectory().toDart;
-        // OPFS 的目录级提交依赖非标准的 FileSystemHandle.move()；不支持时整块
-        // 退到 IndexedDB，否则同一个 BlobStore 会在两个后端之间分裂。
+        // OPFS 的目录级提交依赖非标准的 FileSystemHandle.move()；不支持时整块 退到 IndexedDB，否则同一个 BlobStore 会在两个后端之间分裂。 见 docs/openspec/changes/storage-architecture/design.md
         if (await _supportsFolderCommit(root)) return _OpfsBackend(root);
       } on Object {
-        // 落到 IndexedDB。
+        // 落到 IndexedDB。 见 docs/openspec/changes/storage-architecture/design.md
       }
       return _IndexedDbBackend(await _openDatabase());
     }();
@@ -65,7 +60,7 @@ abstract interface class _WebBackend {
   Future<void> delete(String path);
 }
 
-/// 目录提交能力探针：建一个临时目录，改名成功再删掉。
+// 目录提交能力探针：建一个临时目录，改名成功再删掉。 见 docs/openspec/changes/storage-architecture/design.md
 Future<bool> _supportsFolderCommit(web.FileSystemDirectoryHandle root) async {
   final stamp = DateTime.now().microsecondsSinceEpoch;
   final probe = '.oasx-probe-$stamp';
@@ -93,13 +88,13 @@ Future<bool> _supportsFolderCommit(web.FileSystemDirectoryHandle root) async {
             .removeEntry(probe, web.FileSystemRemoveOptions(recursive: true))
             .toDart;
       } on Object {
-        // 探针清理失败不影响主流程。
+        // 探针清理失败不影响主流程。 见 docs/openspec/changes/storage-architecture/design.md
       }
     }
   }
 }
 
-/// OPFS 的目录改名（Chromium 的 FileSystemHandle.move）。
+// OPFS 的目录改名（Chromium 的 FileSystemHandle.move）。 见 docs/openspec/changes/storage-architecture/design.md
 Future<void> _moveDirectory(
   web.FileSystemDirectoryHandle handle,
   String name,
@@ -109,7 +104,7 @@ Future<void> _moveDirectory(
       .toDart;
 }
 
-/// 分段校验：只收相对路径，拒绝跳出存储根。
+// 分段校验：只收相对路径，拒绝跳出存储根。 见 docs/openspec/changes/storage-architecture/design.md
 List<String> _segments(String blobPath) {
   final segments = blobPath.split('/');
   if (segments.any(
@@ -140,7 +135,7 @@ final class _OpfsBackend implements _WebBackend {
     String prefix,
     List<BlobEntry> entries,
   ) async {
-    // package:web 没有暴露目录遍历，只能走 JS 的 entries() 异步迭代器。
+    // package:web 没有暴露目录遍历，只能走 JS 的 entries() 异步迭代器。 见 docs/openspec/changes/storage-architecture/design.md
     final iterator = (dir as JSObject).callMethod<JSObject>('entries'.toJS);
     while (true) {
       final step =
@@ -151,7 +146,7 @@ final class _OpfsBackend implements _WebBackend {
       final name = (pair[0] as JSString).toDart;
       final handle = pair[1] as JSObject;
       final childPath = prefix.isEmpty ? name : '$prefix/$name';
-      // 目录级提交的临时目录不是数据，见 design.md「BlobStore」。
+      // 目录级提交的临时目录不是数据 design.md「BlobStore」。 见 docs/openspec/changes/storage-architecture/design.md
       if (name.startsWith('.oasx-')) continue;
       if (handle.getProperty<JSString>('kind'.toJS).toDart == 'directory') {
         await _walk(
@@ -255,7 +250,7 @@ final class _OpfsBackend implements _WebBackend {
             )
             .toDart;
       } on Object {
-        // 提交成功后 staging 已经改名，清理失败可以忽略。
+        // 提交成功后 staging 已经改名，清理失败可以忽略。 见 docs/openspec/changes/storage-architecture/design.md
       }
     }
   }
@@ -269,7 +264,7 @@ final class _OpfsBackend implements _WebBackend {
     );
     if (parent == null) return;
     final name = segments.last;
-    // 目录先整体改名再删，外部看不到「删了一半」的目录。
+    // 目录先整体改名再删，外部看不到「删了一半」的目录。 见 docs/openspec/changes/storage-architecture/design.md
     try {
       final directory = await parent.getDirectoryHandle(name).toDart;
       final trash = '.oasx-trash-${DateTime.now().microsecondsSinceEpoch}';
@@ -279,14 +274,14 @@ final class _OpfsBackend implements _WebBackend {
           .toDart;
       return;
     } on Object {
-      // 不是目录，按文件处理。
+      // 不是目录，按文件处理。 见 docs/openspec/changes/storage-architecture/design.md
     }
     try {
       await parent
           .removeEntry(name, web.FileSystemRemoveOptions(recursive: true))
           .toDart;
     } on Object catch (error) {
-      // 已经不存在：删除是幂等的；其它失败照常抛。
+      // 已经不存在：删除是幂等的；其它失败照常抛。 见 docs/openspec/changes/storage-architecture/design.md
       if ('$error'.contains('NotFoundError')) return;
       rethrow;
     }
@@ -401,7 +396,7 @@ final class _IndexedDbBackend implements _WebBackend {
     }
     final prefix = '$dir/';
     final existing = await _keys();
-    // 目录内文件与旧版本 key 的删除放在同一个事务里，提交即整目录生效。
+    // 目录内文件与旧版本 key 的删除放在同一个事务里，提交即整目录生效。 见 docs/openspec/changes/storage-architecture/design.md
     final transaction = database.transaction('blobs'.toJS, 'readwrite');
     final store = transaction.objectStore(_store);
     for (final key in existing) {
@@ -456,7 +451,7 @@ Future<web.IDBDatabase> _openDatabase() {
   return _result(request).then((value) => value! as web.IDBDatabase);
 }
 
-/// IndexedDB 事务的提交/失败结果转成 Future。
+// IndexedDB 事务的提交/失败结果转成 Future。 见 docs/openspec/changes/storage-architecture/design.md
 Future<void> _transactionDone(web.IDBTransaction transaction) {
   final completer = Completer<void>();
   transaction.addEventListener(
@@ -476,7 +471,7 @@ Future<void> _transactionDone(web.IDBTransaction transaction) {
   return completer.future;
 }
 
-/// IndexedDB 的请求结果转成 Future。
+// IndexedDB 的请求结果转成 Future。 见 docs/openspec/changes/storage-architecture/design.md
 Future<JSAny?> _result(web.IDBRequest request) {
   final completer = Completer<JSAny?>();
   request.addEventListener(

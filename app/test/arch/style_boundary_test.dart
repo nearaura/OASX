@@ -4,12 +4,7 @@ import 'package:analyzer/dart/analysis/utilities.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// 样式边界守卫。规则见 docs/openspec/changes/style-system/design.md
-/// 「一、依赖与 API 使用」与「三、代码质量管理体系」。
-///
-/// 链式调用统一来自 `package:exui/exui.dart`；exui 未覆盖、styled_widget 原有的
-/// 效果只在 `lib/ui/common/style/style_gap.dart` 里补最小适配。页面和主题实现
-/// 不得再定义 Widget/Text/Icon 等样式扩展，也不得重新引入被替换的样式库。
+// 样式边界守卫。规则 与「三、代码质量管理体系」。链式调用统一来自 `package:exui/exui.dart`；exui 未覆盖、styled_widget 原有的 效果只在 `lib/ui/common/style/style_gap.dart` 里补最小适配。页面和主题实现 不得再定义 Widget/Text/Icon 等样式扩展，也不得重新引入被替换的样式库。 见 docs/openspec/changes/style-system/design.md
 const _gapPrefix = 'lib/ui/common/style/';
 const _bannedPackages = <String>[
   'styled_widget',

@@ -2,8 +2,7 @@ import 'package:exui/exui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// exui 1.0.11 迁移等价测试：链式顺序、参数与文字属性必须和原 Flutter 树一致。
-/// 对照表见 docs/openspec/changes/style-system/styled-widget-mapping.md。
+// exui 1.0.11 迁移等价测试：链式顺序、参数与文字属性必须和原 Flutter 树一致。对照表。 见 docs/openspec/changes/style-system/styled-widget-mapping.md
 void main() {
   test('链式顺序对应原 widget 树', () {
     final widget = const Text('x').paddingAll(8).center().sizedBox(width: 40);

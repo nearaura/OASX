@@ -1,25 +1,18 @@
 import 'dart:math' as math;
 import 'dart:typed_data';
 
-/// 两帧是否「变了」的判据。
-///
-/// 逐像素比较 RGBA：任一通道差超过 [channelThreshold] 记为变化像素；
-/// 变化像素占全图的比值超过 [changeRatio] 才认为这一帧真的变了。
-/// 阈值只写在这里，报告生成器与测试都从这里取，避免两处各说各话。
+// 两帧是否「变了」的判据。逐像素比较 RGBA：任一通道差超过 [channelThreshold] 记为变化像素；变化像素占全图的比值超过 [changeRatio] 才认为这一帧真的变了。阈值只写在这里，报告生成器与测试都从这里取，避免两处各说各话。 见 docs/openspec/changes/performance-measurement/design.md
 class FrameDiffConfig {
   const FrameDiffConfig({this.channelThreshold = 8, this.changeRatio = 0.0005});
 
-  /// 单通道允许的最大差值；低于它视为抗锯齿/抖动噪声。
+  // 单通道允许的最大差值；低于它视为抗锯齿/抖动噪声。 见 docs/openspec/changes/performance-measurement/design.md
   final int channelThreshold;
 
-  /// 变化像素占比的判定线，例如 0.0005 = 0.05%。
+  // 变化像素占比的判定线，例如 0.0005 = 0.05%。 见 docs/openspec/changes/performance-measurement/design.md
   final double changeRatio;
 }
 
-/// 一次两帧比较的结果。
-///
-/// [left]、[top] 为变化区域左上角，[right]、[bottom] 为右下角**开区间**，
-/// 即区域宽 `right - left`；没有变化时四个值都是 `null`。
+// 一次两帧比较的结果。[left]、[top] 为变化区域左上角，[right]、[bottom] 为右下角**开区间**，即区域宽 `right - left`；没有变化时四个值都是 `null`。 见 docs/openspec/changes/performance-measurement/design.md
 class FrameDiff {
   const FrameDiff({
     required this.changedPixels,
@@ -37,7 +30,7 @@ class FrameDiff {
   final int changedPixels;
   final int totalPixels;
 
-  /// 变化像素上最大通道差的平均值；没有变化时为 0。
+  // 变化像素上最大通道差的平均值；没有变化时为 0。 见 docs/openspec/changes/performance-measurement/design.md
   final double meanDelta;
 
   final int? left;
@@ -56,7 +49,7 @@ class FrameDiff {
   int? get height => bottom == null || top == null ? null : bottom! - top!;
 }
 
-/// 比较两张同尺寸的 RGBA 缓冲区（`width * height * 4` 字节）。
+// 比较两张同尺寸的 RGBA 缓冲区（`width * height * 4` 字节）。 见 docs/openspec/changes/performance-measurement/design.md
 FrameDiff diffRgba(
   Uint8List previous,
   Uint8List current,

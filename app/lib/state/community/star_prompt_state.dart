@@ -6,23 +6,21 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:oasx/store/store.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-/// 求 star 提示的编译开关：正式发行包经 `--dart-define=OASX_STAR_PROMPT=true` 打开。
-///
-/// 关闭时自动提示不启动：不计时、不加载或写回记录、不弹窗。
+// 求 star 提示的编译开关：正式发行包经 `--dart-define=OASX_STAR_PROMPT=true` 打开。关闭时自动提示不启动：不计时、不加载或写回记录、不弹窗。 见 docs/design/star-prompt.md
 const starPromptEnabled = bool.fromEnvironment('OASX_STAR_PROMPT');
 
-/// 邀请用户点 star 的仓库（OAS 脚本本体，不是 OASX）。
+// 邀请用户点 star 的仓库（OAS 脚本本体，不是 OASX）。 见 docs/design/star-prompt.md
 const starProjectPage = 'https://github.com/nearaura/OnmyojiAutoScript';
 
-/// 自动提示是否启用。测试用它覆盖编译开关。
+// 自动提示是否启用。测试用它覆盖编译开关。 见 docs/design/star-prompt.md
 final starPromptGateProvider = Provider<bool>((ref) => starPromptEnabled);
 
-/// 单调时钟与每分钟一次的心跳。改系统时间不影响计时。
+// 单调时钟与每分钟一次的心跳。改系统时间不影响计时。 见 docs/design/star-prompt.md
 final starPromptClockProvider = Provider<StarPromptClock>(
   (ref) => StopwatchStarPromptClock(),
 );
 
-/// 打开仓库的方式（系统浏览器）。返回 false 表示没打开。
+// 打开仓库的方式（系统浏览器）。返回 false 表示没打开。 见 docs/design/star-prompt.md
 typedef StarPromptLinkOpener = Future<bool> Function(Uri url);
 
 final starPromptLinkOpenerProvider = Provider<StarPromptLinkOpener>(
@@ -36,10 +34,10 @@ final starPromptLinkOpenerProvider = Provider<StarPromptLinkOpener>(
 );
 
 abstract interface class StarPromptClock {
-  /// 从进程启动起累计的单调时长。
+  // 从进程启动起累计的单调时长。 见 docs/design/star-prompt.md
   Duration get elapsed;
 
-  /// 前台计时用的心跳；间隔见 [StarPromptRules.tick]。
+  // 前台计时用的心跳；间隔 [StarPromptRules.tick]。 见 docs/design/star-prompt.md
   Stream<void> get ticks;
 }
 
@@ -54,7 +52,7 @@ final class StopwatchStarPromptClock implements StarPromptClock {
 }
 
 abstract final class StarPromptRules {
-  /// 五档到期时长：30 分钟、2、5、10、20 小时。
+  // 五档到期时长：30 分钟、2、5、10、20 小时。 见 docs/design/star-prompt.md
   static const tiers = <Duration>[
     Duration(minutes: 30),
     Duration(hours: 2),
@@ -63,19 +61,17 @@ abstract final class StarPromptRules {
     Duration(hours: 20),
   ];
 
-  /// 下一档至少比上次弹出多用满这么久，拖晚后不会紧跟着再弹。
+  // 下一档至少比上次弹出多用满这么久，拖晚后不会紧跟着再弹。 见 docs/design/star-prompt.md
   static const gap = Duration(hours: 1);
 
-  /// 前台计时的心跳间隔；进程被杀最多丢一分钟。
+  // 前台计时的心跳间隔；进程被杀最多丢一分钟。 见 docs/design/star-prompt.md
   static const tick = Duration(minutes: 1);
 
-  /// 安静条件要连续保持多久才弹。
+  // 安静条件要连续保持多久才弹。 见 docs/design/star-prompt.md
   static const settle = Duration(seconds: 3);
 }
 
-/// 本机记录：累计前台时长、问过几次、上次问时的累计时长、是否结束。
-///
-/// 存在 `store/` 门面的 kv 表（键 [storageKey]），JSON 版本 [jsonVersion]。
+// 本机记录：累计前台时长、问过几次、上次问时的累计时长、是否结束。存在 `store/` 门面的 kv 表（键 [storageKey]），JSON 版本 [jsonVersion]。 见 docs/design/star-prompt.md
 final class StarPromptRecord {
   const StarPromptRecord({
     this.used = Duration.zero,
@@ -92,10 +88,10 @@ final class StarPromptRecord {
   final Duration askedAt;
   final bool finished;
 
-  /// 问完五次或已经结束，之后不再问也不计时。
+  // 问完五次或已经结束，之后不再问也不计时。 见 docs/design/star-prompt.md
   bool get over => finished || shows >= StarPromptRules.tiers.length;
 
-  /// 下一个该问的累计时长；没有下一档时为 null。
+  // 下一个该问的累计时长；没有下一档时为 null。 见 docs/design/star-prompt.md
   Duration? get nextAt {
     if (over) return null;
     final tier = StarPromptRules.tiers[shows];
@@ -129,7 +125,7 @@ final class StarPromptRecord {
     'finished': finished,
   };
 
-  /// 读不出或版本不认识时返回 null，调用方按读失败处理。
+  // 读不出或版本不认识时返回 null，调用方按读失败处理。 见 docs/design/star-prompt.md
   static StarPromptRecord? fromJson(String value) {
     final Object? decoded;
     try {
@@ -161,9 +157,7 @@ final starPromptProvider =
       StarPromptController.new,
     );
 
-/// 通知测试页「触发求 star 提示」用：手动请求预览一次，不写记录。
-///
-/// 见 docs/design/star-prompt.md §9。
+// 通知测试页「触发求 star 提示」用：手动请求预览一次，不写记录。 见 docs/design/star-prompt.md$9
 final starPromptPreviewProvider = NotifierProvider<StarPromptPreview, int>(
   StarPromptPreview.new,
 );
@@ -175,8 +169,7 @@ class StarPromptPreview extends Notifier<int> {
   void request() => state++;
 }
 
-/// 前台计时和记录的唯一写入方。UI 只读 [starPromptProvider]，经 [shown] /
-/// [finish] 写记录。
+// 前台计时和记录的唯一写入方。UI 只读 [starPromptProvider]，经 [shown] / [finish] 写记录。 见 docs/design/star-prompt.md
 class StarPromptController extends Notifier<StarPromptRecord>
     with WidgetsBindingObserver {
   StarPromptClock? _clock;
@@ -236,7 +229,7 @@ class StarPromptController extends Notifier<StarPromptRecord>
         }
       }
     } on Object {
-      // 读不出来：这次运行从零计时，不回写，免得覆盖以前存下的结束状态。
+      // 读不出来：这次运行从零计时，不回写，免得覆盖以前存下的结束状态。 见 docs/design/star-prompt.md
       _writable = false;
     }
     if (_disposed) return;
@@ -279,7 +272,7 @@ class StarPromptController extends Notifier<StarPromptRecord>
   }
 
   @override
-  // 参数名与 Notifier 的状态 getter 冲突，保留 lifecycle 并在这里说明。
+  // 数名与 Notifier 的状态 getter 冲突，保留 lifecycle 并在这里说明。 见 docs/design/star-prompt.md
   // ignore: avoid_renaming_method_parameters
   void didChangeAppLifecycleState(AppLifecycleState lifecycle) {
     if (_disposed || !ref.mounted) return;
@@ -300,7 +293,7 @@ class StarPromptController extends Notifier<StarPromptRecord>
     unawaited(_persist());
   }
 
-  /// 对话框真正出现时记下这一档（次数和当时的累计时长）。
+  // 对话框真正出现时记下这一档（次数和当时的累计时长）。 见 docs/design/star-prompt.md
   void shown() {
     if (_disposed || !_loaded || state.over) return;
     _emit();
@@ -312,7 +305,7 @@ class StarPromptController extends Notifier<StarPromptRecord>
     unawaited(_persist());
   }
 
-  /// 永不再问：用户点过 star、已经点过，或在设置里主动使用入口。
+  // 永不再问：用户点过 star、已经点过，或在设置里主动使用入口。 见 docs/design/star-prompt.md
   Future<void> finish() async {
     if (_disposed) return;
     await _ensureLoaded();
@@ -338,7 +331,7 @@ class StarPromptController extends Notifier<StarPromptRecord>
           domain: 'community',
         );
       } on Object {
-        // 写不进去：只在这次运行里生效，不再重试。
+        // 写不进去：只在这次运行里生效，不再重试。 见 docs/design/star-prompt.md
         _writable = false;
       }
     });

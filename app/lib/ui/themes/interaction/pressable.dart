@@ -7,26 +7,7 @@ import 'package:flutter/services.dart';
 
 import 'package:oasx/ui/themes/motion.dart';
 
-/// Press feedback for anything tappable: settles to [AppMotion.pressScale]
-/// (0.97) while held and back to 1 on release, never past it, on a spring that
-/// turns around from wherever it is. In scrollable content the press waits
-/// [AppMotion.press] before it shows, so a scroll doesn't flash what it passes
-/// under the finger; once shown it stays that long, so a quick tap can be seen.
-///
-/// Two ways to use it:
-///
-/// - **Owns the tap**: pass [onTap] / [onLongPress]. Adds a light selection
-///   haptic on tap and button semantics.
-///   ```dart
-///   Pressable(onTap: openCard, child: SuggestionCard(...))
-///   ```
-/// - **Feedback only**: leave both null and wrap a child that already handles
-///   its own taps (an `InkWell`). It only listens to raw pointers, so it never
-///   competes in the gesture arena; a pointer that moves past the touch slop (a
-///   scroll) cancels the press. `GlassSurface(onTap:)` has one inside already.
-///
-/// Reduced motion keeps the scale at 1. The fluid tier ([AppMotion.fluid]) lets
-/// the release pass 1 by a hair on its way back.
+// Press feedback for anything tappable: settles to [AppMotion.pressScale] (0.97) while held and back to 1 on release, never past it, on a spring that turns around from wherever it is. In scrollable content the press waits [AppMotion.press] before it shows, so a scroll doesn't flash what it passes under the finger; once shown it stays that long, so a quick tap can be seen. Two ways to use it: - **Owns the tap**: pass [onTap] / [onLongPress]. Adds a light selection haptic on tap and button semantics. `dart Pressable(onTap: openCard, child: SuggestionCard(...)) ` - **Feedback only**: leave both null and wrap a child that already handles its own taps (an `InkWell`). It only listens to raw pointers, so it never competes in the gesture arena; a pointer that moves past the touch slop (a scroll) cancels the press. `GlassSurface(onTap:)` has one inside already. Reduced motion keeps the scale at 1. The fluid tier ([AppMotion.fluid]) lets the release pass 1 by a hair on its way back. 见 docs/openspec/changes/theme/design.md
 class Pressable extends StatefulWidget {
   const Pressable({
     super.key,
@@ -44,19 +25,19 @@ class Pressable extends StatefulWidget {
   final VoidCallback? onTap;
   final VoidCallback? onLongPress;
 
-  /// Scale while pressed.
+  // Scale while pressed. 见 docs/openspec/changes/theme/design.md
   final double scale;
 
-  /// Light selection click on tap (only when [onTap] is set).
+  // Light selection click on tap (only when [onTap] is set). 见 docs/openspec/changes/theme/design.md
   final bool haptic;
 
-  /// False: no scale, no callbacks (the child still draws).
+  // False: no scale, no callbacks (the child still draws). 见 docs/openspec/changes/theme/design.md
   final bool enabled;
 
-  /// Read instead of the child's own text, when [Pressable] owns the tap.
+  // Read instead of the child's own text, when [Pressable] owns the tap. 见 docs/openspec/changes/theme/design.md
   final String? semanticLabel;
 
-  /// Which pointers count when it only gives feedback.
+  // Which pointers count when it only gives feedback. 见 docs/openspec/changes/theme/design.md
   final HitTestBehavior behavior;
 
   @override
@@ -65,17 +46,17 @@ class Pressable extends StatefulWidget {
 
 class _PressableState extends State<Pressable>
     with SingleTickerProviderStateMixin {
-  // Unbounded: a fluid release passes the resting value.
+  // Unbounded: a fluid release passes the resting value. 见 docs/openspec/changes/theme/design.md
   late final AnimationController _press = AnimationController.unbounded(
     vsync: this,
   );
 
   Offset? _downAt;
 
-  /// Running while a press in scrollable content waits to show.
+  // Running while a press in scrollable content waits to show. 见 docs/openspec/changes/theme/design.md
   Timer? _delay;
 
-  /// Running while a press that showed has to stay.
+  // Running while a press that showed has to stay. 见 docs/openspec/changes/theme/design.md
   Timer? _hold;
   bool _lifted = false;
 
@@ -84,7 +65,7 @@ class _PressableState extends State<Pressable>
   @override
   void didUpdateWidget(Pressable oldWidget) {
     super.didUpdateWidget(oldWidget);
-    // Disabled mid-press: the release no longer reaches the gesture callbacks.
+    // Disabled mid-press: the release no longer reaches the gesture callbacks. 见 docs/openspec/changes/theme/design.md
     if (oldWidget.enabled && !widget.enabled) _cancel();
   }
 
@@ -101,8 +82,7 @@ class _PressableState extends State<Pressable>
     _downAt = at;
     _lifted = false;
     _delay?.cancel();
-    // Owning the tap, `onTapDown` already comes after kPressTimeout (100ms) when
-    // a scrollable is competing for the pointer, and not at all if it wins.
+    // Owning the tap, `onTapDown` already comes after kPressTimeout (100ms) when a scrollable is competing for the pointer, and not at all if it wins. 见 docs/openspec/changes/theme/design.md
     if (at != null && Scrollable.maybeOf(context) != null) {
       _delay = Timer(AppMotion.press, _show);
     } else {
@@ -120,7 +100,7 @@ class _PressableState extends State<Pressable>
     _settle(1);
   }
 
-  /// The finger came up on a tap, which shows even if it was too quick to wait for.
+  // The finger came up on a tap, which shows even if it was too quick to wait for. 见 docs/openspec/changes/theme/design.md
   void _up() {
     _downAt = null;
     if (_delay case final delay?) {
@@ -131,7 +111,7 @@ class _PressableState extends State<Pressable>
     if (_hold == null) _settle(0);
   }
 
-  /// A scroll or the system took the pointer: no tap to show.
+  // A scroll or the system took the pointer: no tap to show. 见 docs/openspec/changes/theme/design.md
   void _cancel() {
     _downAt = null;
     _delay?.cancel();
@@ -169,7 +149,7 @@ class _PressableState extends State<Pressable>
   void _move(PointerMoveEvent event) {
     final at = _downAt;
     if (at == null) return;
-    // What the scrollable above goes by: on Android, well under kTouchSlop.
+    // What the scrollable above goes by: on Android, well under kTouchSlop. 见 docs/openspec/changes/theme/design.md
     final slop =
         MediaQuery.maybeGestureSettingsOf(context)?.touchSlop ?? kTouchSlop;
     if ((event.position - at).distance > slop) _cancel();
@@ -182,7 +162,7 @@ class _PressableState extends State<Pressable>
 
   @override
   Widget build(BuildContext context) {
-    // The same tree whether enabled or not, so the child keeps its state.
+    // The same tree whether enabled or not, so the child keeps its state. 见 docs/openspec/changes/theme/design.md
     final child = ScaleTransition(
       scale: Tween(begin: 1.0, end: widget.scale).animate(_press),
       child: widget.child,
@@ -202,7 +182,7 @@ class _PressableState extends State<Pressable>
       button: true,
       enabled: enabled,
       label: widget.semanticLabel,
-      // The label stands in for the visible text instead of repeating it.
+      // The label stands in for the visible text instead of repeating it. 见 docs/openspec/changes/theme/design.md
       excludeSemantics: widget.semanticLabel != null,
       onTap: enabled && widget.onTap != null ? _tap : null,
       onLongPress: enabled ? widget.onLongPress : null,

@@ -5,8 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../store/support/storage_test_support.dart';
 
-/// 旧 `shared_preferences` 键到 `kv` 的迁移，见
-/// `docs/openspec/changes/storage-architecture/tasks.md` 第 4 节。
+// 旧 `shared_preferences` 键到 `kv` 的迁移。 见 docs/openspec/changes/storage-architecture/tasks.md$4
 void main() {
   late StructuredStore store;
 

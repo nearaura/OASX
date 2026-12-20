@@ -1,5 +1,4 @@
-// 设置页的行与卡片：行高 52 / 64、左右 16、图标 32、卡内 2dp 间隔，都和 dsh-Go 的设置页
-// 一致。
+// 设置页的行与卡片：行高 52 / 64、左右 16、图标 32、卡内 2dp 间隔，都和 dsh-Go 的设置页 一致。 见 docs/openspec/changes/add-wallpaper-background/design.md
 
 import 'dart:async';
 
@@ -13,15 +12,15 @@ import 'package:oasx/ui/themes/motion.dart';
 import 'package:oasx/ui/themes/semantic_colors.dart';
 import 'package:oasx/ui/themes/shapes.dart';
 
-/// 设置页的分组间距：分组之间 24。
+// 设置页的分组间距：分组之间 24。 见 docs/openspec/changes/add-wallpaper-background/design.md
 const kSettingsGroupMargin = EdgeInsets.only(bottom: 24);
 
-/// 设置行共用的尺寸。
+// 设置行共用的尺寸。 见 docs/openspec/changes/add-wallpaper-background/design.md
 abstract final class SettingsMetrics {
-  /// 卡片边缘 → 图标 / 文字，以及 → 开关轨道、箭头。
+  // 卡片边缘 → 图标 / 文字，以及 → 开关轨道、箭头。 见 docs/openspec/changes/add-wallpaper-background/design.md
   static const inset = 16.0;
 
-  /// 行尾有开关或箭头时的右内边距。
+  // 行尾有开关或箭头时的右内边距。 见 docs/openspec/changes/add-wallpaper-background/design.md
   static const trailingPad = 12.0;
 
   static const icon = 32.0;
@@ -30,21 +29,21 @@ abstract final class SettingsMetrics {
   static const rowHeightTwoLine = 64.0;
 }
 
-/// 设置行的标题字：15 / 1.4。
+// 设置行的标题字：15 / 1.4。 见 docs/openspec/changes/add-wallpaper-background/design.md
 TextStyle? settingsTitleStyle(BuildContext context) =>
     Theme.of(context).textTheme.bodyLarge?.copyWith(fontSize: 15, height: 1.4);
 
-/// 三级文字色；没有 OasxColors 时退回主题的次级色，便于单独挂载设置页测试。
+// 三级文字色；没有 OasxColors 时退回主题的次级色，便于单独挂载设置页测试。 见 docs/openspec/changes/add-wallpaper-background/design.md
 Color _tertiaryColor(BuildContext context) =>
     Theme.of(context).extension<OasxColors>()?.textTertiary ??
     Theme.of(context).colorScheme.onSurfaceVariant;
 
-/// 分组小标题：labelLarge + 三级文字色。
+// 分组小标题：labelLarge + 三级文字色。 见 docs/openspec/changes/add-wallpaper-background/design.md
 TextStyle? groupTitleStyle(BuildContext context) =>
     Theme.of(context).textTheme.labelLarge
         ?.copyWith(color: _tertiaryColor(context));
 
-/// 一组设置：小标题 + 一张 card + 可选脚注。
+// 一组设置：小标题 + 一张 card + 可选脚注。 见 docs/openspec/changes/add-wallpaper-background/design.md
 class SettingsSection extends StatelessWidget {
   const SettingsSection({
     super.key,
@@ -107,7 +106,7 @@ class SettingsSection extends StatelessWidget {
   }
 }
 
-/// 一行：图标 · 标题（可带副标题）· 值 · 开关 / 箭头。
+// 一行：图标 · 标题（可带副标题）· 值 · 开关 / 箭头。 见 docs/openspec/changes/add-wallpaper-background/design.md
 class SettingsTile extends StatelessWidget {
   const SettingsTile({
     super.key,
@@ -124,20 +123,20 @@ class SettingsTile extends StatelessWidget {
   final String title;
   final String? subtitle;
 
-  /// 左侧 32dp 图标位里的线性图标。
+  // 左侧 32dp 图标位里的线性图标。 见 docs/openspec/changes/add-wallpaper-background/design.md
   final IconData? icon;
 
-  /// 右侧的当前值，次级文字色。
+  // 右侧的当前值，次级文字色。 见 docs/openspec/changes/add-wallpaper-background/design.md
   final Widget? value;
 
-  /// 替换箭头；开关这类整行可点的控件放在这里。
+  // 替换箭头；开关这类整行可点的控件放在这里。 见 docs/openspec/changes/add-wallpaper-background/design.md
   final Widget? trailing;
   final VoidCallback? onTap;
 
-  /// 缺省：有 [onTap]、没有 [trailing] 且未选中时画箭头。
+  // 缺省：有 [onTap]、没有 [trailing] 且未选中时画箭头。 见 docs/openspec/changes/add-wallpaper-background/design.md
   final bool? chevron;
 
-  /// 选中行（主题包列表等），用主色对勾表示。
+  // 选中行（主题包列表等），用主色对勾表示。 见 docs/openspec/changes/add-wallpaper-background/design.md
   final bool selected;
 
   @override
@@ -223,7 +222,7 @@ class SettingsTile extends StatelessWidget {
   }
 }
 
-/// 一行开关；整行可点，开关轨道收掉多余点击区，行高与其他设置行一致。
+// 一行开关；整行可点，开关轨道收掉多余点击区，行高与其他设置行一致。 见 docs/openspec/changes/add-wallpaper-background/design.md
 class SettingsSwitchTile extends StatelessWidget {
   const SettingsSwitchTile({
     super.key,
@@ -265,7 +264,7 @@ class SettingsSwitchTile extends StatelessWidget {
   }
 }
 
-/// 标题和值一行，滑杆在下面；值 0–1，1% 一档。
+// 标题和值一行，滑杆在下面；值 0–1，1% 一档。 见 docs/openspec/changes/add-wallpaper-background/design.md
 class SettingsSliderTile extends StatelessWidget {
   const SettingsSliderTile({
     super.key,
@@ -279,7 +278,7 @@ class SettingsSliderTile extends StatelessWidget {
 
   final String title;
 
-  /// 0–1。
+  // 0–1。 见 docs/openspec/changes/add-wallpaper-background/design.md
   final double value;
   final ValueChanged<double> onChanged;
   final ValueChanged<double> onChangeEnd;
@@ -288,7 +287,7 @@ class SettingsSliderTile extends StatelessWidget {
 
   static const defaultSteps = 100;
 
-  /// `0.3` 读作 `30%`。
+  // `0.3` 读作 `30%`。 见 docs/openspec/changes/add-wallpaper-background/design.md
   static String percent(double v) => '${(v * 100).round()}%';
 
   double _snap(double v) => (v * steps).round() / steps;
@@ -349,7 +348,7 @@ class SettingsSliderTile extends StatelessWidget {
   }
 }
 
-/// 行尾箭头，向右挪 3dp，让箭头末端和开关轨道对齐。
+// 行尾箭头，向右挪 3dp，让箭头末端和开关轨道对齐。 见 docs/openspec/changes/add-wallpaper-background/design.md
 class _Chevron extends StatelessWidget {
   const _Chevron();
 

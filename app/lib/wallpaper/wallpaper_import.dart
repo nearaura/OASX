@@ -1,7 +1,4 @@
-// 壁纸导入：系统选择器 → 只认静态 PNG / JPEG / WebP → 读尺寸与边缘色 → 写进 BlobStore。
-//
-// 动图（GIF、动态 WebP / PNG）一律不收：壁纸是烘一张静态位图铺在玻璃后面，动图既没有
-// 播放通路，也会让玻璃库每帧重新采样。
+// 壁纸导入：系统选择器 → 只认静态 PNG / JPEG / WebP → 读尺寸与边缘色 → 写进 BlobStore。 动图（GIF、动态 WebP / PNG）一律不收：壁纸是烘一张静态位图铺在玻璃后面，动图既没有 播放通路，也会让玻璃库每帧重新采样。 见 docs/openspec/changes/add-wallpaper-background/design.md
 
 import 'dart:math' as math;
 import 'dart:ui' as ui;
@@ -11,7 +8,7 @@ import 'package:flutter/foundation.dart';
 import 'package:oasx/store/store.dart';
 import 'package:oasx/wallpaper/custom_wallpaper.dart';
 
-/// 导入没成的原因，界面据此给一句话。
+// 导入没成的原因，界面据此给一句话。 见 docs/openspec/changes/add-wallpaper-background/design.md
 enum WallpaperImportProblem {
   cancelled,
   unavailable,
@@ -20,13 +17,13 @@ enum WallpaperImportProblem {
   unreadable,
 }
 
-/// 导入结果：[wallpaper] 与 [problem] 只会有一个非空。
+// 导入结果：[wallpaper] 与 [problem] 只会有一个非空。 见 docs/openspec/changes/add-wallpaper-background/design.md
 typedef WallpaperImportResult = ({
   CustomWallpaper? wallpaper,
   WallpaperImportProblem? problem,
 });
 
-/// 让用户挑一张图，验证后写进 [blobs] 的 `wallpaper/`。
+// 让用户挑一张图，验证后写进 [blobs] 的 `wallpaper/`。 见 docs/openspec/changes/add-wallpaper-background/design.md
 Future<WallpaperImportResult> importWallpaper(BlobStore blobs) async {
   final List<PlatformFile> picked;
   try {
@@ -95,7 +92,7 @@ Future<WallpaperImportResult> importWallpaper(BlobStore blobs) async {
   );
 }
 
-/// 删掉一张不再用的壁纸；文件已经不在也算成功。
+// 删掉一张不再用的壁纸；文件已经不在也算成功。 见 docs/openspec/changes/add-wallpaper-background/design.md
 Future<void> deleteWallpaper(BlobStore blobs, String path) async {
   try {
     await blobs.delete(path);
@@ -114,7 +111,7 @@ enum _Format {
   final String extension;
 }
 
-/// 按文件头认格式；GIF 明确拒绝，扩展名不作数。
+// 按文件头认格式；GIF 明确拒绝，扩展名不作数。 见 docs/openspec/changes/add-wallpaper-background/design.md
 _Format? _sniff(Uint8List bytes) {
   bool at(int i, List<int> magic) {
     if (bytes.length < i + magic.length) return false;
@@ -133,7 +130,7 @@ _Format? _sniff(Uint8List bytes) {
   return null;
 }
 
-/// 导入时读一次：尺寸、帧数和边缘平均色。
+// 导入时读一次：尺寸、帧数和边缘平均色。 见 docs/openspec/changes/add-wallpaper-background/design.md
 class _Look {
   const _Look({
     required this.width,
@@ -189,7 +186,7 @@ Future<_Look?> _look(Uint8List bytes) async {
   }
 }
 
-/// 最外一圈像素的平均色（ARGB）；外圈大多透明时返回 null。
+// 最外一圈像素的平均色（ARGB）；外圈大多透明时返回 null。 见 docs/openspec/changes/add-wallpaper-background/design.md
 int? _edgeColour(Uint8List rgba, int w, int h) {
   var r = 0, g = 0, b = 0, n = 0, all = 0;
   void take(int x, int y) {

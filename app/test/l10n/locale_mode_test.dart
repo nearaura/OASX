@@ -118,7 +118,7 @@ void main() {
   });
 }
 
-/// 只把读包成可控的 future，写与删落内存，避免测试互相污染。
+// 只把读包成可控的 future，写与删落内存，避免测试互相污染。 见 docs/openspec/changes/dynamic-l10n/design.md
 final class _GatedStorage extends Storage<String, String> {
   _GatedStorage(this._gate);
 

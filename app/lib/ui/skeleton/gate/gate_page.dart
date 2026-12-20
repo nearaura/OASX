@@ -60,7 +60,7 @@ class _GatePageState extends ConsumerState<GatePage> {
       await runStorageStage(ref);
       if (!mounted) return;
       facts = await ref.read(gateFactsProvider.future);
-      // 根门是启动错误出口，见 docs/openspec/changes/root-gate/design.md §5.4。
+      // 根门是启动错误出口。 见 docs/openspec/changes/root-gate/design.md$5.4
       // ignore: avoid_catching_errors
     } on Object catch (error, stack) {
       if (!mounted) return;

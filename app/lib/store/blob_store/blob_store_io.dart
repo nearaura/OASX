@@ -5,9 +5,7 @@ import 'package:oasx/store/blob_store/blob_store.dart';
 import 'package:oasx/store/common/storage_paths.dart';
 import 'package:path/path.dart' as path;
 
-/// 原生 Blob 实现：`StoragePaths.blobsDir()` 下按逻辑路径建目录与文件，
-/// 写入走临时文件 + rename，见
-/// `docs/openspec/changes/storage-architecture/design.md`「BlobStore」。
+// 原生 Blob 实现：`StoragePaths.blobsDir()` 下按逻辑路径建目录与文件，写入走临时文件 + rename。 见 docs/openspec/changes/storage-architecture/design.md
 BlobStore createBlobStore() => IoBlobStore();
 
 Future<String> nativeBlobRootPath() async =>
@@ -16,7 +14,7 @@ Future<String> nativeBlobRootPath() async =>
 final class IoBlobStore implements BlobStore {
   IoBlobStore({this.root});
 
-  /// 测试和备份可以指向别的根；正常运行用 `StoragePaths.blobsDir()`。
+  // 测试和备份可以指向别的根；正常运行用 `StoragePaths.blobsDir()`。 见 docs/openspec/changes/storage-architecture/design.md
   final Future<Directory> Function()? root;
 
   Future<Directory> _root() async => root?.call() ?? StoragePaths.blobsDir();
@@ -30,7 +28,7 @@ final class IoBlobStore implements BlobStore {
     await for (final entity in target.list(recursive: true)) {
       if (entity is! File) continue;
       final relative = path.split(path.relative(entity.path, from: base.path));
-      // 目录级提交的临时目录不是数据，见 design.md「BlobStore」。
+      // 目录级提交的临时目录不是数据 design.md「BlobStore」。 见 docs/openspec/changes/storage-architecture/design.md
       if (relative.first.startsWith('.oasx-')) continue;
       entries.add(
         BlobEntry(path: relative.join('/'), size: await entity.length()),
@@ -70,7 +68,7 @@ final class IoBlobStore implements BlobStore {
     }
     final base = await _root();
     final target = Directory(_path(base, dir));
-    // 先校验全部 key，避免写到一半才发现非法路径。
+    // 先校验全部 key，避免写到一半才发现非法路径。 见 docs/openspec/changes/storage-architecture/design.md
     final staged = <String, List<String>>{
       for (final entry in files.entries) entry.key: _segments(entry.key),
     };
@@ -112,7 +110,7 @@ final class IoBlobStore implements BlobStore {
     final target = FileSystemEntity.typeSync(_path(base, blobPath));
     switch (target) {
       case FileSystemEntityType.directory:
-        // 先整体改名再删，外部不会看到「删了一半」的目录。
+        // 先整体改名再删，外部不会看到「删了一半」的目录。 见 docs/openspec/changes/storage-architecture/design.md
         final trash = path.join(
           base.path,
           '.oasx-trash-${DateTime.now().microsecondsSinceEpoch}',
@@ -138,7 +136,7 @@ final class IoBlobStore implements BlobStore {
     return (used: used, quota: null);
   }
 
-  /// 只接受相对路径，拒绝跳出存储根；空串表示存储根本身。
+  // 只接受相对路径，拒绝跳出存储根；空串表示存储根本身。 见 docs/openspec/changes/storage-architecture/design.md
   String _path(Directory base, String blobPath) {
     final segments = _segments(blobPath);
     if (segments.isEmpty) return base.path;

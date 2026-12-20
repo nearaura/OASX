@@ -3,8 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:oasx/store/structured_store/database.dart';
 import 'package:oasx/store/structured_store/drift_store.dart';
 
-/// 结构化存储的后端契约测试：换实现时这些行为不能变，
-/// 见 `docs/openspec/changes/storage-architecture/tasks.md` 3.5 与 7.5。
+// 结构化存储的后端契约测试：换实现时这些行为不能变 3.5 与 7.5。 见 docs/openspec/changes/storage-architecture/tasks.md
 void main() {
   late OasxDatabase database;
   late DriftStructuredStore store;

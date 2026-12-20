@@ -1,7 +1,4 @@
-// 用户壁纸的状态：读 / 存 `ui.wallpaper`，换图、开关、取景、模糊、提亮 / 压暗。
-//
-// 图片字节只走 BlobStore（`wallpaper/`），这里不碰渲染；烘图和画背景在
-// `ui/common/wallpaper/wallpaper_providers.dart` 与 `wallpaper_backdrop.dart`。
+// 用户壁纸的状态：读 / 存 `ui.wallpaper`，换图、开关、取景、模糊、提亮 / 压暗。 图片字节只走 BlobStore（`wallpaper/`），这里不碰渲染；烘图和画背景在 `ui/common/wallpaper/wallpaper_providers.dart` 与 `wallpaper_backdrop.dart`。 见 docs/openspec/changes/add-wallpaper-background/design.md
 
 import 'dart:ui' show Brightness;
 
@@ -10,7 +7,7 @@ import 'package:oasx/store/store.dart';
 import 'package:oasx/wallpaper/custom_wallpaper.dart';
 import 'package:oasx/wallpaper/wallpaper_import.dart';
 
-/// 存着的壁纸；null 表示没有（或文件已经丢了）。
+// 存着的壁纸；null 表示没有（或文件已经丢了）。 见 docs/openspec/changes/add-wallpaper-background/design.md
 class CustomWallpaperController extends AsyncNotifier<CustomWallpaper?> {
   @override
   Future<CustomWallpaper?> build() async {
@@ -18,7 +15,7 @@ class CustomWallpaperController extends AsyncNotifier<CustomWallpaper?> {
     return CustomWallpaper.load(store, ref.watch(blobStoreProvider));
   }
 
-  /// 从系统选择器换一张图；取消时什么也不做。
+  // 从系统选择器换一张图；取消时什么也不做。 见 docs/openspec/changes/add-wallpaper-background/design.md
   Future<WallpaperImportProblem?> choose() async {
     final previous = state.value;
     final result = await importWallpaper(ref.read(blobStoreProvider));
@@ -47,7 +44,7 @@ class CustomWallpaperController extends AsyncNotifier<CustomWallpaper?> {
     return null;
   }
 
-  /// 用 / 不用这张壁纸（不用时保留文件）。
+  // 用 / 不用这张壁纸（不用时保留文件）。 见 docs/openspec/changes/add-wallpaper-background/design.md
   Future<void> use(bool on) async {
     final wallpaper = state.value;
     if (wallpaper == null || wallpaper.on == on) return;

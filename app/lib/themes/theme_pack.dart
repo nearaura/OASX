@@ -1,6 +1,4 @@
-// Declarative theme pack model (schema 1).
-// Lives outside ui/ so state/, workshop/ and validators can import it without
-// crossing the ui/ dependency boundary.
+// Declarative theme pack model (schema 1). Lives outside ui/ so state/, workshop/ and validators can import it without crossing the ui/ dependency boundary. 见 docs/openspec/changes/theme/design.md
 
 import 'package:flutter/foundation.dart';
 
@@ -8,11 +6,10 @@ const userThemePrefix = 'user-';
 
 bool isUserThemeId(String id) => id.startsWith(userThemePrefix);
 
-/// Maps a public theme ID to its local storage folder ID without collisions
-/// (e.g. `ink` -> `user-ink`, `user-ink` -> `user-user-ink`).
+// Maps a public theme ID to its local storage folder ID without collisions (e.g. `ink` -> `user-ink`, `user-ink` -> `user-user-ink`). 见 docs/openspec/changes/theme/design.md
 String userThemeIdFor(String publicId) => '$userThemePrefix$publicId';
 
-/// Inverse of [userThemeIdFor] for a local storage folder ID.
+// Inverse of [userThemeIdFor] for a local storage folder ID. 见 docs/openspec/changes/theme/design.md
 String publicThemeIdFor(String localId) => isUserThemeId(localId)
     ? localId.substring(userThemePrefix.length)
     : localId;
@@ -99,8 +96,7 @@ bool _nonBlankText(Object? value, int maxRunes) =>
     value.runes.length <= maxRunes &&
     !value.runes.any((r) => r < 32 || (r >= 0xD800 && r <= 0xDFFF));
 
-/// Image formats a pack may bundle. The archive validator also requires each
-/// file's header to match its extension.
+// Image formats a pack may bundle. The archive validator also requires each file's header to match its extension. 见 docs/openspec/changes/theme/design.md
 const themeImageExtensions = ['.png', '.webp', '.gif'];
 
 String? _imageAsset(Object? value, String path) {
@@ -111,8 +107,7 @@ String? _imageAsset(Object? value, String path) {
   return value as String;
 }
 
-/// Short copy a pack supplies itself. Packs only carry zh and en, so every
-/// other locale reads zh first.
+// Short copy a pack supplies itself. Packs only carry zh and en, so every other locale reads zh first. 见 docs/openspec/changes/theme/design.md
 @immutable
 class ThemeLocalizedText {
   const ThemeLocalizedText({this.zh, this.en});
@@ -316,7 +311,7 @@ class ThemeColorOverrides {
   final int? syntaxFunction;
   final int? syntaxType;
 
-  /// Every token's JSON key. [_values] lists the fields in this same order.
+  // Every token's JSON key. [_values] lists the fields in this same order. 见 docs/openspec/changes/theme/design.md
   static const List<String> tokenKeys = [
     'backdropTop',
     'backdropBottom',
@@ -421,13 +416,13 @@ class ThemeColorOverrides {
 
   bool get isEmpty => _values.every((v) => v == null);
 
-  /// The ARGB value of the token with this JSON key, or null when it is unset.
+  // The ARGB value of the token with this JSON key, or null when it is unset. 见 docs/openspec/changes/theme/design.md
   int? operator [](String key) {
     final index = tokenKeys.indexOf(key);
     return index < 0 ? null : _values[index];
   }
 
-  /// A copy with one token replaced; a null [argb] clears it.
+  // A copy with one token replaced; a null [argb] clears it. 见 docs/openspec/changes/theme/design.md
   ThemeColorOverrides withToken(String key, int? argb) {
     assert(tokenKeys.contains(key), '$key is not a color token');
     final values = _values;
@@ -568,7 +563,7 @@ class ThemePaletteSpec {
     );
   }
 
-  /// Nullable fields take a getter so they can be set back to null.
+  // Nullable fields take a getter so they can be set back to null. 见 docs/openspec/changes/theme/design.md
   ThemePaletteSpec copyWith({
     int? seed,
     ValueGetter<int?>? seedDark,
@@ -756,7 +751,7 @@ class ThemeSurfaceSpec {
     );
   }
 
-  /// Nullable fields take a getter so they can be set back to null.
+  // Nullable fields take a getter so they can be set back to null. 见 docs/openspec/changes/theme/design.md
   ThemeSurfaceSpec copyWith({
     ThemeSurfacePreset? preset,
     ValueGetter<double?>? chromeBlur,
@@ -880,8 +875,7 @@ class ThemeTypographySpec {
 
   static const _keys = {'uiFont', 'readingFont', 'headingFont', 'codeFont'};
 
-  /// 已退役的排版数值字段（design.md 第 7 节）。旧主题包仍可能带这些键，
-  /// 解析时直接跳过；它们不再参与模型、导出与渲染。
+  // 已退役的排版数值字段（design.md ）。旧主题包仍可能带这些键，解析时直接跳过；它们不再参与模型、导出与渲染。 见 docs/openspec/changes/theme/design.md
   static const _retiredKeys = {
     'readingScale',
     'readingLineHeight',
@@ -1001,7 +995,7 @@ class ThemeShapeSpec {
   final ThemeCornerStyle cornerStyle;
   final ThemeBubbleCorners bubbleCorners;
 
-  /// Absolute radii in dp; null derives the radius from [cornerScale].
+  // Absolute radii in dp; null derives the radius from [cornerScale]. 见 docs/openspec/changes/theme/design.md
   final double? bubbleRadius;
   final double? cardRadius;
   final double? codeRadius;
@@ -1075,7 +1069,7 @@ class ThemeShapeSpec {
     );
   }
 
-  /// Nullable fields take a getter so they can be set back to null.
+  // Nullable fields take a getter so they can be set back to null. 见 docs/openspec/changes/theme/design.md
   ThemeShapeSpec copyWith({
     double? cornerScale,
     double? borderWidth,
@@ -1342,7 +1336,7 @@ class ThemeComponentSpec {
     );
   }
 
-  /// Nullable fields take a getter so they can be set back to null.
+  // Nullable fields take a getter so they can be set back to null. 见 docs/openspec/changes/theme/design.md
   ThemeComponentSpec copyWith({
     ThemeHeaderStyle? headerStyle,
     ThemeComposerStyle? composerStyle,
@@ -1491,7 +1485,7 @@ class ThemeEmptyStateSpec {
   final bool showConnectedSubtitle;
   final ThemeSuggestionsDisplay suggestionsDisplay;
 
-  /// The 1 to 4 characters drawn by the glyph and seal hero styles.
+  // The 1 to 4 characters drawn by the glyph and seal hero styles. 见 docs/openspec/changes/theme/design.md
   final String? heroGlyph;
   final double heroScale;
   final ThemeLocalizedText? greeting;
@@ -1609,7 +1603,7 @@ class ThemeEmptyStateSpec {
     );
   }
 
-  /// Nullable fields take a getter so they can be set back to null.
+  // Nullable fields take a getter so they can be set back to null. 见 docs/openspec/changes/theme/design.md
   ThemeEmptyStateSpec copyWith({
     ThemeEmptyLayout? layout,
     ThemeHeroStyle? heroStyle,
@@ -1716,11 +1710,10 @@ class ThemePack {
   final ThemeComponentSpec components;
   final ThemeEmptyStateSpec emptyState;
 
-  /// Local folder path when loaded from disk. Never serialized into theme.json.
+  // Local folder path when loaded from disk. Never serialized into theme.json. 见 docs/openspec/changes/theme/design.md
   final String? folderPath;
 
-  /// Monotonic disk revision so replaced same-name images reload instead of
-  /// hitting stale FileImage cache entries. Never serialized into theme.json.
+  // Monotonic disk revision so replaced same-name images reload instead of hitting stale FileImage cache entries. Never serialized into theme.json. 见 docs/openspec/changes/theme/design.md
   final int assetRevision;
 
   String get publicId => folderPath != null ? publicThemeIdFor(id) : id;
@@ -1772,10 +1765,7 @@ class ThemePack {
     'emptyState',
   ];
 
-  /// Lays [over] on top of [base]: maps merge key by key, anything else
-  /// replaces, and a null value drops the key so it falls back to its default.
-  /// A two-language text replaces as a whole: a theme that writes only its
-  /// Chinese label should not keep the parent's English one.
+  // Lays [over] on top of [base]: maps merge key by key, anything else replaces, and a null value drops the key so it falls back to its default. A two-language text replaces as a whole: a theme that writes only its Chinese label should not keep the parent's English one. 见 docs/openspec/changes/theme/design.md
   static Object? _mergeJson(Object? base, Object? over) {
     if (base is! Map || over is! Map) return over;
     if (over.isNotEmpty &&
@@ -1793,9 +1783,7 @@ class ThemePack {
     return merged;
   }
 
-  /// Flattens `extends` so a parsed pack never depends on which built-ins the
-  /// reading app (or the Workshop) ships. Only the look is inherited, never
-  /// the built-in's id, name or other metadata.
+  // Flattens `extends` so a parsed pack never depends on which built-ins the reading app (or the Workshop) ships. Only the look is inherited, never the built-in's id, name or other metadata. 见 docs/openspec/changes/theme/design.md
   static Map<String, Object?> _resolveExtends(Map<String, Object?> raw) {
     final parent = raw['extends'];
     final base = parent is String ? builtInById(parent)?.toJson() : null;
@@ -2005,8 +1993,7 @@ class ThemePack {
     if (emptyState.toJson().isNotEmpty) 'emptyState': emptyState.toJson(),
   };
 
-  /// Built-in showcase theme packs that demonstrate the declarative engine's
-  /// range without scattering `accent == paper` checks across widgets.
+  // Built-in showcase theme packs that demonstrate the declarative engine's range without scattering `accent == paper` checks across widgets. 见 docs/openspec/changes/theme/design.md
   static const paper = ThemePack(
     id: 'paper',
     name: '纸墨书卷',

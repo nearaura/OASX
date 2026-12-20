@@ -1,19 +1,4 @@
-// 设置 › 壁纸：默认背景或用户自己的图，并排两部小手机；取景、模糊、提亮 / 压暗、换图。
-// 模糊 / 提亮 / 压暗松手后立即重烘，不需要单独的预览入口。
-//
-//          ╭──────╮    ╭──────╮
-//          │ ◖══◗ │    │▒◖══◗▒│      两部手机按屏幕形状，居中间隔 12，
-//          │  ▭▭  │    │▒ ▭▭ ▒│      各占卡片内宽的三分之一；在用的那部描主色边
-//          ╰──────╯    ╰──────╯
-//            默认         自定义
-//   调整位置                                 ›     ┐
-//   模糊                                   30%     │
-//   ━━━━━━━━━●──────────────────────────────       │ 只在自定义壁纸使用时出现
-//   提亮（浅色）/ 压暗（深色）              20%     │
-//   ━━━━━━●─────────────────────────────────       │
-//   更换图片                                 ›     ┘
-//
-// 自定义那部手机显示真实的小烘焙图，拖动滑块时重烘；松手后背后的壁纸才重烘一次。
+// 设置 › 壁纸：默认背景或用户自己的图，并排两部小手机；取景、模糊、提亮 / 压暗、换图。 模糊 / 提亮 / 压暗松手后立即重烘，不需要单独的预览入口。 ╭──────╮    ╭──────╮ │ ◖══◗ │    │▒◖══◗▒│      两部手机按屏幕形状，居中间隔 12， │  ▭▭  │    │▒ ▭▭ ▒│      各占卡片内宽的三分之一；在用的那部描主色边 ╰──────╯    ╰──────╯ 默认         自定义 调整位置                                 ›     ┐ 模糊                                   30%     │ ━━━━━━━━━●──────────────────────────────       │ 只在自定义壁纸使用时出现 提亮（浅色）/ 压暗（深色）              20%     │ ━━━━━━●─────────────────────────────────       │ 更换图片                                 ›     ┘ 自定义那部手机显示真实的小烘焙图，拖动滑块时重烘；松手后背后的壁纸才重烘一次。 见 docs/openspec/changes/add-wallpaper-background/design.md
 
 import 'dart:async';
 import 'dart:math' as math;
@@ -39,7 +24,7 @@ import 'package:oasx/ui/themes/wallpaper/wallpaper_render.dart';
 import 'package:oasx/wallpaper/custom_wallpaper.dart';
 import 'package:oasx/wallpaper/wallpaper_import.dart';
 
-/// 卡片里的那一块。
+// 卡片里的那一块。 见 docs/openspec/changes/add-wallpaper-background/design.md
 class WallpaperSection extends ConsumerStatefulWidget {
   const WallpaperSection({super.key});
 
@@ -50,10 +35,10 @@ class WallpaperSection extends ConsumerStatefulWidget {
 class _WallpaperSectionState extends ConsumerState<WallpaperSection> {
   bool _busy = false;
 
-  /// 拖动滑块时的壁纸；没在拖时为 null。
+  // 拖动滑块时的壁纸；没在拖时为 null。 见 docs/openspec/changes/add-wallpaper-background/design.md
   CustomWallpaper? _draft;
 
-  /// 自定义手机里的小烘焙图，以及它是从哪张图、哪一屏烘的。
+  // 自定义手机里的小烘焙图，以及它是从哪张图、哪一屏烘的。 见 docs/openspec/changes/add-wallpaper-background/design.md
   ui.Image? _thumb;
   (CustomWallpaper, WallpaperFrame)? _thumbFor;
   bool _broken = false;
@@ -66,11 +51,11 @@ class _WallpaperSectionState extends ConsumerState<WallpaperSection> {
     super.dispose();
   }
 
-  /// 手机里显示用的像素密度：大约是它实际显示的大小。
+  // 手机里显示用的像素密度：大约是它实际显示的大小。 见 docs/openspec/changes/add-wallpaper-background/design.md
   double _density(BuildContext context) =>
       math.min(1.0, 0.3 * MediaQuery.devicePixelRatioOf(context));
 
-  /// 给 [wallpaper] 烘手机里的小图，已经有同一张就跳过；烘焙中只留最新的一次。
+  // 给 [wallpaper] 烘手机里的小图，已经有同一张就跳过；烘焙中只留最新的一次。 见 docs/openspec/changes/add-wallpaper-background/design.md
   void _want(CustomWallpaper wallpaper, WallpaperFrame frame) {
     final key = (wallpaper, frame);
     if (_thumbFor == key && (_thumb != null || _broken)) return;
@@ -201,7 +186,7 @@ class _WallpaperSectionState extends ConsumerState<WallpaperSection> {
   }
 }
 
-/// 默认与自定义两部小手机，居中成对；尺寸和启动画面卡片的手机一致。
+// 默认与自定义两部小手机，居中成对；尺寸和启动画面卡片的手机一致。 见 docs/openspec/changes/add-wallpaper-background/design.md
 class WallpaperPicker extends StatelessWidget {
   const WallpaperPicker({
     super.key,
@@ -215,13 +200,13 @@ class WallpaperPicker extends StatelessWidget {
 
   final CustomWallpaper? custom;
 
-  /// 自定义那张的小烘焙图；烘好前为 null。
+  // 自定义那张的小烘焙图；烘好前为 null。 见 docs/openspec/changes/add-wallpaper-background/design.md
   final ui.Image? thumb;
 
-  /// 图片读不出来。
+  // 图片读不出来。 见 docs/openspec/changes/add-wallpaper-background/design.md
   final bool broken;
 
-  /// 正在读入一张新图：自定义手机显示一个小转圈。
+  // 正在读入一张新图：自定义手机显示一个小转圈。 见 docs/openspec/changes/add-wallpaper-background/design.md
   final bool busy;
   final VoidCallback onDefault;
   final VoidCallback onCustom;
@@ -234,12 +219,12 @@ class WallpaperPicker extends StatelessWidget {
   static const room = ring + ringGap;
   static const radius = 14.0;
 
-  /// 手机宽 / 高：屏幕自己的形状，限制在合理范围。
+  // 手机宽 / 高：屏幕自己的形状，限制在合理范围。 见 docs/openspec/changes/add-wallpaper-background/design.md
   static double aspectFor(Size screen) => screen.height <= 0
       ? 0.5
       : (screen.width / screen.height).clamp(0.45, 0.62).toDouble();
 
-  /// 选项下面的名字：选中的用主色、字重更重。
+  // 选项下面的名字：选中的用主色、字重更重。 见 docs/openspec/changes/add-wallpaper-background/design.md
   static TextStyle labelStyle(BuildContext context, {required bool selected}) {
     final theme = Theme.of(context);
     return theme.textTheme.labelMedium!.copyWith(
@@ -256,7 +241,7 @@ class WallpaperPicker extends StatelessWidget {
     final aspect = aspectFor(MediaQuery.sizeOf(context));
     return LayoutBuilder(
       builder: (context, constraints) {
-        // 卡片内宽的三分之一，和上面的主题模式手机一致。
+        // 卡片内宽的三分之一，和上面的主题模式手机一致。 见 docs/openspec/changes/add-wallpaper-background/design.md
         final inner = constraints.maxWidth - 2 * room;
         final width = (inner - 2 * gap) / 3;
         return [
@@ -298,7 +283,7 @@ class WallpaperPicker extends StatelessWidget {
   }
 }
 
-/// 一对手机里的一部：屏幕裁成手机圆角、细边、选中的主色描边，名字在下面。
+// 一对手机里的一部：屏幕裁成手机圆角、细边、选中的主色描边，名字在下面。 见 docs/openspec/changes/add-wallpaper-background/design.md
 class WallpaperPhone extends StatelessWidget {
   const WallpaperPhone({
     super.key,
@@ -398,7 +383,7 @@ class _Ring extends CustomPainter {
   bool shouldRepaint(_Ring old) => old.color != color;
 }
 
-/// 整屏按真实大小画好，再缩进手机里。
+// 整屏按真实大小画好，再缩进手机里。 见 docs/openspec/changes/add-wallpaper-background/design.md
 class _Screen extends StatelessWidget {
   const _Screen({required this.child});
 
@@ -413,7 +398,7 @@ class _Screen extends StatelessWidget {
   }
 }
 
-/// 还没有图：一部安静的手机加一个加号。有图：小烘焙图垫在聊天草图下。
+// 还没有图：一部安静的手机加一个加号。有图：小烘焙图垫在聊天草图下。 见 docs/openspec/changes/add-wallpaper-background/design.md
 class _CustomMini extends StatelessWidget {
   const _CustomMini({
     required this.custom,
@@ -449,7 +434,7 @@ class _CustomMini extends StatelessWidget {
             ?.copyWith(color: OasxColors.of(context).textTertiary),
       ).paddingAll(8).center().coloredBox(scheme.surfaceContainerHigh);
     } else if (thumb == null) {
-      // 正在烘：先铺图片自己的边缘色。
+      // 正在烘：先铺图片自己的边缘色。 见 docs/openspec/changes/add-wallpaper-background/design.md
       body = const SizedBox.expand().coloredBox(
         custom.edge == null ? scheme.surfaceContainerHigh : Color(custom.edge!),
       );
@@ -476,7 +461,7 @@ class _CustomMini extends StatelessWidget {
   }
 }
 
-/// 聊天草图的线条，在屏幕真实尺寸上画。
+// 聊天草图的线条，在屏幕真实尺寸上画。 见 docs/openspec/changes/add-wallpaper-background/design.md
 class _ChatSketch extends StatelessWidget {
   const _ChatSketch();
 
@@ -533,7 +518,7 @@ class _SketchPainter extends CustomPainter {
           Paint()..color = color,
         );
 
-    // 顶栏：≡、标题胶囊、模型键。
+    // 顶栏：≡、标题胶囊、模型键。 见 docs/openspec/changes/add-wallpaper-background/design.md
     final top = padding.top + 6;
     chrome(pill(Rect.fromLTWH(12, top, 44, 44)));
     chrome(pill(Rect.fromLTWH(64, top, w * 0.46, 44)));
@@ -541,7 +526,7 @@ class _SketchPainter extends CustomPainter {
     line(80, top + 26, w * 0.14, 7, faint);
     chrome(pill(Rect.fromLTWH(w - 12 - 44, top, 44, 44)));
 
-    // 用户气泡，然后是回复。
+    // 用户气泡，然后是回复。 见 docs/openspec/changes/add-wallpaper-background/design.md
     final bubbleTop = top + 44 + 60;
     final bubble = RRect.fromRectAndRadius(
       Rect.fromLTWH(w - 16 - w * 0.6, bubbleTop, w * 0.6, 64),
@@ -556,7 +541,7 @@ class _SketchPainter extends CustomPainter {
     }
     line(16, reply + 4 * 26 + 8, w * 0.18, 8, faint);
 
-    // 输入条和发送键：屏幕上唯一的一处主色。
+    // 输入条和发送键：屏幕上唯一的一处主色。 见 docs/openspec/changes/add-wallpaper-background/design.md
     final composer = pill(
       Rect.fromLTWH(12, h - padding.bottom - 12 - 52, w - 24, 52),
     );

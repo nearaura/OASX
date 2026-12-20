@@ -1,5 +1,4 @@
-// 设置 › 壁纸 › 调整位置：图片铺满整屏，按屏幕将要取景的样子显示。拖动移动、双指缩放
-// （始终盖住屏幕）；完成保留取景。
+// 设置 › 壁纸 › 调整位置：图片铺满整屏，按屏幕将要取景的样子显示。拖动移动、双指缩放 （始终盖住屏幕）；完成保留取景。 见 docs/openspec/changes/add-wallpaper-background/design.md
 
 import 'dart:async';
 import 'dart:math' as math;
@@ -38,7 +37,7 @@ class WallpaperEditorPage extends ConsumerStatefulWidget {
 
   final CustomWallpaper wallpaper;
 
-  /// 图片长边最多解码到这个尺寸：足够放大看。
+  // 图片长边最多解码到这个尺寸：足够放大看。 见 docs/openspec/changes/add-wallpaper-background/design.md
   static const decodeSide = 2560;
 
   @override
@@ -98,14 +97,14 @@ class _WallpaperEditorPageState extends ConsumerState<WallpaperEditorPage> {
     }
   }
 
-  /// 图片按盖住 [screen] 的大小摆好后的尺寸。
+  // 图片按盖住 [screen] 的大小摆好后的尺寸。 见 docs/openspec/changes/add-wallpaper-background/design.md
   Size _cover(Size screen) {
     final p = _picture!;
     final scale = math.max(screen.width / p.width, screen.height / p.height);
     return Size(p.width * scale, p.height * scale);
   }
 
-  /// 在 [screen] 大小的视图里显示 [zoom] 与 [alignX] / [alignY] 的矩阵。
+  // 在 [screen] 大小的视图里显示 [zoom] 与 [alignX] / [alignY] 的矩阵。 见 docs/openspec/changes/add-wallpaper-background/design.md
   Matrix4 _matrixFor(Size screen, double zoom, double alignX, double alignY) {
     final child = _cover(screen);
     final z = zoom.clamp(1.0, CustomWallpaper.maxZoom);
@@ -120,7 +119,7 @@ class _WallpaperEditorPageState extends ConsumerState<WallpaperEditorPage> {
       ..scaleByDouble(z, z, 1, 1);
   }
 
-  /// 视图现在显示的取景。
+  // 视图现在显示的取景。 见 docs/openspec/changes/add-wallpaper-background/design.md
   (double, double, double) _framing(Size screen) {
     final m = _transform.value;
     final z = m.getMaxScaleOnAxis();
@@ -159,7 +158,7 @@ class _WallpaperEditorPageState extends ConsumerState<WallpaperEditorPage> {
 
   @override
   Widget build(BuildContext context) {
-    // 照片自己的页面：用当前配色的深色主题，控件颜色和背后的照片一致。
+    // 照片自己的页面：用当前配色的深色主题，控件颜色和背后的照片一致。 见 docs/openspec/changes/add-wallpaper-background/design.md
     final surfaces = OasxSurfaces.of(context);
     return Theme(
       data: buildDarkTheme(
@@ -176,7 +175,7 @@ class _WallpaperEditorPageState extends ConsumerState<WallpaperEditorPage> {
     final screen = MediaQuery.sizeOf(context);
     final picture = _picture;
     if (picture != null && _screen != screen) {
-      // 第一次布局（或转屏）：用存着的取景。
+      // 第一次布局（或转屏）：用存着的取景。 见 docs/openspec/changes/add-wallpaper-background/design.md
       final w = widget.wallpaper;
       final framing = _screen == null
           ? (w.zoom, w.alignX, w.alignY)
@@ -217,7 +216,7 @@ class _WallpaperEditorPageState extends ConsumerState<WallpaperEditorPage> {
                         color: Colors.white,
                       ).sizedBox(width: 24, height: 24))
                 .center(),
-          // 状态栏和按钮下面压一层柔软的阴影，任何图片上都读得清。
+          // 状态栏和按钮下面压一层柔软的阴影，任何图片上都读得清。 见 docs/openspec/changes/add-wallpaper-background/design.md
           const IgnorePointer(child: _Shade()),
           [
             _GlassKey(

@@ -1,10 +1,9 @@
 part of 'theme_archive.dart';
 
-/// Strict bounded JSON: checks decoded keys before a Map could overwrite them.
-/// The returned values still use Dart's own string and number decoder.
+// Strict bounded JSON: checks decoded keys before a Map could overwrite them. The returned values still use Dart's own string and number decoder. 见 docs/roadmap.md
 Object? decodePetJson(Uint8List bytes, {int maxBytes = petJsonCap}) {
   _require(bytes.length <= maxBytes, 'pack-size');
-  // utf8.decode silently removes this marker; Python's JSON parser rejects it.
+  // utf8.decode silently removes this marker; Python's JSON parser rejects it. 见 docs/roadmap.md
   _require(!_hasUtf8Bom(bytes), 'json-bom');
   try {
     return _PetJsonReader(utf8.decode(bytes)).read();
@@ -106,7 +105,8 @@ class _PetJsonReader {
         _checkUnicode(result);
         return result;
       }
-      if (c == 92) at++; // jsonDecode validates this escape, including \u.
+      // jsonDecode validates this escape, including \u. 见 docs/roadmap.md
+      if (c == 92) at++;
     }
     throw const PetValidationException('json-syntax');
   }

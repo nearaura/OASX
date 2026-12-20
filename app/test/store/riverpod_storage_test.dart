@@ -5,8 +5,7 @@ import 'package:oasx/store/structured_store/drift_store.dart';
 import 'package:oasx/store/structured_store/riverpod_storage.dart';
 import 'package:riverpod/experimental/persist.dart';
 
-/// Riverpod 持久化信封到 `kv` 的映射，见
-/// `docs/openspec/changes/storage-architecture/tasks.md` 2.4。
+// Riverpod 持久化信封到 `kv` 的映射 2.4。 见 docs/openspec/changes/storage-architecture/tasks.md
 void main() {
   late OasxDatabase database;
   late DriftStructuredStore store;
@@ -54,7 +53,7 @@ void main() {
     final restored = await storage.read('ui.theme_mode');
     expect(restored!.data, 'dark');
     expect(restored.destroyKey, '7');
-    // 默认 cacheTime 两天，expireAt 在未来。
+    // 默认 cacheTime 两天，expireAt 在未来。 见 docs/openspec/changes/storage-architecture/design.md
     expect(restored.expireAt!.isAfter(DateTime.now()), isTrue);
   });
 

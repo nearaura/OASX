@@ -21,18 +21,7 @@ import 'package:oasx/ui/themes/squircle.dart';
 import 'package:oasx/ui/themes/theme_style.dart';
 import 'package:oasx/ui/themes/typography.dart';
 
-/// 浅色主题。
-///
-/// [accent] 是整套配色(强调色 + 中性色的色调),见 `accent.dart`。
-/// [glassBlur] 关掉后所有玻璃改用近乎不透明的填充(设置里的"减少透明效果",
-/// 或性能探测判定为低端机时)。
-///
-/// [glyphLocale] pins the locale CJK glyphs are picked by (the English UI
-/// passes zh_CN so Chinese content keeps Chinese shapes).
-///
-/// [instantPages] 让二级页的推入 / 退出不花时间(动画开关关掉时)。
-///
-/// [fluid] 灵动档:默认水波换成按压光晕([AppInkGlow])。
+// 浅色主题。[accent] 是整套配色(强调色 + 中性色的色调) `accent.dart`。[glassBlur] 关掉后所有玻璃改用近乎不透明的填充(设置里的"减少透明效果", 或性能探测判定为低端机时)。[glyphLocale] pins the locale CJK glyphs are picked by (the English UI passes zh_CN so Chinese content keeps Chinese shapes). [instantPages] 让二级页的推入 / 退出不花时间(动画开关关掉时)。[fluid] 灵动档:默认水波换成按压光晕([AppInkGlow])。 见 docs/openspec/changes/theme/design.md
 ThemeData buildLightTheme({
   AppAccent accent = AppAccent.mist,
   bool glassBlur = true,
@@ -62,7 +51,7 @@ ThemeData buildLightTheme({
   loadedFonts,
 );
 
-/// 深色主题。
+// 深色主题。 见 docs/openspec/changes/theme/design.md
 ThemeData buildDarkTheme({
   AppAccent accent = AppAccent.mist,
   bool glassBlur = true,
@@ -92,11 +81,7 @@ ThemeData buildDarkTheme({
   loadedFonts,
 );
 
-/// 边到边(edge-to-edge)的系统栏样式:状态栏、导航栏全透明,图标随明暗。
-///
-/// 自绘顶栏的页面(聊天页没有 AppBar)要自己包一层
-/// `AnnotatedRegion<SystemUiOverlayStyle>(value: oasxSystemOverlay(...))`,
-/// 并在 `main()` 里 `SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge)`。
+// 边到边(edge-to-edge)的系统栏样式:状态栏、导航栏全透明,图标随明暗。自绘顶栏的页面(聊天页没有 AppBar)要自己包一层 `AnnotatedRegion<SystemUiOverlayStyle>(value: oasxSystemOverlay(...))`, 并在 `main()` 里 `SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge)`。 见 docs/openspec/changes/theme/design.md
 SystemUiOverlayStyle oasxSystemOverlay(Brightness brightness) {
   final dark = brightness == Brightness.dark;
   return SystemUiOverlayStyle(
@@ -113,21 +98,12 @@ SystemUiOverlayStyle oasxSystemOverlay(Brightness brightness) {
   );
 }
 
-/// What Material should behave as on [os]. HarmonyOS is meant to feel like the
-/// Android app: page transitions, ink, dialogs and text limits all read this.
-/// Written as the Android value because stock Flutter has no `TargetPlatform.ohos`.
+// What Material should behave as on [os]. HarmonyOS is meant to feel like the Android app: page transitions, ink, dialogs and text limits all read this. Written as the Android value because stock Flutter has no `TargetPlatform.ohos`. 见 docs/openspec/changes/theme/design.md
 @visibleForTesting
 TargetPlatform? themePlatformFor(String os) =>
     os == 'ohos' ? TargetPlatform.android : null;
 
-/// 雾蓝玻璃主题。三条铁律:
-///
-/// 1. **层次靠材质,不靠阴影。** 页面是渐变,浮在内容上的(顶栏、输入条、
-///    弹层)是真模糊玻璃,躺在页面上的(卡片、胶囊)是半透明白;M3 的
-///    elevation 一律 0,`surfaceTint` 透明。唯一的投影在玻璃外沿,且很淡。
-/// 2. **细线是骨架。** 卡片、Chip、输入框、对话框都有 0.5–1px 的线;
-///    它比阴影安静,在浅色雾蓝底上又比纯色块清楚。
-/// 3. **连续圆角。** 全部走 `AppShape` 的五档 + 胶囊,不手写半径。
+// 雾蓝玻璃主题。三条铁律: 1. **层次靠材质,不靠阴影。** 页面是渐变,浮在内容上的(顶栏、输入条、弹层)是真模糊玻璃,躺在页面上的(卡片、胶囊)是半透明白;M3 的 elevation 一律 0,`surfaceTint` 透明。唯一的投影在玻璃外沿,且很淡。2. **细线是骨架。** 卡片、Chip、输入框、对话框都有 0.5–1px 的线; 它比阴影安静,在浅色雾蓝底上又比纯色块清楚。3. **连续圆角。** 全部走 `AppShape` 的五档 + 胶囊,不手写半径。 见 docs/openspec/changes/theme/design.md
 ThemeData _build(
   ColorScheme scheme,
   OasxColors colors,
@@ -139,8 +115,7 @@ ThemeData _build(
   ThemePack? themePack,
   Map<String, String> loadedFonts = const {},
 ]) {
-  // iOS 式水平推入,上一页左移变暗;系统预测返回与边缘右滑都跟手
-  // (见 page_transitions.dart)。全平台同一套,二级页的观感只此一处。
+  // iOS 式水平推入,上一页左移变暗;系统预测返回与边缘右滑都跟手 ( page_transitions.dart)。全平台同一套,二级页的观感只此一处。 见 docs/openspec/changes/theme/design.md
   final pages = instantPages
       ? const AppPageTransitionsBuilder.instant()
       : fluid
@@ -152,15 +127,14 @@ ThemeData _build(
 
   final isDark = scheme.brightness == Brightness.dark;
   final hairline = scheme.outlineVariant;
-  // 开关的圆钮:平时是一颗浅色钮。主色本身就近白(石墨的深色)时,开态轨道
-  // 和浅色钮糊成一片,开态换成主色上的深墨钮,勾换回主色。
+  // 开关的圆钮:平时是一颗浅色钮。主色本身就近白(石墨的深色)时,开态轨道 和浅色钮糊成一片,开态换成主色上的深墨钮,勾换回主色。 见 docs/openspec/changes/theme/design.md
   final lightKnob = isDark ? scheme.onSurface : Colors.white;
   final knobBlends = contrastRatio(lightKnob, scheme.primary) < 1.6;
   final onKnob = knobBlends ? scheme.onPrimary : lightKnob;
   final checkOn = knobBlends
       ? scheme.primary
       : (isDark ? scheme.inversePrimary : scheme.primary);
-  // 字体来源：平台声明表 + 两档字重，见 design.md 第 6.3 与第 8 节。
+  // 字体来源：平台声明表 + 两档字重 design.md 第 6.3 与。 见 docs/openspec/changes/theme/design.md
   final baseTextTheme = AppType.withGlyphLocale(
     AppType.tracked(AppType.textTheme),
     glyphLocale,
@@ -196,9 +170,9 @@ ThemeData _build(
       : SquircleBorder(
           borderRadius: BorderRadius.vertical(top: Radius.circular(rXl)),
         );
-  // 输入框 / Chip 的填充:与卡片玻璃同值,保证"表单是长在页面上的"。
+  // 输入框 / Chip 的填充:与卡片玻璃同值,保证"表单是长在页面上的"。 见 docs/openspec/changes/theme/design.md
   final fieldFill = surfaces.card.fallbackFill;
-  // 弹出层(对话框、菜单)用不透明面:它们压在遮罩上,不需要也不应该透。
+  // 弹出层(对话框、菜单)用不透明面:它们压在遮罩上,不需要也不应该透。 见 docs/openspec/changes/theme/design.md
   final popupFill = isDark
       ? scheme.surfaceContainerHigh
       : scheme.surfaceContainerLowest;
@@ -214,8 +188,7 @@ ThemeData _build(
     extensions: [colors, surfaces, themeStyle],
     pageTransitionsTheme: transitions,
     visualDensity: VisualDensity.standard,
-    // 水波保留但更含蓄。
-    // iOS 的控件按下只变一层底色,没有水波。
+    // 水波保留但更含蓄。iOS 的控件按下只变一层底色,没有水波。 见 docs/openspec/changes/theme/design.md
     splashFactory: fluid
         ? AppInkGlow.splashFactory
         : (defaultTargetPlatform == TargetPlatform.iOS
@@ -227,7 +200,7 @@ ThemeData _build(
     focusColor: scheme.primary.withValues(alpha: 0.12),
     iconTheme: IconThemeData(color: scheme.onSurfaceVariant, size: 22),
 
-    // 顶栏透明:页面背景就是顶栏背景,需要分隔时由玻璃或细线承担。
+    // 顶栏透明:页面背景就是顶栏背景,需要分隔时由玻璃或细线承担。 见 docs/openspec/changes/theme/design.md
     appBarTheme: AppBarThemeData(
       backgroundColor: Colors.transparent,
       foregroundColor: scheme.onSurface,
@@ -239,7 +212,7 @@ ThemeData _build(
       systemOverlayStyle: oasxSystemOverlay(scheme.brightness),
     ),
 
-    // 卡片 = 半透明白玻璃(不模糊)+ 0.5px 细线 + 零阴影。
+    // 卡片 = 半透明白玻璃(不模糊)+ 0.5px 细线 + 零阴影。 见 docs/openspec/changes/theme/design.md
     cardTheme: CardThemeData(
       color: surfaces.card.fill,
       elevation: 0,
@@ -250,8 +223,7 @@ ThemeData _build(
           : themeStyle.cardShape(hairline, borderW),
     ),
 
-    // 输入框:长在页面上的玻璃片。描边用 outline(≥ 3:1,WCAG 1.4.11),
-    // 聚焦时换主色。
+    // 输入框:长在页面上的玻璃片。描边用 outline(≥ 3:1,WCAG 1.4.11), 聚焦时换主色。 见 docs/openspec/changes/theme/design.md
     inputDecorationTheme: InputDecorationThemeData(
       filled: true,
       fillColor: fieldFill,
@@ -288,12 +260,10 @@ ThemeData _build(
       suffixIconColor: scheme.onSurfaceVariant,
     ),
 
-    // 主按钮:主色实心 + 连续圆角(不是胶囊)。按下换更深一档,不只靠水波。
+    // 主按钮:主色实心 + 连续圆角(不是胶囊)。按下换更深一档,不只靠水波。 见 docs/openspec/changes/theme/design.md
     filledButtonTheme: FilledButtonThemeData(
       style:
-          // No background here: a theme colour would override every
-          // FilledButton.tonal too (they would render as solid primary). The
-          // variants' own defaults give primary / secondaryContainer.
+          // No background here: a theme colour would override every FilledButton.tonal too (they would render as solid primary). The variants' own defaults give primary / secondaryContainer. 见 docs/openspec/changes/theme/design.md
           FilledButton.styleFrom(
             minimumSize: const Size(64, 50),
             padding: const EdgeInsets.symmetric(horizontal: 24),
@@ -319,8 +289,7 @@ ThemeData _build(
       ),
     ),
 
-    // 次按钮:描边是 outline 的 40%,卡片上、弹层上都看得见,又比主按钮安静
-    // (发丝色在浅色弹层上和底色几乎一样)。禁用时描边减半。
+    // 次按钮:描边是 outline 的 40%,卡片上、弹层上都看得 ,又比主按钮安静 (发丝色在浅色弹层上和底色几乎一样)。禁用时描边减半。 见 docs/openspec/changes/theme/design.md
     outlinedButtonTheme: OutlinedButtonThemeData(
       style:
           OutlinedButton.styleFrom(
@@ -397,7 +366,7 @@ ThemeData _build(
       constraints: const BoxConstraints(minHeight: 48),
     ),
 
-    // 角标默认主色:默认的 error 红会让"当前"读起来像出错。
+    // 角标默认主色:默认的 error 红会让"当前"读起来像出错。 见 docs/openspec/changes/theme/design.md
     badgeTheme: BadgeThemeData(
       backgroundColor: scheme.primary,
       textColor: scheme.onPrimary,
@@ -408,7 +377,7 @@ ThemeData _build(
       ),
     ),
 
-    // 折叠面板不画框:它通常已经在一张卡里。
+    // 折叠面板不画框:它通常已经在一张卡里。 见 docs/openspec/changes/theme/design.md
     expansionTileTheme: ExpansionTileThemeData(
       shape: const Border(),
       collapsedShape: const Border(),
@@ -421,7 +390,7 @@ ThemeData _build(
     ),
 
     dialogTheme: DialogThemeData(
-      // Material's 560 cap: a confirm keeps its shape on a tablet.
+      // Material's 560 cap: a confirm keeps its shape on a tablet. 见 docs/openspec/changes/theme/design.md
       constraints: const BoxConstraints(minWidth: 280, maxWidth: 560),
       elevation: 0,
       backgroundColor: popupFill,
@@ -434,8 +403,7 @@ ThemeData _build(
       ),
     ),
 
-    // 默认弹层是不透明的;要玻璃弹层用 common/app_sheet.dart 的
-    // `showAppSheet(glass: true)`(背景透明 + GlassSurface)。
+    // 默认弹层是不透明的;要玻璃弹层用 common/app_sheet.dart 的 `showAppSheet(glass: true)`(背景透明 + GlassSurface)。 见 docs/openspec/changes/theme/design.md
     bottomSheetTheme: BottomSheetThemeData(
       backgroundColor: surfaces.sheet.fallbackFill,
       modalBackgroundColor: surfaces.sheet.fallbackFill,
@@ -464,7 +432,7 @@ ThemeData _build(
 
     dividerTheme: DividerThemeData(color: hairline, thickness: 0.5, space: 1),
 
-    // 2024 版 M3 进度条(轨道留缝 + 端点),主色细条。
+    // 2024 版 M3 进度条(轨道留缝 + 端点),主色细条。 见 docs/openspec/changes/theme/design.md
     progressIndicatorTheme: ProgressIndicatorThemeData(
       color: scheme.primary,
       linearTrackColor: scheme.primary.withValues(alpha: 0.16),
@@ -522,7 +490,7 @@ ThemeData _build(
       shape: AppShape.bubble,
     ),
 
-    // 抽屉默认不透明兜底;会话抽屉自己用 sheet 玻璃画。
+    // 抽屉默认不透明兜底;会话抽屉自己用 sheet 玻璃画。 见 docs/openspec/changes/theme/design.md
     drawerTheme: DrawerThemeData(
       backgroundColor: surfaces.sheet.fallbackFill,
       surfaceTintColor: Colors.transparent,
@@ -537,7 +505,7 @@ ThemeData _build(
       ),
     ),
 
-    // 底栏透明:外壳把它放进 chrome 玻璃里。
+    // 底栏透明:外壳把它放进 chrome 玻璃里。 见 docs/openspec/changes/theme/design.md
     navigationBarTheme: NavigationBarThemeData(
       backgroundColor: Colors.transparent,
       surfaceTintColor: Colors.transparent,
@@ -576,11 +544,9 @@ ThemeData _build(
       ),
     ),
 
-    // iOS 式开关:两态都是同一颗浅色圆钮;开 = 主色轨道,关 = 看得见的
-    // 中性轨道。禁用不另起配色,整颗淡下去,和"关"一眼分开。
+    // iOS 式开关:两态都是同一颗浅色圆钮;开 = 主色轨道,关 = 看得 的 中性轨道。禁用不另起配色,整颗淡下去,和"关"一眼分开。 见 docs/openspec/changes/theme/design.md
     switchTheme: SwitchThemeData(
-      // 关态也给一颗透明图标:M3 只有带图标时才把关态圆钮画得和开态一样大。
-      // 勾用主色的深一档(深色主题的 primary 太浅,在浅色圆钮上看不清)。
+      // 关态也给一颗透明图标:M3 只有带图标时才把关态圆钮画得和开态一样大。勾用主色的深一档(深色主题的 primary 太浅,在浅色圆钮上看不清)。 见 docs/openspec/changes/theme/design.md
       thumbIcon: WidgetStateProperty.resolveWith(
         (states) => Icon(
           AppIcons.selected,
@@ -598,7 +564,7 @@ ThemeData _build(
         if (states.contains(WidgetState.selected)) {
           return scheme.primary.withValues(alpha: disabled ? 0.38 : 1);
         }
-        // 关态轨道在卡片上约 1.5:1:看得出是个开关,不像禁用。
+        // 关态轨道在卡片上约 1.5:1:看得出是个开关,不像禁用。 见 docs/openspec/changes/theme/design.md
         return scheme.onSurface.withValues(alpha: disabled ? 0.09 : 0.22);
       }),
       thumbColor: WidgetStateProperty.resolveWith((states) {
@@ -634,8 +600,7 @@ ThemeData _build(
   );
 }
 
-/// `Switch.adaptive` on iOS draws the system's switch, in the app's colours and without Material's
-/// check mark. Other platforms keep the theme as it is.
+// `Switch.adaptive` on iOS draws the system's switch, in the app's colours and without Material's check mark. Other platforms keep the theme as it is. 见 docs/openspec/changes/theme/design.md
 class _SwitchAdaptation extends Adaptation<SwitchThemeData> {
   const _SwitchAdaptation();
 

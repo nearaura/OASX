@@ -7,9 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:oasx/ui/common/surfaces/liquid_surface.dart';
 
-/// 主页液态玻璃展示：质量跟随设置里的玻璃渲染档位（默认自动），
-/// 背景是彩绘（大字 + 光斑），用来观察多通道着色器的折射与色散。
-/// 展示页不常驻动画，避免测试里 `pumpAndSettle` 无法收敛。
+// 主页液态玻璃展示：质量跟随设置里的玻璃渲染档位（默认自动），背景是彩绘（大字 + 光斑），用来观察多通道着色器的折射与色散；展示页不常驻动画，避免测试里 `pumpAndSettle` 无法收敛。 见 docs/openspec/changes/home/design.md$5
 class LiquidGlassShowcase extends ConsumerStatefulWidget {
   const LiquidGlassShowcase({super.key});
 
@@ -569,7 +567,7 @@ class _BackdropPainter extends CustomPainter {
     blob(Offset(w * .78, h * .68), math.max(w, h) * .5, a[2], .45);
     blob(Offset(w * .18, h * .8), math.max(w, h) * .36, a[1], .45);
 
-    // 斜向霓虹光带，玻璃边缘经过时会产生明显折射。
+    // 斜向霓虹光带，玻璃边缘经过时会产生明显折射。 见 docs/openspec/changes/home/design.md$5
     final beam = Path()
       ..moveTo(-w * .1, h * .58)
       ..lineTo(w * .35, h * .32)
@@ -588,7 +586,7 @@ class _BackdropPainter extends CustomPainter {
         ).createShader(rect),
     );
 
-    // 同心圆环与星点，放大折射后的形变。
+    // 同心圆环与星点，放大折射后的形变。 见 docs/openspec/changes/home/design.md$5
     final ringPaint = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.2;
@@ -607,7 +605,7 @@ class _BackdropPainter extends CustomPainter {
       canvas.drawCircle(p, .8 + random.nextDouble() * 1.6, dotPaint);
     }
 
-    // 玻璃后面的大字：premium 的折射会把字形压弯，是最直观的效果展示。
+    // 玻璃后面的大字：premium 的折射会把字形压弯，是最直观的效果展示。 见 docs/openspec/changes/home/design.md$5
     final text = TextPainter(
       textDirection: TextDirection.ltr,
       text: TextSpan(

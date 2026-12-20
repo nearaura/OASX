@@ -6,12 +6,12 @@ import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:oasx/ui/common/layout/window_layout.dart';
 import 'package:oasx/ui/common/surfaces/liquid_surface.dart';
 
-/// 见 docs/openspec/changes/add-notification-system/design.md「轻提示独立入口」。
+// 。 见 docs/openspec/changes/add-notification-system/design.md
 const feedbackDuration = Duration(seconds: 1);
 
 final _queues = Expando<_FeedbackQueue>('feedback queues');
 
-/// 显示一条操作轻提示：窄屏在底部，中宽屏在右上角；连续调用按到达顺序排队。
+// 显示一条操作轻提示：窄屏在底部，中宽屏在右上角；连续调用按到达顺序排队。 见 docs/openspec/changes/skeleton/design.md
 void showFeedback(BuildContext context, String message) {
   final overlay = Overlay.of(context, rootOverlay: true);
   final queue = _queues[overlay] ??= _FeedbackQueue(

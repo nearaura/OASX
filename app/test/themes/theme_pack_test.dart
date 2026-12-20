@@ -262,7 +262,7 @@ void main() {
         }),
       );
 
-      // One distinct value per token proves the key list, getters and constructor stay aligned.
+      // One distinct value per token proves the key list, getters and constructor stay aligned. 见 docs/openspec/changes/theme/design.md
       for (final (index, key) in ThemeColorOverrides.tokenKeys.indexed) {
         final one = const ThemeColorOverrides().withToken(
           key,
@@ -400,7 +400,7 @@ void main() {
       'surfaces': {'backdropImage': 'rain.gif'},
       'components': {'assistantAvatar': 'bot.webp', 'userAvatar': 'me.png'},
     });
-    // Header, logical screen, a graphic control extension, then the first frame's descriptor.
+    // Header, logical screen, a graphic control extension, then the first frame's descriptor. 见 docs/openspec/changes/theme/design.md
     Uint8List gifOf(int screen, int frame) => Uint8List.fromList([
       ...'GIF89a'.codeUnits,
       screen & 0xFF,
@@ -409,8 +409,15 @@ void main() {
       screen >> 8,
       0,
       0,
-      0, //
-      0x21, 0xF9, 4, 0, 0, 0, 0, 0,
+      0,
+      0x21,
+      0xF9,
+      4,
+      0,
+      0,
+      0,
+      0,
+      0,
       0x2C,
       0,
       0,
@@ -450,7 +457,7 @@ void main() {
       0,
       (h - 1) & 0xFF,
       ((h - 1) >> 8) & 0xFF,
-      0, //
+      0,
     ]);
     final webp = webpOf(64, 64);
     final png = workshopPng(8, 8);
@@ -465,12 +472,12 @@ void main() {
       {'rain.gif': webp, 'bot.webp': webp, 'me.png': png},
       {'rain.gif': gif, 'bot.webp': png, 'me.png': png},
       {'rain.gif': gif, 'bot.webp': webp, 'me.png': gif},
-      // A canvas past the PNG limits, declared by a few bytes of header.
+      // A canvas past the PNG limits, declared by a few bytes of header. 见 docs/openspec/changes/theme/design.md
       {'rain.gif': gif, 'bot.webp': webpOf(5000, 16), 'me.png': png},
       {'rain.gif': gifOf(4096 + 1, 1), 'bot.webp': webp, 'me.png': png},
-      // A first frame larger than the screen it declares: the decoder grows the canvas to fit.
+      // A first frame larger than the screen it declares: the decoder grows the canvas to fit. 见 docs/openspec/changes/theme/design.md
       {'rain.gif': gifOf(1, 8192), 'bot.webp': webp, 'me.png': png},
-      // No frame at all.
+      // No frame at all. 见 docs/openspec/changes/theme/design.md
       {
         'rain.gif': Uint8List.fromList([
           ...'GIF89a'.codeUnits,
@@ -497,7 +504,8 @@ void main() {
   test('validator checks referenced PNGs and OTF/TTF fonts and rejects invalid archives', () {
     final pngBytes = workshopPng(8, 8);
     final fontBytes = Uint8List.fromList([
-      0x4F, 0x54, 0x54, 0x4F, // 'OTTO'
+      // 'OTTO'。 见 docs/openspec/changes/theme/design.md
+      0x4F, 0x54, 0x54, 0x4F,
       0, 1, 0, 0, 0, 0, 0, 0, 1, 2, 3, 4,
     ]);
     final manifest = {

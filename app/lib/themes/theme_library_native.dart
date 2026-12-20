@@ -1,5 +1,4 @@
-// Local storage, atomic install/remove, export and dynamic font loader for
-// user and Workshop theme packs (<app support>/themes/user-<id>/).
+// Local storage, atomic install/remove, export and dynamic font loader for user and Workshop theme packs (<app support>/themes/user-<id>/). 见 docs/openspec/changes/theme/design.md
 
 import 'dart:async';
 import 'dart:convert';
@@ -69,7 +68,7 @@ final themePackByIdProvider = FutureProvider.family<ThemePack?, String?>((
   }
 });
 
-/// Dynamically loads bundled .ttf/.otf font files from a theme pack's folder.
+// Dynamically loads bundled .ttf/.otf font files from a theme pack's folder. 见 docs/openspec/changes/theme/design.md
 class ThemeFonts {
   ThemeFonts._();
 
@@ -106,7 +105,7 @@ class ThemeFonts {
         _loaded[cacheKey] = family;
         result[fileName] = family;
       } on Object {
-        // Fallback to system/role font if platform rejects font bytes.
+        // Fallback to system/role font if platform rejects font bytes. 见 docs/openspec/changes/theme/design.md
       }
     }
     return Map.unmodifiable(result);
@@ -161,7 +160,7 @@ class ThemeLibrary {
         final jsonFile = File('${entity.path}/theme.json');
         found.add((await jsonFile.lastModified(), await _load(root, id)));
       } on Object {
-        // Skip broken or incomplete folders.
+        // Skip broken or incomplete folders. 见 docs/openspec/changes/theme/design.md
       }
     }
     found.sort((a, b) => a.$1.compareTo(b.$1));
@@ -224,10 +223,7 @@ class ThemeLibrary {
     }
   }
 
-  /// Saves a user-created or edited theme pack directly into the local library.
-  /// [pack.id] must be the public theme ID (unless [editingLocalId] is given).
-  /// When [allowOverwrite] is false, an existing folder with the same ID is
-  /// rejected with `theme_exists` instead of silently replacing it.
+  // Saves a user-created or edited theme pack directly into the local library. [pack.id] must be the public theme ID (unless [editingLocalId] is given). When [allowOverwrite] is false, an existing folder with the same ID is rejected with `theme_exists` instead of silently replacing it. 见 docs/openspec/changes/theme/design.md
   Future<ThemePack> saveCustom(
     ThemePack pack, {
     Map<String, Uint8List> assets = const {},
@@ -533,15 +529,14 @@ Future<void> _discard(Directory dir) async {
   try {
     await dir.delete(recursive: true);
   } on FileSystemException {
-    // Cleaned up on a subsequent tidy.
+    // Cleaned up on a subsequent tidy. 见 docs/openspec/changes/theme/design.md
   }
 }
 
-/// The width a pack's avatar is decoded at (24dp at up to 4x).
+// The width a pack's avatar is decoded at (24dp at up to 4x). 见 docs/openspec/changes/theme/design.md
 const themeAvatarDecodeWidth = 96;
 
-/// Forgets what was decoded from [file], so the next picture under its name shows: the full
-/// image and the avatar's smaller decode, which the cache keeps under a key of its own.
+// Forgets what was decoded from [file], so the next picture under its name shows: the full image and the avatar's smaller decode, which the cache keeps under a key of its own. 见 docs/openspec/changes/theme/design.md
 void evictThemeImage(File file) {
   final image = FileImage(file);
   PaintingBinding.instance.imageCache.evict(image);
@@ -558,7 +553,7 @@ Future<void> _evictFolderImages(Directory dir) async {
       }
     }
   } on Object {
-    // Pure Dart tests without PaintingBinding initialized.
+    // Pure Dart tests without PaintingBinding initialized. 见 docs/openspec/changes/theme/design.md
   }
 }
 
@@ -793,7 +788,7 @@ Future<void> _exportThemePack(
     try {
       if (await temporary.exists()) await temporary.delete();
     } on FileSystemException {
-      // Ignored.
+      // Ignored. 见 docs/openspec/changes/theme/design.md
     }
   }
 }
