@@ -173,7 +173,7 @@ void main() {
     expect(find.text('删除'), findsOneWidget);
     expect(find.text('打开'), findsNWidgets(2));
 
-    // 打开和删除排在同一行，删除在右侧。
+    // 打开和删除排在同一行，删除在右侧。 见 docs/openspec/changes/add-notification-system/specs/notifications/spec.md
     final open = tester.getCenter(find.text('打开').last);
     final remove = tester.getCenter(find.text('删除'));
     expect(open.dy, moreOrLessEquals(remove.dy, epsilon: 0.5));

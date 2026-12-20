@@ -57,7 +57,7 @@ class _StorageErrorPageState extends ConsumerState<StorageErrorPage> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    // Windows 隐藏了原生标题栏，独立页面要自带自绘标题栏，否则窗口无法拖动或关闭。
+    // Windows 隐藏了原生标题栏，独立页面要自带自绘标题栏，否则窗口无法拖动或关闭。 见 docs/openspec/changes/root-gate/design.md
     appBar: usesCustomWindowChrome
         ? const AppTitleBar(title: 'OASX / 本地存储')
         : null,

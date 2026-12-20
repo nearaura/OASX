@@ -203,7 +203,7 @@ class _NoticeCard extends StatefulWidget {
 class _NoticeCardState extends State<_NoticeCard> {
   bool _expanded = false;
 
-  /// 点卡片展开正文，同时标记已读；跳转目标只走右下角的文字按钮。
+  // 点卡片展开正文，同时标记已读；跳转目标只走右下角的文字按钮。 见 docs/openspec/changes/add-notification-system/design.md$3
   void _toggle() {
     setState(() => _expanded = !_expanded);
     widget.onRead();
@@ -316,7 +316,7 @@ class _NoticeCardState extends State<_NoticeCard> {
   }
 }
 
-/// 卡片里的文字按钮，样式与正文同一套字号，不用填充或描边。
+// 卡片里的文字按钮，样式与正文同一套字号，不用填充或描边。 见 docs/openspec/changes/add-notification-system/specs/notifications/spec.md
 class _CardAction extends StatelessWidget {
   const _CardAction({required this.label, required this.onPressed, this.color});
 
@@ -434,7 +434,7 @@ String _kindLabel(NoticeKind kind) => switch (kind) {
   NoticeKind.host => '宿主',
 };
 
-/// 今天只给时刻，昨天给「昨天」，年内更早给月日。
+// 今天只给时刻，昨天给「昨天」，年内更早给月日。 见 docs/openspec/changes/add-notification-system/specs/notifications/spec.md
 String _shortTime(DateTime time, DateTime now) {
   final today = DateTime(now.year, now.month, now.day);
   final day = DateTime(time.year, time.month, time.day);

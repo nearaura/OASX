@@ -1,6 +1,6 @@
 import 'package:oasx/store/store.dart';
 
-/// 只保存 KV 记录的内存结构化存储，供不关心落盘细节的 UI 测试使用。
+// 只保存 KV 记录的内存结构化存储，供不关心落盘细节的 UI 测试使用。 见 docs/architecture.md
 final class MemoryStructuredStore implements StructuredStore {
   final _records = <String, KvRecord>{};
 

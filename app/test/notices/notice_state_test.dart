@@ -50,7 +50,7 @@ void main() {
     await controller.receive(announcement);
     await controller.receive(complete);
 
-    // 重启：只恢复更新和公告，别的提醒退出即丢弃。
+    // 重启：只恢复更新和公告，别的提醒退出即丢弃。 见 docs/openspec/changes/add-notification-system/specs/notifications/spec.md
     final second = createContainer();
     addTearDown(second.dispose);
     final restored = await second.read(notificationsProvider.future);
@@ -61,7 +61,7 @@ void main() {
     expect(restored.unreadCount, 2);
     expect(restored.banners, isEmpty);
 
-    // 已读状态也跨启动。
+    // 已读状态也跨启动。 见 docs/openspec/changes/add-notification-system/specs/notifications/spec.md
     second.read(notificationsProvider.notifier).acknowledge(update.identity);
     await Future<void>.delayed(Duration.zero);
     final third = createContainer();
@@ -75,7 +75,7 @@ void main() {
       isFalse,
     );
 
-    // 删除后重启不再出现。
+    // 删除后重启不再出现。 见 docs/openspec/changes/add-notification-system/specs/notifications/spec.md
     third.read(notificationsProvider.notifier).remove(update.identity);
     await Future<void>.delayed(Duration.zero);
     final fourth = createContainer();

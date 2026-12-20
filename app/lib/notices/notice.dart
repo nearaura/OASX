@@ -56,7 +56,7 @@ final class Notice {
   bool get requiresAttention =>
       kind == NoticeKind.approval || kind == NoticeKind.question;
 
-  /// 更新与公告是常驻条目：不会自动消失，需要用户手动删除。
+  // 更新与公告是常驻条目：不会自动消失，需要用户手动删除。 见 docs/openspec/changes/add-notification-system/specs/notifications/spec.md
   bool get pinned =>
       kind == NoticeKind.update || kind == NoticeKind.announcement;
 }
