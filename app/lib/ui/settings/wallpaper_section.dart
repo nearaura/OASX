@@ -9,7 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:oasx/state/wallpaper/wallpaper_state.dart';
 import 'package:oasx/themes/surfaces.dart';
-import 'package:oasx/ui/common/expand_reveal.dart';
+import 'package:oasx/ui/common/component/expand_reveal.dart';
 import 'package:oasx/ui/common/feedback.dart';
 import 'package:oasx/ui/common/wallpaper/wallpaper_backdrop.dart';
 import 'package:oasx/ui/common/wallpaper/wallpaper_editor_page.dart';
