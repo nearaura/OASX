@@ -1,0 +1,113 @@
+# Design
+
+## 数据与存储
+
+`CustomWallpaper` 是一条可序列化的记录：图片在 BlobStore 里的逻辑路径、原图像素尺寸、边缘平均
+色、取景（`zoom` / `alignX` / `alignY`）、模糊、浅色提亮、深色压暗、是否在用。取景按相对值存，
+换屏幕尺寸或横竖屏仍落在同一块画面上。
+
+- 字节：`BlobStore`，目录 `wallpaper/`，文件名 `wallpaper-<micros>.<png|jpg|webp>`。
+- 记录：`StructuredStore` 的 `ui.wallpaper`，由 `AppearancePreferences` 统一域与版本。
+- 旧 `wallpaper_custom` 迁移写入的也是这条 JSON；`fromJson` 忽略已删除的 `guard` / `animated`
+  / `play` 字段，缺失观感时用默认值。
+- 加载时列一次 `wallpaper/`，文件不在就当作没有壁纸，避免背景层反复读失败。
+
+## 导入
+
+系统选择器只给 PNG / JPEG / WebP。读入前先看文件长度，读入后再看字节长度，超过 15 MB 拒绝。
+格式按文件头判断，扩展名不作数；GIF 明确拒绝。解码到 64px 左右读取 `frameCount`，大于 1 即
+动图；同时读外圈像素的平均色，供加载前铺底。校验全部通过才写 BlobStore。
+
+错误用 `WallpaperImportProblem` 表达：取消、选择器不可用、过大、格式不支持、读不出。界面给一句
+中文提示，不静默失败。
+
+## 渲染
+
+`WallpaperRenderer` 串行处理烘焙请求，缓存上一张解码结果；同一张图在取景或尺寸变化时只重新
+解码一次。步骤：
+
+1. 按屏幕需要的宽度与 `decodeSide` 上限解码（`instantiateImageCodecWithSize`）。
+2. 用 `CustomWallpaper.windowIn` 取屏幕对应的图片区域。
+3. 按模糊值画 `ImageFilter.blur`，屏幕外多取三倍 σ 的图片像素，避免边缘发黑。
+4. 先铺页面自己的渐变（半透明图能透出页面而不是黑色），再按提亮 / 压暗值盖一层页面色。
+5. `Picture.toImage` 得到一张 `ui.Image`。
+
+密度上限每 dp 两个像素；模糊越大烘得越小，最低 0.75。背景层只画这一张图，不挂
+`BackdropFilter`，不播动画，不随时间重绘。窗口尺寸、明暗模式或壁纸参数变化才重烘。
+
+## 显示范围
+
+- `ThemeBackdrop`：三个主布局（宽 / 中 / 窄）的 `Scaffold` 外层，整屏铺在 AppBar、侧栏和
+  正文后面；`Scaffold` 与 AppBar 透明，壁纸连续不出现顶部接缝。
+- `IndependentLayout`：onboarding 与登录页，`WallpaperBackdrop` 同样在 `Scaffold` 外层。
+- `root_gate` / 存储错误页：保持不透明，不铺壁纸。
+- 高对比度模式下让回渐变，避免壁纸压过文字。
+
+`WallpaperBackdrop` 持有烘好的图片并在替换 / 销毁时释放；渲染器在 provider 销毁时释放解码
+缓存。
+
+## 设置 UI
+
+设置页统一用 `SettingsSection`（标题在卡片外）和 `SettingsTile`（行）组织成分组卡片。按 dsh-Go
+的设置页几何：卡内 2dp 间隔、行高 52 / 64、左右 16、图标 32、行尾箭头右移 3；滑杆 1% 一档。
+卡片使用 OASX 的 `GlassSurface(card)`，圆角沿用 20，不套用 dsh-Go 的 28。壁纸分组包含：
+
+- 默认 / 自定义两部手机，各占卡片内宽三分之一，间隔 12；在用的那部描主色边。
+- 自定义手机显示小烘焙图；拖动滑块时按草稿重烘，松手才写状态并重烘背景。
+- 仅在自定义壁纸使用时展开调整位置、模糊、提亮 / 压暗、更换图片。
+- 预览始终可用。
+
+字符串与现有设置页一致，直接写中文，不新增 l10n 键。
+
+## 取舍
+
+- 不做主题包壁纸、不做每张图的可读性守卫、不做动态壁纸。玻璃库只适合在静态背景上做一次
+  采样，动图会让它每帧重采样。
+- 不把原图直接交给 `Image` 每帧绘制；只烘一张屏幕大小的图，控制显存与滚动开销。
+- 设置卡片使用 OASX 已有的 `GlassSurface(card)`，非折射，避免在设置页叠一层实时玻璃。
+
+## 代码质量管理体系
+
+### 检查命令
+
+从 `app/` 运行：
+
+| 命令 | 覆盖 |
+| --- | --- |
+| `dart format lib test` | 格式 |
+| `flutter analyze` | 静态分析；新增文件不得引入 error / warning / info |
+| `flutter test test/arch` | 依赖方向、存储边界、l10n 边界、样式守卫 |
+| `flutter test test/wallpaper` | 模型、取景、Blob 丢失、烘焙密度 |
+| `flutter test` | 全量回归 |
+| `dart run tool/check_store_boundary.dart` | 存储门面边界 |
+
+### lint / 守卫
+
+- `test/arch/import_direction_test.dart`：`ui/` 外不引用 `ui/`；`ui/` 按 skeleton → 业务域 →
+  common → themes 引用。壁纸的共享 UI 放在 `ui/common/wallpaper/`，设置域只引用 common。
+- `test/arch/style_boundary_test.dart` 与 `prefer_exui_chain`：新增布局用 exui 链式写法。
+- `test/arch/store_direction_test.dart` 与存储门面：业务代码只从 `package:oasx/store/store.dart`
+  导入，壁纸不碰 `store/` 内部实现。
+- `test/arch/l10n_boundary_test.dart`：不新增对 l10n 内部实现的依赖；本轮沿用设置页的硬编码
+  中文。
+- 架构文档 `docs/architecture.md` 的验证矩阵是提交说明的依据；UI 改动需要附截图或录屏。
+
+### CI 挂载
+
+与现有 Flutter 工作流一致：格式检查、`flutter analyze`、`flutter test` 作为必过门；`test/arch`
+在全量测试内执行，不单独配置脚本。存储门面改动时额外跑 `check_store_boundary.dart`；本轮不改
+`store/`，仍执行一次确认没有越界。
+
+### 验证矩阵
+
+| 改动面 | 必跑 |
+| --- | --- |
+| 模型 / JSON / 导入校验 | `flutter test test/wallpaper` |
+| 渲染与背景挂载 | `flutter test test/page_skeleton_test.dart`、`flutter test test/arch` |
+| 设置 UI | `flutter test test/page_skeleton_test.dart`；桌面实际打开外观页 |
+| 存储路径 | `flutter test test/store`、`dart run tool/check_store_boundary.dart` |
+| 全量 | `dart format lib test`、`flutter analyze`、`flutter test` |
+
+平台验证：本轮只完成静态分析与 widget 测试，尚未在 Windows 桌面实际打开外观页；Android、iOS、
+macOS、Linux 与 Web 未验证。提交说明与 PR 正文必须写明「未运行」及原因，不能把测试结果写成
+设备结果。

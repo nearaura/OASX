@@ -8,6 +8,7 @@ import 'package:oasx/logs/native_log_files.dart'
     if (dart.library.js_interop) 'package:oasx/logs/web_log_files.dart';
 import 'package:oasx/ui/settings/autostart_state.dart';
 import 'package:oasx/ui/settings/settings_view.dart';
+import 'package:oasx/ui/themes/app_theme.dart';
 
 void main() {
   testWidgets('export gives platform-specific results and allows retry', (
@@ -34,7 +35,10 @@ void main() {
             const UnsupportedAutostartClient(),
           ),
         ],
-        child: const MaterialApp(home: Scaffold(body: SettingsView())),
+        child: MaterialApp(
+          theme: buildLightTheme(),
+          home: const Scaffold(body: SettingsView()),
+        ),
       ),
     );
 
