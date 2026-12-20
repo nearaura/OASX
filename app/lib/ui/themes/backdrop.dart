@@ -17,7 +17,7 @@ import 'package:oasx/ui/themes/wallpaper/wallpaper_frames.dart';
 import 'package:oasx/ui/themes/wallpaper/wallpaper_render.dart'
     show WallpaperBake;
 
-// 全屏页面背景:**竖向雾蓝渐变 + 两团极淡的光**。- 底层:`backdropTop → backdropBottom` 竖向渐变(浅色彩度 ≤ 0.019)。- 右上:主色光晕(跟随 accent)。左下:暮紫光晕。透明度都在 0.25–0.42, 画在大半径径向渐变里,肉眼只觉得"有点透亮",看不出是两个圆。- 光晕的作用是给玻璃一点可"透"的颜色;纯平背景上的玻璃看起来只是白块。**同一主题内所有页共用同一张背景**, 切 tab 时背景不动,只有前景内容在变 —— 切换顺滑的关键。内部自带一个透明 `Material`:子树里的 `InkWell` 水波画在背景**之上**。(若水波宿主是背景下面的 Scaffold,不透明的渐变会把水波整个盖住。) 给了 [picture](自定义壁纸,lib/ui/wallpaper/wallpaper_backdrop.dart)就画那张 预先烘好的图,不画渐变;子树里的 [BackdropVeil] 跟着画同一张图。主题包自己的背景(光晕位置、纹理、背景图)也都由同一个 painter 画,[BackdropVeil] 的带子因此和它对得上;有壁纸时让给壁纸。 见 docs/openspec/changes/theme/design.md
+// 全屏页面背景:**竖向雾蓝渐变 + 两团极淡的光**。- 底层:`backdropTop → backdropBottom` 竖向渐变(浅色彩度 ≤ 0.019)。- 右上:主色光晕(跟随 accent)。左下:暮紫光晕。透明度都在 0.25–0.42, 画在大半径径向渐变里,肉眼只觉得"有点透亮",看不出是两个圆。- 光晕的作用是给玻璃一点可"透"的颜色;纯平背景上的玻璃看起来只是白块。**同一主题内所有页共用同一张背景**, 切 tab 时背景不动,只有前景内容在变 —— 切换顺滑的关键。内部自带一个透明 `Material`:子树里的 `InkWell` 水波画在背景**之上**。(若水波宿主是背景下面的 Scaffold,不透明的渐变会把水波整个盖住。) 给了 [picture](自定义壁纸,lib/ui/common/wallpaper/wallpaper_backdrop.dart)就画那张 预先烘好的图,不画渐变;子树里的 [BackdropVeil] 跟着画同一张图。主题包自己的背景(光晕位置、纹理、背景图)也都由同一个 painter 画,[BackdropVeil] 的带子因此和它对得上;有壁纸时让给壁纸。 见 docs/openspec/changes/theme/design.md
 class AppBackdrop extends StatefulWidget {
   const AppBackdrop({
     super.key,

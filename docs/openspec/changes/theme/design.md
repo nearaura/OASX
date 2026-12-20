@@ -6,7 +6,7 @@
 
 ## Goals / Non-Goals
 
-建立可切换、可导入主题的统一样式系统。保留现有骨架和 Material 输入、焦点、无障碍行为；不做主题编辑器，不复制 dsh-go 的页面布局。
+建立可切换、可导入主题的统一样式系统。保留现有骨架和 Material 输入、焦点、无障碍行为；不做主题编辑器，不复制 dsh-go 的页面布局；设置页的分组卡片结构按 [add-wallpaper-background](../add-wallpaper-background/design.md) 的「设置 UI」执行。
 
 ## Decisions
 

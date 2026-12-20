@@ -15,6 +15,7 @@ import 'package:oasx/ui/common/app_overlay.dart';
 import 'package:oasx/ui/common/navigator/menu_destination.dart';
 import 'package:oasx/ui/common/star_project_link.dart';
 import 'package:oasx/ui/settings/autostart_state.dart';
+import 'package:oasx/ui/settings/settings_widgets.dart';
 
 @RoutePage(name: 'SettingsRoute')
 class SettingsView extends ConsumerStatefulWidget {
@@ -83,151 +84,170 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        ListTile(
-          leading: const Icon(Icons.language),
-          title: const Text('语言'),
-          subtitle: Text(switch (localeMode) {
-            LocaleMode.system => '跟随系统',
-            LocaleMode.chinese => '简体中文',
-            LocaleMode.english => 'English',
-          }),
-          onTap: () async {
-            final selected = await showAppMenu<LocaleMode>(
-              context: context,
-              items: const [
-                ('跟随系统', LocaleMode.system),
-                ('简体中文', LocaleMode.chinese),
-                ('English', LocaleMode.english),
-              ],
-            );
-            if (selected != null) {
-              ref.read(localeModeProvider.notifier).select(selected);
-            }
-          },
+        SettingsSection(
+          title: '常规',
+          children: [
+            SettingsTile(
+              icon: Icons.language,
+              title: '语言',
+              subtitle: switch (localeMode) {
+                LocaleMode.system => '跟随系统',
+                LocaleMode.chinese => '简体中文',
+                LocaleMode.english => 'English',
+              },
+              onTap: () async {
+                final selected = await showAppMenu<LocaleMode>(
+                  context: context,
+                  items: const [
+                    ('跟随系统', LocaleMode.system),
+                    ('简体中文', LocaleMode.chinese),
+                    ('English', LocaleMode.english),
+                  ],
+                );
+                if (selected != null) {
+                  ref.read(localeModeProvider.notifier).select(selected);
+                }
+              },
+            ),
+            ValueListenableBuilder<bool>(
+              valueListenable: log.fileFailed,
+              builder: (context, failed, child) => SettingsTile(
+                icon: Icons.file_download_outlined,
+                title: '导出应用日志',
+                subtitle: failed ? '应用日志写入文件失败' : null,
+                onTap: _exporting ? null : () => _export(log),
+              ),
+            ),
+          ],
         ),
-        ValueListenableBuilder<bool>(
-          valueListenable: log.fileFailed,
-          builder: (context, failed, child) => ListTile(
-            leading: const Icon(Icons.file_download_outlined),
-            title: const Text('导出应用日志'),
-            subtitle: failed ? const Text('应用日志写入文件失败') : null,
-            onTap: _exporting ? null : () => _export(log),
-          ),
+        SettingsSection(
+          title: '通知',
+          children: [
+            SettingsSwitchTile(
+              title: '允许通知',
+              value: noticeState?.preferences.enabled ?? true,
+              onChanged: noticeState == null
+                  ? null
+                  : (value) => _setNoticePreferences(
+                      context,
+                      ref,
+                      (prefs) => prefs.copyWith(enabled: value),
+                    ),
+            ),
+          ],
         ),
-        const Divider(),
-        Text('通知', style: Theme.of(context).textTheme.titleMedium),
-        SwitchListTile(
-          title: const Text('允许通知'),
-          value: noticeState?.preferences.enabled ?? true,
-          onChanged: noticeState == null
-              ? null
-              : (value) => _setNoticePreferences(
-                  context,
-                  ref,
-                  (prefs) => prefs.copyWith(enabled: value),
+        SettingsSection(
+          title: '提醒',
+          children: [
+            for (final item
+                in <
+                  ({
+                    String title,
+                    bool Function(NoticePreferences) read,
+                    NoticePreferences Function(NoticePreferences, bool) update,
+                  })
+                >[
+                  (
+                    title: '一轮完成',
+                    read: (prefs) => prefs.complete,
+                    update: (prefs, value) => prefs.copyWith(complete: value),
+                  ),
+                  (
+                    title: '出错或被停下',
+                    read: (prefs) => prefs.failure,
+                    update: (prefs, value) => prefs.copyWith(failure: value),
+                  ),
+                  (
+                    title: '等你确认',
+                    read: (prefs) => prefs.approval,
+                    update: (prefs, value) => prefs.copyWith(approval: value),
+                  ),
+                  (
+                    title: '向你提问',
+                    read: (prefs) => prefs.question,
+                    update: (prefs, value) => prefs.copyWith(question: value),
+                  ),
+                ])
+              SettingsSwitchTile(
+                title: item.title,
+                value: item.read(
+                  noticeState?.preferences ?? const NoticePreferences(),
                 ),
+                onChanged: noticeState == null
+                    ? null
+                    : (value) => _setNoticePreferences(
+                        context,
+                        ref,
+                        (prefs) => item.update(prefs, value),
+                      ),
+              ),
+          ],
         ),
-        for (final item
-            in <
-              ({
-                String title,
-                bool Function(NoticePreferences) read,
-                NoticePreferences Function(NoticePreferences, bool) update,
-              })
-            >[
-              (
-                title: '一轮完成',
-                read: (prefs) => prefs.complete,
-                update: (prefs, value) => prefs.copyWith(complete: value),
-              ),
-              (
-                title: '出错或被停下',
-                read: (prefs) => prefs.failure,
-                update: (prefs, value) => prefs.copyWith(failure: value),
-              ),
-              (
-                title: '等你确认',
-                read: (prefs) => prefs.approval,
-                update: (prefs, value) => prefs.copyWith(approval: value),
-              ),
-              (
-                title: '向你提问',
-                read: (prefs) => prefs.question,
-                update: (prefs, value) => prefs.copyWith(question: value),
-              ),
-            ])
-          SwitchListTile(
-            title: Text(item.title),
-            value: item.read(
-              noticeState?.preferences ?? const NoticePreferences(),
+        SettingsSection(
+          title: '系统通知',
+          children: [
+            SettingsTile(
+              title: '系统通知权限',
+              subtitle: '选择后由系统询问；拒绝后可在系统设置中重新开启。',
+              onTap: noticeState == null
+                  ? null
+                  : () async {
+                      final granted = await ref
+                          .read(notificationsProvider.notifier)
+                          .requestSystemPermission();
+                      if (context.mounted) {
+                        _showMessage(granted ? '系统通知已启用' : '系统未授权通知，请在系统设置中允许');
+                      }
+                    },
             ),
-            onChanged: noticeState == null
-                ? null
-                : (value) => _setNoticePreferences(
-                    context,
-                    ref,
-                    (prefs) => item.update(prefs, value),
-                  ),
-          ),
-        ListTile(
-          title: const Text('系统通知权限'),
-          subtitle: const Text('选择后由系统询问；拒绝后可在系统设置中重新开启。'),
-          trailing: const Icon(Icons.open_in_new),
-          onTap: noticeState == null
-              ? null
-              : () async {
-                  final granted = await ref
-                      .read(notificationsProvider.notifier)
-                      .requestSystemPermission();
-                  if (context.mounted) {
-                    _showMessage(granted ? '系统通知已启用' : '系统未授权通知，请在系统设置中允许');
-                  }
-                },
+          ],
         ),
-        if (isDesktop) ...[
-          const Divider(),
-          Text('桌面', style: Theme.of(context).textTheme.titleMedium),
-          _autostartTile(autostart),
-          SwitchListTile(
-            title: const Text('未读提醒时托盘图标闪烁'),
-            value: trayState?.unreadIndicator ?? true,
-            onChanged: trayState == null
-                ? null
-                : (value) => _saveTraySetting(
-                    () => ref
-                        .read(traySettingsProvider.notifier)
-                        .setUnreadIndicator(value),
-                  ),
+        if (isDesktop)
+          SettingsSection(
+            title: '桌面',
+            children: [
+              _autostartTile(autostart),
+              SettingsSwitchTile(
+                title: '未读提醒时托盘图标闪烁',
+                value: trayState?.unreadIndicator ?? true,
+                onChanged: trayState == null
+                    ? null
+                    : (value) => _saveTraySetting(
+                        () => ref
+                            .read(traySettingsProvider.notifier)
+                            .setUnreadIndicator(value),
+                      ),
+              ),
+              SettingsSwitchTile(
+                title: '点击窗口关闭按钮时隐藏到托盘',
+                subtitle: trayState?.available == true
+                    ? '关闭窗口后 OASX 继续运行，可从托盘恢复。'
+                    : '默认退出应用；托盘可用时才可隐藏窗口。',
+                value: trayState?.closeToTray ?? false,
+                onChanged: trayState == null
+                    ? null
+                    : (value) => _saveTraySetting(
+                        () => ref
+                            .read(traySettingsProvider.notifier)
+                            .setCloseToTray(value),
+                      ),
+              ),
+              if (trayState?.available == false)
+                const SettingsTile(
+                  icon: Icons.info_outline,
+                  title: '当前桌面环境未提供托盘，隐藏到托盘不会生效。',
+                ),
+            ],
           ),
-          SwitchListTile(
-            title: const Text('点击窗口关闭按钮时隐藏到托盘'),
-            subtitle: Text(
-              trayState?.available == true
-                  ? '关闭窗口后 OASX 继续运行，可从托盘恢复。'
-                  : '默认退出应用；托盘可用时才可隐藏窗口。',
+        SettingsSection(
+          title: '关于',
+          children: [
+            SettingsTile(
+              icon: Icons.star_border_rounded,
+              title: 'starPromptSettingsRow'.tr(),
+              onTap: () => unawaited(openStarProject(ref, context)),
             ),
-            value: trayState?.closeToTray ?? false,
-            onChanged: trayState == null
-                ? null
-                : (value) => _saveTraySetting(
-                    () => ref
-                        .read(traySettingsProvider.notifier)
-                        .setCloseToTray(value),
-                  ),
-          ),
-          if (trayState?.available == false)
-            const ListTile(
-              leading: Icon(Icons.info_outline),
-              title: Text('当前桌面环境未提供托盘，隐藏到托盘不会生效。'),
-            ),
-        ],
-        const Divider(),
-        Text('关于', style: Theme.of(context).textTheme.titleMedium),
-        ListTile(
-          leading: const Icon(Icons.star_border_rounded),
-          title: Text('starPromptSettingsRow'.tr()),
-          trailing: const Icon(Icons.open_in_new),
-          onTap: () => unawaited(openStarProject(ref, context)),
+          ],
         ),
       ],
     );
@@ -237,9 +257,9 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
   Widget _autostartTile(AsyncValue<AutostartStatus> status) {
     if (status.isLoading) return const SizedBox.shrink();
     if (status.hasError) {
-      return const SwitchListTile(
-        title: Text('开机时自动启动 OASX'),
-        subtitle: Text('读取开机自启状态失败，重新进入设置页后再试。'),
+      return const SettingsSwitchTile(
+        title: '开机时自动启动 OASX',
+        subtitle: '读取开机自启状态失败，重新进入设置页后再试。',
         value: false,
         onChanged: null,
       );
@@ -249,13 +269,11 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
       return const SizedBox.shrink();
     }
     final packaged = value.support == AutostartSupport.packaged;
-    return SwitchListTile(
-      title: const Text('开机时自动启动 OASX'),
-      subtitle: Text(
-        packaged
-            ? 'Microsoft Store 安装版本暂不支持在应用内设置开机启动。'
-            : '登录 Windows 后自动打开 OASX。',
-      ),
+    return SettingsSwitchTile(
+      title: '开机时自动启动 OASX',
+      subtitle: packaged
+          ? 'Microsoft Store 安装版本暂不支持在应用内设置开机启动。'
+          : '登录 Windows 后自动打开 OASX。',
       value: value.enabled,
       onChanged: packaged ? null : (enabled) => _setAutostart(enabled),
     );
