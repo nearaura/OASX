@@ -1,40 +1,83 @@
-import 'package:flutter/foundation.dart';
+import 'package:flutter/foundation.dart' show TargetPlatform;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
+import 'package:oasx/state/settings_state.dart';
 import 'package:oasx/ui/common/surfaces/liquid_surface.dart';
 
 void main() {
-  test('Windows 与 Linux 不预加载不支持的平台 premium 着色器', () {
-    expect(
-      liquidGlassWarmUpMode(
-        isWeb: false,
-        platform: TargetPlatform.windows,
-        shaderFilterSupported: true,
-      ),
-      GlassWarmUpMode.auto,
+  test('按平台把渲染档位换算成 GlassQuality', () {
+    GlassQuality resolve(
+      GlassRenderMode mode, {
+      TargetPlatform platform = TargetPlatform.windows,
+      bool shaderFilterSupported = true,
+    }) => liquidGlassQuality(
+      mode: mode,
+      isWeb: false,
+      platform: platform,
+      shaderFilterSupported: shaderFilterSupported,
     );
-    expect(
-      liquidGlassWarmUpMode(
-        isWeb: false,
-        platform: TargetPlatform.linux,
-        shaderFilterSupported: true,
-      ),
-      GlassWarmUpMode.auto,
-    );
-  });
 
-  test('支持 shader filter 的移动端保留 premium 着色器预热', () {
+    expect(resolve(GlassRenderMode.auto), GlassQuality.standard);
     expect(
-      liquidGlassWarmUpMode(
-        isWeb: false,
+      resolve(GlassRenderMode.auto, platform: TargetPlatform.android),
+      GlassQuality.premium,
+    );
+    expect(resolve(GlassRenderMode.premium), GlassQuality.premium);
+    expect(
+      resolve(GlassRenderMode.premium, platform: TargetPlatform.android),
+      GlassQuality.premium,
+    );
+    expect(resolve(GlassRenderMode.standard), GlassQuality.standard);
+    expect(
+      resolve(GlassRenderMode.standard, platform: TargetPlatform.iOS),
+      GlassQuality.standard,
+    );
+    expect(
+      resolve(GlassRenderMode.premium, shaderFilterSupported: false),
+      GlassQuality.standard,
+    );
+    expect(
+      liquidGlassQuality(
+        mode: GlassRenderMode.premium,
+        isWeb: true,
         platform: TargetPlatform.android,
         shaderFilterSupported: true,
       ),
-      GlassWarmUpMode.always,
+      GlassQuality.standard,
     );
   });
 
-  test('Web 与不支持 shader filter 的平台不强制预热 premium 着色器', () {
+  test('Android、iOS、macOS 在支持 shader filter 时预加载 premium 着色器', () {
+    for (final platform in [
+      TargetPlatform.android,
+      TargetPlatform.iOS,
+      TargetPlatform.macOS,
+    ]) {
+      expect(
+        liquidGlassWarmUpMode(
+          isWeb: false,
+          platform: platform,
+          shaderFilterSupported: true,
+        ),
+        GlassWarmUpMode.always,
+      );
+    }
+  });
+
+  test('Windows 与 Linux 不预加载 premium 着色器', () {
+    for (final platform in [TargetPlatform.windows, TargetPlatform.linux]) {
+      expect(
+        liquidGlassWarmUpMode(
+          isWeb: false,
+          platform: platform,
+          shaderFilterSupported: true,
+        ),
+        GlassWarmUpMode.auto,
+      );
+    }
+  });
+
+  test('Web 与不支持 shader filter 的平台不预加载 premium 着色器', () {
     expect(
       liquidGlassWarmUpMode(
         isWeb: true,
@@ -46,7 +89,7 @@ void main() {
     expect(
       liquidGlassWarmUpMode(
         isWeb: false,
-        platform: TargetPlatform.windows,
+        platform: TargetPlatform.android,
         shaderFilterSupported: false,
       ),
       GlassWarmUpMode.auto,

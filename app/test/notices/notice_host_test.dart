@@ -4,9 +4,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:oasx/notices/notice.dart';
 import 'package:oasx/notices/notice_decider.dart';
 import 'package:oasx/state/notifications/notifications_state.dart';
+import 'package:oasx/state/settings_state.dart';
 import 'package:oasx/ui/common/surfaces/liquid_surface.dart';
 import 'package:oasx/ui/notifications/notice_host.dart';
 import 'package:oasx/ui/themes/app_theme.dart';
+
+import '../support/settings_test_support.dart';
 
 class _HostController extends NotificationsController {
   _HostController(this._state);
@@ -48,6 +51,7 @@ Future<void> _pumpHost(
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
+        settingsProvider.overrideWith(TestSettingsController.new),
         notificationsProvider.overrideWith(
           () => _HostController(NotificationsState(entries: entries)),
         ),
