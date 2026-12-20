@@ -15,10 +15,13 @@ import 'package:oasx/platform/desktop/desktop_host.dart';
 import 'package:oasx/store/store.dart';
 import 'package:oasx/themes/legacy_preferences.dart';
 import 'package:oasx/themes/theme_migration.dart';
+import 'package:oasx/ui/common/component/third_party_licenses.dart';
 import 'package:oasx/ui/common/surfaces/liquid_surface.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // 第三方声明登记一次即可：`showLicensePage` 靠它列出迁入代码与字体。 见 docs/openspec/changes/component-system/design.md
+  registerThirdPartyLicenses();
   // 驱动扩展只在显式要求时启用：profile 下重复注册 ext.flutter.exit 会直接抛 异常，并且 --trace-startup 永远等不到首帧。需要时用 --dart-define=OASX_DRIVER=true 打开。 见 docs/architecture.md
   if (const bool.fromEnvironment('OASX_DRIVER')) {
     enableFlutterDriverExtension();
