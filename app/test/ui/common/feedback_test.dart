@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:oasx/state/settings_state.dart';
 import 'package:oasx/ui/common/feedback.dart';
 import 'package:oasx/ui/common/surfaces/liquid_surface.dart';
 import 'package:oasx/ui/themes/app_theme.dart';
+
+import '../../support/settings_test_support.dart';
 
 void main() {
   Future<BuildContext> pumpApp(WidgetTester tester, Size size) async {
@@ -11,13 +15,16 @@ void main() {
     addTearDown(tester.view.reset);
     late BuildContext context;
     await tester.pumpWidget(
-      MaterialApp(
-        theme: buildLightTheme(),
-        home: Builder(
-          builder: (c) {
-            context = c;
-            return const Scaffold();
-          },
+      ProviderScope(
+        overrides: [settingsProvider.overrideWith(TestSettingsController.new)],
+        child: MaterialApp(
+          theme: buildLightTheme(),
+          home: Builder(
+            builder: (c) {
+              context = c;
+              return const Scaffold();
+            },
+          ),
         ),
       ),
     );
