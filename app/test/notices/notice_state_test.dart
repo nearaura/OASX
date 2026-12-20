@@ -26,6 +26,66 @@ void main() {
     sink = _TestNoticeSink();
   });
 
+  test('更新与公告跨启动保留，已读与删除都落盘', () async {
+    Notice notice(String id, NoticeKind kind) => Notice(
+      id: id,
+      kind: kind,
+      title: id,
+      body: '正文 $id',
+      createdAt: DateTime.utc(2026, 12, 20),
+      hostId: 'oas1',
+      sessionId: 'session-1',
+      route: const NoticeRoute(hostId: 'oas1', sessionId: 'session-1'),
+      accountId: 'account',
+    );
+    final update = notice('update-1', NoticeKind.update);
+    final announcement = notice('announcement-1', NoticeKind.announcement);
+    final complete = notice('done-1', NoticeKind.complete);
+
+    final first = createContainer();
+    addTearDown(first.dispose);
+    final controller = first.read(notificationsProvider.notifier);
+    await first.read(notificationsProvider.future);
+    await controller.receive(update);
+    await controller.receive(announcement);
+    await controller.receive(complete);
+
+    // 重启：只恢复更新和公告，别的提醒退出即丢弃。
+    final second = createContainer();
+    addTearDown(second.dispose);
+    final restored = await second.read(notificationsProvider.future);
+    expect(restored.entries.map((entry) => entry.notice.id), [
+      'update-1',
+      'announcement-1',
+    ]);
+    expect(restored.unreadCount, 2);
+    expect(restored.banners, isEmpty);
+
+    // 已读状态也跨启动。
+    second.read(notificationsProvider.notifier).acknowledge(update.identity);
+    await Future<void>.delayed(Duration.zero);
+    final third = createContainer();
+    addTearDown(third.dispose);
+    final afterRead = await third.read(notificationsProvider.future);
+    expect(afterRead.unreadCount, 1);
+    expect(
+      afterRead.entries
+          .singleWhere((entry) => entry.notice.id == 'update-1')
+          .unread,
+      isFalse,
+    );
+
+    // 删除后重启不再出现。
+    third.read(notificationsProvider.notifier).remove(update.identity);
+    await Future<void>.delayed(Duration.zero);
+    final fourth = createContainer();
+    addTearDown(fourth.dispose);
+    final afterRemove = await fourth.read(notificationsProvider.future);
+    expect(afterRemove.entries.map((entry) => entry.notice.id), [
+      'announcement-1',
+    ]);
+  });
+
   test('偏好经 store 门面跨 provider 重建持久化', () async {
     final first = createContainer();
     addTearDown(first.dispose);
