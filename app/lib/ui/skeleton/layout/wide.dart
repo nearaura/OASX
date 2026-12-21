@@ -34,7 +34,6 @@ class WideLayout extends StatelessWidget {
         toolbarHeight: 50,
         titleSpacing: 2,
         title: title,
-        titleStyle: const TextStyle(fontSize: 16),
         leading: IconButton(
           tooltip: menusVisible ? '收起菜单' : '展开菜单',
           icon: const Icon(Icons.menu),

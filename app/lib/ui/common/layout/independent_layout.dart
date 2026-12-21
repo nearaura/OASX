@@ -36,7 +36,8 @@ class IndependentLayout extends StatelessWidget {
                     const SizedBox(height: 24),
                     Text(
                       title,
-                      style: Theme.of(context).textTheme.headlineMedium,
+                      style: Theme.of(context).textTheme.headlineMedium
+                          ?.copyWith(fontWeight: FontWeight.w700),
                     ),
                     const SizedBox(height: 16),
                     content,
