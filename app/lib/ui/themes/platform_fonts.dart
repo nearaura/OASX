@@ -19,38 +19,40 @@ class AppPlatformFonts {
   // 等宽回退链。等宽族固定为打包的 JetBrainsMono，这里只补中文与兜底。 见 docs/openspec/changes/theme/design.md
   final List<String> monoFallback;
 
-  // Web 不跟随操作系统，默认字体来自引擎自带的 Roboto。 见 docs/openspec/changes/theme/design.md
+  // Web 同样加载随包的 Lato，中文由引擎回退选择。 见 docs/openspec/changes/theme/design.md$6.3
   static const web = AppPlatformFonts(
-    uiFamily: 'Roboto',
+    uiFamily: uiFamilyLato,
     monoFallback: ['monospace'],
   );
 
+  static const uiFamilyLato = 'Lato';
+
   static const _windows = AppPlatformFonts(
-    uiFamily: 'Segoe UI',
-    cjkFallback: ['Microsoft YaHei UI', 'Microsoft YaHei', 'SimSun'],
+    uiFamily: uiFamilyLato,
+    cjkFallback: ['Microsoft YaHei', 'SimSun'],
     monoFallback: ['Consolas', 'Microsoft YaHei'],
   );
 
   static const _macOS = AppPlatformFonts(
-    uiFamily: 'CupertinoSystemText',
+    uiFamily: uiFamilyLato,
     cjkFallback: ['PingFang SC', 'Hiragino Sans GB', 'Songti SC'],
     monoFallback: ['Menlo', 'PingFang SC'],
   );
 
   static const _iOS = AppPlatformFonts(
-    uiFamily: 'CupertinoSystemText',
+    uiFamily: uiFamilyLato,
     cjkFallback: ['PingFang SC', 'Hiragino Sans GB'],
     monoFallback: ['Menlo', 'PingFang SC'],
   );
 
   static const _android = AppPlatformFonts(
-    uiFamily: 'Roboto',
+    uiFamily: uiFamilyLato,
     cjkFallback: ['Noto Sans CJK SC', 'Source Han Sans SC', 'sans-serif'],
     monoFallback: ['monospace'],
   );
 
   static const _linux = AppPlatformFonts(
-    uiFamily: 'sans-serif',
+    uiFamily: uiFamilyLato,
     cjkFallback: ['Noto Sans CJK SC', 'WenQuanYi Zen Hei', 'sans-serif'],
     monoFallback: ['DejaVu Sans Mono'],
   );
