@@ -118,8 +118,9 @@
 | 存储路径 | `flutter test test/store`、`dart run tool/check_store_boundary.dart` |
 | 全量 | `dart format lib test`、`flutter analyze`、`flutter test` |
 
-平台验证：本轮只完成静态分析与 widget 测试，尚未在 Windows 桌面实际打开外观页；Android、iOS、
-macOS、Linux 与 Web 未验证。提交说明与 PR 正文必须写明「未运行」及原因，不能把测试结果写成
+平台验证：Windows debug runner 已通过自动化用例打开外观页并确认卡片填充滑杆存在；截图使用
+widget test 的受控渲染，见 [Windows 主题验证记录](../../../testing/windows-theme.md)；未做人工视觉逐项核对，
+Android、iOS、macOS、Linux 与 Web 未验证。提交说明与 PR 正文必须写明「未运行」及原因，不能把测试结果写成
 设备结果。
 
 ### 已知上游限制（Flutter 3.50.1）

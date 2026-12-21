@@ -59,3 +59,12 @@ flutter test integration_test/liquid_glass_windows_test.dart -d windows
 - 档位：外观页新增「玻璃渲染」，`auto`（默认）/ `premium`（最高）/ `standard`（标准），存 `AppSettings.glassRenderMode`，由 `glassQualityProvider` 在存储恢复后给出。`auto` 在 Windows/Linux 解析为 standard，所以默认不再触发 premium 首次编译；选「最高」时接受首次进入玻璃页面的数秒编译（上游引擎缓存 PR #193419 未合并）。`LiquidSurface` 与主页展示页（`/homeview`）都跟随档位。
 - 集成测试调整：`Windows 上 LiquidSurface 走 premium 液态玻璃渲染` 用例用 `ProviderScope` 覆盖 `glassQualityProvider` 为 premium（默认 auto 在 Windows 是 standard），其余断言不变；启动点击用例仍排第一，避免进程内已编译 premium 掩盖冷卡顿。
 - 相关单测：`test/ui/common/surfaces/liquid_surface_test.dart`（档位换算 + 预热模式）、`test/themes/appearance_state_test.dart`（档位持久化与旧 `themeMode` 字符串兼容）全部通过；`test/page_skeleton_test.dart` 18 项通过。
+
+## 2026-12-22 卡片填充滑杆
+
+环境：Flutter 3.50.1 debug，Windows 11，Impeller OpenGLESSDF；Windows runner 启动时本机已有启用中的自定义壁纸。
+
+- 用真实 Windows runner 启动并进入设置 → 外观，自动化断言「卡片填充程度」和默认说明可见，确认自定义壁纸开启时卡片填充滑杆会出现。
+- 截图使用 widget test 的受控渲染（合成的壁纸记录与空缩略图），不包含本机壁纸：![卡片填充滑杆](card-fill-widget.png)。真实 Windows 截图会带本机自定义壁纸，不随 PR 上传。
+- 写入节奏由 `test/ui/settings/wallpaper_section_test.dart` 覆盖：拖动中不写 `ui.appearance`，松手只写一次。
+- 本轮未做人工视觉逐项核对；深色模式、手动拖动和其它平台未验证。
