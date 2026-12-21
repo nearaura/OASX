@@ -167,7 +167,7 @@ const _light = <String, TextStyle>{
     backgroundColor: Color(0xFFFFE4E2),
   ),
   'emphasis': TextStyle(fontStyle: FontStyle.italic),
-  'strong': TextStyle(fontWeight: FontWeight.bold),
+  'strong': TextStyle(fontWeight: FontWeight.w700),
 };
 
 const _dark = <String, TextStyle>{
@@ -219,5 +219,5 @@ const _dark = <String, TextStyle>{
     backgroundColor: Color(0xFF422423),
   ),
   'emphasis': TextStyle(fontStyle: FontStyle.italic),
-  'strong': TextStyle(fontWeight: FontWeight.bold),
+  'strong': TextStyle(fontWeight: FontWeight.w700),
 };

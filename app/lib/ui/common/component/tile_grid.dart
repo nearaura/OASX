@@ -1,4 +1,4 @@
-﻿// SPDX-FileCopyrightText: 2026 CikeSeven 及 dsh-go 贡献者
+// SPDX-FileCopyrightText: 2026 CikeSeven 及 dsh-go 贡献者
 // SPDX-License-Identifier: AGPL-3.0
 // 迁入自 dsh-go 的 ui/common/tile_grid.dart，见 THIRD_PARTY_NOTICES.md。
 
@@ -128,10 +128,7 @@ class FeatureCard extends StatelessWidget {
                       // Two lines on narrow phones / large text, never cut. 见 docs/openspec/changes/component-system/design.md
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.titleSmall?.copyWith(
-                        fontSize: 15,
-                        height: 1.35,
-                      ),
+                      style: theme.textTheme.titleSmall?.copyWith(height: 1.35),
                     ),
                     if (subtitle case final subtitle?) ...[
                       const SizedBox(height: 2),
@@ -203,7 +200,7 @@ class _CornerBadge extends StatelessWidget {
           text,
           style: theme.textTheme.labelSmall?.copyWith(
             color: theme.colorScheme.onSurfaceVariant,
-            fontWeight: FontWeight.w600,
+            fontWeight: FontWeight.w700,
             height: 1.3,
           ),
         )
