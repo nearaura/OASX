@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -179,18 +180,10 @@ class AppearancePage extends ConsumerWidget {
             ),
             if (appearance.source == AccentSource.custom &&
                 appearance.themePackId == null)
-              Slider(
-                value: HSVColor.fromColor(Color(appearance.customColor)).hue,
-                min: 0,
-                max: 360,
-                divisions: 360,
-                padding: EdgeInsets.zero,
-                onChanged: (hue) => _run(
-                  context,
-                  () => actions.selectCustom(
-                    HSVColor.fromAHSV(1, hue, .5, .65).toColor().toARGB32(),
-                  ),
-                ),
+              _HueSlider(
+                color: appearance.customColor,
+                onCommit: (color) =>
+                    _run(context, () => actions.selectCustom(color)),
               ).paddingOnly(left: 16, top: 6, right: 16, bottom: 14),
           ],
         ),
@@ -328,6 +321,39 @@ class AppearancePage extends ConsumerWidget {
           ],
         ),
       ],
+    );
+  }
+}
+
+// 自定义色相滑杆：拖动只改本地草稿，松手后才写外观设置。 见 docs/openspec/changes/theme/design.md
+class _HueSlider extends StatefulWidget {
+  const _HueSlider({required this.color, required this.onCommit});
+
+  final int color;
+  final Future<void> Function(int color) onCommit;
+
+  @override
+  State<_HueSlider> createState() => _HueSliderState();
+}
+
+class _HueSliderState extends State<_HueSlider> {
+  double? _draft;
+
+  @override
+  Widget build(BuildContext context) {
+    final hue = _draft ?? HSVColor.fromColor(Color(widget.color)).hue;
+    return Slider(
+      value: hue,
+      min: 0,
+      max: 360,
+      divisions: 360,
+      padding: EdgeInsets.zero,
+      onChanged: (value) => setState(() => _draft = value),
+      onChangeEnd: (value) {
+        setState(() => _draft = null);
+        final color = HSVColor.fromAHSV(1, value, .5, .65).toColor().toARGB32();
+        unawaited(widget.onCommit(color));
+      },
     );
   }
 }

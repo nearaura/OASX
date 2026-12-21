@@ -80,6 +80,7 @@ plugins:
     path: ../packages/style_lints
     diagnostics:
       prefer_exui_chain: true
+      prefer_slider_draft: true
       comment_doc_pointer: true
       # 禁止硬编码中文文案（WARNING）；规则见 docs/openspec/changes/dynamic-l10n/design.md。
       no_hardcoded_chinese: true
