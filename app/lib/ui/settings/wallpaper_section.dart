@@ -231,7 +231,7 @@ class WallpaperPicker extends StatelessWidget {
       color: selected
           ? theme.colorScheme.primary
           : theme.colorScheme.onSurfaceVariant,
-      fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+      fontWeight: selected ? FontWeight.w700 : FontWeight.w400,
     );
   }
 

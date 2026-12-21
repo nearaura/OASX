@@ -57,7 +57,7 @@ class WallpaperSampleChat extends StatelessWidget {
     final colors = OasxColors.of(context);
     final surfaces = OasxSurfaces.of(context);
     final padding = MediaQuery.paddingOf(context);
-    final body = theme.textTheme.bodyLarge?.copyWith(
+    final body = theme.textTheme.bodyMedium?.copyWith(
       height: 1.6,
       color: scheme.onSurface,
     );
@@ -141,15 +141,11 @@ class WallpaperSampleChat extends StatelessWidget {
                   '周末去海边',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.titleSmall?.copyWith(
-                    fontSize: 15,
-                    height: 1.3,
-                  ),
+                  style: theme.textTheme.titleSmall?.copyWith(height: 1.3),
                 ),
                 Text(
                   '预览',
                   style: theme.textTheme.labelSmall?.copyWith(
-                    fontSize: 11,
                     height: 1.25,
                     color: colors.textTertiary,
                   ),
@@ -177,7 +173,7 @@ class WallpaperSampleChat extends StatelessWidget {
             '输入消息…',
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: theme.textTheme.bodyLarge?.copyWith(
+            style: theme.textTheme.bodyMedium?.copyWith(
               color: colors.textTertiary,
             ),
           ).expandedFlex(1),
