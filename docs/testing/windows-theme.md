@@ -65,6 +65,6 @@ flutter test integration_test/liquid_glass_windows_test.dart -d windows
 环境：Flutter 3.50.1 debug，Windows 11，Impeller OpenGLESSDF；Windows runner 启动时本机已有启用中的自定义壁纸。
 
 - 用真实 Windows runner 启动并进入设置 → 外观，自动化断言「卡片填充程度」和默认说明可见，确认自定义壁纸开启时卡片填充滑杆会出现。
-- 截图使用 widget test 的受控渲染（合成的壁纸记录与空缩略图），不包含本机壁纸：![卡片填充滑杆](card-fill-widget.png)。真实 Windows 截图会带本机自定义壁纸，不随 PR 上传。
+- 截图使用 widget test 的受控渲染（合成的壁纸记录与渐变缩略图，测试加载了 Lato 和中文回退字体），不包含本机壁纸：![卡片填充滑杆](card-fill-widget.png)。真实 Windows 截图会带本机自定义壁纸，不随 PR 上传。
 - 写入节奏由 `test/ui/settings/wallpaper_section_test.dart` 覆盖：拖动中不写 `ui.appearance`，松手只写一次。
 - 本轮未做人工视觉逐项核对；深色模式、手动拖动和其它平台未验证。
