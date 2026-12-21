@@ -122,7 +122,7 @@ class _LiquidGlassShowcaseState extends ConsumerState<LiquidGlassShowcase> {
                           style: TextStyle(
                             color: Colors.white.withValues(alpha: .7),
                             fontSize: 11,
-                            fontWeight: FontWeight.w600,
+                            fontWeight: FontWeight.w700,
                             letterSpacing: 4,
                           ),
                         ),
@@ -131,8 +131,8 @@ class _LiquidGlassShowcaseState extends ConsumerState<LiquidGlassShowcase> {
                           'Liquid Glass',
                           style: TextStyle(
                             color: Colors.white,
-                            fontSize: 46,
-                            fontWeight: FontWeight.w800,
+                            fontSize: 36,
+                            fontWeight: FontWeight.w700,
                             height: 1,
                             letterSpacing: -1.5,
                           ),
@@ -194,7 +194,7 @@ class _LiquidGlassShowcaseState extends ConsumerState<LiquidGlassShowcase> {
                                           'Premium 渲染管线',
                                           style: TextStyle(
                                             color: Colors.white,
-                                            fontSize: 18,
+                                            fontSize: 20,
                                             fontWeight: FontWeight.w700,
                                           ),
                                         ),
@@ -294,7 +294,7 @@ class _LiquidGlassShowcaseState extends ConsumerState<LiquidGlassShowcase> {
                               icon: const Icon(Icons.diamond_rounded),
                               labelStyle: const TextStyle(
                                 color: Colors.white,
-                                fontWeight: FontWeight.w600,
+                                fontWeight: FontWeight.w700,
                               ),
                               iconColor: Colors.white,
                               quality: quality,
@@ -332,7 +332,7 @@ class _LiquidGlassShowcaseState extends ConsumerState<LiquidGlassShowcase> {
                           ),
                           unselectedTextStyle: TextStyle(
                             color: Colors.white.withValues(alpha: .7),
-                            fontWeight: FontWeight.w500,
+                            fontWeight: FontWeight.w400,
                           ),
                         ),
                         16.0.sizedHeight,
@@ -341,7 +341,7 @@ class _LiquidGlassShowcaseState extends ConsumerState<LiquidGlassShowcase> {
                             '折射强度 ${_refraction.toStringAsFixed(2)}',
                             style: const TextStyle(
                               color: Colors.white,
-                              fontWeight: FontWeight.w600,
+                              fontWeight: FontWeight.w700,
                             ),
                           ).expandedFlex(),
                           Icon(
@@ -371,7 +371,7 @@ class _LiquidGlassShowcaseState extends ConsumerState<LiquidGlassShowcase> {
                             '高光',
                             style: TextStyle(
                               color: Colors.white.withValues(alpha: .88),
-                              fontWeight: FontWeight.w600,
+                              fontWeight: FontWeight.w700,
                             ),
                           ).expandedFlex(),
                           GlassSwitch(
@@ -387,7 +387,7 @@ class _LiquidGlassShowcaseState extends ConsumerState<LiquidGlassShowcase> {
                             '色散',
                             style: TextStyle(
                               color: Colors.white.withValues(alpha: .88),
-                              fontWeight: FontWeight.w600,
+                              fontWeight: FontWeight.w700,
                             ),
                           ).expandedFlex(),
                           GlassSwitch(
@@ -429,7 +429,7 @@ class _LiquidGlassShowcaseState extends ConsumerState<LiquidGlassShowcase> {
                                     'Liquid Glass Suite',
                                     style: TextStyle(
                                       color: Colors.white,
-                                      fontSize: 18,
+                                      fontSize: 20,
                                       fontWeight: FontWeight.w700,
                                     ),
                                   ),
@@ -613,7 +613,7 @@ class _BackdropPainter extends CustomPainter {
         style: TextStyle(
           color: Colors.white.withValues(alpha: .16),
           fontSize: w * .24,
-          fontWeight: FontWeight.w900,
+          fontWeight: FontWeight.w700,
           letterSpacing: 8,
         ),
       ),

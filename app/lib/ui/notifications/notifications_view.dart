@@ -263,7 +263,7 @@ class _NoticeCardState extends State<_NoticeCard> {
                         overflow: TextOverflow.ellipsis,
                         style: theme.textTheme.titleSmall?.copyWith(
                           fontWeight: widget.entry.unread
-                              ? FontWeight.w600
+                              ? FontWeight.w700
                               : FontWeight.w400,
                         ),
                       ).paddingOnly(top: 6),
