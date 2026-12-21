@@ -11,8 +11,8 @@
 ## 2. 落盘
 
 - [ ] 2.1 给 KV 持久化层提供 `flush({Duration timeout})`，返回未完成的键
-- [ ] 2.2 `ExitSequence` 插入 flush 阶段，顺序固定为 `flush → releaseTray → setPreventClose(false) → close`
-- [ ] 2.3 超时 500 ms，超时与异常都继续退出并记录
+- [ ] 2.2 `ExitSequence` 并行执行 flush、`releaseTray()`、`setPreventClose(false)`，全部完成后才 `close()`
+- [ ] 2.3 超时 400 ms，超时与异常都继续退出并记录
 - [ ] 2.4 退出期间窗口保持可见，直到 `close()` 才消失
 
 ## 3. 退出原因与失败恢复
@@ -35,7 +35,7 @@
 ## 5. 测试
 
 - [ ] 5.1 `ExitSequence` 四条路径单测（正常/超时/flush 抛错/close 抛错）
-- [ ] 5.2 断言调用顺序与失败后 `setPreventClose(true)`
+- [ ] 5.2 断言并行阶段与失败后 `setPreventClose(true)`
 - [ ] 5.3 `app/test/arch` 增加「禁止 destroy()」规则
 - [ ] 5.4 `cd app && flutter analyze`、`cd app && flutter test` 通过
 
@@ -49,3 +49,12 @@
 
 - [ ] 7.1 「上次未正常退出」的启动提示
 - [ ] 7.2 退出前对未完成任务的确认对话框
+
+## 8. 窗口位置与大小保存（Windows）
+
+- [x] 8.1 窗口域定义窗口边界记录（与 app-start 读取共用：版本、x/y/宽高、`maximized`），经 store 门面的 KV 表写入键 `window.bounds`、`domain=window`
+- [x] 8.2 `DesktopHost` 维护最近一次普通窗口边界（移动/缩放事件更新，不落盘）；托盘隐藏前也更新缓存，并记录最大化状态
+- [x] 8.3 退出进入 `ExitSequence` 前捕获普通边界与最大化标记并写入待落盘，与摘托盘、解除关闭拦截并行，保存超时 400 ms；失败/超时记录后继续退出
+- [x] 8.4 关闭到托盘不写记录；最大化退出写最近普通边界并标记 `maximized: true`，最小化/全屏不恢复，无缓存时保留旧记录
+- [x] 8.5 单测覆盖正常退出、关闭到托盘缓存、最大化退出与恢复、无普通边界、保存失败/超时、`close()` 失败恢复、并行守卫（卡住保存与摘托盘断言其余阶段已发起、`close()` 最后）与默认超时 ≤ 400 ms
+- [ ] 8.6 Windows 实机验证普通退出重启恢复、最大化退出恢复、隐藏到托盘后退出恢复、强杀不保存，并记录 `docs/testing/`（2026-12-21 profile 已实测普通窗口移动→退出写入 `window.bounds`→重启恢复，最大化退出写入 `maximized:true` 且重启恢复最大化并保留普通边界；隐藏到托盘/强杀/最小化未运行）

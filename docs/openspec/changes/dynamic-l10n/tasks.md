@@ -74,6 +74,13 @@
 - [x] 8.6 基础表对齐测试随现有 `flutter test` 在 CI 运行，新增内置词条漏语言会红灯。
 - [x] 8.7 本域无生成物，不建 `--check` 脚本；若夹具 JSON 日后变成外部真源，再补 `--check` 与 `git diff --exit-code`。
 
+## 9. 硬编码中文 lint（WARNING 阻断）
+
+- [x] 9.1 在 `packages/style_lints` 实现 `no_hardcoded_chinese` 规则：检查 `lib/` 字符串字面量与插值文本中的中文（含中文标点），跳过 `lib/l10n/`、测试、生成物、`packages/`；单测覆盖字面量、插值、原始字符串、中文注释、译文表与路径豁免
+- [x] 9.2 在 `packages/style_lints/lib/main.dart` 注册规则，`app/analysis_options.yaml` 以 WARNING 启用；存量未清零前 `flutter analyze --no-fatal-infos` 会被中文文案告警阻断
+- [x] 9.3 存量迁移：`app/lib` 的 606 行中文文案（42 个 ui 文件 507 行、17 个非 ui 文件 99 行）迁入 `base_messages` 中英词条并改用 `'key'.tr()`；内部日志与异常改英文技术文本；主题包内置中英元数据经 `AppLocale.text` 读 `base_messages`；第三方许可文本转英文
+- [x] 9.4 存量清零并恢复 `flutter analyze --no-fatal-infos` 全绿；`app/test/arch/l10n_boundary_test.dart` 守卫 `analysis_options.yaml` 挂载规则且规则级别为 WARNING，`packages/style_lints` 单测覆盖字面量、插值与路径豁免
+
 ## 验证记录（本机，2026-12-15）
 
 | 命令 | 结果 |
@@ -83,6 +90,17 @@
 | `cd app && flutter test` | 297 tests passed（含新增 5 条语言偏好测试与 1 条语言取值守卫） |
 | `cd app && flutter test test/arch` | 17 tests passed |
 | `cd app && dart run tool/check_store_boundary.dart` | 退出码 0，无违规 |
+
+## 验证记录（硬编码清零，2026-12-22）
+
+| 命令 | 结果 |
+| --- | --- |
+| `cd app && flutter analyze --no-fatal-infos` | 退出码 0；error / warning / info 均为 0，`no_hardcoded_chinese` 告警清零 |
+| `cd app && flutter test` | 557 tests passed |
+| `cd app && flutter test test/arch/l10n_boundary_test.dart` | 含新增挂载守卫，通过 |
+| `cd packages/style_lints && dart test test/no_hardcoded_chinese_test.dart test/no_hardcoded_chinese_path_test.dart` | 通过 |
+
+`app/lib` 除 `lib/l10n/` 译文表外已无中文字符串字面量；后续新增按 `no_hardcoded_chinese` WARNING 阻断。
 
 页面骨架测试 `test/page_skeleton_test.dart` 只验 UI 骨架，用 `l10nReadyProvider.overrideWith((ref) async {})` 短路 OTA 缓存门闩；OTA 链路本身由 `test/l10n/startup_sync_test.dart` 覆盖。
 

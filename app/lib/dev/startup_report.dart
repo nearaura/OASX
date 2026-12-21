@@ -74,21 +74,29 @@ class StartupReport {
     final afterInit = timeAfterFrameworkInitMicros;
 
     if (built == null && raster == null) {
-      found.add('没有首帧数据：该产物不能用于启动基线');
+      found.add(
+        'no first-frame data: artifact cannot be used as a startup baseline',
+      );
     } else if ((built == null) != (raster == null)) {
-      found.add('首帧字段不完整：构建与光栅化必须同时存在');
+      found.add(
+        'incomplete first-frame fields: build and raster are both required',
+      );
     }
     if (built != null && raster != null && raster < built) {
-      found.add('光栅化早于构建：时间戳不合理');
+      found.add('raster completed before build');
     }
     if (frameworkInit != null && built != null && frameworkInit > built) {
-      found.add('框架初始化晚于首帧构建：时间戳不合理');
+      found.add('framework initialization is later than first-frame build');
     }
     if (afterInit != null && frameworkInit == null) {
-      found.add('有「框架初始化之后」的时长，却没有框架初始化时刻');
+      found.add(
+        'duration after framework initialization present without framework initialization time',
+      );
     }
     if (afterInit != null && built != null && afterInit > built) {
-      found.add('框架初始化之后的时长超过首帧总时长');
+      found.add(
+        'duration after framework initialization exceeds total first-frame duration',
+      );
     }
     return found;
   }
@@ -108,7 +116,9 @@ class StartupReport {
   static int _requiredInt(Map<String, Object?> json, String key) {
     final value = json[key];
     if (value == null) {
-      throw FormatException('缺少 $key：该文件不是 --trace-startup 的产物');
+      throw FormatException(
+        'missing $key: file is not a --trace-startup artifact',
+      );
     }
     return _asMicros(key, value);
   }
@@ -121,10 +131,10 @@ class StartupReport {
 
   static int _asMicros(String key, Object value) {
     if (value is! int) {
-      throw FormatException('$key 不是整数：${value.runtimeType}');
+      throw FormatException('$key is not an integer: ${value.runtimeType}');
     }
     if (value < 0) {
-      throw FormatException('$key 为负数：$value');
+      throw FormatException('$key is negative: $value');
     }
     return value;
   }

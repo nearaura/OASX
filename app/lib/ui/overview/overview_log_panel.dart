@@ -1,6 +1,7 @@
 import 'package:exui/exui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:oasx/l10n/l10n.dart';
 import 'package:oasx/state/instance_state.dart';
 import 'package:oasx/ui/common/surfaces/theme_surface.dart';
 import 'package:oasx/ui/themes/semantic_colors.dart';
@@ -44,9 +45,9 @@ class _OverviewLogPanelState extends State<OverviewLogPanel> {
   List<_LogEntry> get _entries {
     if (widget.overview.logsCleared) return const [];
     return [
-      (level: 'INFO', time: '10:47:51.833', message: '正在检查可用设备'),
+      (level: 'INFO', time: '10:47:51.833', message: 'logCheckingDevices'.tr()),
       (level: 'INFO', time: '10:47:51.835', message: 'emulator-5554'),
-      (level: 'INFO', time: '10:47:51.836', message: '已读取实例配置'),
+      (level: 'INFO', time: '10:47:51.836', message: 'logConfigRead'.tr()),
       (
         level: 'INFO',
         time: '10:47:51.840',
@@ -57,32 +58,49 @@ class _OverviewLogPanelState extends State<OverviewLogPanel> {
         time: '10:47:51.840',
         message: 'AdbError: device offline',
       ),
-      (level: 'INFO', time: '10:47:54.842', message: '设备已断开，等待重新连接'),
-      (level: 'INFO', time: '10:47:56.120', message: '已加载任务计划'),
-      (level: 'INFO', time: '10:47:58.432', message: '正在重新检测设备'),
-      (level: 'INFO', time: '10:47:59.041', message: '已找到 emulator-5554'),
+      (
+        level: 'INFO',
+        time: '10:47:54.842',
+        message: 'logDeviceDisconnected'.tr(),
+      ),
+      (level: 'INFO', time: '10:47:56.120', message: 'logTaskPlanLoaded'.tr()),
+      (level: 'INFO', time: '10:47:58.432', message: 'logRedetecting'.tr()),
+      (level: 'INFO', time: '10:47:59.041', message: 'logDeviceFound'.tr()),
       for (final (index, task)
           in instanceTasks[widget.instanceId]!.values.indexed)
         (
           level: 'INFO',
           time: '10:48:${(index + 1).toString().padLeft(2, '0')}.120',
-          message: '调度器已登记 · $task',
+          message: 'logSchedulerRegistered'.tr().replaceAll('{task}', task),
         ),
-      (level: 'INFO', time: '10:48:18.002', message: '正在更新任务队列'),
-      (level: 'INFO', time: '10:48:18.087', message: '实时日志订阅已建立'),
-      (level: 'INFO', time: '10:48:18.188', message: '任务状态已同步'),
-      (level: 'INFO', time: '10:48:18.310', message: '调度器已就绪'),
-      (level: 'INFO', time: '10:48:18.380', message: '正在检查下一项任务'),
-      (level: 'INFO', time: '10:48:18.422', message: '状态面板已刷新'),
+      (level: 'INFO', time: '10:48:18.002', message: 'logUpdatingQueue'.tr()),
+      (
+        level: 'INFO',
+        time: '10:48:18.087',
+        message: 'logSubscriptionReady'.tr(),
+      ),
+      (level: 'INFO', time: '10:48:18.188', message: 'logStateSynced'.tr()),
+      (level: 'INFO', time: '10:48:18.310', message: 'logSchedulerReady'.tr()),
+      (
+        level: 'INFO',
+        time: '10:48:18.380',
+        message: 'logCheckingNextTask'.tr(),
+      ),
+      (level: 'INFO', time: '10:48:18.422', message: 'logPanelRefreshed'.tr()),
       (
         level: 'INFO',
         time: '10:48:18.462',
-        message: '当前实例 · ${widget.instanceId}',
+        message: 'logCurrentInstance'.tr().replaceAll(
+          '{instance}',
+          widget.instanceId,
+        ),
       ),
       (
         level: 'INFO',
         time: '10:48:18.594',
-        message: widget.overview.running ? '调度器运行中' : '调度器已停止',
+        message: widget.overview.running
+            ? 'logSchedulerRunning'.tr()
+            : 'logSchedulerStopped'.tr(),
       ),
     ];
   }
@@ -108,11 +126,11 @@ class _OverviewLogPanelState extends State<OverviewLogPanel> {
         margin: const EdgeInsets.only(bottom: 10),
         child: [
           Text(
-            '日志',
+            'logTitle'.tr(),
             style: Theme.of(context).textTheme.titleMedium,
           ).expandedFlex(),
           IconButton(
-            tooltip: '自动滚动',
+            tooltip: 'logAutoScroll'.tr(),
             iconSize: 20,
             isSelected: widget.overview.followLogs,
             icon: const Icon(Icons.flash_off),
@@ -120,7 +138,7 @@ class _OverviewLogPanelState extends State<OverviewLogPanel> {
             onPressed: _toggleFollow,
           ),
           IconButton(
-            tooltip: '复制日志',
+            tooltip: 'logCopy'.tr(),
             iconSize: 18,
             icon: const Icon(Icons.content_copy_rounded),
             onPressed: entries.isEmpty
@@ -137,7 +155,7 @@ class _OverviewLogPanelState extends State<OverviewLogPanel> {
                   ),
           ),
           IconButton(
-            tooltip: '清空日志',
+            tooltip: 'logClear'.tr(),
             iconSize: 20,
             icon: const Icon(Icons.delete_outlined),
             onPressed: entries.isEmpty ? null : widget.actions.clearLogs,
@@ -147,7 +165,7 @@ class _OverviewLogPanelState extends State<OverviewLogPanel> {
       ThemeSurface(
         margin: EdgeInsets.zero,
         child: entries.isEmpty
-            ? const Text('暂无日志').center()
+            ? Text('logEmpty'.tr()).center()
             : SelectionArea(
                 child: ListView.builder(
                   key: const ValueKey('overview-logs'),

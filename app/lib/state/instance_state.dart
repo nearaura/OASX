@@ -1,21 +1,22 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:oasx/l10n/l10n.dart';
 
-const instanceTasks = <String, Map<String, String>>{
+Map<String, Map<String, String>> get instanceTasks => {
   'oas1': {
-    'restart': '重启',
-    'patrol': '御魂整理',
-    'bounty': '悬赏封印',
-    'cat': '小猫咪',
-    'daily': '日常任务',
-    'realm': '结界挂卡',
-    'realmGift': '结界赠卡',
-    'encounter': '逢魔之时',
-    'hunt': '狩猎战',
-    'breakthrough': '寮突破',
-    'guild': '集体任务',
-    'explore': '探索',
+    'restart': 'taskRestart'.tr(),
+    'patrol': 'taskPatrol'.tr(),
+    'bounty': 'taskBounty'.tr(),
+    'cat': 'taskCat'.tr(),
+    'daily': 'taskDaily'.tr(),
+    'realm': 'taskRealm'.tr(),
+    'realmGift': 'taskRealmGift'.tr(),
+    'encounter': 'taskEncounter'.tr(),
+    'hunt': 'taskHunt'.tr(),
+    'breakthrough': 'taskBreakthrough'.tr(),
+    'guild': 'taskGuild'.tr(),
+    'explore': 'taskExplore'.tr(),
   },
-  'oas2': {'daily': '日常任务', 'dispatch': '派遣任务'},
+  'oas2': {'daily': 'taskDaily'.tr(), 'dispatch': 'taskDispatch'.tr()},
 };
 
 class OverviewState {

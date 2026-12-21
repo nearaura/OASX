@@ -77,7 +77,7 @@ void main() {
       final line = console.single;
       expect(line, contains('before'));
       expect(line, isNot(contains('秘密')));
-      expect(line, contains('<私钥已隐藏>'));
+      expect(line, contains('<private key redacted>'));
       expect(line, endsWith('…'));
       expect(
         utf8.encode('$line\n').length,

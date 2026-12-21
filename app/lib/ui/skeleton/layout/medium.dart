@@ -1,5 +1,6 @@
 import 'package:exui/exui.dart';
 import 'package:flutter/material.dart';
+import 'package:oasx/l10n/l10n.dart';
 import 'package:oasx/ui/common/layout/app_title_bar.dart';
 import 'package:oasx/ui/common/surfaces/liquid_surface.dart';
 import 'package:oasx/ui/skeleton/layout/menu_columns.dart';
@@ -8,14 +9,12 @@ class MediumLayout extends StatelessWidget {
   const MediumLayout({
     super.key,
     required this.title,
-    required this.status,
     required this.menu,
     required this.submenu,
     required this.mainArea,
   });
 
   final String title;
-  final Widget? status;
   final Widget menu;
   final MenuBuilder submenu;
   final Widget mainArea;
@@ -29,12 +28,11 @@ class MediumLayout extends StatelessWidget {
         title: title,
         leading: Builder(
           builder: (context) => IconButton(
-            tooltip: '打开菜单抽屉',
+            tooltip: 'layoutOpenMenuDrawer'.tr(),
             icon: const Icon(Icons.menu),
             onPressed: () => Scaffold.of(context).openDrawer(),
           ),
         ),
-        actions: status,
       ),
       drawer: Drawer(
         width: MenuColumns.preferredWidth,

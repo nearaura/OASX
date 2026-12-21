@@ -20,7 +20,6 @@ class Layout extends StatefulWidget {
     required this.narrowPage,
     required this.openMenu,
     required this.returnToMain,
-    this.status,
   });
 
   final String title;
@@ -31,7 +30,6 @@ class Layout extends StatefulWidget {
   final NarrowPage narrowPage;
   final VoidCallback openMenu;
   final VoidCallback returnToMain;
-  final Widget? status;
 
   @override
   State<Layout> createState() => _LayoutState();
@@ -52,7 +50,6 @@ class _LayoutState extends State<Layout> {
           child: switch (layout) {
             WindowLayout.wide => WideLayout(
               title: widget.title,
-              status: widget.status,
               menu: widget.menu,
               submenu: widget.submenu(null),
               mainArea: mainArea,
@@ -62,7 +59,6 @@ class _LayoutState extends State<Layout> {
             ),
             WindowLayout.medium => MediumLayout(
               title: widget.title,
-              status: widget.status,
               menu: widget.menu,
               submenu: widget.submenu,
               mainArea: mainArea,
@@ -70,7 +66,6 @@ class _LayoutState extends State<Layout> {
             WindowLayout.narrow => NarrowLayout(
               title: widget.title,
               submenuTitle: widget.submenuTitle,
-              status: widget.status,
               mainArea: mainArea,
               page: widget.narrowPage,
               openMenu: widget.openMenu,

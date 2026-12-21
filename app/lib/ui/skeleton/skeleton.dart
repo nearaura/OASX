@@ -1,10 +1,9 @@
 import 'dart:async';
 
 import 'package:auto_route/auto_route.dart';
-import 'package:exui/exui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:oasx/state/appearance_state.dart';
+import 'package:oasx/l10n/l10n.dart';
 import 'package:oasx/state/navigation_state.dart';
 import 'package:oasx/ui/common/layout/window_layout.dart';
 import 'package:oasx/ui/common/navigator/menu_data.dart';
@@ -52,7 +51,7 @@ class _MainFrame extends ConsumerWidget {
     final returnPath = active?.path ?? '/homeview';
     final layout = WindowLayout.forSize(MediaQuery.sizeOf(context));
     final instanceId = active?.instanceId;
-    final title = active?.title ?? '主页';
+    final title = active?.title ?? 'menuHome'.tr();
 
     void open(String path) {
       if (router.currentPath != path) {
@@ -102,9 +101,6 @@ class _MainFrame extends ConsumerWidget {
       narrowPage: page,
       openMenu: () => open('/menu'),
       returnToMain: () => open(returnPath),
-      status: ref.watch(showStatusTagProvider)
-          ? const Chip(label: Text('演示数据')).paddingOnly(right: 16)
-          : null,
     );
   }
 }

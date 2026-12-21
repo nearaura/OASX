@@ -60,7 +60,7 @@ FrameDiff diffRgba(
   final total = width * height;
   if (previous.length != total * 4 || current.length != total * 4) {
     throw ArgumentError(
-      'RGBA 缓冲区长度不对：期望 ${total * 4}，实际 ${previous.length}/${current.length}',
+      'RGBA buffer length mismatch: expected ${total * 4}, got ${previous.length}/${current.length}',
     );
   }
 

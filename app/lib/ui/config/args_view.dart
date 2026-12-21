@@ -2,6 +2,7 @@ import 'package:auto_route/auto_route.dart';
 import 'package:exui/exui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:oasx/l10n/l10n.dart';
 import 'package:oasx/state/instance_state.dart';
 import 'package:oasx/ui/common/navigator/menu_destination.dart';
 
@@ -10,8 +11,11 @@ class ArgsView extends ConsumerWidget {
   const ArgsView({super.key});
 
   static const path = 'instances/:instanceId/argsview/:taskId';
-  static const routeMeta = {
-    MainDestination.metaKey: MainDestination(id: 'args', label: '参数'),
+  static final routeMeta = {
+    MainDestination.metaKey: MainDestination(
+      id: 'args',
+      label: 'menuArgs'.tr(),
+    ),
   };
 
   @override
@@ -22,7 +26,7 @@ class ArgsView extends ConsumerWidget {
       taskId: params.getString('taskId'),
     );
     final title = instanceTasks[task.instanceId]?[task.taskId];
-    if (title == null) return const Text('找不到此实例的任务').center();
+    if (title == null) return Text('argsTaskNotFound'.tr()).center();
     final draft = taskArgsProvider(task);
     return ListView(
       padding: const EdgeInsets.all(16),
@@ -33,7 +37,7 @@ class ArgsView extends ConsumerWidget {
           key: ValueKey(task),
           initialValue: ref.read(draft),
           onChanged: ref.read(draft.notifier).edit,
-          decoration: const InputDecoration(labelText: '参数草稿'),
+          decoration: InputDecoration(labelText: 'argsDraftLabel'.tr()),
         ),
       ],
     );

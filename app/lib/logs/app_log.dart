@@ -101,7 +101,7 @@ class AppLog {
       if (error != null) {
         final type = _field(() => error.runtimeType.toString(), 128);
         final message = event == AppEvent.appearanceReadFailed
-            ? '外观设置读取失败${error is FormatException && error.offset != null ? ' (offset=${error.offset})' : ''}'
+            ? 'appearance settings read failed${error is FormatException && error.offset != null ? ' (offset=${error.offset})' : ''}'
             : _field(error.toString, 4 * 1024);
         text.write(' | error=$type | message=$message');
         if (stack != null) {
@@ -166,19 +166,21 @@ class AppLog {
       source = describe();
       // ignore: avoid_catching_errors
     } on Object {
-      return '<无法生成描述>';
+      return '<unable to describe>';
     }
     if (source.length > 16000) {
       final end = source.lastIndexOf('\n', 15999);
-      source = end < 0 ? '<内容过长>' : '${source.substring(0, end)}\n<内容过长>';
+      source = end < 0
+          ? '<content too long>'
+          : '${source.substring(0, end)}\n<content too long>';
     }
     final lines = source
         .replaceAll(_ansi, '')
         .replaceAll('\r\n', '\n')
         .replaceAll('\r', '\n')
-        .replaceAll(_privateKey, '<私钥已隐藏>')
+        .replaceAll(_privateKey, '<private key redacted>')
         .split('\n')
-        .map((line) => line.length > maxLineLength ? '<行过长>' : line);
+        .map((line) => line.length > maxLineLength ? '<line too long>' : line);
     final safe = redactDiagnostics(lines.join('\n'))
         .replaceAll(r'\', r'\\')
         .replaceAll('\n', r'\n')

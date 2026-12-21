@@ -281,6 +281,7 @@ cd app && flutter test test/arch
 ### lint / 守卫规则
 
 - **基础翻译全语言对齐**：`flutter test test/l10n/base_key_parity_test.dart` 比较 `BaseMessages` 中所有 locale 的 key 集合，缺一个、多一个都失败。新增内置词条必须同时补齐所有语言，不允许只做中文。OTA 下发是运行时增量，不受此约束（未命中走回退）。该测试随现有 `flutter test` 在 CI 自动运行。
+- **禁止硬编码中文文案（WARNING 阻断）**：`packages/style_lints` 的 `no_hardcoded_chinese` 规则经 `app/analysis_options.yaml` 启用。它只扫描 `app/lib/` 的字符串字面量与插值文本（注释不算），跳过 `lib/l10n/` 译文源表、`test/`、生成物与 `packages/`；命中中文文案报 WARNING，`flutter analyze --no-fatal-infos` 会因此失败。存量 606 行中文文案迁入 `base_messages` 中英词条并改用 `'key'.tr()` 前，analyze 保持阻断；不得靠降级或放宽规则绕过。内部日志与异常属技术文本，改英文；确需保留中文时用行内 `// ignore: no_hardcoded_chinese` 并写理由。规则单测在 `packages/style_lints/test/no_hardcoded_chinese_test.dart`，随 `style_lints` 的 `dart test` 在 CI 运行。
 - **context 合法性**：门面层用 `[A-Za-z0-9_]+` 校验，单测覆盖空串、`::`、`-`、空格、大小写差异；非法输入必须抛 `ArgumentError`。
 - **当前语言取值守卫**：`lib/` 禁止 `Localizations.localeOf`，统一用 `AppLocale.languageCode` / `AppLocale.isEnglish`。本应用未接 Flutter 本地化体系，`localeOf(context)` 恒为默认 `en_US`，会让主题包名、主题内标签等在中文界面显示英文；`test/arch/l10n_boundary_test.dart` 扫描阻断。
 - **门面 import 守卫**：在 `test/arch/` 加测试，扫描 `app/lib/` 中除 `l10n/` 外的文件，禁止直接 import `translation_map.dart` / `locale_provider.dart` / `oas_translation_source.dart` / `connection_probe.dart`，只能 import `l10n.dart`。`ui/skeleton/gate/l10n_gate.dart` 是登记在守卫里的唯一例外：它是 l10n 就绪门闩，必须读 `l10nReadyProvider`。页面骨架测试用 `l10nReadyProvider.overrideWith((ref) async {})` 短路该门闩，OTA 链路另由 `test/l10n/` 覆盖。
@@ -307,4 +308,5 @@ cd app && flutter test test/arch
 | 启动与订阅 | `cd app && flutter test test/l10n` | 夹具异步推送、假连接探针、本地缓存 × 可达性组合、当场生效 |
 | 语言偏好 | `cd app && flutter test test/l10n/locale_mode_test.dart` | 三选一映射、持久化恢复、门闩等恢复再定语言不闪切、运行时切换立即生效、非法值回退 |
 | 存储边界 | `cd app && dart run tool/check_store_boundary.dart && flutter test test/arch` | 只走 store 门面，业务键不混入 store，门面 import 与依赖守卫 |
+| 硬编码中文 lint | `cd packages/style_lints && dart format --output=none --set-exit-if-changed lib test && dart analyze && dart test` | 新规则单测、路径豁免；`app` 侧命中即 WARNING，存量未清零前 analyze 会阻断 |
 | 平台 | Windows / Web / Android 各跑一次启动与语言切换 | OTA 同步涉及网络与文件系统，桌面跑通不等于移动端跑通；无设备时注明「未运行」及原因 |

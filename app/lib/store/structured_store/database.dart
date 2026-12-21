@@ -25,7 +25,7 @@ class OasxDatabase extends _$OasxDatabase {
     onUpgrade: (m, from, to) async {
       // 版本升级只能靠这里补 DDL，不能用 destroyKey 丢弃用户数据 design.md「Backup and restore」。 见 docs/openspec/changes/storage-architecture/design.md
       if (from < oasxSchemaVersion) {
-        throw StateError('缺少 $from -> $to 的数据库迁移步骤。');
+        throw StateError('missing database migration step $from -> $to.');
       }
     },
   );

@@ -1,6 +1,7 @@
 ﻿import 'package:auto_route/auto_route.dart';
 import 'package:exui/exui.dart';
 import 'package:flutter/material.dart';
+import 'package:oasx/l10n/l10n.dart';
 import 'package:oasx/ui/common/component/breadcrumb_row.dart';
 import 'package:oasx/ui/common/component/capsule_chip.dart';
 import 'package:oasx/ui/common/component/row_marks.dart';
@@ -15,12 +16,12 @@ class ComponentBasicsView extends StatefulWidget {
   const ComponentBasicsView({super.key});
 
   static const path = 'componentbasicsview';
-  static const routeMeta = {
+  static final routeMeta = {
     MainDestination.metaKey: MainDestination(
       primaryMenuId: 'home',
       id: 'component_gallery_basics',
-      label: '基础组件',
-      title: '基础组件',
+      label: 'menuComponentBasics'.tr(),
+      title: 'menuComponentBasics'.tr(),
     ),
   };
 
@@ -41,132 +42,159 @@ class _ComponentBasicsViewState extends State<ComponentBasicsView> {
   }
 
   @override
-  Widget build(BuildContext context) => ComponentGalleryPage(
-    title: '基础组件',
-    intro: '状态、胶囊、分段控件、搜索框与面包屑。',
-    sections: [
-      ComponentShowcaseSection(
-        title: 'StatusDot / StatusChip',
-        note: '颜色不是唯一信号,busy 时缓慢呼吸;换状态时底色和文字一起渐变。',
-        children: [
-          for (final tone in StatusTone.values)
-            ComponentStateRow(
-              label: tone.name,
-              child: StatusChip(tone: tone, label: statusLabel(tone)),
-            ),
-          ComponentStateRow(
-            label: '可点',
-            child: StatusChip(
-              tone: _tone,
-              label: statusLabel(_tone),
-              onTap: () => setState(() {
-                _tone = StatusTone
-                    .values[(_tone.index + 1) % StatusTone.values.length];
-              }),
-            ),
-          ),
-          ComponentStateRow(
-            label: '圆点',
-            child: [
-              for (final tone in StatusTone.values)
-                StatusDot(tone: tone).paddingOnly(right: 12),
-            ].row(),
-          ),
-        ],
-      ),
-      ComponentShowcaseSection(
-        title: 'CapsuleChoiceChip',
-        note: '筛选不是主操作:未选很淡,选中是墨色实心。',
-        children: [
-          [
-            for (final label in ['全部', '效率', '娱乐'])
-              CapsuleChoiceChip(
-                label: label,
-                selected: _filter == ['全部', '效率', '娱乐'].indexOf(label),
-                onSelected: () =>
-                    setState(() => _filter = ['全部', '效率', '娱乐'].indexOf(label)),
+  Widget build(BuildContext context) {
+    final filters = [
+      'notificationsFilterAll'.tr(),
+      'galleryFilterProductivity'.tr(),
+      'galleryFilterEntertainment'.tr(),
+    ];
+    return ComponentGalleryPage(
+      title: 'menuComponentBasics'.tr(),
+      intro: 'galleryBasicsIntro'.tr(),
+      sections: [
+        ComponentShowcaseSection(
+          title: 'StatusDot / StatusChip',
+          note: 'galleryBasicsNoteStatus'.tr(),
+          children: [
+            for (final tone in StatusTone.values)
+              ComponentStateRow(
+                label: tone.name,
+                child: StatusChip(tone: tone, label: statusLabel(tone)),
               ),
-          ].row(spacing: 8),
-        ],
-      ),
-      ComponentShowcaseSection(
-        title: 'SegmentedPill',
-        note: '等宽胶囊分段,按住滑块可拖动;关掉 expand 时按最长标签定宽。',
-        children: [
-          SegmentedPill<int>(
-            segments: const [
-              PillSegment(0, '跟随系统'),
-              PillSegment(1, '浅色'),
-              PillSegment(2, '深色'),
-            ],
-            selected: _pill,
-            onChanged: (value) => setState(() => _pill = value),
-          ),
-          ComponentStateRow(
-            label: '自然宽',
-            child: SegmentedPill<int>(
-              segments: const [PillSegment(0, '开'), PillSegment(1, '关')],
-              selected: _pill == 0 ? 0 : 1,
-              expand: false,
+            ComponentStateRow(
+              label: 'galleryTappable'.tr(),
+              child: StatusChip(
+                tone: _tone,
+                label: statusLabel(_tone),
+                onTap: () => setState(() {
+                  _tone = StatusTone
+                      .values[(_tone.index + 1) % StatusTone.values.length];
+                }),
+              ),
+            ),
+            ComponentStateRow(
+              label: 'galleryDot'.tr(),
+              child: [
+                for (final tone in StatusTone.values)
+                  StatusDot(tone: tone).paddingOnly(right: 12),
+              ].row(),
+            ),
+          ],
+        ),
+        ComponentShowcaseSection(
+          title: 'CapsuleChoiceChip',
+          note: 'galleryBasicsNoteChips'.tr(),
+          children: [
+            [
+              for (final label in filters)
+                CapsuleChoiceChip(
+                  label: label,
+                  selected: _filter == filters.indexOf(label),
+                  onSelected: () =>
+                      setState(() => _filter = filters.indexOf(label)),
+                ),
+            ].row(spacing: 8),
+          ],
+        ),
+        ComponentShowcaseSection(
+          title: 'SegmentedPill',
+          note: 'galleryBasicsNoteSegmented'.tr(),
+          children: [
+            SegmentedPill<int>(
+              segments: [
+                PillSegment(0, 'commonFollowSystem'.tr()),
+                PillSegment(1, 'appearanceLight'.tr()),
+                PillSegment(2, 'appearanceDark'.tr()),
+              ],
+              selected: _pill,
               onChanged: (value) => setState(() => _pill = value),
             ),
-          ),
-        ],
-      ),
-      ComponentShowcaseSection(
-        title: 'SearchCapsule / SearchCapsuleButton',
-        note: '玻璃位与清除键各占 44,有无文字时输入框都不跳。',
-        children: [
-          SearchCapsule(
-            controller: _search,
-            hint: '搜索设置',
-            onChanged: (_) => setState(() {}),
-            onClear: () => setState(_search.clear),
-          ),
-          SearchCapsuleButton(hint: '搜索设置', onTap: () {}),
-        ],
-      ),
-      ComponentShowcaseSection(
-        title: 'BreadcrumbRow / BreadcrumbCapsule',
-        note: '一行横向滚动,始终滚到当前(最后)一级;当前级不可点。',
-        children: [
-          BreadcrumbRow(
-            crumbs: const [
-              (label: '工具', path: '/tools'),
-              (label: '自动化', path: '/tools/automation'),
-              (label: '新建任务', path: '/tools/automation/new'),
-            ],
-            onTap: (_) {},
-          ),
-          [
-            BreadcrumbCapsule(label: '已选', current: true, onTap: () {}),
-            const SizedBox(width: 8),
-            BreadcrumbCapsule(label: '可点', current: false, onTap: () {}),
-          ].row(),
-        ],
-      ),
-      ComponentShowcaseSection(
-        title: 'RowCheck / RowExpandArrow',
-        note: '按字形墨迹对齐行尾,不是按字形框;展开箭头转半圈但墨迹不动。',
-        children: [
-          [
-            const RowCheck(),
-            const RowCheck(visible: false),
-            const SizedBox(width: 16),
-            const RowExpandArrow(open: true),
-            const SizedBox(width: 16),
-            const RowExpandArrow(open: false),
-          ].row(),
-        ],
-      ),
-    ],
-  );
+            ComponentStateRow(
+              label: 'galleryNaturalWidth'.tr(),
+              child: SegmentedPill<int>(
+                segments: [
+                  PillSegment(0, 'commonOn'.tr()),
+                  PillSegment(1, 'commonOff'.tr()),
+                ],
+                selected: _pill == 0 ? 0 : 1,
+                expand: false,
+                onChanged: (value) => setState(() => _pill = value),
+              ),
+            ),
+          ],
+        ),
+        ComponentShowcaseSection(
+          title: 'SearchCapsule / SearchCapsuleButton',
+          note: 'galleryBasicsNoteSearch'.tr(),
+          children: [
+            SearchCapsule(
+              controller: _search,
+              hint: 'gallerySearchSettingsHint'.tr(),
+              onChanged: (_) => setState(() {}),
+              onClear: () => setState(_search.clear),
+            ),
+            SearchCapsuleButton(
+              hint: 'gallerySearchSettingsHint'.tr(),
+              onTap: () {},
+            ),
+          ],
+        ),
+        ComponentShowcaseSection(
+          title: 'BreadcrumbRow / BreadcrumbCapsule',
+          note: 'galleryBasicsNoteBreadcrumb'.tr(),
+          children: [
+            BreadcrumbRow(
+              crumbs: [
+                (label: 'menuTools'.tr(), path: '/tools'),
+                (
+                  label: 'galleryBreadcrumbAutomation'.tr(),
+                  path: '/tools/automation',
+                ),
+                (
+                  label: 'galleryBreadcrumbNewTask'.tr(),
+                  path: '/tools/automation/new',
+                ),
+              ],
+              onTap: (_) {},
+            ),
+            [
+              BreadcrumbCapsule(
+                label: 'galleryBreadcrumbSelected'.tr(),
+                current: true,
+                onTap: () {},
+              ),
+              const SizedBox(width: 8),
+              BreadcrumbCapsule(
+                label: 'galleryTappable'.tr(),
+                current: false,
+                onTap: () {},
+              ),
+            ].row(),
+          ],
+        ),
+        ComponentShowcaseSection(
+          title: 'RowCheck / RowExpandArrow',
+          note: 'galleryBasicsNoteRowCheck'.tr(),
+          children: [
+            [
+              const RowCheck(),
+              const RowCheck(visible: false),
+              const SizedBox(width: 16),
+              const RowExpandArrow(open: true),
+              const SizedBox(width: 16),
+              const RowExpandArrow(open: false),
+            ].row(),
+          ],
+        ),
+      ],
+    );
+  }
 }
 
 String statusLabel(StatusTone tone) => switch (tone) {
-  StatusTone.ok => '运行中',
-  StatusTone.busy => '连接中',
-  StatusTone.warn => '需注意',
-  StatusTone.error => '失败',
-  StatusTone.idle => '已停止',
+  StatusTone.ok => 'statusRunning'.tr(),
+  StatusTone.busy => 'statusConnecting'.tr(),
+  StatusTone.warn => 'statusAttention'.tr(),
+  StatusTone.error => 'statusFailed'.tr(),
+  StatusTone.idle => 'statusStopped'.tr(),
 };

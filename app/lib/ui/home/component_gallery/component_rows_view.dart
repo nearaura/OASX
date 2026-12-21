@@ -1,6 +1,7 @@
 ﻿import 'package:auto_route/auto_route.dart';
 import 'package:exui/exui.dart';
 import 'package:flutter/material.dart';
+import 'package:oasx/l10n/l10n.dart';
 import 'package:oasx/ui/common/component/list_page_row.dart';
 import 'package:oasx/ui/common/component/overview_card.dart';
 import 'package:oasx/ui/common/component/page_hero.dart';
@@ -17,12 +18,12 @@ class ComponentRowsView extends StatefulWidget {
   const ComponentRowsView({super.key});
 
   static const path = 'componentrowsview';
-  static const routeMeta = {
+  static final routeMeta = {
     MainDestination.metaKey: MainDestination(
       primaryMenuId: 'home',
       id: 'component_gallery_rows',
-      label: '列表与卡片',
-      title: '列表与卡片',
+      label: 'menuComponentRows'.tr(),
+      title: 'menuComponentRows'.tr(),
     ),
   };
 
@@ -36,69 +37,72 @@ class _ComponentRowsViewState extends State<ComponentRowsView> {
 
   @override
   Widget build(BuildContext context) => ComponentGalleryPage(
-    title: '列表与卡片',
-    intro: '列表行、卡片、概览卡、页面标题区、磁贴网格,以及刷新时的列表状态文字。',
+    title: 'menuComponentRows'.tr(),
+    intro: 'galleryRowsIntro'.tr(),
     sections: [
       ComponentShowcaseSection(
         title: 'ListPageRow / ListPageCard',
-        note: '单行最低 52、两行 64;图形位 32 宽不带底色;右侧顺序为 数值 · 元信息 · 控件 · ›。',
+        note: 'galleryRowsNoteList'.tr(),
         children: [
           ListPageCard(
-            title: '单行与双行',
+            title: 'galleryRowsSingleDouble'.tr(),
             children: [
               ListPageRow(
                 icon: Icons.timer_outlined,
-                title: '自动化任务',
-                meta: '3 个',
+                title: 'galleryRowsAutomationTask'.tr(),
+                meta: 'galleryRowsThreeItems'.tr(),
                 onTap: () {},
               ),
               ListPageRow(
                 icon: Icons.dns_outlined,
-                title: '后台任务',
-                subtitle: '2 个在跑 · 1 个等待',
-                value: '运行中',
+                title: 'galleryRowsBackgroundTasks'.tr(),
+                subtitle: 'galleryRowsRunningWaiting'.tr(),
+                value: 'statusRunning'.tr(),
                 metaColor: OasxColors.of(context).success,
                 onTap: () {},
               ),
               ListPageRow(
-                title: '开关行',
-                subtitle: 'trailing 是 Switch 时右内边距收 12',
+                title: 'galleryRowsSwitchRow'.tr(),
+                subtitle: 'galleryRowsSwitchNote'.tr(),
                 trailing: Switch(
                   value: _switch,
                   onChanged: (value) => setState(() => _switch = value),
                 ),
               ),
               ListPageRow(
-                title: '危险行',
+                title: 'galleryRowsDangerRow'.tr(),
                 danger: true,
                 icon: Icons.delete_outline,
                 onTap: () {},
               ),
               ListPageRow(
-                title: '自定义前导',
+                title: 'galleryRowsCustomLeading'.tr(),
                 leading: const RowCheck(),
-                meta: '已选',
+                meta: 'galleryBreadcrumbSelected'.tr(),
                 onTap: () {},
               ),
             ],
           ),
-          const ListPageRow(
-            title: '带标签与附注',
-            titleNote: '同义词',
-            badge: StatusChip(tone: StatusTone.busy, label: '安装中'),
+          ListPageRow(
+            title: 'galleryRowsWithBadgeAndNote'.tr(),
+            titleNote: 'galleryRowsSynonym'.tr(),
+            badge: StatusChip(
+              tone: StatusTone.busy,
+              label: 'galleryRowsInstalling'.tr(),
+            ),
             chevron: false,
-            subtitle: '标签在标题后,副标题在下',
+            subtitle: 'galleryRowsBadgeLayoutNote'.tr(),
           ),
         ],
       ),
       ComponentShowcaseSection(
         title: 'ReadListStatus',
-        note: '保留列表刷新时不加进度行,只在标题后补一小段状态。',
+        note: 'galleryRowsNoteReadStatus'.tr(),
         children: [
           ComponentStateRow(
-            label: '标题',
+            label: 'galleryRowsHeadingLabel'.tr(),
             child: Text(
-              readListHeading('已加载 12 条', _read),
+              readListHeading('galleryRowsLoaded12'.tr(), _read),
               style: Theme.of(context).textTheme.bodyMedium,
             ),
           ),
@@ -113,13 +117,16 @@ class _ComponentRowsViewState extends State<ComponentRowsView> {
       ),
       ComponentShowcaseSection(
         title: 'OverviewCard / OverviewFooter',
-        note: '头像位 52、内缩 16;footer 的色点以头像中线为中心,文字与标题左对齐。',
+        note: 'galleryRowsNoteOverview'.tr(),
         children: [
           OverviewCard(
             leading: const OverviewGlyph(Icons.smartphone_outlined),
-            title: const Text('手机操控'),
-            subtitle: const Text('可以操作手机'),
-            footer: const OverviewFooter(tone: StatusTone.ok, text: '无障碍已开启'),
+            title: Text('galleryRowsPhoneControl'.tr()),
+            subtitle: Text('galleryRowsCanControlPhone'.tr()),
+            footer: OverviewFooter(
+              tone: StatusTone.ok,
+              text: 'galleryRowsAccessibilityOn'.tr(),
+            ),
             onTap: () {},
             onFooterTap: () {},
           ),
@@ -131,8 +138,8 @@ class _ComponentRowsViewState extends State<ComponentRowsView> {
                 ink: OasxColors.of(context).info,
               ),
             ),
-            title: const Text('网页版'),
-            subtitle: const Text('在浏览器里打开'),
+            title: Text('galleryRowsWebVersion'.tr()),
+            subtitle: Text('galleryRowsOpenInBrowser'.tr()),
             trailing: Switch(
               value: _switch,
               onChanged: (value) => setState(() => _switch = value),
@@ -145,65 +152,77 @@ class _ComponentRowsViewState extends State<ComponentRowsView> {
           ].row(crossAxisAlignment: CrossAxisAlignment.center),
         ],
       ),
-      const ComponentShowcaseSection(
+      ComponentShowcaseSection(
         title: 'PageHero / HeroStat',
-        note: '数值按数字 + 单位拆开:数字等宽,单位更小更淡。',
+        note: 'galleryRowsNoteHero'.tr(),
         children: [
           PageHero(
-            leading: OverviewGlyph(Icons.memory),
-            title: '本机引擎',
-            subtitle: Text('运行中 · 1.2 GB'),
-            stats: [('2 小时', '已运行'), ('34', '对话'), ('1.2 GB', '占用')],
-            trailing: StatusChip(tone: StatusTone.ok, label: '正常'),
+            leading: const OverviewGlyph(Icons.memory),
+            title: 'galleryRowsLocalEngine'.tr(),
+            subtitle: Text(
+              'galleryRowsRunningWithMemory'.tr().replaceAll(
+                '{value}',
+                '1.2 GB',
+              ),
+            ),
+            stats: [
+              ('galleryRowsTwoHours'.tr(), 'galleryRowsUptime'.tr()),
+              ('34', 'galleryRowsConversations'.tr()),
+              ('1.2 GB', 'galleryRowsUsage'.tr()),
+            ],
+            trailing: StatusChip(
+              tone: StatusTone.ok,
+              label: 'galleryRowsNormal'.tr(),
+            ),
           ),
           PageHero(
-            title: '只有标题',
+            title: 'galleryRowsTitleOnly'.tr(),
             titleMaxLines: 1,
-            padding: EdgeInsets.fromLTRB(0, 8, 0, 8),
+            padding: const EdgeInsets.fromLTRB(0, 8, 0, 8),
           ),
         ],
       ),
       ComponentShowcaseSection(
         title: 'TileGrid / FeatureCard',
-        note: '两列等宽、同行等高;最后一行的空位留白;enabled 为 false 时淡到 45%。',
+        note: 'galleryRowsNoteGrid'.tr(),
         children: [
           TileGrid(
             padding: EdgeInsets.zero,
             children: [
               FeatureCard(
                 icon: Icons.auto_awesome,
-                title: '自动化任务',
-                subtitle: '定时提醒和周期任务',
+                title: 'galleryRowsAutomationTask'.tr(),
+                subtitle: 'galleryRowsScheduledRecurring'.tr(),
                 onTap: () {},
               ),
               FeatureCard(
                 icon: Icons.language,
-                badge: '网页版',
-                title: '远程访问',
-                subtitle: '在浏览器里打开',
+                badge: 'galleryRowsWebVersion'.tr(),
+                title: 'galleryRowsRemoteAccess'.tr(),
+                subtitle: 'galleryRowsOpenInBrowser'.tr(),
                 onTap: () {},
               ),
               FeatureCard(
                 icon: Icons.extension_outlined,
                 corner: const RowExpandArrow(open: false),
-                title: '插件',
-                subtitle: '装好的和可以装的',
+                title: 'galleryRowsPlugins'.tr(),
+                subtitle: 'galleryRowsInstalledAvailable'.tr(),
                 onTap: () {},
                 circle: (
                   fill: OasxColors.of(context).infoContainer,
                   ink: OasxColors.of(context).info,
                 ),
               ),
-              const FeatureCard(
+              FeatureCard(
                 icon: Icons.block,
-                title: '不可用',
-                subtitle: 'enabled 为 false',
+                title: 'galleryDisabled'.tr(),
+                subtitle: 'galleryRowsDisabledNote'.tr(),
                 enabled: false,
               ),
               FeatureCard(
                 art: const Icon(Icons.auto_awesome, size: 36),
-                title: '艺术字',
-                subtitle: 'art 取代圆底图标',
+                title: 'galleryRowsArtTitle'.tr(),
+                subtitle: 'galleryRowsArtSubtitle'.tr(),
                 onTap: () {},
               ),
             ],

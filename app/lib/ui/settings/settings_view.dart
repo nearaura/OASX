@@ -22,12 +22,12 @@ class SettingsView extends ConsumerStatefulWidget {
   const SettingsView({super.key});
 
   static const path = 'settingsview';
-  static const routeMeta = {
+  static final routeMeta = {
     MainDestination.metaKey: MainDestination(
       primaryMenuId: 'settings',
       id: 'general',
-      label: '常规',
-      title: '设置',
+      label: 'menuSettingsGeneral'.tr(),
+      title: 'menuSettings'.tr(),
     ),
   };
 
@@ -45,16 +45,16 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
       if (!mounted) return;
       switch (result) {
         case LogExport.saved:
-          _showMessage('应用日志已保存');
+          _showMessage('settingsLogSaved'.tr());
         case LogExport.savedFromMemory:
-          _showMessage('已保存当前会话的内存日志');
+          _showMessage('settingsLogMemorySaved'.tr());
         case LogExport.downloadRequested:
-          _showMessage('已请求下载应用日志');
+          _showMessage('settingsLogDownloadRequested'.tr());
         case LogExport.cancelled:
           break;
       }
     } on Exception {
-      if (mounted) _showMessage('导出应用日志失败，请重试');
+      if (mounted) _showMessage('settingsLogExportFailed'.tr());
     } finally {
       if (mounted) setState(() => _exporting = false);
     }
@@ -85,22 +85,22 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
       padding: const EdgeInsets.all(16),
       children: [
         SettingsSection(
-          title: '常规',
+          title: 'menuSettingsGeneral'.tr(),
           children: [
             SettingsTile(
               icon: Icons.language,
-              title: '语言',
+              title: 'settingsLanguage'.tr(),
               subtitle: switch (localeMode) {
-                LocaleMode.system => '跟随系统',
-                LocaleMode.chinese => '简体中文',
+                LocaleMode.system => 'commonFollowSystem'.tr(),
+                LocaleMode.chinese => 'settingsLanguageChinese'.tr(),
                 LocaleMode.english => 'English',
               },
               onTap: () async {
                 final selected = await showAppMenu<LocaleMode>(
                   context: context,
-                  items: const [
-                    ('跟随系统', LocaleMode.system),
-                    ('简体中文', LocaleMode.chinese),
+                  items: [
+                    ('commonFollowSystem'.tr(), LocaleMode.system),
+                    ('settingsLanguageChinese'.tr(), LocaleMode.chinese),
                     ('English', LocaleMode.english),
                   ],
                 );
@@ -113,18 +113,18 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
               valueListenable: log.fileFailed,
               builder: (context, failed, child) => SettingsTile(
                 icon: Icons.file_download_outlined,
-                title: '导出应用日志',
-                subtitle: failed ? '应用日志写入文件失败' : null,
+                title: 'settingsExportAppLog'.tr(),
+                subtitle: failed ? 'settingsLogWriteFailed'.tr() : null,
                 onTap: _exporting ? null : () => _export(log),
               ),
             ),
           ],
         ),
         SettingsSection(
-          title: '通知',
+          title: 'menuNotifications'.tr(),
           children: [
             SettingsSwitchTile(
-              title: '允许通知',
+              title: 'settingsAllowNotifications'.tr(),
               value: noticeState?.preferences.enabled ?? true,
               onChanged: noticeState == null
                   ? null
@@ -137,7 +137,7 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
           ],
         ),
         SettingsSection(
-          title: '提醒',
+          title: 'settingsAlerts'.tr(),
           children: [
             for (final item
                 in <
@@ -148,22 +148,22 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
                   })
                 >[
                   (
-                    title: '一轮完成',
+                    title: 'settingsAlertComplete'.tr(),
                     read: (prefs) => prefs.complete,
                     update: (prefs, value) => prefs.copyWith(complete: value),
                   ),
                   (
-                    title: '出错或被停下',
+                    title: 'settingsAlertFailure'.tr(),
                     read: (prefs) => prefs.failure,
                     update: (prefs, value) => prefs.copyWith(failure: value),
                   ),
                   (
-                    title: '等你确认',
+                    title: 'settingsAlertApproval'.tr(),
                     read: (prefs) => prefs.approval,
                     update: (prefs, value) => prefs.copyWith(approval: value),
                   ),
                   (
-                    title: '向你提问',
+                    title: 'settingsAlertQuestion'.tr(),
                     read: (prefs) => prefs.question,
                     update: (prefs, value) => prefs.copyWith(question: value),
                   ),
@@ -184,11 +184,11 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
           ],
         ),
         SettingsSection(
-          title: '系统通知',
+          title: 'settingsSystemNotifications'.tr(),
           children: [
             SettingsTile(
-              title: '系统通知权限',
-              subtitle: '选择后由系统询问；拒绝后可在系统设置中重新开启。',
+              title: 'settingsSystemPermission'.tr(),
+              subtitle: 'settingsSystemPermissionSubtitle'.tr(),
               onTap: noticeState == null
                   ? null
                   : () async {
@@ -196,7 +196,11 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
                           .read(notificationsProvider.notifier)
                           .requestSystemPermission();
                       if (context.mounted) {
-                        _showMessage(granted ? '系统通知已启用' : '系统未授权通知，请在系统设置中允许');
+                        _showMessage(
+                          granted
+                              ? 'settingsPermissionGranted'.tr()
+                              : 'settingsPermissionDenied'.tr(),
+                        );
                       }
                     },
             ),
@@ -204,11 +208,11 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
         ),
         if (isDesktop)
           SettingsSection(
-            title: '桌面',
+            title: 'settingsDesktop'.tr(),
             children: [
               _autostartTile(autostart),
               SettingsSwitchTile(
-                title: '未读提醒时托盘图标闪烁',
+                title: 'settingsTrayBlink'.tr(),
                 value: trayState?.unreadIndicator ?? true,
                 onChanged: trayState == null
                     ? null
@@ -219,10 +223,10 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
                       ),
               ),
               SettingsSwitchTile(
-                title: '点击窗口关闭按钮时隐藏到托盘',
+                title: 'settingsCloseToTray'.tr(),
                 subtitle: trayState?.available == true
-                    ? '关闭窗口后 OASX 继续运行，可从托盘恢复。'
-                    : '默认退出应用；托盘可用时才可隐藏窗口。',
+                    ? 'settingsCloseToTrayOn'.tr()
+                    : 'settingsCloseToTrayOff'.tr(),
                 value: trayState?.closeToTray ?? false,
                 onChanged: trayState == null
                     ? null
@@ -233,14 +237,14 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
                       ),
               ),
               if (trayState?.available == false)
-                const SettingsTile(
+                SettingsTile(
                   icon: Icons.info_outline,
-                  title: '当前桌面环境未提供托盘，隐藏到托盘不会生效。',
+                  title: 'settingsNoTray'.tr(),
                 ),
             ],
           ),
         SettingsSection(
-          title: '关于',
+          title: 'settingsAbout'.tr(),
           children: [
             SettingsTile(
               icon: Icons.star_border_rounded,
@@ -257,9 +261,9 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
   Widget _autostartTile(AsyncValue<AutostartStatus> status) {
     if (status.isLoading) return const SizedBox.shrink();
     if (status.hasError) {
-      return const SettingsSwitchTile(
-        title: '开机时自动启动 OASX',
-        subtitle: '读取开机自启状态失败，重新进入设置页后再试。',
+      return SettingsSwitchTile(
+        title: 'settingsAutostart'.tr(),
+        subtitle: 'settingsAutostartError'.tr(),
         value: false,
         onChanged: null,
       );
@@ -270,10 +274,10 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
     }
     final packaged = value.support == AutostartSupport.packaged;
     return SettingsSwitchTile(
-      title: '开机时自动启动 OASX',
+      title: 'settingsAutostart'.tr(),
       subtitle: packaged
-          ? 'Microsoft Store 安装版本暂不支持在应用内设置开机启动。'
-          : '登录 Windows 后自动打开 OASX。',
+          ? 'settingsAutostartUnsupported'.tr()
+          : 'settingsAutostartHint'.tr(),
       value: value.enabled,
       onChanged: packaged ? null : (enabled) => _setAutostart(enabled),
     );
@@ -283,7 +287,7 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
     try {
       await ref.read(autostartProvider.notifier).setEnabled(enabled);
     } on Exception {
-      if (mounted) _showMessage('设置开机启动失败，请重试');
+      if (mounted) _showMessage('settingsAutostartFailed'.tr());
     }
   }
 
@@ -291,7 +295,7 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
     try {
       await save();
     } on Exception {
-      if (mounted) _showMessage('保存托盘设置失败，请重试');
+      if (mounted) _showMessage('settingsTraySaveFailed'.tr());
     }
   }
 
@@ -303,7 +307,7 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
     try {
       await ref.read(notificationsProvider.notifier).updatePreferences(change);
     } on Exception {
-      if (context.mounted) _showMessage('保存通知设置失败，请重试');
+      if (context.mounted) _showMessage('settingsNoticeSaveFailed'.tr());
     }
   }
 }

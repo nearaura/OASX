@@ -7,6 +7,7 @@ import 'dart:ui' as ui;
 import 'package:exui/exui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:oasx/l10n/l10n.dart';
 import 'package:oasx/state/wallpaper/wallpaper_state.dart';
 import 'package:oasx/themes/surfaces.dart';
 import 'package:oasx/ui/common/component/expand_reveal.dart';
@@ -101,12 +102,12 @@ class _WallpaperSectionState extends ConsumerState<WallpaperSection> {
       if (mounted) setState(() => _busy = false);
     }
     final text = switch (problem) {
-      null => '壁纸已更换',
+      null => 'wallpaperReplaced'.tr(),
       WallpaperImportProblem.cancelled => null,
-      WallpaperImportProblem.unavailable => '无法打开相册',
-      WallpaperImportProblem.tooLarge => '图片超过 15 MB',
-      WallpaperImportProblem.unsupported => '支持 PNG、JPEG 和 WebP，不支持动图',
-      WallpaperImportProblem.unreadable => '无法读取这张图片',
+      WallpaperImportProblem.unavailable => 'wallpaperPickUnavailable'.tr(),
+      WallpaperImportProblem.tooLarge => 'wallpaperTooLarge'.tr(),
+      WallpaperImportProblem.unsupported => 'wallpaperUnsupported'.tr(),
+      WallpaperImportProblem.unreadable => 'wallpaperUnreadable'.tr(),
     };
     if (text != null && mounted) showFeedback(context, text);
   }
@@ -137,14 +138,14 @@ class _WallpaperSectionState extends ConsumerState<WallpaperSection> {
             [
               SettingsTile(
                 key: const ValueKey('wallpaper-frame'),
-                title: '调整位置',
+                title: 'wallpaperAdjustPosition'.tr(),
                 onTap: stored == null
                     ? null
                     : () => unawaited(showWallpaperEditor(context, stored)),
               ),
               SettingsSliderTile(
                 key: const ValueKey('wallpaper-blur'),
-                title: '模糊',
+                title: 'wallpaperBlur'.tr(),
                 value: wallpaper?.blur ?? CustomWallpaper.defaultBlur,
                 onChanged: (v) => setState(
                   () => _draft = (_draft ?? stored)?.copyWith(blur: v),
@@ -156,7 +157,9 @@ class _WallpaperSectionState extends ConsumerState<WallpaperSection> {
               ),
               SettingsSliderTile(
                 key: const ValueKey('wallpaper-tone'),
-                title: brightness == Brightness.dark ? '压暗' : '提亮',
+                title: brightness == Brightness.dark
+                    ? 'wallpaperDarken'.tr()
+                    : 'wallpaperLighten'.tr(),
                 value:
                     wallpaper?.toneFor(brightness) ??
                     CustomWallpaper.defaultLighten,
@@ -170,7 +173,7 @@ class _WallpaperSectionState extends ConsumerState<WallpaperSection> {
               ),
               SettingsTile(
                 key: const ValueKey('wallpaper-replace'),
-                title: '更换图片',
+                title: 'wallpaperReplace'.tr(),
                 onTap: _busy ? null : () => unawaited(_choose()),
               ),
             ].column(
@@ -247,7 +250,7 @@ class WallpaperPicker extends StatelessWidget {
         return [
           WallpaperPhone(
             key: const ValueKey('wallpaper-default'),
-            label: '默认',
+            label: 'commonDefault'.tr(),
             width: width,
             aspect: aspect,
             selected: !on,
@@ -257,7 +260,7 @@ class WallpaperPicker extends StatelessWidget {
           (gap - 2 * room).gapHorizontal,
           WallpaperPhone(
             key: const ValueKey('wallpaper-custom'),
-            label: '自定义',
+            label: 'commonCustom'.tr(),
             width: width,
             aspect: aspect,
             selected: on,
@@ -428,7 +431,7 @@ class _CustomMini extends StatelessWidget {
             ).center().coloredBox(scheme.surfaceContainerHigh);
     } else if (broken) {
       body = Text(
-        '无法读取',
+        'wallpaperUnreadableShort'.tr(),
         textAlign: TextAlign.center,
         style: Theme.of(context).textTheme.labelSmall
             ?.copyWith(color: OasxColors.of(context).textTertiary),

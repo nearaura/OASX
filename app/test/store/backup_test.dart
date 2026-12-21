@@ -60,7 +60,12 @@ void main() {
     final bytes = await backup.export();
     await blobs.writeAtomic('themes/extra.txt', Uint8List.fromList([3]));
     final report = await backup.restore(bytes);
-    expect(report.problems, contains('介质里有备份包之外的 Blob：themes/extra.txt'));
+    expect(
+      report.problems,
+      contains(
+        'blob exists in media but not in backup package: themes/extra.txt',
+      ),
+    );
     expect(await blobs.read('themes/extra.txt'), [3]);
   });
 

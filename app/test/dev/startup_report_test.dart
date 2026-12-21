@@ -49,7 +49,7 @@ void main() {
 
       expect(report.hasFirstFrame, isFalse);
       expect(report.engineToFirstFrameMs, isNull);
-      expect(report.problems, contains(contains('没有首帧数据')));
+      expect(report.problems, contains(contains('no first-frame data')));
       expect(report.summary, contains('engine_to_first_frame=unknown'));
     });
 
@@ -62,7 +62,10 @@ void main() {
       );
 
       expect(report.hasFirstFrame, isFalse);
-      expect(report.problems, contains(contains('首帧字段不完整')));
+      expect(
+        report.problems,
+        contains(contains('incomplete first-frame fields')),
+      );
     });
 
     test('缺少引擎入口时拒绝解析', () {
@@ -138,7 +141,10 @@ void main() {
       );
 
       expect(report.hasFirstFrame, isTrue);
-      expect(report.problems, contains(contains('光栅化早于构建')));
+      expect(
+        report.problems,
+        contains(contains('raster completed before build')),
+      );
     });
 
     test('框架初始化晚于首帧构建被标记', () {
@@ -151,7 +157,12 @@ void main() {
         }),
       );
 
-      expect(report.problems, contains(contains('框架初始化晚于首帧构建')));
+      expect(
+        report.problems,
+        contains(
+          contains('framework initialization is later than first-frame build'),
+        ),
+      );
     });
 
     test('有「框架初始化之后」却没有框架初始化时刻被标记', () {
@@ -164,7 +175,14 @@ void main() {
         }),
       );
 
-      expect(report.problems, contains(contains('却没有框架初始化时刻')));
+      expect(
+        report.problems,
+        contains(
+          contains(
+            'duration after framework initialization present without framework initialization time',
+          ),
+        ),
+      );
     });
   });
 }

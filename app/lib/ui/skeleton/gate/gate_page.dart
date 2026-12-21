@@ -10,6 +10,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart'
     show GlassQuality;
+import 'package:oasx/l10n/l10n.dart';
 import 'package:oasx/logs/app_log.dart';
 import 'package:oasx/state/settings_state.dart';
 import 'package:oasx/ui/common/surfaces/liquid_surface.dart';
@@ -196,8 +197,6 @@ class _GatePageState extends ConsumerState<GatePage> {
 class _GlassWarmUpNotice extends StatelessWidget {
   const _GlassWarmUpNotice();
 
-  static const text = '正在编译液态玻璃…';
-
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -209,8 +208,14 @@ class _GlassWarmUpNotice extends StatelessWidget {
                 color: theme.colorScheme.onSurfaceVariant,
               ),
               [
-                    Text(text, style: theme.textTheme.labelLarge),
-                    Text('最高档位首次绘制需要编译着色器', style: theme.textTheme.bodySmall),
+                    Text(
+                      'glassWarmUpTitle'.tr(),
+                      style: theme.textTheme.labelLarge,
+                    ),
+                    Text(
+                      'glassWarmUpBody'.tr(),
+                      style: theme.textTheme.bodySmall,
+                    ),
                   ]
                   .column(
                     crossAxisAlignment: CrossAxisAlignment.start,

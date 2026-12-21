@@ -1,6 +1,7 @@
-﻿import 'package:auto_route/auto_route.dart';
+import 'package:auto_route/auto_route.dart';
 import 'package:exui/exui.dart';
 import 'package:flutter/material.dart';
+import 'package:oasx/l10n/l10n.dart';
 import 'package:oasx/ui/common/component/bleed.dart';
 import 'package:oasx/ui/common/component/edge_fade.dart';
 import 'package:oasx/ui/common/component/expand_reveal.dart';
@@ -18,12 +19,12 @@ class ComponentLayoutView extends StatefulWidget {
   const ComponentLayoutView({super.key});
 
   static const path = 'componentlayoutview';
-  static const routeMeta = {
+  static final routeMeta = {
     MainDestination.metaKey: MainDestination(
       primaryMenuId: 'home',
       id: 'component_gallery_layout',
-      label: '布局与滚动',
-      title: '布局与滚动',
+      label: 'menuComponentLayout'.tr(),
+      title: 'menuComponentLayout'.tr(),
     ),
   };
 
@@ -36,60 +37,61 @@ class _ComponentLayoutViewState extends State<ComponentLayoutView> {
 
   @override
   Widget build(BuildContext context) => ComponentGalleryPage(
-    title: '布局与滚动',
-    intro: '折叠与入场、横向安全区、点按高亮溢出、滚动边缘淡出、键盘缓动和嵌套滚动让路。',
+    title: 'menuComponentLayout'.tr(),
+    intro: 'galleryLayoutIntro'.tr(),
     sections: [
       ComponentShowcaseSection(
         title: 'ExpandReveal',
-        note: '展开先让出高度再淡入;收起先淡出再收;完全收起后子树才拿掉。',
+        note: 'galleryLayoutNoteReveal'.tr(),
         children: [
           FilledButton.tonal(
             onPressed: () => setState(() => _open = !_open),
-            child: Text(_open ? '收起' : '展开'),
+            child: Text(_open ? 'galleryCollapse'.tr() : 'galleryExpand'.tr()),
           ),
           ExpandReveal(
             open: _open,
-            child:
-                const Text(
-                      '这里是展开后才出现的内容。收起过程中它一直在,高度平滑收回,'
-                      '不会先留下一块空白再缩。',
-                    )
-                    .paddingAll(8)
-                    .container(
-                      decoration: BoxDecoration(
-                        color: Theme.of(context).colorScheme.onSurface
-                            .withValues(alpha: 0.05),
-                        borderRadius: AppShape.radiusSm,
-                      ),
-                    ),
+            child: Text('galleryRevealContent'.tr())
+                .paddingAll(8)
+                .container(
+                  decoration: BoxDecoration(
+                    color: Theme.of(context).colorScheme.onSurface
+                        .withValues(alpha: 0.05),
+                    borderRadius: AppShape.radiusSm,
+                  ),
+                ),
           ),
         ],
       ),
       ComponentShowcaseSection(
         title: 'FadeSlideIn / FadeInList',
-        note: '首次出现时淡入并上浮 8;同列按 index 错开 30ms,前 8 个才动。',
+        note: 'galleryLayoutNoteFade'.tr(),
         children: [
           for (var i = 0; i < 4; i++)
             FadeSlideIn(
               index: i,
-              child: Text('第 ${i + 1} 项').paddingSymmetric(vertical: 4),
+              child: Text(
+                'galleryItemNumber'.tr().replaceAll('{number}', '${i + 1}'),
+              ).paddingSymmetric(vertical: 4),
             ),
-          const FadeInList(
+          FadeInList(
             spacing: 4,
             children: [
-              Text('FadeInList 一'),
-              Text('FadeInList 二'),
-              Text('FadeInList 三'),
+              Text('galleryFadeInOne'.tr()),
+              Text('galleryFadeInTwo'.tr()),
+              Text('galleryFadeInThree'.tr()),
             ],
           ),
         ],
       ),
       ComponentShowcaseSection(
         title: 'Bleed',
-        note: '高亮比内容宽出 horizontal,内容仍与正文对齐;溢出部分照样能点。',
+        note: 'galleryLayoutNoteBleed'.tr(),
         children: [
           [
-            for (final label in ['第一行', '第二行'])
+            for (final label in [
+              'galleryFirstRow'.tr(),
+              'gallerySecondRow'.tr(),
+            ])
               Bleed(
                 horizontal: 8,
                 child: InkWell(
@@ -106,7 +108,7 @@ class _ComponentLayoutViewState extends State<ComponentLayoutView> {
       ),
       ComponentShowcaseSection(
         title: 'SideSafeArea / MirroredSideInsets',
-        note: '横屏时摄像头挖孔只报在一侧;两侧取同一份内缩,居中布局仍在玻璃正中。',
+        note: 'galleryLayoutNoteInsets'.tr(),
         children: [
           Builder(
             builder: (context) {
@@ -114,14 +116,19 @@ class _ComponentLayoutViewState extends State<ComponentLayoutView> {
               final inset = sideInsetFor(media.padding);
               return [
                 Text(
-                  '当前 sideInsetOf = ${inset.toStringAsFixed(1)},'
-                  ' mirror(left/right) = ${MirroredSideInsets.mirror(media.padding)}',
+                  'gallerySideInsetValue'
+                      .tr()
+                      .replaceAll('{inset}', inset.toStringAsFixed(1))
+                      .replaceAll(
+                        '{mirror}',
+                        '${MirroredSideInsets.mirror(media.padding)}',
+                      ),
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
                 SideSafeArea(
                   child:
                       Text(
-                        'SideSafeArea 内部(没有挖孔时零内缩)',
+                        'gallerySideSafeAreaText'.tr(),
                         style: Theme.of(context).textTheme.bodyMedium,
                       ).container(
                         padding: const EdgeInsets.all(8),
@@ -134,7 +141,7 @@ class _ComponentLayoutViewState extends State<ComponentLayoutView> {
                 ),
                 MirroredSideInsets(
                   child: Text(
-                    'MirroredSideInsets 把上下内缩原样留下',
+                    'galleryMirroredInsetsText'.tr(),
                     style: Theme.of(context).textTheme.bodySmall,
                   ),
                 ),
@@ -149,39 +156,43 @@ class _ComponentLayoutViewState extends State<ComponentLayoutView> {
       ),
       ComponentShowcaseSection(
         title: 'ScrollEdgeFade',
-        note: '只在还有内容可滚的那一端淡出;静止时内容不被压暗。',
+        note: 'galleryLayoutNoteScrollFade'.tr(),
         children: [
           ScrollEdgeFade(
             child: ListView.builder(
               shrinkWrap: true,
               physics: const ClampingScrollPhysics(),
               itemCount: 8,
-              itemBuilder: (context, index) =>
-                  Text('可滚动的第 ${index + 1} 行').paddingSymmetric(vertical: 8),
+              itemBuilder: (context, index) => Text(
+                'galleryScrollRow'.tr().replaceAll('{number}', '${index + 1}'),
+              ).paddingSymmetric(vertical: 8),
             ),
           ).sizedBox(height: 140),
         ],
       ),
       ComponentShowcaseSection(
         title: 'HorizontalEdgeFade / EdgeFadeScrollBehavior',
-        note: '横向还有内容时那一端淡出 24;只听自己那层滚动,不拦截外层。',
+        note: 'galleryLayoutNoteHorizontalFade'.tr(),
         children: [
           HorizontalEdgeFade(
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
               itemCount: 12,
               separatorBuilder: (_, _) => const SizedBox(width: 8),
-              itemBuilder: (context, index) => Text('列 ${index + 1}').container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 8,
-                ),
-                decoration: BoxDecoration(
-                  color: Theme.of(context).colorScheme.onSurface
-                      .withValues(alpha: 0.05),
-                  borderRadius: AppShape.radiusSm,
-                ),
-              ),
+              itemBuilder: (context, index) =>
+                  Text(
+                    'galleryColumn'.tr().replaceAll('{number}', '${index + 1}'),
+                  ).container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 8,
+                    ),
+                    decoration: BoxDecoration(
+                      color: Theme.of(context).colorScheme.onSurface
+                          .withValues(alpha: 0.05),
+                      borderRadius: AppShape.radiusSm,
+                    ),
+                  ),
             ),
           ).sizedBox(height: 44),
           ScrollConfiguration(
@@ -190,22 +201,31 @@ class _ComponentLayoutViewState extends State<ComponentLayoutView> {
               scrollDirection: Axis.horizontal,
               itemCount: 12,
               separatorBuilder: (_, _) => const SizedBox(width: 8),
-              itemBuilder: (context, index) => Text('行为列 ${index + 1}'),
+              itemBuilder: (context, index) => Text(
+                'galleryBehaviorColumn'.tr().replaceAll(
+                  '{number}',
+                  '${index + 1}',
+                ),
+              ),
             ),
           ).sizedBox(height: 32),
         ],
       ),
       ComponentShowcaseSection(
         title: 'OverscrollForwarder',
-        note: '内层滚到边后继续拖,增量转交给外层列表。',
+        note: 'galleryLayoutNoteOverscroll'.tr(),
         children: [
           OverscrollForwarder(
                 child: ListView.builder(
                   shrinkWrap: true,
                   physics: const ClampingScrollPhysics(),
                   itemCount: 6,
-                  itemBuilder: (context, index) =>
-                      Text('内层 ${index + 1}').paddingSymmetric(vertical: 6),
+                  itemBuilder: (context, index) => Text(
+                    'galleryInnerItem'.tr().replaceAll(
+                      '{number}',
+                      '${index + 1}',
+                    ),
+                  ).paddingSymmetric(vertical: 6),
                 ),
               )
               .sizedBox(height: 120)
@@ -220,13 +240,16 @@ class _ComponentLayoutViewState extends State<ComponentLayoutView> {
               ),
         ],
       ),
-      const ComponentShowcaseSection(
+      ComponentShowcaseSection(
         title: 'EasedKeyboardInset',
-        note: '键盘高度只报最终值时,按 250ms 缓动过去,上面的内容不跳。',
+        note: 'galleryLayoutNoteKeyboard'.tr(),
         children: [
           EasedKeyboardInset(
             child: TextField(
-              decoration: InputDecoration(labelText: '聚焦后看键盘弹出', isDense: true),
+              decoration: InputDecoration(
+                labelText: 'galleryKeyboardFocusHint'.tr(),
+                isDense: true,
+              ),
             ),
           ),
         ],

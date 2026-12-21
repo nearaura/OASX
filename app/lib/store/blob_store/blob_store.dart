@@ -15,7 +15,7 @@ final class BlobMissing implements Exception {
   final String path;
 
   @override
-  String toString() => '找不到 Blob：$path';
+  String toString() => 'Blob not found: $path';
 }
 
 // 大容量素材的唯一契约。数据库只存索引与清单，字节走这里。方法只收两端的交集能力：没有 isolate 解压、精确占用这类单端能力。 见 docs/openspec/changes/storage-architecture/design.md

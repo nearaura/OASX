@@ -5,6 +5,7 @@ import 'package:flutter/cupertino.dart' show CupertinoTheme, CupertinoThemeData;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
+import 'package:oasx/l10n/l10n.dart';
 import 'package:oasx/ui/common/surfaces/liquid_surface.dart';
 
 // 主页液态玻璃展示：质量跟随设置里的玻璃渲染档位（默认自动），背景是彩绘（大字 + 光斑），用来观察多通道着色器的折射与色散；展示页不常驻动画，避免测试里 `pumpAndSettle` 无法收敛。 见 docs/openspec/changes/home/design.md$5
@@ -17,30 +18,42 @@ class LiquidGlassShowcase extends ConsumerStatefulWidget {
 }
 
 class _LiquidGlassShowcaseState extends ConsumerState<LiquidGlassShowcase> {
-  static const _palettes = <_BackdropPalette>[
+  static List<_BackdropPalette> get _palettes => [
     _BackdropPalette(
-      name: '极光',
-      bg0: Color(0xFF050816),
-      bg1: Color(0xFF14103F),
-      bg2: Color(0xFF042330),
-      accents: [Color(0xFF3BE8FF), Color(0xFF9B6BFF), Color(0xFF5CFFB8)],
-      tint: Color(0x33DFF6FF),
+      name: 'glassPaletteAurora'.tr(),
+      bg0: const Color(0xFF050816),
+      bg1: const Color(0xFF14103F),
+      bg2: const Color(0xFF042330),
+      accents: [
+        const Color(0xFF3BE8FF),
+        const Color(0xFF9B6BFF),
+        const Color(0xFF5CFFB8),
+      ],
+      tint: const Color(0x33DFF6FF),
     ),
     _BackdropPalette(
-      name: '熔岩',
-      bg0: Color(0xFF1A0505),
-      bg1: Color(0xFF32101A),
-      bg2: Color(0xFF1C0A24),
-      accents: [Color(0xFFFF5E3A), Color(0xFFFFB13B), Color(0xFFFF2D95)],
-      tint: Color(0x33FFE5D6),
+      name: 'glassPaletteLava'.tr(),
+      bg0: const Color(0xFF1A0505),
+      bg1: const Color(0xFF32101A),
+      bg2: const Color(0xFF1C0A24),
+      accents: [
+        const Color(0xFFFF5E3A),
+        const Color(0xFFFFB13B),
+        const Color(0xFFFF2D95),
+      ],
+      tint: const Color(0x33FFE5D6),
     ),
     _BackdropPalette(
-      name: '冰川',
-      bg0: Color(0xFF03121D),
-      bg1: Color(0xFF0A2E42),
-      bg2: Color(0xFF082235),
-      accents: [Color(0xFF7FE8FF), Color(0xFF9FD8FF), Color(0xFFE8FBFF)],
-      tint: Color(0x33E6F9FF),
+      name: 'glassPaletteGlacier'.tr(),
+      bg0: const Color(0xFF03121D),
+      bg1: const Color(0xFF0A2E42),
+      bg2: const Color(0xFF082235),
+      accents: [
+        const Color(0xFF7FE8FF),
+        const Color(0xFF9FD8FF),
+        const Color(0xFFE8FBFF),
+      ],
+      tint: const Color(0x33E6F9FF),
     ),
   ];
 
@@ -78,17 +91,17 @@ class _LiquidGlassShowcaseState extends ConsumerState<LiquidGlassShowcase> {
     final settings = _settings();
     return GlassDialog.show<void>(
       context: context,
-      title: '液态玻璃弹窗',
-      message: 'Premium 多通道着色器：折射、色散与镜面高光。',
+      title: 'glassDialogTitle'.tr(),
+      message: 'glassDialogMessage'.tr(),
       quality: ref.read(glassQualityProvider),
       settings: settings,
       actions: [
         GlassDialogAction(
-          label: '关闭',
+          label: 'commonClose'.tr(),
           onPressed: () => Navigator.of(context, rootNavigator: true).pop(),
         ),
         GlassDialogAction(
-          label: '太棒了',
+          label: 'glassDialogConfirm'.tr(),
           isPrimary: true,
           onPressed: () => Navigator.of(context, rootNavigator: true).pop(),
         ),
@@ -139,7 +152,7 @@ class _LiquidGlassShowcaseState extends ConsumerState<LiquidGlassShowcase> {
                         ),
                         10.0.sizedHeight,
                         Text(
-                          '真实折射 · 色散 · 镜面高光 · 液态形变',
+                          'glassShowcaseSubtitle'.tr(),
                           style: TextStyle(
                             color: Colors.white.withValues(alpha: .72),
                             fontSize: 14,
@@ -147,10 +160,10 @@ class _LiquidGlassShowcaseState extends ConsumerState<LiquidGlassShowcase> {
                         ),
                         18.0.sizedHeight,
                         GlassTabBar.inline(
-                              tabs: const [
-                                GlassTab(label: '极光'),
-                                GlassTab(label: '熔岩'),
-                                GlassTab(label: '冰川'),
+                              tabs: [
+                                GlassTab(label: 'glassPaletteAurora'.tr()),
+                                GlassTab(label: 'glassPaletteLava'.tr()),
+                                GlassTab(label: 'glassPaletteGlacier'.tr()),
                               ],
                               selectedIndex: _paletteIndex,
                               onTabSelected: (index) =>
@@ -190,9 +203,9 @@ class _LiquidGlassShowcaseState extends ConsumerState<LiquidGlassShowcase> {
                                     ),
                                   ),
                                   [
-                                        const Text(
-                                          'Premium 渲染管线',
-                                          style: TextStyle(
+                                        Text(
+                                          'glassPipelineTitle'.tr(),
+                                          style: const TextStyle(
                                             color: Colors.white,
                                             fontSize: 20,
                                             fontWeight: FontWeight.w700,
@@ -200,7 +213,7 @@ class _LiquidGlassShowcaseState extends ConsumerState<LiquidGlassShowcase> {
                                         ),
                                         2.0.sizedHeight,
                                         Text(
-                                          '多通道 Impeller 着色器 · 实时采样背景',
+                                          'glassPipelineSubtitle'.tr(),
                                           style: TextStyle(
                                             color: Colors.white.withValues(
                                               alpha: .66,
@@ -216,9 +229,9 @@ class _LiquidGlassShowcaseState extends ConsumerState<LiquidGlassShowcase> {
                                       .expandedFlex(),
                                 ].row(spacing: 12),
                                 18.0.sizedHeight,
-                                const Text(
-                                  '折射、色散与高光，\n来自同一块液态玻璃。',
-                                  style: TextStyle(
+                                Text(
+                                  'glassCardTagline'.tr(),
+                                  style: const TextStyle(
                                     color: Colors.white,
                                     fontSize: 24,
                                     fontWeight: FontWeight.w700,
@@ -229,18 +242,18 @@ class _LiquidGlassShowcaseState extends ConsumerState<LiquidGlassShowcase> {
                                 [
                                   _Stat(
                                     value: _refraction.toStringAsFixed(2),
-                                    label: '折射率',
+                                    label: 'glassRefractiveIndex'.tr(),
                                   ),
                                   _Stat(
                                     value: _dispersion
                                         ? (0.01 + _material * 0.02)
                                               .toStringAsFixed(2)
                                         : '0.00',
-                                    label: '色散',
+                                    label: 'glassDispersion'.tr(),
                                   ),
                                   _Stat(
                                     value: quality.name.toUpperCase(),
-                                    label: '渲染质量',
+                                    label: 'glassRenderQuality'.tr(),
                                   ),
                                 ].row(),
                               ].column(
@@ -257,7 +270,7 @@ class _LiquidGlassShowcaseState extends ConsumerState<LiquidGlassShowcase> {
                             shape: const LiquidRoundedSuperellipse(
                               borderRadius: 18,
                             ),
-                            label: '打开玻璃弹窗',
+                            label: 'glassOpenDialog'.tr(),
                             iconColor: Colors.white,
                             glowColor: Colors.white,
                             quality: quality,
@@ -269,7 +282,7 @@ class _LiquidGlassShowcaseState extends ConsumerState<LiquidGlassShowcase> {
                             onPressed: () => setState(() => _glow = !_glow),
                             size: 56,
                             shape: GlassIconButtonShape.roundedSquare,
-                            semanticLabel: '切换高光',
+                            semanticLabel: 'glassToggleGlow'.tr(),
                             quality: quality,
                             useOwnLayer: true,
                             settings: settings,
@@ -280,7 +293,7 @@ class _LiquidGlassShowcaseState extends ConsumerState<LiquidGlassShowcase> {
                                 setState(() => _dispersion = !_dispersion),
                             size: 56,
                             shape: GlassIconButtonShape.roundedSquare,
-                            semanticLabel: '切换色散',
+                            semanticLabel: 'glassToggleDispersion'.tr(),
                             quality: quality,
                             useOwnLayer: true,
                             settings: settings,
@@ -288,7 +301,11 @@ class _LiquidGlassShowcaseState extends ConsumerState<LiquidGlassShowcase> {
                         ].row(spacing: 12),
                         16.0.sizedHeight,
                         [
-                          for (final label in ['真实折射', '色散边缘', '动态高光'])
+                          for (final label in [
+                            'glassChipRefraction'.tr(),
+                            'glassChipDispersion'.tr(),
+                            'glassChipGlow'.tr(),
+                          ])
                             GlassChip(
                               label: label,
                               icon: const Icon(Icons.diamond_rounded),
@@ -304,9 +321,9 @@ class _LiquidGlassShowcaseState extends ConsumerState<LiquidGlassShowcase> {
                             ),
                         ].row(spacing: 10),
                         24.0.sizedHeight,
-                        const Text(
-                          '实时调参',
-                          style: TextStyle(
+                        Text(
+                          'glassTuningTitle'.tr(),
+                          style: const TextStyle(
                             color: Colors.white,
                             fontSize: 16,
                             fontWeight: FontWeight.w700,
@@ -314,10 +331,10 @@ class _LiquidGlassShowcaseState extends ConsumerState<LiquidGlassShowcase> {
                         ),
                         10.0.sizedHeight,
                         GlassSegmentedControl(
-                          segments: const [
-                            GlassSegment(label: '清透'),
-                            GlassSegment(label: '折射'),
-                            GlassSegment(label: '色散'),
+                          segments: [
+                            GlassSegment(label: 'glassSegmentClear'.tr()),
+                            GlassSegment(label: 'glassSegmentRefract'.tr()),
+                            GlassSegment(label: 'glassDispersion'.tr()),
                           ],
                           selectedIndex: _material,
                           onSegmentSelected: (index) =>
@@ -338,7 +355,10 @@ class _LiquidGlassShowcaseState extends ConsumerState<LiquidGlassShowcase> {
                         16.0.sizedHeight,
                         [
                           Text(
-                            '折射强度 ${_refraction.toStringAsFixed(2)}',
+                            'glassRefractionStrength'.tr().replaceAll(
+                              '{value}',
+                              _refraction.toStringAsFixed(2),
+                            ),
                             style: const TextStyle(
                               color: Colors.white,
                               fontWeight: FontWeight.w700,
@@ -356,7 +376,7 @@ class _LiquidGlassShowcaseState extends ConsumerState<LiquidGlassShowcase> {
                           min: 1.05,
                           max: 1.6,
                           divisions: 11,
-                          label: '折射强度',
+                          label: 'glassRefractionStrengthLabel'.tr(),
                           onChanged: (value) =>
                               setState(() => _refraction = value),
                           activeColor: accent,
@@ -368,7 +388,7 @@ class _LiquidGlassShowcaseState extends ConsumerState<LiquidGlassShowcase> {
                         12.0.sizedHeight,
                         [
                           Text(
-                            '高光',
+                            'glassGlow'.tr(),
                             style: TextStyle(
                               color: Colors.white.withValues(alpha: .88),
                               fontWeight: FontWeight.w700,
@@ -384,7 +404,7 @@ class _LiquidGlassShowcaseState extends ConsumerState<LiquidGlassShowcase> {
                           ),
                           24.0.sizedWidth,
                           Text(
-                            '色散',
+                            'glassDispersion'.tr(),
                             style: TextStyle(
                               color: Colors.white.withValues(alpha: .88),
                               fontWeight: FontWeight.w700,

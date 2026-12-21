@@ -6,6 +6,7 @@ import 'dart:math' as math;
 
 import 'package:exui/exui.dart';
 import 'package:flutter/material.dart';
+import 'package:oasx/l10n/l10n.dart';
 import 'package:oasx/ui/themes/app_icons.dart';
 import 'package:oasx/ui/themes/interaction/pressable.dart';
 import 'package:oasx/ui/themes/theme.dart';
@@ -88,7 +89,7 @@ class SearchCapsule extends StatelessWidget {
               ? SizedBox(width: slot, height: height)
               : Semantics(
                   button: true,
-                  label: '清除',
+                  label: 'searchClear'.tr(),
                   onTap: onClear,
                   excludeSemantics: true,
                   child:

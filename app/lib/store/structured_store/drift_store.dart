@@ -75,7 +75,11 @@ final class DriftStructuredStore implements StructuredStore {
   @override
   Future<void> migrate(int toVersion) async {
     if (toVersion != oasxSchemaVersion) {
-      throw ArgumentError.value(toVersion, 'toVersion', '未知的 schema 版本');
+      throw ArgumentError.value(
+        toVersion,
+        'toVersion',
+        'unknown schema version',
+      );
     }
     await _open();
   }
@@ -104,7 +108,9 @@ final class DriftStructuredStore implements StructuredStore {
     await _open();
     final version = snapshot['version'];
     if (version != oasxSchemaVersion) {
-      throw FormatException('快照版本 $version 与当前 schema $oasxSchemaVersion 不一致');
+      throw FormatException(
+        'snapshot version $version does not match current schema $oasxSchemaVersion',
+      );
     }
     final kv = _rows(snapshot['kv']);
     await database.transaction(() async {
@@ -139,7 +145,9 @@ final class DriftStructuredStore implements StructuredStore {
     await database.customSelect('SELECT 1').get();
     if (OasxDatabase.chosenWebImplementation ==
         WasmStorageImplementation.inMemory) {
-      throw const StorageUnavailable('浏览器没有可用的持久化后端，本地数据无法保存。');
+      throw const StorageUnavailable(
+        'no persistent backend is available in this browser; local data cannot be saved.',
+      );
     }
   }
 
@@ -150,31 +158,39 @@ final class DriftStructuredStore implements StructuredStore {
 
   List<Map<String, Object?>> _rows(Object? value) {
     if (value == null) return const [];
-    if (value is! List) throw const FormatException('快照数据不是列表');
+    if (value is! List) {
+      throw const FormatException('snapshot data is not a list');
+    }
     return value.map(_map).toList(growable: false);
   }
 
   Map<String, Object?> _map(Object? value) {
-    if (value is! Map) throw const FormatException('快照记录不是对象');
+    if (value is! Map) {
+      throw const FormatException('snapshot record is not an object');
+    }
     return value.map((key, value) => MapEntry(key as String, value));
   }
 
   String _string(Map<String, Object?> item, String key) {
     final value = item[key];
-    if (value is! String) throw FormatException('快照字段 $key 不是字符串');
+    if (value is! String) {
+      throw FormatException('snapshot field $key is not a string');
+    }
     return value;
   }
 
   String? _nullableString(Map<String, Object?> item, String key) {
     final value = item[key];
     if (value == null || value is String) return value as String?;
-    throw FormatException('快照字段 $key 不是字符串');
+    throw FormatException('snapshot field $key is not a string');
   }
 
   DateTime _date(Map<String, Object?> item, String key) {
     final value = item[key];
     final parsed = value is String ? DateTime.tryParse(value) : null;
-    if (parsed == null) throw FormatException('快照字段 $key 不是时间');
+    if (parsed == null) {
+      throw FormatException('snapshot field $key is not a time');
+    }
     return parsed;
   }
 

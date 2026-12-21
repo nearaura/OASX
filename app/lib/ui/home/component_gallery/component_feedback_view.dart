@@ -1,8 +1,9 @@
-﻿import 'dart:async';
+import 'dart:async';
 
 import 'package:auto_route/auto_route.dart';
 import 'package:exui/exui.dart';
 import 'package:flutter/material.dart';
+import 'package:oasx/l10n/l10n.dart';
 import 'package:oasx/ui/common/app_overlay.dart';
 import 'package:oasx/ui/common/component/discard_guard.dart';
 import 'package:oasx/ui/common/component/empty_view.dart';
@@ -22,12 +23,12 @@ class ComponentFeedbackView extends StatefulWidget {
   const ComponentFeedbackView({super.key});
 
   static const path = 'componentfeedbackview';
-  static const routeMeta = {
+  static final routeMeta = {
     MainDestination.metaKey: MainDestination(
       primaryMenuId: 'home',
       id: 'component_gallery_feedback',
-      label: '反馈与空态',
-      title: '反馈与空态',
+      label: 'menuComponentFeedback'.tr(),
+      title: 'menuComponentFeedback'.tr(),
     ),
   };
 
@@ -69,19 +70,19 @@ class _ComponentFeedbackViewState extends State<ComponentFeedbackView> {
       windowClosed: closed.future,
     );
     if (lease == null) {
-      _note('上一个撤销窗口还没结束');
+      _note('galleryUndoBusy'.tr());
       return;
     }
     final notice = messenger.showSnackBar(
       SnackBar(
-        content: const Text('已归档 1 个会话'),
+        content: Text('galleryUndoArchived'.tr()),
         duration: const Duration(seconds: 4),
         action: SnackBarAction(
-          label: '撤销',
+          label: 'galleryUndoAction'.tr(),
           onPressed: () {
             undone = true;
             if (!closed.isCompleted) closed.complete();
-            _note('已撤销');
+            _note('galleryUndone'.tr());
           },
         ),
       ),
@@ -92,62 +93,73 @@ class _ComponentFeedbackViewState extends State<ComponentFeedbackView> {
         if (!closed.isCompleted) closed.complete();
       }),
     );
-    _note('已归档(等窗口结束)');
+    _note('galleryArchivedWaiting'.tr());
   }
 
   @override
   Widget build(BuildContext context) => ComponentGalleryPage(
-    title: '反馈与空态',
-    intro: '轻提示、空态、进度光环、尺寸过渡、撤销窗口、弹层外壳与离开确认。',
+    title: 'menuComponentFeedback'.tr(),
+    intro: 'galleryFeedbackIntro'.tr(),
     sections: [
       ComponentShowcaseSection(
         title: 'showFeedback',
-        note: '排队显示;带 action 的插队立刻显示,并按字数多留一点时间。',
+        note: 'galleryFeedbackNoteShow'.tr(),
         children: [
           [
             FilledButton.tonal(
-              onPressed: () => showFeedback(context, '操作已保存'),
-              child: const Text('普通提示'),
+              onPressed: () => showFeedback(context, 'feedbackSaved'.tr()),
+              child: Text('galleryFeedbackNormal'.tr()),
             ),
             FilledButton.tonal(
               onPressed: () => showFeedback(
                 context,
-                '已删除 1 个任务',
+                'galleryFeedbackDeleted'.tr(),
                 action: FeedbackAction(
-                  label: '撤销',
-                  onTap: () => _note('撤销了一次删除'),
+                  label: 'galleryUndoAction'.tr(),
+                  onTap: () => _note('galleryUndoDeletedNote'.tr()),
                 ),
               ),
-              child: const Text('带撤销'),
+              child: Text('galleryFeedbackWithUndo'.tr()),
             ),
           ].row(spacing: 8),
           Text(
-            '时长: ${feedbackDurationFor('操作已保存').inMilliseconds}ms / '
-            '${feedbackDurationFor('这是一句明显更长的提示，用来验证按字数加时').inMilliseconds}ms',
+            'galleryFeedbackDurationLine'
+                .tr()
+                .replaceAll(
+                  '{first}',
+                  '${feedbackDurationFor('feedbackSaved'.tr()).inMilliseconds}',
+                )
+                .replaceAll(
+                  '{second}',
+                  '${feedbackDurationFor('galleryFeedbackLongMessage'.tr()).inMilliseconds}',
+                ),
             style: Theme.of(context).textTheme.bodySmall,
           ),
         ],
       ),
       ComponentShowcaseSection(
         title: 'UndoNoticeWindow',
-        note: '同一 Messenger 只有一个撤销窗口;新的有效占用会立刻结束旧的。',
+        note: 'galleryFeedbackNoteUndo'.tr(),
         children: [
-          FilledButton.tonal(onPressed: _undoDemo, child: const Text('演示撤销窗口')),
+          FilledButton.tonal(
+            onPressed: _undoDemo,
+            child: Text('galleryDemoUndoWindow'.tr()),
+          ),
           for (final line in _log)
             Text(line, style: Theme.of(context).textTheme.bodySmall),
         ],
       ),
       ComponentShowcaseSection(
         title: 'DiscardGuard',
-        note: 'isDirty 为真时问「放弃修改？」;只保留返回与手势,弹层拖动那一层不属于 OASX。',
+        note: 'galleryFeedbackNoteDiscard'.tr(),
         children: [
           DiscardGuard(
             listenable: _edits,
             isDirty: () => _edits.text.isNotEmpty,
             child: TextField(
               controller: _edits,
-              decoration: const InputDecoration(
-                labelText: '改点东西,再点下面的按钮',
+              decoration: InputDecoration(
+                labelText: 'galleryDiscardFieldLabel'.tr(),
                 isDense: true,
               ),
             ),
@@ -155,38 +167,44 @@ class _ComponentFeedbackViewState extends State<ComponentFeedbackView> {
           FilledButton.tonal(
             onPressed: () async {
               final leave = await DiscardGuard.confirmLeave(context);
-              if (context.mounted) _note(leave ? '可以离开' : '留下了');
+              if (context.mounted) {
+                _note(
+                  leave
+                      ? 'galleryLeaveAllowed'.tr()
+                      : 'galleryLeaveStayed'.tr(),
+                );
+              }
             },
-            child: const Text('尝试离开'),
+            child: Text('galleryTryLeave'.tr()),
           ),
         ],
       ),
       ComponentShowcaseSection(
         title: 'EmptyView',
-        note: '空态 / 失败 / 还没有:一处圆底图形、一行标题、一句说明、最多一个按钮。',
+        note: 'galleryFeedbackNoteEmpty'.tr(),
         children: [
           EmptyView(
             icon: Icons.schedule,
-            title: '还没有自动化任务',
-            message: '定时让它帮你跑一遍',
-            actionLabel: '新建',
-            onAction: () => _note('新建'),
+            title: 'galleryEmptyAutomationTitle'.tr(),
+            message: 'galleryEmptyAutomationMessage'.tr(),
+            actionLabel: 'galleryEmptyCreate'.tr(),
+            onAction: () => _note('galleryEmptyCreate'.tr()),
           ),
-          const EmptyView(
+          EmptyView(
             icon: Icons.wifi_off,
-            title: '连不上',
-            message: '检查网络后重试',
+            title: 'galleryEmptyOfflineTitle'.tr(),
+            message: 'galleryEmptyOfflineMessage'.tr(),
             compact: true,
           ),
-          const EmptyView(
-            art: Icon(Icons.extension_outlined, size: 40),
-            title: '用 art 换掉圆底',
+          EmptyView(
+            art: const Icon(Icons.extension_outlined, size: 40),
+            title: 'galleryEmptyArtTitle'.tr(),
           ),
         ],
       ),
       ComponentShowcaseSection(
         title: 'ProgressHalo',
-        note: 'value 为 null 时是短弧慢转;数值变化 480ms 过渡;减少动画时静止。',
+        note: 'galleryFeedbackNoteHalo'.tr(),
         children: [
           [
             ProgressHalo(
@@ -201,27 +219,33 @@ class _ComponentFeedbackViewState extends State<ComponentFeedbackView> {
               onPressed: () => setState(() {
                 _progress = _progress == null ? 0.65 : null;
               }),
-              child: Text(_progress == null ? '回到确定态' : '切到不确定态'),
+              child: Text(
+                _progress == null
+                    ? 'galleryHaloToDeterminate'.tr()
+                    : 'galleryHaloToIndeterminate'.tr(),
+              ),
             ),
             TextButton(
               onPressed: () => setState(() {
                 _progress = ((_progress ?? 0) + 0.2).clamp(0.0, 1.0);
               }),
-              child: const Text('加 20%'),
+              child: Text('galleryHaloAdd'.tr()),
             ),
           ].row(),
         ],
       ),
       ComponentShowcaseSection(
         title: 'SmoothSize',
-        note: '零时长(关闭动画)时直接布局,不会在 performLayout 里重新标脏。',
+        note: 'galleryFeedbackNoteSmooth'.tr(),
         children: [
           SmoothSize(
             duration: AppMotion.of(context, AppMotion.standard),
             curve: AppMotion.std,
-            child: Text(_grown ? '展开的内容' : '收起的内容')
-                .center()
-                .sizedBox(height: _grown ? 96 : 40),
+            child: Text(
+              _grown
+                  ? 'gallerySmoothExpanded'.tr()
+                  : 'gallerySmoothCollapsed'.tr(),
+            ).center().sizedBox(height: _grown ? 96 : 40),
           ).container(
             width: double.infinity,
             decoration: BoxDecoration(
@@ -232,13 +256,13 @@ class _ComponentFeedbackViewState extends State<ComponentFeedbackView> {
           ),
           TextButton(
             onPressed: () => setState(() => _grown = !_grown),
-            child: const Text('切换高度'),
+            child: Text('gallerySmoothToggle'.tr()),
           ),
         ],
       ),
       ComponentShowcaseSection(
         title: 'showAppSheet / SheetNavigator / SheetTitleBar',
-        note: '弹层内自己持有页面栈:进二级页是 push,标题栏据此把关闭换成返回。',
+        note: 'galleryFeedbackNoteSheet'.tr(),
         children: [
           FilledButton.tonal(
             onPressed: () => showAppSheet<void>(
@@ -246,7 +270,7 @@ class _ComponentFeedbackViewState extends State<ComponentFeedbackView> {
               builder: (context) =>
                   SheetNavigator(root: (_) => const _SheetDemoRoot()),
             ),
-            child: const Text('打开弹层'),
+            child: Text('gallerySheetOpen'.tr()),
           ),
         ],
       ),
@@ -261,14 +285,14 @@ class _SheetDemoRoot extends StatelessWidget {
   Widget build(BuildContext context) {
     final sheet = SheetNavigator.of(context);
     return [
-      const SheetTitleBar('弹层标题'),
+      SheetTitleBar('gallerySheetTitle'.tr()),
       [
-        const SheetSectionLabel('一整组'),
-        const Text('标题栏在根页画关闭,进二级页画返回;按键与标题首行同一中线。')
+        SheetSectionLabel('gallerySheetGroup'.tr()),
+        Text('gallerySheetTitleNote'.tr())
             .paddingDirectional(horizontal: SheetTitleBar.inset, vertical: 8),
         FilledButton.tonal(
           onPressed: () => sheet.push((_) => const _SheetDemoPage()),
-          child: const Text('进二级页'),
+          child: Text('gallerySheetNext'.tr()),
         ).paddingDirectional(horizontal: SheetTitleBar.inset),
       ].column(
         mainAxisSize: MainAxisSize.min,
@@ -285,16 +309,16 @@ class _SheetDemoPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) => [
     SheetTitleBar(
-      '二级页',
+      'gallerySheetSecondTitle'.tr(),
       actions: [
         SheetIconButton(
           icon: Icons.check,
-          tooltip: '完成',
+          tooltip: 'commonDone'.tr(),
           onPressed: () => Navigator.pop(context),
         ),
       ],
     ),
-    const Text('选完这一层就 pop 回上一页,弹层本身不动。')
+    Text('gallerySheetSecondBody'.tr())
         .paddingDirectional(horizontal: SheetTitleBar.inset, vertical: 8),
   ].column(mainAxisSize: MainAxisSize.min, spacing: 4);
 }

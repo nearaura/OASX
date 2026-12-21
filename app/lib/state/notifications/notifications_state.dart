@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:oasx/l10n/l10n.dart';
 import 'package:oasx/logs/app_log.dart';
 import 'package:oasx/notices/modal_gate.dart';
 import 'package:oasx/notices/notice.dart';
@@ -322,7 +323,7 @@ class NotificationsController extends AsyncNotifier<NotificationsState> {
     if (target == NoticeTarget.system) {
       if (!_permissionGranted) {
         target = NoticeTarget.inApp;
-        degradedReason = '系统通知权限不可用';
+        degradedReason = 'notificationPermissionUnavailable'.tr();
       }
     }
     final latest = state.requireValue;
@@ -389,7 +390,9 @@ class NotificationsController extends AsyncNotifier<NotificationsState> {
     if (!current.preferences.allows(entry.notice.kind)) return;
     _replaceEntry(id, (entry) => entry.copyWith(target: NoticeTarget.system));
     try {
-      if (!_permissionGranted) throw StateError('系统通知权限不可用');
+      if (!_permissionGranted) {
+        throw StateError('system notification permission unavailable');
+      }
       await ref.read(noticeSinkProvider).show(entry.notice);
       final latest = state.requireValue.entries
           .where((entry) => entry.notice.identity == id)

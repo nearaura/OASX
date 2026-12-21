@@ -1,5 +1,6 @@
 import 'package:exui/exui.dart';
 import 'package:flutter/material.dart';
+import 'package:oasx/l10n/l10n.dart';
 import 'package:oasx/ui/common/layout/app_title_bar.dart';
 import 'package:oasx/ui/common/surfaces/liquid_surface.dart';
 
@@ -10,7 +11,6 @@ class NarrowLayout extends StatelessWidget {
     super.key,
     required this.title,
     required this.submenuTitle,
-    required this.status,
     required this.mainArea,
     required this.page,
     required this.openMenu,
@@ -19,7 +19,6 @@ class NarrowLayout extends StatelessWidget {
 
   final String title;
   final String submenuTitle;
-  final Widget? status;
   final Widget mainArea;
   final NarrowPage page;
   final VoidCallback openMenu;
@@ -30,7 +29,7 @@ class NarrowLayout extends StatelessWidget {
     final showMain = page == NarrowPage.main;
     final pageTitle = switch (page) {
       NarrowPage.main => title,
-      NarrowPage.menu => '菜单',
+      NarrowPage.menu => 'menuLabel'.tr(),
       NarrowPage.submenu => submenuTitle,
     };
     return Scaffold(
@@ -42,7 +41,6 @@ class NarrowLayout extends StatelessWidget {
         leading: page == NarrowPage.submenu
             ? BackButton(onPressed: openMenu)
             : null,
-        actions: showMain ? status : null,
       ),
       body: mainArea.safeArea(),
       bottomNavigationBar: LiquidSurface.bottomBar(
@@ -52,12 +50,15 @@ class NarrowLayout extends StatelessWidget {
           selectedIndex: showMain ? 0 : 1,
           onDestinationSelected: (index) =>
               index == 0 ? returnToMain() : openMenu(),
-          destinations: const [
+          destinations: [
             NavigationDestination(
-              icon: Icon(Icons.dashboard_outlined),
-              label: '主视图',
+              icon: const Icon(Icons.dashboard_outlined),
+              label: 'navMainView'.tr(),
             ),
-            NavigationDestination(icon: Icon(Icons.menu), label: '菜单'),
+            NavigationDestination(
+              icon: const Icon(Icons.menu),
+              label: 'menuLabel'.tr(),
+            ),
           ],
         ),
       ).padding(const EdgeInsets.fromLTRB(8, 0, 8, 8)),

@@ -4,6 +4,7 @@ import 'package:auto_route/auto_route.dart';
 import 'package:exui/exui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:oasx/l10n/l10n.dart';
 import 'package:oasx/state/instance_state.dart';
 import 'package:oasx/ui/common/layout/window_layout.dart';
 import 'package:oasx/ui/common/navigator/menu_destination.dart';
@@ -16,15 +17,18 @@ class OverviewView extends ConsumerWidget {
   const OverviewView({super.key});
 
   static const path = 'instances/:instanceId/overview';
-  static const routeMeta = {
-    MainDestination.metaKey: MainDestination(id: 'overview', label: '总览'),
+  static final routeMeta = {
+    MainDestination.metaKey: MainDestination(
+      id: 'overview',
+      label: 'menuOverview'.tr(),
+    ),
   };
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final instanceId = context.routeData.params.getString('instanceId');
     final tasks = instanceTasks[instanceId];
-    if (tasks == null) return const Text('找不到此实例').center();
+    if (tasks == null) return Text('overviewInstanceNotFound'.tr()).center();
 
     final provider = instanceOverviewProvider(instanceId);
     final overview = ref.watch(provider);
@@ -50,11 +54,11 @@ class OverviewView extends ConsumerWidget {
           ThemeSurface(
             margin: EdgeInsets.zero,
             child: [
-              const Text('实时画面').paddingAll(8),
-              const <Widget>[
-                Icon(Icons.videocam_off_outlined, size: 32),
-                SizedBox(height: 8),
-                Text('无画面信号'),
+              Text('overviewLiveView'.tr()).paddingAll(8),
+              <Widget>[
+                const Icon(Icons.videocam_off_outlined, size: 32),
+                const SizedBox(height: 8),
+                Text('overviewNoSignal'.tr()),
               ].column(mainAxisSize: MainAxisSize.min).center().expandedFlex(),
             ].column(),
           ),
@@ -117,7 +121,10 @@ class _PanelPagerState extends State<_PanelPager> {
           Semantics(
             selected: i == widget.initialPanel,
             child: IconButton(
-              tooltip: '面板 ${i + 1} / ${widget.panels.length}',
+              tooltip: 'overviewPanelTooltip'
+                  .tr()
+                  .replaceAll('{index}', '${i + 1}')
+                  .replaceAll('{total}', '${widget.panels.length}'),
               onPressed: () => _controller.jumpToPage(i),
               icon: Icon(
                 Icons.circle,

@@ -14,7 +14,7 @@ void bindThemeBlobStore(BlobStore store) => _bound = store;
 
 BlobStore get _blobs {
   final store = _bound;
-  if (store == null) throw StateError('主题 BlobStore 尚未装配');
+  if (store == null) throw StateError('theme BlobStore is not configured');
   return store;
 }
 

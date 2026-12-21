@@ -35,7 +35,11 @@ class FrameReport {
       if (total > budgetMs) jank++;
     }
     if (totals.isEmpty) {
-      throw ArgumentError.value(samples, 'samples', '没有帧样本，无法汇总');
+      throw ArgumentError.value(
+        samples,
+        'samples',
+        'no frame samples to summarize',
+      );
     }
     return FrameReport._(totals: totals, jankCount: jank, budgetMs: budgetMs);
   }

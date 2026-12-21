@@ -81,4 +81,6 @@ plugins:
     diagnostics:
       prefer_exui_chain: true
       comment_doc_pointer: true
+      # 禁止硬编码中文文案（WARNING）；规则见 docs/openspec/changes/dynamic-l10n/design.md。
+      no_hardcoded_chinese: true
 

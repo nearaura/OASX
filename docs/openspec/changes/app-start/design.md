@@ -206,6 +206,7 @@ python tool/startup_probe.py --samples 5
 |---|---|---|
 | `WidgetsFlutterBinding.ensureInitialized()` | 是 | 框架前置 |
 | 窗口尺寸/居中/标题栏样式 | 是（但不含 `show()`/`focus()`） | 首帧就按最终尺寸绘制，避免跳变 |
+| 窗口位置/大小记录读取（Windows） | 否（在存储就绪后、窗口可见前应用） | 走 store 门面的 KV 记录；实测存储阶段 11–18 ms，早于首帧光栅化完成，窗口显示前写好边界；规则见 §10 |
 | 默认调色板与字体 | 是 | 首帧的底色 |
 | 液态玻璃初始化 | 否，可延后 | 首批玻璃控件出现前完成即可 |
 | 外观偏好读取 | 否 | 首帧用默认值，就绪后切换 |
@@ -249,3 +250,39 @@ python tool/startup_probe.py --samples 5
 ## 9. 回滚
 
 所有改动都是「挪动时机」而非改语义；回滚方式是恢复 `await` 与迁回 `deleteExpired()` 位置，无数据迁移。
+
+## 10. 窗口位置与大小的启动恢复（Windows）
+
+只处理启动侧的读取、校验与恢复；退出时如何捕获与保存归 [app-shutdown](../app-shutdown/design.md) 第 8 节。现状是 `main()` 在首帧前 `await configureDesktopWindow()`（`platform/desktop/desktop_host.dart`），Windows 固定 `1200×800`、`center: true`、隐藏原生标题栏；本次把初始边界改为来自窗口记录，默认值保留为回退。
+
+### 10.1 记录内容与归属
+
+- 记录保存普通窗口的位置与大小（`x`、`y`、`width`、`height`）、版本号和 `maximized` 标记，坐标口径与 `window_manager` 的窗口边界一致。
+- 最大化时保存的是最大化前的普通边界与 `maximized: true`，不保存最大化的全屏矩形；最小化与全屏状态不保存也不恢复。
+- 记录的键、版本与 JSON 格式归窗口域，经 store 门面的 KV（`StructuredStore` 的 `kv` 表，例如键 `window.bounds`、`domain=window`）读写，不把窗口业务字段混入 `store/` 通用层。
+- 读取发生在根门 `runStorageStage` 通过 `storageReadyProvider` 之后：2026-12-21 Windows profile 实测 5 次，存储阶段（数据库打开/迁移/清理）中位约 14 ms（11–18 ms），结束时首帧构建刚过去约 15 ms，而窗口显示要等首帧光栅化（基线约 +230 ms），因此在窗口可见前应用边界。
+- 读取不到、损坏、缺字段或版本不匹配按「无记录」处理；只记日志，不把读取失败当作启动失败。旧记录缺少 `maximized` 字段时按未最大化兼容。
+- 最大化标记在启动时不作为独立分支写盘：`restoreSavedWindowBounds` 在设置校验后的普通边界后调用 `host.maximize()`；最小化与全屏不恢复。
+
+### 10.2 启动顺序
+
+首帧前窗口配置保持默认 `1200×800` 居中，不把数据库打开或迁移加到 `configureDesktopWindow()` 前面。根门存储阶段完成（`storageReadyProvider`）后立即从 store 的 KV 读取窗口记录：有有效记录就按记录边界 `setBounds`，记录带 `maximized` 时随后 `maximize()`；此时首帧已构建但窗口尚未光栅化完成、尚未显示，用户看到的第一眼就是记录边界。无记录或读取失败保持默认边界。读取失败或解析失败记录原因，不阻塞后续路由判定与首帧光栅化。不能在 `show()`/`focus()` 上增加等待。
+
+`window_manager.maximize()` 在 Windows 上通过 `WM_SYSCOMMAND` 异步最大化，窗口尚未可见时 runner 后续的 `Show()` 可能把它重置为普通状态；因此 `DesktopHost.maximize()` 在 `isVisible()` 为假时先挂起，待窗口可见后（聚焦回调或短轮询）再最大化，恢复逻辑不直接依赖 `show()` 等待。
+
+### 10.3 有效性校验
+
+恢复前按当前显示器工作区和窗口最小尺寸校验记录，校验只影响本次启动的应用结果，不改写记录文件：
+
+- 宽高非正或小于最小尺寸：整条记录按无效，走默认边界。
+- 位置使窗口与所有显示器工作区都不相交，或标题栏无法点到：把窗口移入最近的可见工作区。
+- 窗口尺寸大于所在工作区：收缩到工作区大小，保证标题栏可见。
+
+显示器变化、不同分辨率或 DPI 下，校验都以本次启动时的实际工作区为准；不假设记录来自同一块屏幕。
+
+### 10.4 平台边界与验证
+
+- 仅 Windows：只有 `usesCustomWindowChrome` 为真的平台走自绘标题栏和 `configureDesktopWindow()`；其他桌面与移动、Web 平台不读取也不应用窗口记录，初始配置保持现状。
+- 起点实测依据（2026-12-21，Windows profile，现有 `oasx.sqlite` 32 KB）：`storageReadyProvider` 5 次为 14.4 / 12.3 / 10.9 / 17.8 / 17.4 ms，其中迁移部分 2.4 / 3.3 / 1.7 / 3.8 / 3.5 ms；新建空库首次打开 12–17 ms（首次样本 61 ms），重开 2–4 ms。存储阶段相对首帧光栅化（约 230 ms）很短，足以在窗口显示前完成 KV 读取与应用。
+- 单元测试覆盖：有效记录解码、损坏/缺字段/版本不符回退默认、越界修正、无记录默认、非 Windows 不读取、最大化标记恢复。
+- Windows 实机覆盖：正常重启恢复、最大化退出后重启恢复最大化、首次启动、改分辨率或拔掉副屏后恢复；结果记入 `docs/testing/`。

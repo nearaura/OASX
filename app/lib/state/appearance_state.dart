@@ -15,8 +15,6 @@ import 'package:oasx/themes/theme_pack.dart';
 import 'package:riverpod/experimental/persist.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-export 'settings_state.dart' show showStatusTagProvider;
-
 // 配色从哪来。 见 docs/architecture.md
 enum AccentSource {
   // 六套预设之一([AppearanceSettings.presetId])。 见 docs/architecture.md

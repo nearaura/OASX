@@ -8,6 +8,7 @@ import 'dart:async';
 
 import 'package:exui/exui.dart';
 import 'package:flutter/material.dart';
+import 'package:oasx/l10n/l10n.dart';
 import 'package:oasx/ui/common/app_overlay.dart';
 import 'package:oasx/ui/common/component/sheet_title_bar.dart';
 import 'package:oasx/ui/common/style/style_gap.dart';
@@ -157,7 +158,7 @@ class _RiskNoticeSheetState extends State<RiskNoticeSheet> {
           if (widget.canAsk)
             TextButton(
               onPressed: () => Navigator.pop(context, RiskChoice.ask),
-              child: const Text('✦ 不确定？问 AI'),
+              child: Text('riskAskAi'.tr()),
             ).center().paddingOnly(top: 6),
           SizedBox(height: widget.canAsk ? 6 : 16),
         ]
@@ -200,7 +201,7 @@ class SilenceToggle extends StatelessWidget {
               ),
               const SizedBox(width: 4),
               Text(
-                '不再提示',
+                'riskSilence'.tr(),
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: theme.colorScheme.onSurfaceVariant,
                 ),
