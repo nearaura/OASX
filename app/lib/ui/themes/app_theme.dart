@@ -30,6 +30,7 @@ ThemeData buildLightTheme({
   bool fluid = false,
   ThemePack? themePack,
   Map<String, String> loadedFonts = const {},
+  double? cardFill,
 }) => _build(
   applyThemePackScheme(OasxPalette.lightScheme(accent), themePack),
   applyThemePackColors(
@@ -42,7 +43,7 @@ ThemeData buildLightTheme({
     themePack,
     Brightness.light,
     blurEnabled: glassBlur,
-  ),
+  ).withCardFill(cardFill),
   accent,
   glyphLocale,
   instantPages,
@@ -60,6 +61,7 @@ ThemeData buildDarkTheme({
   bool fluid = false,
   ThemePack? themePack,
   Map<String, String> loadedFonts = const {},
+  double? cardFill,
 }) => _build(
   applyThemePackScheme(OasxPalette.darkScheme(accent), themePack),
   applyThemePackColors(
@@ -72,7 +74,7 @@ ThemeData buildDarkTheme({
     themePack,
     Brightness.dark,
     blurEnabled: glassBlur,
-  ),
+  ).withCardFill(cardFill),
   accent,
   glyphLocale,
   instantPages,
