@@ -101,7 +101,7 @@ class _OverviewLogPanelState extends State<OverviewLogPanel> {
   @override
   Widget build(BuildContext context) {
     final entries = _entries;
-    final style = Theme.of(context).textTheme.bodyMedium
+    final style = Theme.of(context).textTheme.titleSmall
         ?.copyWith(fontFeatures: const [FontFeature.tabularFigures()]);
     return [
       ThemeSurface(

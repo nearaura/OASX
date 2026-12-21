@@ -259,12 +259,7 @@ class GateShell extends StatelessWidget {
           excludeFromSemantics: true,
         ),
         SizedBox(height: imageSize * 0.14),
-        Text(
-          'OASX',
-          style: theme.textTheme.headlineMedium?.copyWith(
-            fontSize: (imageSize * 0.14).clamp(24.0, 48.0).toDouble(),
-          ),
-        ),
+        Text('OASX', style: theme.textTheme.displayLarge),
       ].column(mainAxisSize: MainAxisSize.min).center(),
     );
   }

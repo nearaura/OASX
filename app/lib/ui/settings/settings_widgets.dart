@@ -29,9 +29,9 @@ abstract final class SettingsMetrics {
   static const rowHeightTwoLine = 64.0;
 }
 
-// 设置行的标题字：15 / 1.4。 见 docs/openspec/changes/add-wallpaper-background/design.md
+// 设置行的标题字：正文 14 档。 见 docs/openspec/changes/add-wallpaper-background/design.md
 TextStyle? settingsTitleStyle(BuildContext context) =>
-    Theme.of(context).textTheme.bodyLarge?.copyWith(fontSize: 15, height: 1.4);
+    Theme.of(context).textTheme.bodyMedium;
 
 // 三级文字色；没有 OasxColors 时退回主题的次级色，便于单独挂载设置页测试。 见 docs/openspec/changes/add-wallpaper-background/design.md
 Color _tertiaryColor(BuildContext context) =>

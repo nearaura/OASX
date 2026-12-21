@@ -53,7 +53,6 @@ class CapsuleChoiceChip extends StatelessWidget {
             : scheme.onSurface.withValues(alpha: 0.05),
         selectedColor: scheme.onSurface,
         labelStyle: theme.textTheme.labelLarge?.copyWith(
-          fontSize: 13,
           color: selected ? scheme.surface : scheme.onSurfaceVariant,
         ),
       ),

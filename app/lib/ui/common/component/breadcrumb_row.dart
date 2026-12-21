@@ -110,9 +110,8 @@ class BreadcrumbCapsule extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: theme.textTheme.labelLarge?.copyWith(
-                    fontSize: 13,
                     height: 1.2,
-                    fontWeight: current ? FontWeight.w600 : FontWeight.w500,
+                    fontWeight: current ? FontWeight.w700 : FontWeight.w400,
                     color: current ? scheme.onSurface : scheme.onSurfaceVariant,
                   ),
                 )

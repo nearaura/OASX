@@ -24,6 +24,7 @@ dsh-go 移植代码沿用 [AGPL-3.0](docs/licenses/AGPL-3.0.txt)。带有 MIT �
 
 - `OasxIcons.ttf` 及 Dart 字形映射包含来自 Phosphor Icons 2.1.1 的图标轮廓。Copyright (c) 2023 Phosphor Icons。适用下列 MIT 许可。
 - `JetBrainsMono-*.ttf` 使用 [SIL Open Font License 1.1](docs/licenses/JetBrainsMono-OFL.txt)。Copyright 2020 The JetBrains Mono Project Authors。
+- `Lato-Regular.ttf`、`Lato-Bold.ttf` 使用 [SIL Open Font License 1.1](docs/licenses/Lato-OFL.txt)。Copyright 2010-2014 by tyPoland Lukasz Dziedzic。
 
 ## MIT License
 

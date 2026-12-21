@@ -10,7 +10,6 @@ import 'package:oasx/state/appearance_state.dart';
 import 'package:oasx/store/store.dart';
 import 'package:oasx/themes/appearance_preferences.dart';
 import 'package:oasx/themes/theme_pack_validator.dart';
-import 'package:oasx/ui/themes/legacy_theme.dart';
 import 'package:oasx/ui/themes/platform_fonts.dart';
 import 'package:oasx/ui/themes/theme.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -25,14 +24,14 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
-  test('legacy pages keep baseline sizes and use the platform font', () {
+  test('theme text keeps baseline role sizes and uses the platform font', () {
     const pack = ThemePack(
       id: 'custom-font',
       name: 'Custom font',
       typography: ThemeTypographySpec(uiFont: 'mono'),
     );
-    final base = legacyPageTheme(buildLightTheme()).textTheme;
-    final themed = legacyPageTheme(buildLightTheme(themePack: pack)).textTheme;
+    final base = buildLightTheme().textTheme;
+    final themed = buildLightTheme(themePack: pack).textTheme;
     final platform = AppPlatformFonts.current;
     expect(themed.bodyMedium!.fontFamily, platform.uiFamily);
     expect(themed.bodyMedium!.fontFamilyFallback, platform.cjkFallback);
@@ -40,8 +39,8 @@ void main() {
     expect(themed.headlineMedium!.fontSize, base.headlineMedium!.fontSize);
   });
 
-  test('legacy pages only request the 400 and 700 weights', () {
-    final text = legacyPageTheme(buildLightTheme()).textTheme;
+  test('theme text only requests the 400 and 700 weights', () {
+    final text = buildLightTheme().textTheme;
     for (final style in [
       text.displayLarge,
       text.headlineMedium,
@@ -79,14 +78,12 @@ void main() {
     },
   );
 
-  testWidgets('legacy text buttons use the same font as body text', (
-    tester,
-  ) async {
+  testWidgets('text buttons use the same font as body text', (tester) async {
     TextTheme? textTheme;
     ButtonStyle? buttonStyle;
     await tester.pumpWidget(
       MaterialApp(
-        theme: legacyPageTheme(buildLightTheme()),
+        theme: buildLightTheme(),
         home: Builder(
           builder: (context) {
             final theme = Theme.of(context);

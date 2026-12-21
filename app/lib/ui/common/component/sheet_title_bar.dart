@@ -14,7 +14,7 @@ TextStyle groupTitleStyle(BuildContext context) {
   final theme = Theme.of(context);
   return theme.textTheme.labelMedium!.copyWith(
     color: theme.colorScheme.onSurfaceVariant,
-    fontWeight: FontWeight.w600,
+    fontWeight: FontWeight.w700,
     letterSpacing: 0.2,
   );
 }

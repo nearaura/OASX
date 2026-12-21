@@ -239,7 +239,7 @@ class _WallpaperEditorPageState extends ConsumerState<WallpaperEditorPage> {
                 '完成',
                 style: hint?.copyWith(
                   color: Theme.of(context).colorScheme.primary,
-                  fontWeight: FontWeight.w600,
+                  fontWeight: FontWeight.w700,
                 ),
               ).center().paddingSymmetric(horizontal: 20).sizedBox(height: 44),
             ),

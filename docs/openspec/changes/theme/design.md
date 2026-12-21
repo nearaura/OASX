@@ -90,27 +90,25 @@
 
 #### 6.3 决策：六端显式声明
 
-六端全部显式声明族名，不依赖 `system` 的隐式解析；声明后系统缺失该族时才走回退链。
+六端全部显式声明族名，不依赖 `system` 的隐式解析；声明后系统缺失该族时才走回退链。按第 8.2 节决定，UI 拉丁主字体统一为随包的 **Lato**（Regular 400／Bold 700），中文沿用系统回退链，不再让各平台拉丁字体不同。
 
-| 平台 | UI 族 | 中文回退链 | 等宽链 |
+| 平台 | UI 拉丁族 | 中文回退链 | 等宽链 |
 |---|---|---|---|
-| Windows | `Segoe UI` | `Microsoft YaHei UI` → `Microsoft YaHei` → `SimSun` | `JetBrainsMono` → `Consolas` → `Microsoft YaHei` |
-| macOS | `CupertinoSystemText` | `PingFang SC` → `Hiragino Sans GB` → `Songti SC` | `JetBrainsMono` → `Menlo` → `PingFang SC` |
-| iOS | `CupertinoSystemText` | `PingFang SC` → `Hiragino Sans GB` | `JetBrainsMono` → `Menlo` → `PingFang SC` |
-| Android | `Roboto` | `Noto Sans CJK SC` → `Source Han Sans SC` → `sans-serif` | `JetBrainsMono` → `monospace` |
-| Linux | `sans-serif` | `Noto Sans CJK SC` → `WenQuanYi Zen Hei` → `sans-serif` | `JetBrainsMono` → `DejaVu Sans Mono` |
-| Web | `Roboto` | 使用 Flutter Web 引擎默认中文回退 | 打包的 `JetBrainsMono`，中文使用引擎回退 |
+| Windows | `Lato` | `Microsoft YaHei` → `SimSun` | `JetBrainsMono` → `Consolas` → `Microsoft YaHei` |
+| macOS | `Lato` | `PingFang SC` → `Hiragino Sans GB` → `Songti SC` | `JetBrainsMono` → `Menlo` → `PingFang SC` |
+| iOS | `Lato` | `PingFang SC` → `Hiragino Sans GB` | `JetBrainsMono` → `Menlo` → `PingFang SC` |
+| Android | `Lato` | `Noto Sans CJK SC` → `Source Han Sans SC` → `sans-serif` | `JetBrainsMono` → `monospace` |
+| Linux | `Lato` | `Noto Sans CJK SC` → `WenQuanYi Zen Hei` → `sans-serif` | `JetBrainsMono` → `DejaVu Sans Mono` |
+| Web | `Lato` | 使用 Flutter Web 引擎默认中文回退 | 打包的 `JetBrainsMono`，中文使用引擎回退 |
 
 几点说明：
 
-- **Apple 用官方别名。** Flutter 引擎把 `CupertinoSystemText`／`CupertinoSystemDisplay` 解析为 SF，这是框架自己用的名字（`packages/flutter/lib/src/cupertino/text_theme.dart`），比 `.AppleSystemUIFont`、`SF Pro Text` 这类随版本变化的名字可靠。
-- **Linux 的 UI 族写 `sans-serif`。** 它是 fontconfig 的通用别名，一定可解析；具体落到 Cantarell／Ubuntu／DejaVu 由发行版决定，这已经是 Linux 上能拿到的最稳定结果。
-- **Web 的 UI 族写 `Roboto`。** Flutter Web 自带 Roboto，不依赖本机字体。
-- **原生端中文显式声明。** 只有显式声明，才能让有 Noto／苹方／雅黑的机器统一到同一套字形；未声明时中文落到浏览器或 ROM 的默认，跨设备就不一致。厂商自带字体不参与判断：是否"更好看"是口味问题，但让它决定字形就等于放弃统一，与本节目标冲突。
+- **Lato 随包发布。** `app/assets/fonts/Lato-Regular.ttf`（400）与 `Lato-Bold.ttf`（700），SIL Open Font License 1.1；六端含 Web 都从资源包加载，不依赖本机安装。旧 `app/assets/Lato-Regular.ttf` 已移入 `assets/fonts/`。
+- **中文显式声明。** 原生端显式给出中文回退链，让有雅黑／苹方／Noto 的机器落到同一套字形；厂商自带字体不参与判断，跨端不靠 ROM 默认。
+- **等宽固定打包。** 中文回退只补注释里的汉字，代码与日志数字保持等宽；Web 中文由引擎回退。
+- **平台表不改字号。** 字体族／回退链之外的 platform 差异一律不允许，字号、字重、行高、字距见第 8 节。
 
-**声明不等于保证。** 族名不存在时系统静默回退，所以这张表的实际效果是"在具备该字体的设备上统一"。要做到设备无关的统一，只有随包字体一条路：中文每个字重 10–20 MB，这是独立决策，不在本次范围。
-
-Web 不把本机族名当作已加载字体。本阶段使用引擎默认中文回退，不新增中文字体包。验收记录首次中文渲染的字体请求，以及资源已缓存和未缓存时的离线结果。
+**声明不等于保证。** 族名不存在时系统静默回退，所以这张表的实际效果是"在具备该字体的设备上统一"；Lato 与 JetBrainsMono 随包加载不受此影响，中文仍需按平台验证回退结果。
 
 #### 6.4 Windows 字体安装记录（2026-12-13）
 
@@ -185,13 +183,45 @@ OASX 的情况不同：页面是任务台、日志、表单和列表，主要动
 
 副作用需要接受：Material 2021 的 display／headline 默认是 w400，吸附后标题不会自动变粗，层级只靠字号与颜色——与旧版观感一致。若要求标题统一变粗，在 `app_theme.dart` 给 display／headline 显式写 `w700`，不改吸附规则。
 
+### 8.1 字号令牌与跨端一致
+
+**真源顺序固定为：令牌 → 主题 → 组件 → 页面／部件。** 每一层只能引用上一层，不得跨层写死字号或另起一套值。令牌在 `AppType` 里声明：`fontSizeCaption=11`、`fontSizeSmall=12`、`fontSizeBody=14`、`fontSizeTitle=16`、`fontSizeHeadline=20`、`fontSizePageTitle=24`、`fontSizeHero=28`、`fontSizeDisplay=36`，字重 `weightRegular=400`、`weightBold=700`；`AppType.textTheme` 只能由令牌组合，`buildLightTheme`／`buildDarkTheme` 和组件主题只能读角色，页面只能读主题或组件角色。
+
+业务界面字号令牌为 **11／12／14／16／20／24／28／36** 八档：`caption 11` 仅用于 `labelSmall`（通知卡片小字、角标、时间戳等微标签）；`small 12` = `bodySmall`／`labelMedium`；`body 14` = `bodyMedium`／`titleSmall`／`labelLarge`；`title 16` = `bodyLarge`／`titleMedium`；`headline 20` = `headlineSmall`／`titleLarge`；`pageTitle 24` = `headlineMedium`（页面大标题；旧登录标题 24 收进此档）；`hero 28` = `headlineLarge`／`displaySmall`／`displayMedium`；`display 36` = `displayLarge`。旧页其余档位（32／45／57）不进入业务字阶；旧页只核对过两处显式例外：登录标题 24／粗体、日期时间选择器 16／17。Material 2021 的 `labelSmall` 11 在旧业务页未显式使用（旧调度器「下次运行」小字是 `labelMedium` 12），现作为受控小字档仅留给 `labelSmall`。角色字重统一 400，700 只用于明确强调。核对明细见 [legacy-baseline.md](legacy-baseline.md)。
+
+主题包不得改变字号：只能选择字体族，不能覆盖字号或提供倍率字段；旧包里的 `readingScale`／`headingScale` 等数值字段按第 7 节退役忽略、导出丢弃，任何字号都必须来自上面的固定令牌。
+
+以下三条是硬约束：
+
+1. **布局一致。** 宽屏、中屏、窄屏必须使用同一组字号、字重、行高和字距。布局层不得覆盖标题或正文字号；自绘标题栏与 `AppBar` 必须共用同一个标题角色，不得像当前 `wide.dart` 那样单独传 `TextStyle(fontSize: 16)` 或只让一处走组件主题快照。
+2. **平台一致。** Windows、macOS、iOS、Android、Linux、Web 必须使用同一套字号、字重、行高和字距。平台差异只允许来自第 6.3 节的字体族与回退链，任何端都不得单独缩放字号或改字重。
+3. **日志正文一致。** 日志正文在所有布局（宽／中／窄）、所有方向与所有平台统一为同一角色，字号固定 `14` 档；不得沿用旧实现按横竖屏在 14 与 12 之间切换，也不得因按钮或组件主题快照改变字重和字距。
+4. **普通文字不超过子菜单字号。** 子菜单项目前统一为 `14` 档；一般情况下正文、列表项、说明、按钮、表单、弹层内容等不得超过子菜单的字体大小（`14` 档）。`16` 档只用于页面／区块标题与顶栏标题，不用于普通信息文字。
+
+验收时用同一套基准文本在三种布局、动态文字缩放与明暗主题下比对，再按平台验证字体族与回退；字号、字重、行高或字距随布局、方向或系统变化即为不通过。
+
+### 8.2 字体回归老 OASX 与单一字体入口
+
+字体族按老 OASX：UI 拉丁主字体为 Lato Regular（400）与 Lato Bold（700），文件位于 `app/assets/fonts/Lato-Regular.ttf`、`Lato-Bold.ttf`（OFL 1.1），随包发布；中文沿用旧 `chinese_font_library` 思路的系统回退链（Windows `Microsoft YaHei`、Apple `PingFang SC`、Android／Linux 系统 CJK 回退）。平台字体表只声明字体族与回退链，不再把 Windows 拉丁改成 Segoe UI，也不改字号、字重、行高、字距。
+
+**单一字体接口。** 现状把 dsh-go 的 `AppType.textTheme` 与老的 `Typography.material2021`（经 `legacyPageTheme`）变成两套赋值，加上 `app_theme.dart` 的组件字体快照，同一界面按来源出现两套字号／字重，必须收口为一个入口：
+
+- `AppType`（`typography.dart`）是唯一字体与字阶定义、也是唯一装配入口；`AppType.textTheme` 是唯一角色表，业务页面、组件主题、`legacyPageTheme` 只能读它，不得再生成第二套 `TextTheme`。
+- `buildLightTheme`／`buildDarkTheme` 直接以 `AppType.textTheme` 为基底，叠加字体族、颜色与两档字重；删除 `legacyPageTheme` 里用 `Typography.material2021` 重新生成 TextTheme 的分支，以及只覆盖部分样式的临时重建逻辑。
+- 组件主题（AppBar、按钮、Chip、Dialog、ListTile、SnackBar、Tooltip、Badge、PopupMenu、SearchBar、TabBar、NavigationBar 等）必须在最终 TextTheme 确定后从它派生，或直接继承 `Theme.textTheme`；禁止在 `app_theme.dart` 固化 fontSize／height／fontWeight 快照，也不允许业务页面再写 11／12／14／16／20／24／28／36 以外的常用字号覆盖。
+- 主题包的四个字体角色接口（第 7 节）继续保留解析与存取；渲染阶段仍暂不应用。单一入口不删除这部分能力。
+
+字号采用 8.1 的 `11／12／14／16／20／24／28／36` 令牌（11 仅 `labelSmall`），对照表与旧页例外见 [legacy-baseline.md](legacy-baseline.md)。标题栏所有路由统一使用 `16` 档同一标题角色，详见第 8.1 节与 legacy-baseline.md。
+
+**`legacyPageTheme` 是待删除的过渡层，不承载字体。** 真源只有设计主题系统（`AppType` + `buildLightTheme`／`buildDarkTheme`），不是多一个中间层。`legacyPageTheme` 里与字体有关的代码（重新生成 `TextTheme`、基于 `Typography.material2021` 的第二套字阶、重建按钮／SnackBar／Tooltip／Badge 字体的辅助函数）已经删除，不得再补回任何 `textTheme`、字号、字重、行高、字体族或组件字体重建逻辑。剩余的非字体旧页约束（透明背景、图标尺寸、卡片圆角、导航轨透明）只作临时兼容，后续逐项迁回设计主题系统并逐步删除 `legacyPageTheme` 本身。
+
 ### 9. 组件主题中的字体快照
 
-`app_theme.dart` 在构建主题时把 `textTheme.labelLarge` 等**值**写入 `textButtonTheme`、`snackBarTheme`、`tooltipTheme`、`badgeTheme`、`elevatedButtonTheme`、`filledButtonTheme` 的 `textStyle`。`legacyPageTheme` 之后替换 `textTheme` 时，这些快照不会跟随，导致同一界面出现两套字体：子菜单（`TextButton`）与相邻正文不一致。
+`app_theme.dart` 在构建主题时把 `textTheme.labelLarge` 等**值**写入 `textButtonTheme`、`snackBarTheme`、`tooltipTheme`、`badgeTheme`、`elevatedButtonTheme`、`filledButtonTheme`、`appBarTheme.titleTextStyle` 等 `textStyle`。这些字体快照会脱离最终 `TextTheme` 独立生效，导致同一界面出现两套字体；不能在 `legacyPageTheme` 里再重建一份字体来对冲。
 
-组件允许继承默认字体时，移除组件主题里重复设置的字体属性。需要自定义字号等参数时，在最终页面主题的 `textTheme` 确定后重建对应组件样式，并保留颜色、状态与几何设置。普通 `TextStyle` 和 `WidgetStateProperty` 无法自动读取后来替换的 `ThemeData.textTheme`。核对所有显式 `textStyle` 与 `titleTextStyle`，包括 outlinedButton 和 appBar。
+组件允许继承默认字体时，移除组件主题里重复设置的字体属性。需要自定义字号等参数时，在最终主题的 `textTheme` 确定后由它派生对应组件样式，并保留颜色、状态与几何设置，不自建另一套字体值。普通 `TextStyle` 和 `WidgetStateProperty` 无法自动读取后来替换的 `ThemeData.textTheme`。核对所有显式 `textStyle` 与 `titleTextStyle`，包括 outlinedButton、appBar、chip、dialog、listTile、popupMenu、searchBar 等。
 
-测试通过实际组件验证普通页与旧页中的字体族、回退链及最终字重，并覆盖明暗切换和主题包切换。保留必要的自定义字号，防止修复字体来源时改变旧页密度。
+测试通过实际组件验证普通页与旧页中的字体族、回退链及最终字重，并覆盖明暗切换和主题包切换。保留必要的自定义字号时不得超出 11／12／14／16／20／24／28／36 令牌与子菜单上限规则。
 
 ## Risks / Trade-offs
 

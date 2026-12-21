@@ -48,13 +48,12 @@ class SegmentedPill<T> extends StatefulWidget {
   static const _labelPadding = 14.0;
 
   static TextStyle labelStyle(BuildContext context) =>
-      Theme.of(context).textTheme.labelLarge!
-          .copyWith(fontSize: 13.5, height: 1.2, letterSpacing: 0.1);
+      Theme.of(context).textTheme.labelLarge!.copyWith(height: 1.2);
 
   // The width of a non-expanded pill with [labels], at the current text size. 见 docs/openspec/changes/component-system/design.md
   static double naturalWidth(BuildContext context, List<String> labels) {
     // The selected weight is widest. 见 docs/openspec/changes/component-system/design.md
-    final style = labelStyle(context).copyWith(fontWeight: FontWeight.w600);
+    final style = labelStyle(context).copyWith(fontWeight: FontWeight.w700);
     final scaler = MediaQuery.textScalerOf(context);
     var widest = 0.0;
     for (final label in labels) {
@@ -174,8 +173,8 @@ class _SegmentedPillState<T> extends State<SegmentedPill<T>> {
                             duration: AppMotion.of(context, AppMotion.quick),
                             style: style.copyWith(
                               fontWeight: i == current
-                                  ? FontWeight.w600
-                                  : FontWeight.w500,
+                                  ? FontWeight.w700
+                                  : FontWeight.w400,
                               color: i == current
                                   ? colors.onSurface
                                   : colors.onSurfaceVariant,

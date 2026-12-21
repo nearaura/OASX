@@ -70,11 +70,53 @@
 | 下次运行时间 | `labelMedium` | 同上 |
 | 任务设置按钮文字 | `bodySmall` | 同上 |
 | 导航入口标签（正常列表分支） | `labelMedium` | `views/nav/view_nav.dart` |
-| 日志正文 | 横向 `titleSmall`，竖向 `bodySmall` | `component/log/log_widget.dart` |
+| 日志正文 | 横向 `titleSmall`，竖向 `bodySmall`；重构后统一为同一档，见下 | `component/log/log_widget.dart` |
 
-`config/theme.dart` 使用 Material 3 TextTheme，相关角色没有显式指定字号，并应用 `LatoLato` 与系统中文字体处理。因此这里只确认角色及相互层级，不把某版 Flutter 的默认字号当成已实测值。迁移时还需核实旧运行环境下的字号、字重、行高和字体回退，在接入复制来的主题后保持对应排版效果。
+`config/theme.dart` 使用 Material 3 TextTheme，相关角色没有显式指定字号，并应用 `LatoLato` 与系统中文字体处理。按 Material 2021 字阶展开并逐项核对旧代码后，旧页实际只用到三档字号，以及两处显式例外：登录标题 24、日期时间选择器 16／17。
 
-字体家族是否更换仍待讨论，但更换不能自动改变已确认的默认字号与层级。功能树中的字号、密度自定义是另一个能力：若支持，应明确区分用户主动调整与默认基线，具体覆盖优先级尚未确定。
+| 档位 | 对应角色 | 旧页用途 |
+|---|---|---|
+| `11` | `labelSmall` | 旧页未显式使用（旧调度器小字是 `labelMedium` 12）；现作为受控小字档，仅用于通知卡片小字、角标、时间戳等微标签 |
+| `12` | `bodySmall`、`labelMedium` | 说明、元信息、下次运行时间、任务设置按钮、导航入口标签 |
+| `14` | `bodyMedium`、`titleSmall`、`labelLarge` | 正文、日志正文（横向）、任务名称、列表行、按钮文字 |
+| `16` | `bodyLarge`、`titleMedium` | 页标题、顶栏路径、调度器／运行中／队列中／等待中／日志标题 |
+| `20` | 无直接旧角色（取 dsh-go `headlineSmall` 20；老 Material 的 22／24 已分别落到 24） | 卡片／弹层大标题、中间展示档 |
+| `24` | `headlineSmall`（老 Material 24） | 页面大标题；旧登录标题显式 24 收进此档 |
+| `28` | `headlineMedium`（老 Material 28）；dsh-go `displaySmall` 28 | Hero、欢迎大字 |
+| `36` | `displaySmall`（老 Material 36）；dsh-go `displayLarge` 36 | 启动门／空态／安装完成大字 |
+
+Material 2021 的其余档位（`headlineLarge` 32、`displayMedium` 45、`displayLarge` 57，以及 `titleLarge` 22）不进入业务字阶；Material 组件默认带出的样式不在旧页作者指定范围内。令牌固定为 11／12／14／16／20／24／28／36 八档（11 仅 `labelSmall`，主字阶 12／14／16，大字号仅 20／24／28／36），不再新增档位；主题包不得覆盖字号或倍率，只能选择字体族。依赖顺序固定为令牌 → 主题 → 组件 → 页面，不允许跨层写值。
+
+在三档之上按第 8 节吸附到 400／700 后，旧页这些角色实际约为 400（旧版 Lato 只有 Regular，雅黑中文也是常规），700 只用于明确强调。
+
+**Material 2021 与 dsh-go `AppType.textTheme` 字阶对照（迁移取舍依据，采用老 OASX 一列）：**
+
+| 角色 | 老 OASX（Material 2021） | dsh-go `AppType.textTheme` | 差异 |
+|---|---|---|---|
+| displayLarge / Medium / Small | 57 / 45 / 36，w400，高 1.12–1.22 | 36 / 32 / 28，w300（OASX 改成 w400），高 1.2–1.25 | dsh-go 小很多 |
+| headlineLarge / Medium / Small | 32 / 28 / 24，w400，高 1.25–1.33 | 26 / 22 / 20，w600（OASX 改成 w700），高 1.3–1.35 | 字号小 4–6px，但明显加粗 |
+| titleLarge / Medium / Small | 22 / 16 / 14，w400 / w500 / w500，高 1.27–1.5 | 18 / 16 / 14，w600→700，高 1.4–1.45 | 字号持平或更小，字重更重 |
+| bodyLarge / Medium / Small | 16 / 14 / 12，w400，高 1.5 / 1.43 / 1.33 | 16 / 14 / 12，w400，高 1.65 / 1.55 / 1.5 | 字号相同，行高大约大 8%–13% |
+| labelLarge / Medium / Small | 14 / 12 / 11，w500，高 1.43 / 1.33 / 1.45 | 14 / 12 / 11，w600→700 / 700 / 400，高 1.4 / 1.35 / 1.35 | 字号相同，明显更粗 |
+
+取舍：字号与行高按老 OASX（Material 2021）一列；dsh-go 的 15／13／13.5／17 等显式覆盖和 w600／w700 标题层级不进入常用字阶，仅保留 400／700 两档用于明确强调。
+
+**字体族与字重（按老 OASX）：**
+
+- 拉丁主字体回归 Lato Regular（400）与 Lato Bold（700），文件为 `app/assets/fonts/Lato-Regular.ttf`、`app/assets/fonts/Lato-Bold.ttf`，随包发布；原 `app/assets/Lato-Regular.ttf` 已移到 `assets/fonts/`。Lato 采用 SIL Open Font License 1.1。
+- 中文沿用系统回退链（旧 `chinese_font_library` 思路）：Windows `Microsoft YaHei`，Apple `PingFang SC`，Android／Linux 使用系统 CJK 回退；不再在 Windows 把拉丁改用 Segoe UI。
+- 平台字体表只负责字体族与回退链，不改字号、字重、行高、字距。
+
+**跨布局、跨平台与日志正文约束：**
+
+- 宽屏、中屏、窄屏三种布局必须使用同一组字号、字重、行高和字距；布局不得覆盖标题或正文字号（例如自绘标题栏与 `AppBar` 必须使用同一标题角色），也不得按布局传入不同的 `titleStyle`／`fontSize`。
+- Windows、macOS、iOS、Android、Linux、Web 六端必须使用同一套字号、字重、行高和字距；平台差异只允许体现在第 6.3 节的字体族与回退链，不允许某端单独改字号或字重。
+- 日志正文不再按横竖屏或布局切换角色：所有布局、方向与平台统一为 `14` 档（旧横向 `titleSmall` 的字号），字重、行高、字距也保持同一角色值。
+- 普通文字上限为子菜单字号：子菜单项目前统一 `14` 档，一般情况下正文、列表项、说明、按钮、表单、弹层内容等不得超过子菜单的字体大小；`16` 档只用于页面／区块标题与顶栏标题，不用于普通信息。
+- AppBar／标题栏在所有出现标题栏的页面（Skeleton 宽、中、窄布局，Windows 自绘的独立页登录／引导与存储错误页）共用一个标题角色：`16` 档，字号、字重、行高、字距一致；不允许某条路由单独传入 `titleStyle` 或改走另一套 `AppBar` 快照样式。Gate 启动门与非 Windows 整页提示原本不设标题栏，维持原设计，不为凑一致额外添加。
+- `legacyPageTheme` 是待逐步删除的过渡层，不得包含任何字体逻辑（`textTheme` 重赋值、`Typography.material2021` 第二套字阶、组件字体重建）；字体唯一真源是设计主题系统。
+
+字体家族统一采用老 OASX 策略：拉丁 Lato Regular／Bold，中文走系统回退链。更换字体族不能自动改变已确认的默认字号与层级。功能树中的字号、密度自定义是另一个能力：若支持，应明确区分用户主动调整与默认基线，具体覆盖优先级尚未确定。
 
 ## 从 skeleton 迁入的旧版样式参考
 

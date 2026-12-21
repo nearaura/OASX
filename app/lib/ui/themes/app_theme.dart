@@ -208,7 +208,7 @@ ThemeData _build(
       scrolledUnderElevation: 0,
       surfaceTintColor: Colors.transparent,
       centerTitle: true,
-      titleTextStyle: textTheme.titleMedium?.copyWith(fontSize: 17),
+      titleTextStyle: textTheme.titleMedium,
       systemOverlayStyle: oasxSystemOverlay(scheme.brightness),
     ),
 
@@ -269,7 +269,7 @@ ThemeData _build(
             padding: const EdgeInsets.symmetric(horizontal: 24),
             elevation: 0,
             shape: cardBorder,
-            textStyle: textTheme.labelLarge?.copyWith(fontSize: 15),
+            textStyle: textTheme.labelLarge,
           ),
     ),
 
@@ -285,7 +285,7 @@ ThemeData _build(
           radius: rMd,
           width: themePack == null ? 1 : borderW,
         ),
-        textStyle: textTheme.labelLarge?.copyWith(fontSize: 15),
+        textStyle: textTheme.labelLarge,
       ),
     ),
 
@@ -297,7 +297,7 @@ ThemeData _build(
             padding: const EdgeInsets.symmetric(horizontal: 22),
             foregroundColor: scheme.onSurface,
             shape: cardBorder,
-            textStyle: textTheme.labelLarge?.copyWith(fontSize: 15),
+            textStyle: textTheme.labelLarge,
           ).copyWith(
             side: WidgetStateProperty.resolveWith(
               (states) => BorderSide(
@@ -361,7 +361,7 @@ ThemeData _build(
         EdgeInsets.symmetric(horizontal: 16),
       ),
       hintStyle: WidgetStatePropertyAll(
-        textTheme.bodyLarge?.copyWith(color: colors.textTertiary),
+        textTheme.bodyMedium?.copyWith(color: colors.textTertiary),
       ),
       constraints: const BoxConstraints(minHeight: 48),
     ),
@@ -469,7 +469,7 @@ ThemeData _build(
 
     listTileTheme: ListTileThemeData(
       iconColor: scheme.onSurfaceVariant,
-      titleTextStyle: textTheme.bodyLarge,
+      titleTextStyle: textTheme.bodyMedium,
       subtitleTextStyle: textTheme.bodySmall?.copyWith(
         color: scheme.onSurfaceVariant,
       ),
