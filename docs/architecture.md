@@ -429,6 +429,8 @@ OpenSpec 的进行中变更一般含 `proposal.md`、`specs/<capability>/spec.md
 
 引用基线时必须说明口径，不能把「其余通过」写成「测试通过」。
 
+**工具链已知问题**：Flutter 3.50.1 的 Windows 无障碍桥会在 pushed route 的 Material Slider 上报告 `ui::AXTree` 孤儿语义节点，对应 [flutter/flutter#190357](https://github.com/flutter/flutter/issues/190357)；修复见 [flutter/flutter#193372](https://github.com/flutter/flutter/pull/193372)，stable cherry-pick 为 [flutter/flutter#198077](https://github.com/flutter/flutter/pull/198077)，自 3.50.3 起包含。当前固定版本下这是已知引擎问题，需与局部状态保存回归区分。滑块拖动只改本地草稿、松手后在 `onChangeEnd` 提交的约定由 `prefer_slider_draft` 守卫，细则见 [壁纸设置的设计](openspec/changes/add-wallpaper-background/design.md)。
+
 
 ### 通知与桌面托盘实现
 

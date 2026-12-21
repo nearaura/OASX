@@ -11,7 +11,7 @@
 
 ## 待处理与没覆盖
 
-冷启动后的路由交互仍出现 Flutter 原生无障碍桥日志：`Failed to update ui::AXTree`（节点 74 不在树中）。窗口可以通过坐标继续操作，但部分 UI Automation 元素索引失效，尚未确定原因；Windows 验证不标记为全部通过。
+冷启动后的路由交互仍出现 Flutter 原生无障碍桥日志：`Failed to update ui::AXTree`（节点 74 不在树中）。已定位为 Flutter 3.50.1 的上游问题 [flutter/flutter#190357](https://github.com/flutter/flutter/issues/190357)：pushed route 中的 Material Slider 会把 `OverlayPortal` 的语义节点作为孤儿提交，Windows 的 `ui::AXTree` 拒绝更新。修复是 [flutter/flutter#193372](https://github.com/flutter/flutter/pull/193372)，stable cherry-pick 为 [flutter/flutter#198077](https://github.com/flutter/flutter/pull/198077)，自 Flutter 3.50.3 起包含；当前固定 3.50.1，因此这条日志仍会出现。窗口可以通过坐标继续操作，但部分 UI Automation 元素索引可能失效；Windows 验证不标记为全部通过。
 
 未验证 Windows 窄屏底栏、主题包文件选择与字体包；macOS、Linux、Android、iOS 本轮未运行，当前没有对应执行环境或设备。
 
