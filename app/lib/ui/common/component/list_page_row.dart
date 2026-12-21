@@ -105,9 +105,7 @@ class ListPageRow extends StatelessWidget {
               ));
     final resolvedTitleStyle =
         titleStyle ??
-        theme.textTheme.bodyLarge?.copyWith(
-          fontSize: 15,
-          height: 1.4,
+        theme.textTheme.titleSmall?.copyWith(
           color: danger ? colors.danger : scheme.onSurface,
         );
     final note = titleNote;
