@@ -8,6 +8,7 @@ import 'package:exui/exui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:oasx/l10n/l10n.dart';
+import 'package:oasx/state/appearance_state.dart';
 import 'package:oasx/state/wallpaper/wallpaper_state.dart';
 import 'package:oasx/themes/surfaces.dart';
 import 'package:oasx/ui/common/component/expand_reveal.dart';
@@ -38,6 +39,9 @@ class _WallpaperSectionState extends ConsumerState<WallpaperSection> {
 
   // 拖动滑块时的壁纸；没在拖时为 null。 见 docs/openspec/changes/add-wallpaper-background/design.md
   CustomWallpaper? _draft;
+
+  // 拖动卡片填充滑块时的草稿；松手后才写外观设置。 见 docs/openspec/changes/theme/design.md
+  double? _cardFillDraft;
 
   // 自定义手机里的小烘焙图，以及它是从哪张图、哪一屏烘的。 见 docs/openspec/changes/add-wallpaper-background/design.md
   ui.Image? _thumb;
@@ -116,9 +120,11 @@ class _WallpaperSectionState extends ConsumerState<WallpaperSection> {
   Widget build(BuildContext context) {
     final stored = ref.watch(customWallpaperProvider).value;
     final notifier = ref.read(customWallpaperProvider.notifier);
+    final appearance = ref.read(appearanceProvider.notifier);
     final wallpaper = _draft ?? stored;
     final on = stored != null && stored.on;
     final brightness = Theme.of(context).brightness;
+    final cardFill = _cardFillDraft ?? OasxSurfaces.of(context).card.fill.a;
     final frame = WallpaperBackdrop.frameOf(context);
     if (wallpaper != null) _want(wallpaper, frame);
     return [
@@ -139,6 +145,7 @@ class _WallpaperSectionState extends ConsumerState<WallpaperSection> {
               SettingsTile(
                 key: const ValueKey('wallpaper-frame'),
                 title: 'wallpaperAdjustPosition'.tr(),
+                subtitle: 'wallpaperAdjustPositionSubtitle'.tr(),
                 onTap: stored == null
                     ? null
                     : () => unawaited(showWallpaperEditor(context, stored)),
@@ -146,6 +153,7 @@ class _WallpaperSectionState extends ConsumerState<WallpaperSection> {
               SettingsSliderTile(
                 key: const ValueKey('wallpaper-blur'),
                 title: 'wallpaperBlur'.tr(),
+                subtitle: 'wallpaperBlurSubtitle'.tr(),
                 value: wallpaper?.blur ?? CustomWallpaper.defaultBlur,
                 onChanged: (v) => setState(
                   () => _draft = (_draft ?? stored)?.copyWith(blur: v),
@@ -160,6 +168,7 @@ class _WallpaperSectionState extends ConsumerState<WallpaperSection> {
                 title: brightness == Brightness.dark
                     ? 'wallpaperDarken'.tr()
                     : 'wallpaperLighten'.tr(),
+                subtitle: 'wallpaperToneSubtitle'.tr(),
                 value:
                     wallpaper?.toneFor(brightness) ??
                     CustomWallpaper.defaultLighten,
@@ -171,9 +180,21 @@ class _WallpaperSectionState extends ConsumerState<WallpaperSection> {
                   unawaited(notifier.setTone(brightness, v));
                 },
               ),
+              SettingsSliderTile(
+                key: const ValueKey('card-fill'),
+                title: 'appearanceCardFill'.tr(),
+                subtitle: 'appearanceCardFillSubtitle'.tr(),
+                value: cardFill,
+                onChanged: (v) => setState(() => _cardFillDraft = v),
+                onChangeEnd: (v) {
+                  setState(() => _cardFillDraft = null);
+                  unawaited(appearance.setCardFill(brightness, v));
+                },
+              ),
               SettingsTile(
                 key: const ValueKey('wallpaper-replace'),
                 title: 'wallpaperReplace'.tr(),
+                subtitle: 'wallpaperReplaceSubtitle'.tr(),
                 onTap: _busy ? null : () => unawaited(_choose()),
               ),
             ].column(
