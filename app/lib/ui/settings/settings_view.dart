@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -13,7 +11,7 @@ import 'package:oasx/state/notifications/notifications_state.dart';
 import 'package:oasx/state/tray/tray_state.dart';
 import 'package:oasx/ui/common/app_overlay.dart';
 import 'package:oasx/ui/common/navigator/menu_destination.dart';
-import 'package:oasx/ui/common/star_project_link.dart';
+import 'package:oasx/ui/settings/about_view.dart';
 import 'package:oasx/ui/settings/autostart_state.dart';
 import 'package:oasx/ui/settings/settings_widgets.dart';
 
@@ -247,9 +245,9 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
           title: 'settingsAbout'.tr(),
           children: [
             SettingsTile(
-              icon: Icons.star_border_rounded,
-              title: 'starPromptSettingsRow'.tr(),
-              onTap: () => unawaited(openStarProject(ref, context)),
+              icon: Icons.info_outline,
+              title: 'menuSettingsAbout'.tr(),
+              onTap: () => context.router.pushPath('/${AboutView.path}'),
             ),
           ],
         ),
