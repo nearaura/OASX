@@ -148,21 +148,25 @@ class _Look {
 Future<_Look?> _look(Uint8List bytes) async {
   ui.Codec? codec;
   ui.Image? image;
-  ui.ImageDescriptor? descriptor;
-  ui.ImmutableBuffer? buffer;
+  var width = 0;
+  var height = 0;
   try {
-    buffer = await ui.ImmutableBuffer.fromUint8List(bytes);
-    descriptor = await ui.ImageDescriptor.encoded(buffer);
-    final width = descriptor.width;
-    final height = descriptor.height;
+    final buffer = await ui.ImmutableBuffer.fromUint8List(bytes);
+    codec = await ui.instantiateImageCodecWithSize(
+      buffer,
+      getTargetSize: (w, h) {
+        width = w;
+        height = h;
+        final scale = math.min(1.0, 64 / math.max(w, h));
+        return ui.TargetImageSize(
+          width: math.max(1, (w * scale).round()),
+          height: math.max(1, (h * scale).round()),
+        );
+      },
+    );
     if (width <= 0 || height <= 0 || width > 16384 || height > 16384) {
       return null;
     }
-    final scale = math.min(1.0, 64 / math.max(width, height));
-    codec = await descriptor.instantiateCodec(
-      targetWidth: math.max(1, (width * scale).round()),
-      targetHeight: math.max(1, (height * scale).round()),
-    );
     final frames = codec.frameCount;
     image = (await codec.getNextFrame()).image;
     final data = await image.toByteData(
@@ -181,8 +185,6 @@ Future<_Look?> _look(Uint8List bytes) async {
   } finally {
     image?.dispose();
     codec?.dispose();
-    descriptor?.dispose();
-    buffer?.dispose();
   }
 }
 

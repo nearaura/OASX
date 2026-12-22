@@ -16,7 +16,9 @@
 
 系统选择器只给 PNG / JPEG / WebP。读入前先看文件长度，读入后再看字节长度，超过 15 MB 拒绝。
 格式按文件头判断，扩展名不作数；GIF 明确拒绝。解码到 64px 左右读取 `frameCount`，大于 1 即
-动图；同时读外圈像素的平均色，供加载前铺底。校验全部通过才写 BlobStore。
+动图；同时读外圈像素的平均色，供加载前铺底。原图宽高从 `instantiateImageCodecWithSize` 的
+`getTargetSize` 回调取得；Web 上 `ImageDescriptor.width` / `height` 会抛 `UnsupportedError`，
+不能拿来读尺寸。校验全部通过才写 BlobStore。
 
 错误用 `WallpaperImportProblem` 表达：取消、选择器不可用、过大、格式不支持、读不出。界面给一句
 中文提示，不静默失败。
