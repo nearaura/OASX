@@ -4,8 +4,8 @@
 > §8 按「要改什么」找入口和检查，§9 查专题文档，§10 查验证命令。
 > 代码是事实来源；本文与源码冲突时以源码为准，发现过时请直接改这里。
 >
-> **状态标记**：`现有` 表示代码已存在；`待建` 表示描述的是目标形态。2026-12-05 清空 `app/lib` 之后，
-> 除 `packages/code_editor` 与各平台运行器外，`app/lib` 下的一切都是 `待建`。
+> **状态标记**：`现有` 表示代码已存在；`待建` 表示描述的是目标形态。`app/lib` 已按新架构实现当前骨架、通知、更新、设置等能力；
+> 尚未落地的能力仍按变更记录，未实现不等于已可用。
 
 ## 0. 一页全貌
 
@@ -43,7 +43,7 @@ OASX 是 OAS 的跨平台 Flutter 客户端。**OAS 是服务端，OASX 是客�
 
 | 层 | 选型 | 说明 |
 |---|---|---|
-| UI | Flutter 3.50.1（Dart 3.14）+ GetX | 三套布局；状态管理待定（Riverpod 未落地） |
+| UI | Flutter 3.50.1（Dart 3.14）+ Riverpod 3 + auto_route + exui | 三套布局；状态管理、路由和样式按现行代码 |
 | 连接 | `web_socket_channel` | 协议见 §5；不自造 RPC 框架 |
 | 宿主 | `process_run` + `dart:io` + `path_provider` | 桌面纯 Dart，不写原生 |
 | 平台 | `window_manager`、`file_picker` 等经 `platform/` 统一封装 | 见 §2.4、§3 |
@@ -64,10 +64,10 @@ OASX 是 OAS 的跨平台 Flutter 客户端。**OAS 是服务端，OASX 是客�
 | 路径 | 是什么 | 关键入口 | 状态 | 备注 |
 |---|---|---|---|---|
 | `app/` | Flutter 工程 | `lib/main.dart` | 现有 | 本仓库主体 |
-| `app/lib/` | 新实现，当前只有空的 `main.dart` | `main.dart` | 待建 | 2026-12-05 起清空重建 |
+| `app/lib/` | 新实现：骨架、通知、更新、设置、通用组件与平台适配 | `main.dart` | 现有 | 当前 OAS 连接层仍待建；见 §4.1 |
 | `app/lib-bak/` | 旧实现：`views/` `controller/` `service/` `api/` `model/` `config/` `component/` `utils/` | 旧 `main.dart` | 现有 | 随仓库同步；不参与分析；迁移完成后删除 |
-| `app/test/` | 测试，结构镜像 `lib/` | `arch/import_direction_test.dart` | 待建 | 5 个旧文件仍 import 旧路径，待随新实现重建 |
-| `app/tool/` | 应用级脚本 | `import_graph.dart`（待建） | 部分 | `release_windows.py` 现有 |
+| `app/test/` | 测试，结构镜像 `lib/`，含架构守卫与平台夹具 | `arch/import_direction_test.dart`、`update/`、`state/update/`、`ui/update/`、`notices/` | 现有 | 测试按改动面选择运行，见 §10 |
+| `app/tool/` | 应用级脚本与测试 | `release.py`（唯一发布入口）、`check_store_boundary.dart`、`tests/` | 现有 | 旧平台 helper 仍存在，但发布工作流只调用 `release.py` |
 | `packages/code_editor/` | vendored 编辑器（原 `app/third_party/`） | `lib/code_editor.dart` | 现有 | 路径依赖 `../packages/code_editor` |
 | `packages/oas_client/` | 连接层抽包（纯 Dart，不依赖 Flutter） | — | 待建 | 见 §4 |
 | `packages/oas_platform/` | 通知与托盘通用平台接口 | `lib/oas_platform.dart` | 现有 | App 适配器负责业务映射 |
@@ -76,7 +76,7 @@ OASX 是 OAS 的跨平台 Flutter 客户端。**OAS 是服务端，OASX 是客�
 | `docs/openspec/` | 规范驱动开发 | `规划/`、`specs/`、`changes/` | 现有 | 根目录 `openspec` 是指向它的软链接 |
 | `.agents/skills/` | 流程技能 | `pr`、`review`、`audit`、`bug`、`vuln-check` | 现有 | `openspec-*` 由 CLI 生成，不要手改 |
 | `.agents/rules/` | 早期 Flutter 通用规则 | `rule.md` | 现有 | 与 `AGENTS.md` 冲突时以 `AGENTS.md` 为准 |
-| `.github/workflows/` | CI 与发布 | `ci.yml`、`release-*.yml` | 现有 | 发布按 `v*` 标签触发；门禁现状见 §10 |
+| `.github/workflows/` | CI 与发布 | `ci.yml`、`release-create.yml`、`release-windows.yml`、`release-android.yml` | 现有 | 标签只建草稿，复用平台 job，验证后转正式再镜像；MSIX 手动；Web 单独部署 |
 
 ## 2. App 的 Dart 层
 
@@ -371,9 +371,11 @@ Dart 侧 `xxx_bridge.dart` 对应原生侧同名类，通道名 `oasx/platform/x
 | 新增平台能力 | §3.2 | `platform/*/xxx_bridge.dart`、`platform/channel.dart` | 四端能力表单测；不支持端抛 `CapabilityMissing` |
 | 存储门面 | §2.5 | `tool/check_store_boundary.dart`、`test/arch/store_direction_test.dart` | `cd app && dart run tool/check_store_boundary.dart && flutter test test/arch` |
 | 新增资产 | §6 | `docs/assets/`（真源）、`app/assets/`（产物） | `app/tool/check_assets.py`；真源与产物同一个提交 |
-| 依赖方向 | §2.5 | `test/arch/import_direction_test.dart` | `cd app && flutter test test/arch` |
+| 依赖方向 | §2.5 | `test/arch/import_direction_test.dart`、`test/arch/update_boundary_test.dart` | `cd app && flutter test test/arch` |
+| 应用内更新 | §10 | `app/lib/update/`、`state/update/`、`platform/update/`、`ui/update/` | `cd app && flutter test test/update test/state/update test/ui/update test/notices`；平台安装写 `docs/testing/` |
+| 发布脚本 | §10 | `app/tool/release.py`、`app/tool/tests/test_release.py` | 仓库根运行 `uv run --locked python -m unittest discover -s app/tool/tests -p "test_*.py"`；真实标签/密钥写「未运行」 |
 | CI | §10 | `.github/workflows/ci.yml` | 本地无法完整验证，写「交给 CI」 |
-| 发布 | §10 | `.github/workflows/release-*.yml` | 本地无法完整验证，写「未运行」 |
+| 发布 | §10 | `.github/workflows/release-*.yml`、`app/tool/release.py` | 本地只跑脚本假服务测试；真实远端发布写「未运行」 |
 
 ## 9. 文档索引（docs/）
 
@@ -381,7 +383,8 @@ Dart 侧 `xxx_bridge.dart` 对应原生侧同名类，通道名 `oasx/platform/x
 docs/
 ├─ architecture.md              本文：代码地图、约定、验证矩阵
 ├─ changelog.md                 按版本记录改动，发版时取对应版本正文
-├─ release.md / roadmap.md      空占位，首次发版/排期前补
+├─ release.md                    发版与应用内更新约定
+├─ roadmap.md                    空占位，排期前补
 ├─ testing/                     人工平台验证记录，一平台一份
 ├─ research/                    调研与复盘，随仓库入库
 └─ openspec/                    OpenSpec 文件本体（根目录 openspec 是它的软链接）
@@ -433,7 +436,7 @@ OpenSpec 的进行中变更一般含 `proposal.md`、`specs/<capability>/spec.md
 ### 通知与桌面托盘实现
 
 - `app/lib/notices/`：事件、偏好、纯决策、NoticeSink 与 FIFO 模态许可。
-- `app/lib/state/notifications/`：运行期记录、未读、前后台迁移、点击匹配；仅偏好经 store 门面持久化。
+- `app/lib/state/notifications/`：运行期记录、未读、前后台迁移、点击匹配；更新与公告记录经 store 门面持久化，其他类别只在当前进程保留。
 - `app/lib/ui/notifications/`：横幅和通知中心；`ui/home/notification_test_view.dart` 经真实分派链提供演示入口。
 - `app/lib/state/tray/`：托盘偏好与可用性；`platform/tray/`：图标和业务菜单适配。
 - `app/lib/platform/desktop/`：桌面能力装配。`desktop_host.dart` 是 `window_manager` 的唯一引用点，`exit_sequence.dart` 固定「先摘托盘、再关窗口」的顺序，`desktop_shell.dart` 把窗口、托盘和退出装成一个壳，对外只给 `start / setUnread / show / hide / exit / setPreventClose / dispose` 和托盘意图回调。`app.dart` 只处理意图和业务判断，不直接引用桌面插件。
@@ -441,3 +444,11 @@ OpenSpec 的进行中变更一般含 `proposal.md`、`specs/<capability>/spec.md
 - `packages/oas_platform/lib/src/`：系统通知和托盘客户端。依赖方向为 App → 平台包 → 第三方插件，平台包不导入 App。
 
 当前尚无真实 OAS 事件订阅接入；通知测试入口不代表远程推送已可用。平台验收状态见 [通知与托盘验证](testing/notifications-and-tray.md)。
+
+### 更新与发布实现
+
+- **更新域**：`app/lib/update/` 定义版本、源、签名、下载与平台契约；`state/update/` 管理 OASX 前端共享状态与 OAS 本体投影；`ui/update/` 放更新面板、关于页注入的面板入口和 OAS 本体页面；`platform/update/` 放 Windows 与 Android 适配器。
+- **关于页隔离**：`ui/settings/about_view.dart` 不 import `ui/update/`，经 `appUpdateSheetPresenterProvider` 调面板。OAS 本体页面不触发 OASX 安装或重启。
+- **通知入口**：`state/update` 不 import `state/notifications`，通过 `UpdateNoticePort` 发布更新记录；`main.dart` 装配真实通知端口。更新点击只跳到关于页或对应 OAS 更新页，不直接安装。
+- **发布入口**：`app/tool/release.py` 是唯一入口，支持 `ensure-draft`、`stamp`、`upload`、`finalize`、`mirror`、`rollback`。`release-create.yml` 标签只建草稿；Windows/Android 必需产物上传回读、签名清单齐全后才转正式；Gitee/GitCode 镜像只在正式发布后运行。规则见 [发布与更新约定](release.md)。
+- **已知未接入**：`packages/oas_client` 尚未落地，OAS 本体更新只显示不可用；自有公开站、GitHub API 兜底和真实镜像凭据未接入。更新平台验收记录见 `docs/testing/release-and-update-windows.md` 与 `release-and-update-android.md`。
