@@ -3,6 +3,7 @@ import 'package:oasx/store/store.dart';
 // 只保存 KV 记录的内存结构化存储，供不关心落盘细节的 UI 测试使用。 见 docs/architecture.md
 final class MemoryStructuredStore implements StructuredStore {
   final _records = <String, KvRecord>{};
+  bool failWrites = false;
 
   Iterable<KvRecord> get records => _records.values;
 
@@ -17,6 +18,7 @@ final class MemoryStructuredStore implements StructuredStore {
     String? destroyKey,
     DateTime? expireAt,
   }) async {
+    if (failWrites) throw StateError('write failed');
     _records[key] = KvRecord(
       key: key,
       valueJson: valueJson,
