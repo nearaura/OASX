@@ -12,6 +12,7 @@ import 'package:oasx/ui/community/star_prompt_host.dart';
 import 'package:oasx/ui/skeleton/layout/layout.dart';
 import 'package:oasx/ui/skeleton/layout/narrow.dart';
 import 'package:oasx/ui/skeleton/router/app_router.gr.dart';
+import 'package:oasx/ui/update/app_update_host.dart';
 
 @RoutePage(name: 'SkeletonRoute')
 class Skeleton extends StatelessWidget {
@@ -94,9 +95,12 @@ class _MainFrame extends ConsumerWidget {
           }
         },
       ),
-      mainArea: StarPromptHost(
+      mainArea: AppUpdateHost(
         menuOpen: page != NarrowPage.main,
-        child: mainArea,
+        child: StarPromptHost(
+          menuOpen: page != NarrowPage.main,
+          child: mainArea,
+        ),
       ),
       narrowPage: page,
       openMenu: () => open('/menu'),
