@@ -1,0 +1,102 @@
+name: Release Web [EdgeOne]
+
+on:
+  workflow_dispatch:
+    inputs:
+      project_name:
+        description: EdgeOne Makers project name (created if missing)
+        required: true
+        default: oasx-web
+        type: string
+      area:
+        description: Acceleration area, used only when creating a new project
+        required: true
+        default: overseas
+        type: choice
+        options:
+          - overseas
+          - chinese-mainland
+          - global
+      environment:
+        description: EdgeOne Makers deployment environment
+        required: true
+        default: production
+        type: choice
+        options:
+          - production
+          - preview
+      base_href:
+        description: Flutter Web base href; must match the hosting path
+        required: true
+        default: /
+        type: string
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: edgeone-web-release
+  cancel-in-progress: false
+
+env:
+  FLUTTER_VERSION: '3.50.1'
+  PROJECT_NAME: ${{ github.event.inputs.project_name || vars.EDGEONE_PROJECT_NAME || 'oasx-web' }}
+  AREA: ${{ github.event.inputs.area || vars.EDGEONE_AREA || 'overseas' }}
+  TARGET_ENV: ${{ github.event.inputs.environment || 'production' }}
+  BASE_HREF: ${{ github.event.inputs.base_href || '/' }}
+
+jobs:
+  release:
+    name: Build and deploy Web
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Check EdgeOne API token
+        env:
+          EDGEONE_API_TOKEN: ${{ secrets.EDGEONE_API_TOKEN }}
+        run: |
+          if [ -z "$EDGEONE_API_TOKEN" ]; then
+            echo "Missing repository secret EDGEONE_API_TOKEN" >&2
+            exit 1
+          fi
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        working-directory: app
+        run: flutter pub get
+
+      - name: Prepare Web storage assets
+        working-directory: app
+        run: dart run tool/prepare_web_storage.dart
+
+      - name: Build Flutter Web
+        working-directory: app
+        run: flutter build web --no-pub --base-href="$BASE_HREF" --no-web-resources-cdn --dart-define=OASX_STAR_PROMPT=true
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22.11.0'
+
+      - name: Deploy to EdgeOne Makers
+        env:
+          MAKERS_API_TOKEN: ${{ secrets.EDGEONE_API_TOKEN }}
+        run: |
+          npx --yes @edgeone/makers deploy ./app/build/web \
+            -n "$PROJECT_NAME" \
+            -a "$AREA" \
+            -e "$TARGET_ENV"
