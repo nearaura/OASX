@@ -1,9 +1,5 @@
 on:
-  push:
-    tags:
-      - "v*"
-    # branches:
-    #   - master
+  workflow_dispatch:
 name: Build-Release[MSIX]
 
 jobs:
