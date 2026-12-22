@@ -71,6 +71,15 @@ void main() {
     expect(parity, contains('onlyOneLocale'));
   });
 
+  test('禁止硬编码中文规则已挂载且为 WARNING', () {
+    final options = File('analysis_options.yaml').readAsStringSync();
+    expect(options, contains('no_hardcoded_chinese: true'));
+    final rule = File(
+      '../packages/style_lints/lib/src/no_hardcoded_chinese.dart',
+    ).readAsStringSync();
+    expect(rule, contains('DiagnosticSeverity.WARNING'));
+  });
+
   test('取当前语言不依赖 Flutter Localizations', () {
     final violations = <String>[];
     for (final file in _dartFiles(lib)) {

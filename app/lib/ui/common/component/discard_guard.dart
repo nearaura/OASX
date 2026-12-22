@@ -3,6 +3,7 @@
 // 迁入自 dsh-go 的 ui/common/discard_guard.dart，见 THIRD_PARTY_NOTICES.md。
 
 import 'package:flutter/material.dart';
+import 'package:oasx/l10n/l10n.dart';
 import 'package:oasx/ui/common/app_overlay.dart';
 import 'package:oasx/ui/themes/theme.dart';
 
@@ -38,11 +39,11 @@ class DiscardGuard extends StatefulWidget {
     final discard = await showAppDialog<bool>(
       context: context,
       builder: (dialog) => AlertDialog(
-        title: const Text('放弃修改？'),
+        title: Text('discardTitle'.tr()),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialog, false),
-            child: const Text('继续编辑'),
+            child: Text('discardKeepEditing'.tr()),
           ),
           FilledButton(
             style: FilledButton.styleFrom(
@@ -50,7 +51,7 @@ class DiscardGuard extends StatefulWidget {
               foregroundColor: OasxColors.of(dialog).onDanger,
             ),
             onPressed: () => Navigator.pop(dialog, true),
-            child: const Text('放弃'),
+            child: Text('discardConfirm'.tr()),
           ),
         ],
       ),

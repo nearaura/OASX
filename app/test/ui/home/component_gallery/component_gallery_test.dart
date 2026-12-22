@@ -46,7 +46,7 @@ void main() {
     addTearDown(container.dispose);
     final branches = container.read(secondaryMenuProvider('home'));
     final group = branches.singleWhere((branch) => branch.label == '组件');
-    const pages = [
+    final pages = [
       (
         view: ComponentBasicsView.path,
         label: '基础组件',

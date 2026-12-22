@@ -8,6 +8,7 @@ import 'dart:math' as math;
 
 import 'package:exui/exui.dart';
 import 'package:flutter/material.dart';
+import 'package:oasx/l10n/l10n.dart';
 import 'package:oasx/ui/themes/motion.dart';
 
 // 安静的进度光环:**细环 + 渐变弧 + 背后一团缓慢呼吸的光**。 给首装解包(几百 MB、可能一两分钟)用:进度条会让人盯着数字焦虑, 一个慢慢长满的环 + 每 2.4s 单向的呼吸(4.8s 一次完整来回),传达的是"在稳稳地进行"。 - [value] 为 null 时是不确定态(短弧缓慢旋转,1.6s 一圈); - 数值变化用 480ms 缓动过渡,解包进度跳变时环不会"抽"一下; - 系统要求减少动画时:不呼吸、不旋转,不确定态显示静止的 1/4 弧。 见 docs/openspec/changes/component-system/design.md
@@ -89,7 +90,7 @@ class _ProgressHaloState extends State<ProgressHalo>
     final color = widget.color ?? scheme.primary;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return Semantics(
-      label: '进度',
+      label: 'progressLabel'.tr(),
       value: widget.value == null
           ? null
           : '${(widget.value!.clamp(0.0, 1.0) * 100).round()}%',

@@ -326,6 +326,8 @@ void main() {
     );
     expect(tester.widget<SettingsTile>(fallback).selected, isTrue);
     expect(find.text('原主题已不可用，请重新选择或导入。'), findsOneWidget);
+    await tester.ensureVisible(fallback);
+    await tester.pumpAndSettle();
     await tester.tap(fallback);
     await tester.pumpAndSettle();
     expect(find.text('原主题已不可用，请重新选择或导入。'), findsNothing);
@@ -505,15 +507,18 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('外观'));
     await tester.pumpAndSettle();
-    final setting = find.byType(SettingsSwitchTile);
+    final setting = find.widgetWithText(SettingsTile, '外观模式');
     await tester.tap(setting);
     await tester.pumpAndSettle();
+    await tester.tap(find.text('深色'));
+    await tester.pumpAndSettle();
+    expect(find.text('深色'), findsOneWidget);
 
     tester.view.physicalSize = const Size(820, 900);
     await tester.pumpAndSettle();
     expect(find.byTooltip('打开菜单抽屉'), findsOneWidget);
     expect(find.text('OASX · 外观'), findsOneWidget);
-    expect(tester.widget<SettingsSwitchTile>(setting).value, isFalse);
+    expect(find.text('深色'), findsOneWidget);
 
     tester.view.physicalSize = const Size(390, 844);
     await tester.pumpAndSettle();
@@ -522,7 +527,7 @@ void main() {
       0,
     );
     expect(find.text('OASX · 外观'), findsOneWidget);
-    expect(tester.widget<SettingsSwitchTile>(setting).value, isFalse);
+    expect(find.text('深色'), findsOneWidget);
   });
 
   testWidgets('resizing the onboarding page keeps the address draft', (

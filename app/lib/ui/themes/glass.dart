@@ -26,7 +26,7 @@ class GlassSurface extends StatelessWidget {
     this.child,
   }) : assert(
          !(circle && stadium),
-         'circle 与 stadium 只能二选一' /* l10n:keep developer-only assertion */,
+         'circle and stadium are mutually exclusive',
        );
 
   // 材质层级,决定默认的填充 / 模糊 / 阴影 / 圆角。 见 docs/openspec/changes/theme/design.md

@@ -1,6 +1,7 @@
-﻿import 'package:auto_route/auto_route.dart';
+import 'package:auto_route/auto_route.dart';
 import 'package:exui/exui.dart';
 import 'package:flutter/material.dart';
+import 'package:oasx/l10n/l10n.dart';
 import 'package:oasx/ui/common/component/display_image.dart';
 import 'package:oasx/ui/common/component/fluid_bits.dart';
 import 'package:oasx/ui/common/navigator/menu_destination.dart';
@@ -13,12 +14,12 @@ class ComponentMotionView extends StatefulWidget {
   const ComponentMotionView({super.key});
 
   static const path = 'componentmotionview';
-  static const routeMeta = {
+  static final routeMeta = {
     MainDestination.metaKey: MainDestination(
       primaryMenuId: 'home',
       id: 'component_gallery_motion',
-      label: '动效与图形',
-      title: '动效与图形',
+      label: 'menuComponentMotion'.tr(),
+      title: 'menuComponentMotion'.tr(),
     ),
   };
 
@@ -32,17 +33,17 @@ class _ComponentMotionViewState extends State<ComponentMotionView> {
 
   @override
   Widget build(BuildContext context) => ComponentGalleryPage(
-    title: '动效与图形',
-    intro: '按压、长按下沉、一笔画的对勾、换字与数字滚动,以及按显示尺寸解码的图片。',
+    title: 'menuComponentMotion'.tr(),
+    intro: 'galleryMotionIntro'.tr(),
     sections: [
       ComponentShowcaseSection(
         title: 'Pressable',
-        note: '复用的交互层:标准档按下缩到 0.97,灵动档换按压光晕;长按与点按都能绑。',
+        note: 'galleryMotionNotePressable'.tr(),
         children: [
           [
             Pressable(
               onTap: () {},
-              child: const Text('点我').center().container(
+              child: Text('galleryTapMe'.tr()).center().container(
                 padding: const EdgeInsets.symmetric(
                   horizontal: 20,
                   vertical: 12,
@@ -56,7 +57,7 @@ class _ComponentMotionViewState extends State<ComponentMotionView> {
             const SizedBox(width: 12),
             Pressable(
               onLongPress: () {},
-              child: const Text('长按我').center().container(
+              child: Text('galleryLongPressMe'.tr()).center().container(
                 padding: const EdgeInsets.symmetric(
                   horizontal: 20,
                   vertical: 12,
@@ -71,7 +72,7 @@ class _ComponentMotionViewState extends State<ComponentMotionView> {
             const SizedBox(width: 12),
             Pressable(
               enabled: false,
-              child: const Text('不可用').center().container(
+              child: Text('galleryDisabled'.tr()).center().container(
                 padding: const EdgeInsets.symmetric(
                   horizontal: 20,
                   vertical: 12,
@@ -88,13 +89,13 @@ class _ComponentMotionViewState extends State<ComponentMotionView> {
       ),
       ComponentShowcaseSection(
         title: 'HoldLift',
-        note: '标准档只有长按;灵动档按住会下沉,松手弹回并越过原尺寸。',
+        note: 'galleryMotionNoteHold'.tr(),
         children: [
           HoldLift(
-            onLongPress: () =>
-                ScaffoldMessenger.of(context)
-                    .showSnackBar(const SnackBar(content: Text('长按触发'))),
-            child: const Text('长按我').center().container(
+            onLongPress: () => ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text('galleryLongPressTriggered'.tr())),
+            ),
+            child: Text('galleryLongPressMe'.tr()).center().container(
               width: double.infinity,
               padding: const EdgeInsets.symmetric(vertical: 14),
               decoration: BoxDecoration(
@@ -108,7 +109,7 @@ class _ComponentMotionViewState extends State<ComponentMotionView> {
       ),
       ComponentShowcaseSection(
         title: 'DrawnCheck',
-        note: '一笔画出来的对勾,大小跟随 IconTheme;用于安装完成这类一次性确认。',
+        note: 'galleryMotionNoteCheck'.tr(),
         children: [
           const [
             DrawnCheck(size: 24),
@@ -119,25 +120,30 @@ class _ComponentMotionViewState extends State<ComponentMotionView> {
       ),
       ComponentShowcaseSection(
         title: 'FluidTextSwap / FluidFadeIn',
-        note: '灵动档下文字交叉淡变、整块淡入;标准档就是原来的子组件。',
+        note: 'galleryMotionNoteSwap'.tr(),
         children: [
           [
             FilledButton.tonal(
               onPressed: () => setState(() => _swap++),
-              child: const Text('换一句话'),
+              child: Text('gallerySwapSentence'.tr()),
             ),
             const SizedBox(width: 8),
             FluidTextSwap(
-              value: '第 $_swap 句',
-              child: Text('第 $_swap 句'),
+              value: 'gallerySentenceNumber'.tr().replaceAll(
+                '{number}',
+                '$_swap',
+              ),
+              child: Text(
+                'gallerySentenceNumber'.tr().replaceAll('{number}', '$_swap'),
+              ),
             ).expandedFlex(),
           ].row(crossAxisAlignment: CrossAxisAlignment.center),
-          const FluidFadeIn(child: Text('FluidFadeIn:出现时淡入一次')),
+          FluidFadeIn(child: Text('galleryFluidFadeInLabel'.tr())),
         ],
       ),
       ComponentShowcaseSection(
         title: 'RollingCount',
-        note: '数字变化时变化的位滚动,多的往上、少的往下;静止与标准档就是普通 Text。',
+        note: 'galleryMotionNoteRolling'.tr(),
         children: [
           [
             FilledButton.tonal(
@@ -162,13 +168,16 @@ class _ComponentMotionViewState extends State<ComponentMotionView> {
       ),
       ComponentShowcaseSection(
         title: 'QuietArc',
-        note: '细细一段弧,匀速慢转;没有忽大忽小,眼睛不用追。减少动画时静止。',
+        note: 'galleryMotionNoteArc'.tr(),
         children: [
           [
             QuietArc(color: Theme.of(context).colorScheme.primary),
             const SizedBox(width: 12),
             Text(
-              '与长按呼吸是同一档 ${AppMotion.breath.inMilliseconds}ms 节奏',
+              'galleryArcPace'.tr().replaceAll(
+                '{ms}',
+                '${AppMotion.breath.inMilliseconds}',
+              ),
               style: Theme.of(context).textTheme.bodySmall,
             ),
           ].row(crossAxisAlignment: CrossAxisAlignment.center),
@@ -176,7 +185,7 @@ class _ComponentMotionViewState extends State<ComponentMotionView> {
       ),
       ComponentShowcaseSection(
         title: 'imageForDisplay',
-        note: '按显示尺寸 × 像素比解码:cover 到框内的比例,两个方向都不拉伸、不多解像素。',
+        note: 'galleryMotionNoteImage'.tr(),
         children: [
           Builder(
             builder: (context) {

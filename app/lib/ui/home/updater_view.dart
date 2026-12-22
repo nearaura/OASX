@@ -1,6 +1,7 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:exui/exui.dart';
 import 'package:flutter/widgets.dart';
+import 'package:oasx/l10n/l10n.dart';
 import 'package:oasx/ui/common/navigator/menu_destination.dart';
 
 @RoutePage(name: 'UpdaterRoute')
@@ -8,14 +9,14 @@ class UpdaterView extends StatelessWidget {
   const UpdaterView({super.key});
 
   static const path = 'updaterview';
-  static const routeMeta = {
+  static final routeMeta = {
     MainDestination.metaKey: MainDestination(
       primaryMenuId: 'home',
       id: 'updater',
-      label: '更新器',
+      label: 'menuUpdater'.tr(),
     ),
   };
 
   @override
-  Widget build(BuildContext context) => const Text('暂无更新信息').center();
+  Widget build(BuildContext context) => Text('updaterNoInfo'.tr()).center();
 }

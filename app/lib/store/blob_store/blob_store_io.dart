@@ -64,7 +64,11 @@ final class IoBlobStore implements BlobStore {
   @override
   Future<void> writeFolder(String dir, Map<String, Uint8List> files) async {
     if (dir.isEmpty) {
-      throw ArgumentError.value(dir, 'dir', '目录级提交需要非空路径');
+      throw ArgumentError.value(
+        dir,
+        'dir',
+        'directory commit needs a non-empty path',
+      );
     }
     final base = await _root();
     final target = Directory(_path(base, dir));
@@ -149,7 +153,7 @@ final class IoBlobStore implements BlobStore {
     if (segments.any(
       (segment) => segment.isEmpty || segment == '..' || segment == '.',
     )) {
-      throw ArgumentError.value(blobPath, 'path', '不合法的 Blob 路径');
+      throw ArgumentError.value(blobPath, 'path', 'invalid blob path');
     }
     return segments;
   }

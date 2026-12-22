@@ -1,5 +1,6 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:oasx/l10n/l10n.dart';
 
 import 'package:oasx/state/instance_state.dart';
 
@@ -14,10 +15,20 @@ typedef MenuBranch = ({String label, List<SecondaryMenuItem> items});
 
 final primaryMenuProvider = Provider<List<PrimaryMenuItem>>(
   (ref) => [
-    (id: 'home', label: '主页', icon: Icons.home_rounded, pinned: false),
+    (
+      id: 'home',
+      label: 'menuHome'.tr(),
+      icon: Icons.home_rounded,
+      pinned: false,
+    ),
     for (final id in instanceTasks.keys)
       (id: id, label: id, icon: Icons.play_circle, pinned: false),
-    (id: 'settings', label: '设置', icon: Icons.settings, pinned: true),
+    (
+      id: 'settings',
+      label: 'menuSettings'.tr(),
+      icon: Icons.settings,
+      pinned: true,
+    ),
   ],
 );
 
@@ -25,71 +36,83 @@ final secondaryMenuProvider = Provider.autoDispose
     .family<List<MenuBranch>, String>((ref, primaryMenuId) {
       switch (primaryMenuId) {
         case 'home':
-          return const [
+          return [
             (
               label: '',
               items: [
-                (id: 'home', label: '主页', path: '/homeview'),
-                (id: 'updater', label: '更新器', path: '/updaterview'),
-                (id: 'tools', label: '工具', path: '/toolview'),
+                (id: 'home', label: 'menuHome'.tr(), path: '/homeview'),
+                (
+                  id: 'updater',
+                  label: 'menuUpdater'.tr(),
+                  path: '/updaterview',
+                ),
+                (id: 'tools', label: 'menuTools'.tr(), path: '/toolview'),
                 (
                   id: 'notification_test',
-                  label: '通知测试',
+                  label: 'menuNotificationTest'.tr(),
                   path: '/notificationtestview',
                 ),
-                (id: 'notifications', label: '通知', path: '/notificationsview'),
+                (
+                  id: 'notifications',
+                  label: 'menuNotifications'.tr(),
+                  path: '/notificationsview',
+                ),
               ],
             ),
             (
-              label: '组件',
+              label: 'menuComponents'.tr(),
               items: [
                 (
                   id: 'component_gallery_basics',
-                  label: '基础组件',
+                  label: 'menuComponentBasics'.tr(),
                   path: '/componentbasicsview',
                 ),
                 (
                   id: 'component_gallery_rows',
-                  label: '列表与卡片',
+                  label: 'menuComponentRows'.tr(),
                   path: '/componentrowsview',
                 ),
                 (
                   id: 'component_gallery_feedback',
-                  label: '反馈与空态',
+                  label: 'menuComponentFeedback'.tr(),
                   path: '/componentfeedbackview',
                 ),
                 (
                   id: 'component_gallery_layout',
-                  label: '布局与滚动',
+                  label: 'menuComponentLayout'.tr(),
                   path: '/componentlayoutview',
                 ),
                 (
                   id: 'component_gallery_motion',
-                  label: '动效与图形',
+                  label: 'menuComponentMotion'.tr(),
                   path: '/componentmotionview',
                 ),
                 (
                   id: 'component_gallery_risk',
-                  label: '风险与系统',
+                  label: 'menuComponentRisk'.tr(),
                   path: '/componentriskview',
                 ),
               ],
             ),
           ];
         case 'settings':
-          return const [
+          return [
             (
               label: '',
               items: [
-                (id: 'general', label: '常规', path: '/settingsview'),
+                (
+                  id: 'general',
+                  label: 'menuSettingsGeneral'.tr(),
+                  path: '/settingsview',
+                ),
                 (
                   id: 'appearance',
-                  label: '外观',
+                  label: 'menuSettingsAppearance'.tr(),
                   path: '/settings/appearanceview',
                 ),
                 (
                   id: 'connection',
-                  label: '连接',
+                  label: 'menuSettingsConnection'.tr(),
                   path: '/settings/connectionview',
                 ),
               ],
@@ -102,10 +125,16 @@ final secondaryMenuProvider = Provider.autoDispose
       return [
         (
           label: '',
-          items: [(id: 'overview', label: '总览', path: '$base/overview')],
+          items: [
+            (
+              id: 'overview',
+              label: 'menuOverview'.tr(),
+              path: '$base/overview',
+            ),
+          ],
         ),
         (
-          label: '任务',
+          label: 'menuTasks'.tr(),
           items: [
             for (final task in tasks.entries)
               (

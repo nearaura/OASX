@@ -9,8 +9,9 @@ import 'package:web/web.dart' as web;
 // Web Blob 实现：优先 OPFS，拿不到时退到 IndexedDB。OPFS 的 `createWritable` 先写临时文件、`close` 时才替换目标，本身就有原子 提交语义；IndexedDB 一条记录一个路径，供不支持 OPFS 的浏览器兜底。 见 docs/openspec/changes/storage-architecture/design.md
 BlobStore createBlobStore() => WebBlobStore();
 
-Future<String> nativeBlobRootPath() async =>
-    throw UnsupportedError('当前平台没有原生 Blob 路径');
+Future<String> nativeBlobRootPath() async => throw UnsupportedError(
+  'native blob paths are unavailable on this platform',
+);
 
 final class WebBlobStore implements BlobStore {
   Future<_WebBackend>? _backend;
@@ -110,7 +111,7 @@ List<String> _segments(String blobPath) {
   if (segments.any(
     (segment) => segment.isEmpty || segment == '..' || segment == '.',
   )) {
-    throw ArgumentError.value(blobPath, 'path', '不合法的 Blob 路径');
+    throw ArgumentError.value(blobPath, 'path', 'invalid blob path');
   }
   return segments;
 }
@@ -180,7 +181,11 @@ final class _OpfsBackend implements _WebBackend {
   @override
   Future<void> writeFolder(String dir, Map<String, Uint8List> files) async {
     if (dir.isEmpty) {
-      throw ArgumentError.value(dir, 'dir', '目录级提交需要非空路径');
+      throw ArgumentError.value(
+        dir,
+        'dir',
+        'directory commit needs a non-empty path',
+      );
     }
     final segments = _segments(dir);
     final parent = (await _directory(
@@ -388,7 +393,11 @@ final class _IndexedDbBackend implements _WebBackend {
   @override
   Future<void> writeFolder(String dir, Map<String, Uint8List> files) async {
     if (dir.isEmpty) {
-      throw ArgumentError.value(dir, 'dir', '目录级提交需要非空路径');
+      throw ArgumentError.value(
+        dir,
+        'dir',
+        'directory commit needs a non-empty path',
+      );
     }
     _segments(dir);
     for (final name in files.keys) {
@@ -462,7 +471,7 @@ Future<void> _transactionDone(web.IDBTransaction transaction) {
   );
   void fail(web.Event _) {
     if (!completer.isCompleted) {
-      completer.completeError(StateError('IndexedDB 事务失败'));
+      completer.completeError(StateError('IndexedDB transaction failed'));
     }
   }
 
@@ -484,7 +493,7 @@ Future<JSAny?> _result(web.IDBRequest request) {
     'error',
     (web.Event _) {
       if (!completer.isCompleted) {
-        completer.completeError(StateError('IndexedDB 请求失败'));
+        completer.completeError(StateError('IndexedDB request failed'));
       }
     }.toJS,
   );

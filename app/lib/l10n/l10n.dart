@@ -1,3 +1,5 @@
+import 'dart:ui' show Locale;
+
 import 'package:oasx/l10n/translation_map.dart';
 
 // 业务代码读取翻译的唯一入口。有 BuildContext 与无 BuildContext 的场景都用同一个全局入口；刷新由 Riverpod 的 `localeControllerProvider` / `l10nRevisionProvider` 驱动。 见 docs/openspec/changes/dynamic-l10n/design.md
@@ -10,6 +12,12 @@ abstract final class AppLocale {
   static String get languageCode => L10nBinding.locale.languageCode;
 
   static bool get isEnglish => languageCode == 'en';
+
+  // 按指定语言取词条，不跟随当前界面语言；给同时保存中英文的展示数据用。 见 docs/openspec/changes/dynamic-l10n/design.md
+  static String text(String languageCode, String key) => L10nBinding.map.lookup(
+    key,
+    languageCode == 'en' ? const Locale('en', 'US') : const Locale('zh', 'CN'),
+  );
 }
 
 const appL10n = ThemeL10n();

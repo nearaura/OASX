@@ -8,6 +8,7 @@ import 'package:exui/exui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:oasx/l10n/l10n.dart';
 import 'package:oasx/state/wallpaper/wallpaper_state.dart';
 import 'package:oasx/store/store.dart';
 import 'package:oasx/themes/surfaces.dart';
@@ -208,7 +209,7 @@ class _WallpaperEditorPageState extends ConsumerState<WallpaperEditorPage> {
           else
             (_failed
                     ? Text(
-                        '无法读取这张图片',
+                        'wallpaperUnreadable'.tr(),
                         style: hint?.copyWith(color: Colors.white),
                       )
                     : const CircularProgressIndicator(
@@ -236,7 +237,7 @@ class _WallpaperEditorPageState extends ConsumerState<WallpaperEditorPage> {
               stadium: true,
               onTap: picture == null ? null : () => unawaited(_done()),
               child: Text(
-                '完成',
+                'commonDone'.tr(),
                 style: hint?.copyWith(
                   color: Theme.of(context).colorScheme.primary,
                   fontWeight: FontWeight.w700,
@@ -250,7 +251,7 @@ class _WallpaperEditorPageState extends ConsumerState<WallpaperEditorPage> {
               stadium: true,
               child: [
                 18.0.gapHorizontal,
-                Text('拖动、双指缩放', style: hint),
+                Text('wallpaperEditorHint'.tr(), style: hint),
                 10.0.gapHorizontal,
                 VerticalDivider(
                   width: 1,
@@ -263,7 +264,7 @@ class _WallpaperEditorPageState extends ConsumerState<WallpaperEditorPage> {
                     onTap: _reset,
                     child:
                         Text(
-                              '复原',
+                              'wallpaperEditorReset'.tr(),
                               style: hint?.copyWith(
                                 color: Theme.of(context).colorScheme.primary,
                               ),

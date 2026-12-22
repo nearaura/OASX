@@ -2,6 +2,7 @@ import 'package:auto_route/auto_route.dart';
 import 'package:exui/exui.dart';
 import 'package:flutter/material.dart';
 
+import 'package:oasx/l10n/l10n.dart';
 import 'package:oasx/ui/common/layout/independent_layout.dart';
 
 @RoutePage()
@@ -20,40 +21,41 @@ class _LoginPageState extends State<LoginPage> {
   void _submit() {
     if (!_form.currentState!.validate()) return;
     ScaffoldMessenger.of(context)
-        .showSnackBar(const SnackBar(content: Text('尚未接入 OAS 登录服务。')));
+        .showSnackBar(SnackBar(content: Text('loginNotAvailable'.tr())));
   }
 
   @override
   Widget build(BuildContext context) => IndependentLayout(
-    title: '登录 OAS',
+    title: 'loginTitle'.tr(),
     content: Form(
       key: _form,
       child: [
         TextFormField(
           keyboardType: TextInputType.url,
-          decoration: const InputDecoration(labelText: '服务器地址'),
-          validator: (value) =>
-              value == null || value.trim().isEmpty ? '请输入服务器地址' : null,
+          decoration: InputDecoration(labelText: 'loginServerLabel'.tr()),
+          validator: (value) => value == null || value.trim().isEmpty
+              ? 'loginServerRequired'.tr()
+              : null,
         ),
         const SizedBox(height: 20),
         TextFormField(
           autofillHints: const [AutofillHints.username],
-          decoration: const InputDecoration(labelText: '用户名'),
+          decoration: InputDecoration(labelText: 'loginUsernameLabel'.tr()),
         ),
         const SizedBox(height: 20),
         TextFormField(
           autofillHints: const [AutofillHints.password],
           obscureText: true,
           onFieldSubmitted: (_) => _submit(),
-          decoration: const InputDecoration(labelText: '密码'),
+          decoration: InputDecoration(labelText: 'loginPasswordLabel'.tr()),
         ),
       ].column(),
     ),
     action: [
-      FilledButton(onPressed: _submit, child: const Text('登录')),
+      FilledButton(onPressed: _submit, child: Text('loginSubmit'.tr())),
       TextButton(
         onPressed: () => context.router.replacePath('/onboarding'),
-        child: const Text('首次配置'),
+        child: Text('onboardingTitle'.tr()),
       ),
     ].column(crossAxisAlignment: CrossAxisAlignment.stretch),
   );

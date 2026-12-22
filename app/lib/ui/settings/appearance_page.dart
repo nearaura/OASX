@@ -25,11 +25,11 @@ class AppearancePage extends ConsumerWidget {
   const AppearancePage({super.key});
 
   static const path = 'settings/appearanceview';
-  static const routeMeta = {
+  static final routeMeta = {
     MainDestination.metaKey: MainDestination(
       primaryMenuId: 'settings',
       id: 'appearance',
-      label: '外观',
+      label: 'menuSettingsAppearance'.tr(),
     ),
   };
 
@@ -41,8 +41,13 @@ class AppearancePage extends ConsumerWidget {
       await action();
     } on Object catch (e) {
       if (context.mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text('操作失败：$e')));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'appearanceOperationFailed'.tr().replaceAll('{error}', '$e'),
+            ),
+          ),
+        );
       }
     }
   }
@@ -79,27 +84,22 @@ class AppearancePage extends ConsumerWidget {
       padding: const EdgeInsets.all(16),
       children: [
         SettingsSection(
-          title: '外观',
+          title: 'menuSettingsAppearance'.tr(),
           children: [
-            SettingsSwitchTile(
-              title: '显示状态标签',
-              value: ref.watch(showStatusTagProvider),
-              onChanged: ref.read(showStatusTagProvider.notifier).setVisible,
-            ),
             SettingsTile(
-              title: '外观模式',
+              title: 'appearanceMode'.tr(),
               subtitle: switch (mode) {
-                ThemeMode.system => '跟随系统',
-                ThemeMode.light => '浅色',
-                ThemeMode.dark => '深色',
+                ThemeMode.system => 'commonFollowSystem'.tr(),
+                ThemeMode.light => 'appearanceLight'.tr(),
+                ThemeMode.dark => 'appearanceDark'.tr(),
               },
               onTap: () => _run(context, () async {
                 final selected = await showAppMenu<ThemeMode>(
                   context: context,
-                  items: const [
-                    ('跟随系统', ThemeMode.system),
-                    ('浅色', ThemeMode.light),
-                    ('深色', ThemeMode.dark),
+                  items: [
+                    ('commonFollowSystem'.tr(), ThemeMode.system),
+                    ('appearanceLight'.tr(), ThemeMode.light),
+                    ('appearanceDark'.tr(), ThemeMode.dark),
                   ],
                 );
                 if (selected != null && context.mounted) {
@@ -112,19 +112,25 @@ class AppearancePage extends ConsumerWidget {
               }),
             ),
             SettingsTile(
-              title: '玻璃渲染',
+              title: 'appearanceGlassRender'.tr(),
               subtitle: switch (glassMode) {
-                GlassRenderMode.auto => '自动（按平台能力选择）',
-                GlassRenderMode.premium => '最高（premium 折射与色散）',
-                GlassRenderMode.standard => '标准（轻量毛玻璃）',
+                GlassRenderMode.auto => 'appearanceGlassAuto'.tr(),
+                GlassRenderMode.premium => 'appearanceGlassPremium'.tr(),
+                GlassRenderMode.standard => 'appearanceGlassStandard'.tr(),
               },
               onTap: () => _run(context, () async {
                 final selected = await showAppMenu<GlassRenderMode>(
                   context: context,
-                  items: const [
-                    ('自动', GlassRenderMode.auto),
-                    ('最高', GlassRenderMode.premium),
-                    ('标准', GlassRenderMode.standard),
+                  items: [
+                    ('appearanceGlassAutoShort'.tr(), GlassRenderMode.auto),
+                    (
+                      'appearanceGlassPremiumShort'.tr(),
+                      GlassRenderMode.premium,
+                    ),
+                    (
+                      'appearanceGlassStandardShort'.tr(),
+                      GlassRenderMode.standard,
+                    ),
                   ],
                 );
                 if (selected != null) {
@@ -137,17 +143,17 @@ class AppearancePage extends ConsumerWidget {
           ],
         ),
         SettingsSection(
-          title: '配色',
+          title: 'appearanceAccent'.tr(),
           children: [
             SettingsTile(
-              title: '配色',
+              title: 'appearanceAccent'.tr(),
               subtitle: activePack == null
                   ? switch (appearance.source) {
                       AccentSource.preset => AppAccent.preset(
                         appearance.presetId,
                       ).label,
-                      AccentSource.custom => '自定义色相',
-                      AccentSource.wallpaper => '壁纸取色',
+                      AccentSource.custom => 'appearanceAccentCustom'.tr(),
+                      AccentSource.wallpaper => 'stateWallpaper'.tr(),
                     }
                   : ref.watch(accentProvider).label,
               onTap: () => _run(context, () async {
@@ -156,8 +162,9 @@ class AppearancePage extends ConsumerWidget {
                   items: [
                     for (final accent in AppAccent.presets)
                       (accent.label, accent.id),
-                    ('自定义色相', 'custom'),
-                    if (wallpaperAvailable) ('壁纸取色', 'wallpaper'),
+                    ('appearanceAccentCustom'.tr(), 'custom'),
+                    if (wallpaperAvailable)
+                      ('stateWallpaper'.tr(), 'wallpaper'),
                   ],
                 );
                 if (selected == null) return;
@@ -187,20 +194,17 @@ class AppearancePage extends ConsumerWidget {
               ).paddingOnly(left: 16, top: 6, right: 16, bottom: 14),
           ],
         ),
-        const SettingsSection(
-          title: '壁纸',
-          footer: Text(
-            '用于除启动门外的所有页面。提亮在浅色模式、压暗在深色模式下各自生效。'
-            'PNG、JPEG、WebP，15 MB 以内，不支持动图。',
-          ),
-          children: [WallpaperSection()],
+        SettingsSection(
+          title: 'appearanceWallpaper'.tr(),
+          footer: Text('appearanceWallpaperFooter'.tr()),
+          children: const [WallpaperSection()],
         ),
         SettingsSection(
-          title: '主题包',
+          title: 'appearanceThemePacks'.tr(),
           children: [
             SettingsTile(
-              title: '默认玻璃',
-              subtitle: unavailable ? '原主题已不可用，请重新选择或导入。' : null,
+              title: 'appearanceDefaultGlass'.tr(),
+              subtitle: unavailable ? 'appearanceThemeUnavailable'.tr() : null,
               selected: selectedId == null || unavailable,
               onTap: () => selectThemePack(null),
             ),
@@ -216,10 +220,13 @@ class AppearancePage extends ConsumerWidget {
               ],
               error: (error, _) => [
                 SettingsTile(
-                  title: '主题加载失败：$error',
+                  title: 'appearanceThemeLoadFailed'.tr().replaceAll(
+                    '{error}',
+                    '$error',
+                  ),
                   trailing: TextButton(
                     onPressed: () => ref.invalidate(userThemesProvider),
-                    child: const Text('重试'),
+                    child: Text('commonRetry'.tr()),
                   ),
                   chevron: false,
                 ),
@@ -240,7 +247,7 @@ class AppearancePage extends ConsumerWidget {
                           color: Theme.of(context).colorScheme.primary,
                         ),
                       IconButton(
-                        tooltip: '删除主题',
+                        tooltip: 'appearanceDeleteTheme'.tr(),
                         icon: const Icon(Icons.delete_outline),
                         visualDensity: VisualDensity.compact,
                         padding: EdgeInsets.zero,
@@ -265,7 +272,7 @@ class AppearancePage extends ConsumerWidget {
             ),
             SettingsTile(
               icon: Icons.file_open_outlined,
-              title: '导入主题',
+              title: 'appearanceImportTheme'.tr(),
               onTap: () => _run(context, () async {
                 final files = await FilePicker.pickFiles(
                   type: FileType.custom,
@@ -282,7 +289,7 @@ class AppearancePage extends ConsumerWidget {
             ),
             SettingsTile(
               icon: Icons.file_download_outlined,
-              title: '导出主题',
+              title: 'appearanceExportTheme'.tr(),
               onTap: () => _run(context, () async {
                 final library = ref.read(themeLibraryProvider);
                 final id = ref.read(appearanceProvider).themePackId;

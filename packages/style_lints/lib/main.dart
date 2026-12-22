@@ -2,6 +2,7 @@ import 'package:analysis_server_plugin/plugin.dart';
 import 'package:analysis_server_plugin/registry.dart';
 
 import 'src/comment_doc_pointer.dart';
+import 'src/no_hardcoded_chinese.dart';
 import 'src/prefer_exui_chain.dart';
 
 class StyleLintsPlugin extends Plugin {
@@ -12,6 +13,7 @@ class StyleLintsPlugin extends Plugin {
   void register(PluginRegistry registry) {
     registry.registerLintRule(CommentDocPointerRule());
     registry.registerLintRule(PreferExuiChainRule());
+    registry.registerLintRule(NoHardcodedChineseRule());
   }
 }
 

@@ -27,18 +27,18 @@ const _fontsAndIcons = <LicenseEntry>[
 ];
 
 const _dshGoNotice = '''
-OASX 的主题模型、状态、主题库存储、渲染代码、日志脱敏代码，以及
-ui/common/component/ 下的组件，移植自 dsh-go
+OASX's theme model, state, theme library storage, rendering code, log redaction code,
+and the components under ui/common/component/ are ported from dsh-go:
 
   https://github.com/ccch1mneyyy/dsh-go
 
-作者 ccch1mneyyy 及项目贡献者；本地迁移基准为提交 3b9fbbbb5。
-移植代码沿用 GNU Affero General Public License v3.0，Copyright (c) 2026
-CikeSeven 及 dsh-go 贡献者。许可证全文随仓库提供:
-docs/licenses/AGPL-3.0.txt。
-带有 MIT 文件头的移植文件保留其原 MIT 许可。
+Author ccch1mneyyy and project contributors; local migration baseline is commit 3b9fbbbb5.
+Ported code remains under the GNU Affero General Public License v3.0, Copyright (c) 2026
+CikeSeven and dsh-go contributors. The full license text is provided in the repository:
+docs/licenses/AGPL-3.0.txt.
+Ported files with an MIT header retain their original MIT license.
 
-OASX 修改了命名、平台接口与页面接入；上游其他声明见
+OASX changed naming, platform interfaces and page integration; see the upstream notices at
 https://github.com/ccch1mneyyy/dsh-go/blob/main/THIRD_PARTY_NOTICES.md
 ''';
 
@@ -61,7 +61,7 @@ const _jetBrainsMonoOfl = '''
 Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
-许可证全文随仓库提供:docs/licenses/JetBrainsMono-OFL.txt
+Full license text is provided in the repository: docs/licenses/JetBrainsMono-OFL.txt
 ''';
 
 // The MIT terms; each MIT entry puts its own copyright line above them. 见 THIRD_PARTY_NOTICES.md

@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:exui/exui.dart';
 import 'package:flutter/material.dart';
+import 'package:oasx/l10n/l10n.dart';
 import 'package:oasx/ui/common/layout/app_title_bar.dart';
 import 'package:oasx/ui/skeleton/layout/menu_columns.dart';
 
@@ -9,7 +10,6 @@ class WideLayout extends StatelessWidget {
   const WideLayout({
     super.key,
     required this.title,
-    required this.status,
     required this.menu,
     required this.submenu,
     required this.mainArea,
@@ -18,7 +18,6 @@ class WideLayout extends StatelessWidget {
   });
 
   final String title;
-  final Widget? status;
   final Widget menu;
   final Widget submenu;
   final Widget mainArea;
@@ -35,11 +34,10 @@ class WideLayout extends StatelessWidget {
         titleSpacing: 2,
         title: title,
         leading: IconButton(
-          tooltip: menusVisible ? '收起菜单' : '展开菜单',
+          tooltip: menusVisible ? 'menuCollapse'.tr() : 'menuExpand'.tr(),
           icon: const Icon(Icons.menu),
           onPressed: onToggleMenus,
         ),
-        actions: status,
       ),
       body: LayoutBuilder(
         builder: (context, constraints) => [

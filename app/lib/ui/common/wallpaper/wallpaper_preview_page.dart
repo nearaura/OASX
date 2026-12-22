@@ -3,6 +3,7 @@
 import 'package:exui/exui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:oasx/l10n/l10n.dart';
 import 'package:oasx/themes/surfaces.dart';
 import 'package:oasx/ui/common/wallpaper/wallpaper_backdrop.dart';
 import 'package:oasx/ui/themes/app_icons.dart';
@@ -71,7 +72,7 @@ class WallpaperSampleChat extends StatelessWidget {
         ),
         children: [
           Text(
-                '这周六适合去海边吗？',
+                'wallpaperPreviewAsk'.tr(),
                 style: body?.copyWith(color: surfaces.onUserBubble),
               )
               .paddingSymmetric(horizontal: 14, vertical: 10)
@@ -94,7 +95,7 @@ class WallpaperSampleChat extends StatelessWidget {
               Icon(AppIcons.search, size: 16, color: scheme.onSurfaceVariant),
               8.0.gapHorizontal,
               Text(
-                '查了 3 个天气来源',
+                'wallpaperPreviewTool'.tr(),
                 key: const ValueKey('wallpaper-sample-tool'),
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: scheme.onSurfaceVariant,
@@ -104,13 +105,13 @@ class WallpaperSampleChat extends StatelessWidget {
           ),
           14.0.gapVertical,
           Text(
-            '适合。周六午后晴，风力 2 级，浪高不到半米，是这周最好的一天。',
+            'wallpaperPreviewAnswer'.tr(),
             key: const ValueKey('wallpaper-sample-answer'),
             style: body,
           ),
           8.0.gapVertical,
           Text(
-            '傍晚降温明显，带一件薄外套。',
+            'wallpaperPreviewNote'.tr(),
             key: const ValueKey('wallpaper-sample-note'),
             style: theme.textTheme.bodyMedium?.copyWith(
               height: 1.6,
@@ -119,7 +120,7 @@ class WallpaperSampleChat extends StatelessWidget {
           ),
           10.0.gapVertical,
           Text(
-            '刚刚',
+            'wallpaperPreviewJustNow'.tr(),
             key: const ValueKey('wallpaper-sample-meta'),
             style: theme.textTheme.labelSmall?.copyWith(
               color: colors.textTertiary,
@@ -138,13 +139,13 @@ class WallpaperSampleChat extends StatelessWidget {
           child:
               [
                 Text(
-                  '周末去海边',
+                  'wallpaperPreviewTitle'.tr(),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: theme.textTheme.titleSmall?.copyWith(height: 1.3),
                 ),
                 Text(
-                  '预览',
+                  'wallpaperPreviewBadge'.tr(),
                   style: theme.textTheme.labelSmall?.copyWith(
                     height: 1.25,
                     color: colors.textTertiary,
@@ -170,7 +171,7 @@ class WallpaperSampleChat extends StatelessWidget {
         child: [
           20.0.gapHorizontal,
           Text(
-            '输入消息…',
+            'wallpaperPreviewComposer'.tr(),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: theme.textTheme.bodyMedium?.copyWith(

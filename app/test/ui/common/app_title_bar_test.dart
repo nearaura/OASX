@@ -57,9 +57,12 @@ void main() {
     expect(chrome.toggles, 1);
     expect(chrome.closes, 1);
 
+    expect(tester.widget<Icon>(find.byIcon(Icons.crop_square)).size, 16);
+
     chrome._maximized.value = true;
     await tester.pump();
     expect(find.byIcon(Icons.filter_none), findsOneWidget);
+    expect(tester.widget<Icon>(find.byIcon(Icons.filter_none)).size, 13);
 
     await tester.tap(find.byKey(const ValueKey('window-drag-area')));
     await tester.pump(const Duration(milliseconds: 50));

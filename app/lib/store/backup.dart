@@ -57,24 +57,28 @@ final class BackupService {
     try {
       archive = ZipDecoder().decodeBytes(data);
     } on Object {
-      throw const FormatException('备份包不是有效的 ZIP');
+      throw const FormatException('backup package is not a valid ZIP');
     }
     final manifest = _jsonEntry(archive, 'manifest.json');
     if (manifest['format'] != backupFormat) {
-      throw FormatException('不支持的备份格式 ${manifest['format']}');
+      throw FormatException('unsupported backup format ${manifest['format']}');
     }
     final problems = <String>[];
     final schemaVersion = manifest['schemaVersion'];
     final current = await structured.schemaVersion();
     if (schemaVersion is! int) {
-      throw const FormatException('manifest.json 缺少 schemaVersion');
+      throw const FormatException('manifest.json is missing schemaVersion');
     }
     if (schemaVersion > current) {
-      throw FormatException('备份来自更新的 schema 版本 $schemaVersion');
+      throw FormatException(
+        'backup comes from newer schema version $schemaVersion',
+      );
     }
     if (schemaVersion < current) {
       // 目前只有 v1；升级 schema 时在这里按版本补字段迁移。 见 docs/openspec/changes/storage-architecture/design.md
-      problems.add('备份 schema $schemaVersion 低于当前 $current，未做字段迁移');
+      problems.add(
+        'backup schema $schemaVersion is older than current $current; no field migration applied',
+      );
     }
 
     final snapshot = _jsonEntry(archive, 'structured.json');
@@ -88,7 +92,7 @@ final class BackupService {
       final path = file.name.substring('blobs/'.length);
       if (path.isEmpty) continue;
       if (!restored.add(path)) {
-        problems.add('备份包里有重复的 Blob：$path');
+        problems.add('duplicate blob in backup package: $path');
       }
       await blobs.writeAtomic(path, file.readBytes() ?? Uint8List(0));
       restoredBlobs++;
@@ -101,16 +105,18 @@ final class BackupService {
     for (final path in restored) {
       final size = onDisk[path];
       if (size == null) {
-        problems.add('恢复后找不到 Blob：$path');
+        problems.add('blob not found after restore: $path');
         continue;
       }
       final archived = _find(archive, 'blobs/$path');
       if (archived != null && size != archived.size) {
-        problems.add('Blob 大小不一致：$path');
+        problems.add('blob size mismatch: $path');
       }
     }
     for (final path in onDisk.keys) {
-      if (!restored.contains(path)) problems.add('介质里有备份包之外的 Blob：$path');
+      if (!restored.contains(path)) {
+        problems.add('blob exists in media but not in backup package: $path');
+      }
     }
 
     return BackupRestoreReport(
@@ -122,9 +128,9 @@ final class BackupService {
 
   Map<String, Object?> _jsonEntry(Archive archive, String name) {
     final file = _find(archive, name);
-    if (file == null) throw FormatException('备份包缺少 $name');
+    if (file == null) throw FormatException('backup package is missing $name');
     final decoded = jsonDecode(utf8.decode(file.readBytes() ?? const []));
-    if (decoded is! Map) throw FormatException('$name 不是对象');
+    if (decoded is! Map) throw FormatException('$name is not an object');
     return decoded.map((key, value) => MapEntry('$key', value));
   }
 

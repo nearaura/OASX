@@ -18,7 +18,7 @@ final class ModalGate {
   Future<ModalPermit> acquire(String owner) {
     if (_held?.owner == owner ||
         _queue.any((waiter) => waiter.owner == owner)) {
-      throw StateError('该 owner 已有模态许可请求');
+      throw StateError('modal permission already requested for this owner');
     }
     if (_held == null) {
       final permit = ModalPermit(owner, Object());

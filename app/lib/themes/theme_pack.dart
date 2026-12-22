@@ -1,6 +1,12 @@
 // Declarative theme pack model (schema 1). Lives outside ui/ so state/, workshop/ and validators can import it without crossing the ui/ dependency boundary. 见 docs/openspec/changes/theme/design.md
 
 import 'package:flutter/foundation.dart';
+import 'package:oasx/l10n/l10n.dart';
+
+ThemeLocalizedText _themeText(String key) => ThemeLocalizedText(
+  zh: AppLocale.text('zh', key),
+  en: AppLocale.text('en', key),
+);
 
 const userThemePrefix = 'user-';
 
@@ -1994,14 +2000,18 @@ class ThemePack {
   };
 
   // Built-in showcase theme packs that demonstrate the declarative engine's range without scattering `accent == paper` checks across widgets. 见 docs/openspec/changes/theme/design.md
-  static const paper = ThemePack(
+  static final paper = ThemePack(
     id: 'paper',
-    name: '纸墨书卷',
-    titleZh: '纸墨书卷',
+    name: AppLocale.text('zh', 'themePaperName'),
+    titleZh: AppLocale.text('zh', 'themePaperName'),
     titleEn: 'Paper & Ink',
-    description: '宣纸的细颗粒、朱砂印章、宋体长文和书页间的三点分隔。',
-    tags: ['纸墨', '阅读', '衬线'],
-    palette: ThemePaletteSpec(
+    description: AppLocale.text('zh', 'themePaperDescription'),
+    tags: [
+      AppLocale.text('zh', 'themePaperTagPaper'),
+      AppLocale.text('zh', 'themePaperTagReading'),
+      AppLocale.text('zh', 'themePaperTagSerif'),
+    ],
+    palette: const ThemePaletteSpec(
       seed: 0xFFA14732,
       seedDark: 0xFFE4A58C,
       tintHue: 74,
@@ -2054,14 +2064,21 @@ class ThemePack {
         patternInk: 0xFFE8DCC8,
       ),
     ),
-    surfaces: ThemeSurfaceSpec(
+    surfaces: const ThemeSurfaceSpec(
       preset: ThemeSurfacePreset.paper,
       hairlineWidth: 1.0,
       pattern: ThemeBackdropPattern.grain,
       patternOpacity: 0.05,
     ),
-    typography: ThemeTypographySpec(readingFont: 'serif', headingFont: 'serif'),
-    shapes: ThemeShapeSpec(cornerScale: 0.7, borderWidth: 1.0, turnGap: 30.0),
+    typography: const ThemeTypographySpec(
+      readingFont: 'serif',
+      headingFont: 'serif',
+    ),
+    shapes: const ThemeShapeSpec(
+      cornerScale: 0.7,
+      borderWidth: 1.0,
+      turnGap: 30.0,
+    ),
     components: ThemeComponentSpec(
       headerStyle: ThemeHeaderStyle.ghost,
       composerStyle: ThemeComposerStyle.solidPaper,
@@ -2076,27 +2093,31 @@ class ThemePack {
       turnDivider: ThemeTurnDivider.dots,
       headingStyle: ThemeHeadingStyle.underline,
       headerTitleFont: ThemeHeaderTitleFont.heading,
-      composerHint: ThemeLocalizedText(zh: '落笔…', en: 'Write…'),
+      composerHint: _themeText('themePaperComposerHint'),
     ),
     emptyState: ThemeEmptyStateSpec(
       layout: ThemeEmptyLayout.centered,
       heroStyle: ThemeHeroStyle.seal,
-      heroGlyph: '墨',
+      heroGlyph: AppLocale.text('zh', 'themePaperHeroGlyph'),
       useReadingFontForGreeting: true,
       showConnectedSubtitle: false,
-      greeting: ThemeLocalizedText(zh: '见字如面', en: 'Pen to paper'),
+      greeting: _themeText('themePaperGreeting'),
       suggestionsDisplay: ThemeSuggestionsDisplay.expanded,
     ),
   );
 
-  static const bambooCeladon = ThemePack(
+  static final bambooCeladon = ThemePack(
     id: 'bamboo-celadon',
-    name: '竹韵青瓷',
-    titleZh: '竹韵青瓷',
+    name: AppLocale.text('zh', 'themeBambooName'),
+    titleZh: AppLocale.text('zh', 'themeBambooName'),
     titleEn: 'Bamboo Celadon',
-    description: '一汪釉色从页面上方晕开，竹叶形的气泡，回复沿着一根青色的竹节往下写。',
-    tags: ['国风', '青瓷', '雅致'],
-    palette: ThemePaletteSpec(
+    description: AppLocale.text('zh', 'themeBambooDescription'),
+    tags: [
+      AppLocale.text('zh', 'themeBambooTagStyle'),
+      AppLocale.text('zh', 'themeBambooTagCeladon'),
+      AppLocale.text('zh', 'themeBambooTagElegant'),
+    ],
+    palette: const ThemePaletteSpec(
       seed: 0xFF2B6A58,
       seedDark: 0xFF7FC7B0,
       tintHue: 162,
@@ -2145,21 +2166,24 @@ class ThemePack {
         syntaxType: 0xFFA9B4E6,
       ),
     ),
-    surfaces: ThemeSurfaceSpec(
+    surfaces: const ThemeSurfaceSpec(
       preset: ThemeSurfacePreset.glass,
       chromeBlur: 14.0,
       cardOpacity: 0.72,
       hairlineWidth: 0.8,
       glowLayout: ThemeGlowLayout.center,
     ),
-    typography: ThemeTypographySpec(readingFont: 'serif', headingFont: 'serif'),
-    shapes: ThemeShapeSpec(
+    typography: const ThemeTypographySpec(
+      readingFont: 'serif',
+      headingFont: 'serif',
+    ),
+    shapes: const ThemeShapeSpec(
       cornerScale: 1.05,
       borderWidth: 0.8,
       turnGap: 26.0,
       bubbleCorners: ThemeBubbleCorners.leaf,
     ),
-    components: ThemeComponentSpec(
+    components: const ThemeComponentSpec(
       headerStyle: ThemeHeaderStyle.glass,
       composerStyle: ThemeComposerStyle.floatingGlass,
       sendButtonStyle: ThemeSendButtonStyle.primary,
@@ -2174,24 +2198,28 @@ class ThemePack {
     emptyState: ThemeEmptyStateSpec(
       layout: ThemeEmptyLayout.centered,
       heroStyle: ThemeHeroStyle.glyph,
-      heroGlyph: '竹',
+      heroGlyph: AppLocale.text('zh', 'themeBambooHeroGlyph'),
       heroScale: 1.1,
       useReadingFontForGreeting: true,
       showConnectedSubtitle: true,
-      greeting: ThemeLocalizedText(zh: '清风徐来', en: 'A quiet breeze'),
-      subtitle: ThemeLocalizedText(zh: '慢慢说，不着急', en: 'Take your time'),
+      greeting: _themeText('themeBambooGreeting'),
+      subtitle: _themeText('themeBambooSubtitle'),
       suggestionsDisplay: ThemeSuggestionsDisplay.grid,
     ),
   );
 
-  static const terminalNoir = ThemePack(
+  static final terminalNoir = ThemePack(
     id: 'terminal-noir',
-    name: '极夜终端',
-    titleZh: '极夜终端',
+    name: AppLocale.text('zh', 'themeTerminalName'),
+    titleZh: AppLocale.text('zh', 'themeTerminalName'),
     titleEn: 'Terminal Noir',
-    description: '切角线框、淡淡的坐标网格、全等宽排版，每句话前面带一个提示符。',
-    tags: ['终端', '等宽', '极简'],
-    palette: ThemePaletteSpec(
+    description: AppLocale.text('zh', 'themeTerminalDescription'),
+    tags: [
+      AppLocale.text('zh', 'themeTerminalTagTerminal'),
+      AppLocale.text('zh', 'themeTerminalTagMono'),
+      AppLocale.text('zh', 'themeTerminalTagMinimal'),
+    ],
+    palette: const ThemePaletteSpec(
       seed: 0xFF0D736A,
       seedDark: 0xFF2DD4BF,
       tintHue: 192,
@@ -2241,18 +2269,18 @@ class ThemePack {
         patternInk: 0xFF2DD4BF,
       ),
     ),
-    surfaces: ThemeSurfaceSpec(
+    surfaces: const ThemeSurfaceSpec(
       preset: ThemeSurfacePreset.outlined,
       hairlineWidth: 1.0,
       pattern: ThemeBackdropPattern.grid,
       patternOpacity: 0.05,
     ),
-    typography: ThemeTypographySpec(
+    typography: const ThemeTypographySpec(
       uiFont: 'mono',
       readingFont: 'mono',
       headingFont: 'mono',
     ),
-    shapes: ThemeShapeSpec(
+    shapes: const ThemeShapeSpec(
       cornerScale: 0.5,
       cornerStyle: ThemeCornerStyle.bevel,
       bubbleRadius: 10.0,
@@ -2279,27 +2307,31 @@ class ThemePack {
       headingStyle: ThemeHeadingStyle.accent,
       bulletStyle: ThemeBulletStyle.dash,
       headerTitleFont: ThemeHeaderTitleFont.code,
-      userLabel: ThemeLocalizedText(en: 'you \$'),
-      assistantLabel: ThemeLocalizedText(en: 'dsh >'),
-      composerHint: ThemeLocalizedText(zh: '输入点什么…', en: 'type something…'),
+      userLabel: const ThemeLocalizedText(en: 'you \$'),
+      assistantLabel: const ThemeLocalizedText(en: 'dsh >'),
+      composerHint: _themeText('themeTerminalComposerHint'),
     ),
     emptyState: ThemeEmptyStateSpec(
       layout: ThemeEmptyLayout.centered,
       heroStyle: ThemeHeroStyle.glyph,
       heroGlyph: '>_',
-      greeting: ThemeLocalizedText(zh: '就绪', en: 'Ready'),
+      greeting: _themeText('themeTerminalGreeting'),
       suggestionsDisplay: ThemeSuggestionsDisplay.grid,
     ),
   );
 
-  static const sakuraCard = ThemePack(
+  static final sakuraCard = ThemePack(
     id: 'sakura-card',
-    name: '落樱手账',
-    titleZh: '落樱手账',
+    name: AppLocale.text('zh', 'themeSakuraName'),
+    titleZh: AppLocale.text('zh', 'themeSakuraName'),
     titleEn: 'Sakura Journal',
-    description: '手账的点阵纸、带小尾巴的气泡，每条回复是一张贴上去的便签。',
-    tags: ['手账', '卡片', '柔和'],
-    palette: ThemePaletteSpec(
+    description: AppLocale.text('zh', 'themeSakuraDescription'),
+    tags: [
+      AppLocale.text('zh', 'themeSakuraTagJournal'),
+      AppLocale.text('zh', 'themeSakuraTagCard'),
+      AppLocale.text('zh', 'themeSakuraTagSoft'),
+    ],
+    palette: const ThemePaletteSpec(
       seed: 0xFFB85A7C,
       seedDark: 0xFFF2A7C3,
       tintHue: 342,
@@ -2352,7 +2384,7 @@ class ThemePack {
         patternInk: 0xFFF2A7C3,
       ),
     ),
-    surfaces: ThemeSurfaceSpec(
+    surfaces: const ThemeSurfaceSpec(
       preset: ThemeSurfacePreset.glass,
       cardOpacity: 0.78,
       shadowOpacity: 0.5,
@@ -2360,7 +2392,7 @@ class ThemePack {
       patternOpacity: 0.12,
       patternScale: 0.8,
     ),
-    shapes: ThemeShapeSpec(
+    shapes: const ThemeShapeSpec(
       cornerScale: 1.32,
       borderWidth: 0.6,
       turnGap: 24.0,
@@ -2375,28 +2407,29 @@ class ThemePack {
       suggestionCardStyle: ThemeSuggestionCardStyle.glass,
       codeBlockStyle: ThemeCodeBlockStyle.card,
       headingStyle: ThemeHeadingStyle.marker,
-      composerHint: ThemeLocalizedText(zh: '写点什么…', en: 'Write something…'),
+      composerHint: _themeText('themeSakuraComposerHint'),
     ),
     emptyState: ThemeEmptyStateSpec(
       layout: ThemeEmptyLayout.centered,
       heroStyle: ThemeHeroStyle.whale,
       heroScale: 1.15,
-      subtitle: ThemeLocalizedText(
-        zh: '今天想记点什么？',
-        en: 'What would you like to note down?',
-      ),
+      subtitle: _themeText('themeSakuraSubtitle'),
       suggestionsDisplay: ThemeSuggestionsDisplay.grid,
     ),
   );
 
-  static const amberCafe = ThemePack(
+  static final amberCafe = ThemePack(
     id: 'amber-cafe',
-    name: '琥珀咖啡馆',
-    titleZh: '琥珀咖啡馆',
+    name: AppLocale.text('zh', 'themeAmberName'),
+    titleZh: AppLocale.text('zh', 'themeAmberName'),
     titleEn: 'Amber Café',
-    description: '头顶一盏暖灯，燕麦色的实面，回复像写在杯垫上的一段话。',
-    tags: ['暖调', '舒适', '卡片'],
-    palette: ThemePaletteSpec(
+    description: AppLocale.text('zh', 'themeAmberDescription'),
+    tags: [
+      AppLocale.text('zh', 'themeAmberTagWarm'),
+      AppLocale.text('zh', 'themeAmberTagCozy'),
+      AppLocale.text('zh', 'themeAmberTagCard'),
+    ],
+    palette: const ThemePaletteSpec(
       seed: 0xFF9A5B1F,
       seedDark: 0xFFE8B272,
       tintHue: 52,
@@ -2449,14 +2482,21 @@ class ThemePack {
         syntaxType: 0xFFD2A8C2,
       ),
     ),
-    surfaces: ThemeSurfaceSpec(
+    surfaces: const ThemeSurfaceSpec(
       preset: ThemeSurfacePreset.flat,
       hairlineWidth: 0.8,
       glowLayout: ThemeGlowLayout.top,
     ),
-    typography: ThemeTypographySpec(readingFont: 'serif', headingFont: 'serif'),
-    shapes: ThemeShapeSpec(cornerScale: 1.1, borderWidth: 0.8, turnGap: 24.0),
-    components: ThemeComponentSpec(
+    typography: const ThemeTypographySpec(
+      readingFont: 'serif',
+      headingFont: 'serif',
+    ),
+    shapes: const ThemeShapeSpec(
+      cornerScale: 1.1,
+      borderWidth: 0.8,
+      turnGap: 24.0,
+    ),
+    components: const ThemeComponentSpec(
       headerStyle: ThemeHeaderStyle.minimal,
       composerStyle: ThemeComposerStyle.solidPaper,
       sendButtonStyle: ThemeSendButtonStyle.tonal,
@@ -2475,12 +2515,12 @@ class ThemePack {
       heroScale: 1.1,
       useReadingFontForGreeting: true,
       showConnectedSubtitle: true,
-      greeting: ThemeLocalizedText(zh: '坐一会儿，慢慢聊', en: 'Stay a while'),
+      greeting: _themeText('themeAmberGreeting'),
       suggestionsDisplay: ThemeSuggestionsDisplay.expanded,
     ),
   );
 
-  static const builtIns = <ThemePack>[
+  static final builtIns = <ThemePack>[
     paper,
     bambooCeladon,
     terminalNoir,

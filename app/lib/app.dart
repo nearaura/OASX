@@ -14,6 +14,7 @@ import 'package:oasx/state/notifications/notifications_state.dart';
 import 'package:oasx/state/settings_state.dart';
 import 'package:oasx/state/tray/tray_blink.dart';
 import 'package:oasx/state/tray/tray_state.dart';
+import 'package:oasx/store/store.dart';
 import 'package:oasx/ui/common/surfaces/theme_background.dart';
 import 'package:oasx/ui/notifications/notice_host.dart';
 import 'package:oasx/ui/skeleton/gate/gate.dart';
@@ -50,10 +51,14 @@ class _OasxAppState extends ConsumerState<OasxApp> with WidgetsBindingObserver {
       onIntent: _handleTrayAction,
       onTrayClick: _silenceTrayBlink,
       onError: _recordPlatformError,
+      saveWindowBounds: _saveWindowBounds,
     );
     if (shell != null) {
       _shell = shell;
       unawaited(_initializeDesktop());
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) unawaited(_restoreWindowBounds());
+      });
     }
     if (starPromptEnabled) {
       // 首次引导、登录页期间也要计时；提示本身挂在主骨架里。 见 docs/architecture.md
@@ -203,6 +208,25 @@ class _OasxAppState extends ConsumerState<OasxApp> with WidgetsBindingObserver {
       await _shell?.setPreventClose(true);
       await _showWindow();
     }
+  }
+
+  Future<void> _restoreWindowBounds() async {
+    final shell = _shell;
+    if (shell == null) return;
+    try {
+      final store = await ref.read(storageReadyProvider.future);
+      if (!mounted) return;
+      await shell.restoreWindowBounds(store);
+    } on Object catch (error) {
+      _recordPlatformError(error);
+    }
+  }
+
+  Future<void> _saveWindowBounds() async {
+    final shell = _shell;
+    if (shell == null) return;
+    final store = await ref.read(storageReadyProvider.future);
+    await shell.saveWindowState(store);
   }
 
   @override

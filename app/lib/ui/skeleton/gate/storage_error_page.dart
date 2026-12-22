@@ -2,6 +2,7 @@ import 'package:auto_route/auto_route.dart';
 import 'package:exui/exui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:oasx/l10n/l10n.dart';
 import 'package:oasx/logs/app_log.dart';
 import 'package:oasx/platform/desktop/desktop_host.dart';
 import 'package:oasx/store/store.dart';
@@ -50,7 +51,7 @@ class _StorageErrorPageState extends ConsumerState<StorageErrorPage> {
           .record(AppEvent.startupFailed, error: error, stack: stack);
       setState(() {
         _busy = false;
-        _failure = '清理失败，请重试或检查本地存储。';
+        _failure = 'storageErrorCleanFailed'.tr();
       });
     }
   }
@@ -59,19 +60,25 @@ class _StorageErrorPageState extends ConsumerState<StorageErrorPage> {
   Widget build(BuildContext context) => Scaffold(
     // Windows 隐藏了原生标题栏，独立页面要自带自绘标题栏，否则窗口无法拖动或关闭。 见 docs/openspec/changes/root-gate/design.md
     appBar: usesCustomWindowChrome
-        ? const AppTitleBar(title: 'OASX / 本地存储')
+        ? AppTitleBar(title: 'storageErrorTitleBar'.tr())
         : null,
     body: [
       const Icon(Icons.storage_outlined, size: 40),
       const SizedBox(height: 16),
-      Text('本地存储打不开', style: Theme.of(context).textTheme.titleLarge),
+      Text(
+        'storageErrorTitle'.tr(),
+        style: Theme.of(context).textTheme.titleLarge,
+      ),
       const SizedBox(height: 8),
-      Text(_failure ?? '请重试，或清理过期数据后重试。详细信息见启动日志。'),
+      Text(_failure ?? 'storageErrorBody'.tr()),
       const SizedBox(height: 20),
-      FilledButton(onPressed: _busy ? null : _retry, child: const Text('重试')),
+      FilledButton(
+        onPressed: _busy ? null : _retry,
+        child: Text('commonRetry'.tr()),
+      ),
       TextButton(
         onPressed: _busy ? null : () => _retry(cleanExpired: true),
-        child: const Text('清理过期数据并重试'),
+        child: Text('storageErrorClearAndRetry'.tr()),
       ),
     ].column(mainAxisSize: MainAxisSize.min).paddingAll(24).center(),
   );

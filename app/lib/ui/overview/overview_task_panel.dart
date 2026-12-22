@@ -1,6 +1,7 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:exui/exui.dart';
 import 'package:flutter/material.dart';
+import 'package:oasx/l10n/l10n.dart';
 import 'package:oasx/state/instance_state.dart';
 import 'package:oasx/ui/common/surfaces/theme_surface.dart';
 
@@ -54,7 +55,7 @@ class OverviewTaskPanel extends StatelessWidget {
         onPressed: () => context.router.replacePath(
           'instances/${Uri.encodeComponent(instanceId)}/argsview/${Uri.encodeComponent(id)}',
         ),
-        child: Text('设置', style: text.bodySmall),
+        child: Text('menuSettings'.tr(), style: text.bodySmall),
       ).sizedBox(height: 30),
     ].row().paddingOnly(bottom: 10);
   }
@@ -71,11 +72,16 @@ class OverviewTaskPanel extends StatelessWidget {
           margin: const EdgeInsets.only(bottom: 10),
           child: [
             Text(
-              '调度器',
+              'overviewScheduler'.tr(),
               style: Theme.of(context).textTheme.titleMedium,
             ).expandedFlex(),
             Tooltip(
-              message: running ? '运行中 · $instanceId' : '已停止 · $instanceId',
+              message:
+                  (running
+                          ? 'overviewSchedulerRunning'
+                          : 'overviewSchedulerStopped')
+                      .tr()
+                      .replaceAll('{instance}', instanceId),
               child: Icon(
                 running ? Icons.circle : Icons.donut_large,
                 color: running
@@ -85,7 +91,7 @@ class OverviewTaskPanel extends StatelessWidget {
               ),
             ),
             IconButton(
-              tooltip: running ? '停止' : '启动',
+              tooltip: running ? 'overviewStop'.tr() : 'overviewStart'.tr(),
               onPressed: actions.toggleRunning,
               icon: const Icon(Icons.power_settings_new_rounded),
             ),
@@ -93,16 +99,21 @@ class OverviewTaskPanel extends StatelessWidget {
         ),
         if (!overview.pendingOnly) ...[
           _TaskGroup(
-            title: '运行中',
+            title: 'overviewGroupRunning'.tr(),
             children: [
               if (running)
                 _task(context, current, '10:46:31')
               else
-                Text('已停止 · $instanceId').paddingOnly(bottom: 10),
+                Text(
+                  'overviewSchedulerStopped'.tr().replaceAll(
+                    '{instance}',
+                    instanceId,
+                  ),
+                ).paddingOnly(bottom: 10),
             ],
           ),
           _TaskGroup(
-            title: '队列中',
+            title: 'overviewGroupQueued'.tr(),
             children: [
               for (final entry in _queued.entries)
                 if (tasks.containsKey(entry.key))
@@ -111,9 +122,9 @@ class OverviewTaskPanel extends StatelessWidget {
           ),
         ],
         _TaskGroup(
-          title: '等待中',
+          title: 'overviewGroupWaiting'.tr(),
           action: IconButton(
-            tooltip: '只看等待中的任务',
+            tooltip: 'overviewFilterWaiting'.tr(),
             isSelected: overview.pendingOnly,
             onPressed: () => actions.filterPending(!overview.pendingOnly),
             icon: const Icon(Icons.filter_list, size: 18),

@@ -6,6 +6,7 @@
 
 import 'package:exui/exui.dart';
 import 'package:flutter/material.dart';
+import 'package:oasx/l10n/l10n.dart';
 import 'package:oasx/ui/common/component/sheet_navigator.dart';
 import 'package:oasx/ui/themes/app_icons.dart';
 
@@ -67,7 +68,7 @@ class SheetTitleBar extends StatelessWidget {
             key(
               SheetIconButton(
                 icon: AppIcons.back,
-                tooltip: '返回',
+                tooltip: 'commonBack'.tr(),
                 onPressed: sheet!.pop,
               ),
             ),
@@ -88,7 +89,7 @@ class SheetTitleBar extends StatelessWidget {
           key(
             SheetIconButton(
               icon: AppIcons.close,
-              tooltip: '关闭',
+              tooltip: 'commonClose'.tr(),
               onPressed: onClose ?? () => Navigator.of(context).maybePop(),
             ),
           ),
@@ -113,7 +114,7 @@ class SheetTitleBar extends StatelessWidget {
   static double _lineHeight(BuildContext context, TextStyle? style) {
     final base = DefaultTextStyle.of(context);
     final painter = TextPainter(
-      text: TextSpan(text: '国A', style: base.style.merge(style)),
+      text: TextSpan(text: 'Ag', style: base.style.merge(style)),
       textDirection: Directionality.of(context),
       textScaler: MediaQuery.textScalerOf(context),
       textHeightBehavior: base.textHeightBehavior,

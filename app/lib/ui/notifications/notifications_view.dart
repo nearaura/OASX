@@ -2,6 +2,7 @@ import 'package:auto_route/auto_route.dart';
 import 'package:exui/exui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:oasx/l10n/l10n.dart';
 import 'package:oasx/notices/notice.dart';
 import 'package:oasx/state/notifications/notifications_state.dart';
 import 'package:oasx/themes/surfaces.dart';
@@ -15,12 +16,12 @@ class NotificationsView extends ConsumerStatefulWidget {
   const NotificationsView({super.key});
 
   static const path = 'notificationsview';
-  static const routeMeta = {
+  static final routeMeta = {
     MainDestination.metaKey: MainDestination(
       primaryMenuId: 'home',
       id: 'notifications',
-      label: '通知',
-      title: '通知',
+      label: 'menuNotifications'.tr(),
+      title: 'menuNotifications'.tr(),
     ),
   };
 
@@ -71,8 +72,8 @@ class _NotificationsViewState extends ConsumerState<NotificationsView> {
           (shown.isEmpty
                   ? _EmptyState(
                       hint: entries.isEmpty
-                          ? '任务完成、失败和等待确认会出现在这里'
-                          : '这个分类下还没有通知',
+                          ? 'notificationsEmptyAll'.tr()
+                          : 'notificationsEmptyCategory'.tr(),
                     )
                   : ListView.builder(
                       padding: const EdgeInsets.fromLTRB(16, 8, 16, 6),
@@ -103,15 +104,19 @@ class _NotificationsViewState extends ConsumerState<NotificationsView> {
 }
 
 enum _Filter {
-  all('全部'),
-  attention('待处理'),
-  outcome('结果'),
-  bulletin('公告'),
-  update('更新');
+  all,
+  attention,
+  outcome,
+  bulletin,
+  update;
 
-  const _Filter(this.label);
-
-  final String label;
+  String get label => switch (this) {
+    _Filter.all => 'notificationsFilterAll'.tr(),
+    _Filter.attention => 'notificationsFilterAttention'.tr(),
+    _Filter.outcome => 'notificationsFilterOutcome'.tr(),
+    _Filter.bulletin => 'noticeKindAnnouncement'.tr(),
+    _Filter.update => 'noticeKindUpdate'.tr(),
+  };
 
   bool matches(NoticeKind kind) => switch (this) {
     _Filter.all => true,
@@ -137,12 +142,20 @@ class _Toolbar extends StatelessWidget {
     final colors = OasxColors.of(context);
     return [
           Text(
-            unread > 0 ? '$unread 条未读' : '暂无未读',
+            unread > 0
+                ? 'notificationsUnreadCount'.tr().replaceAll(
+                    '{count}',
+                    '$unread',
+                  )
+                : 'notificationsNoUnread'.tr(),
             style: theme.textTheme.labelMedium?.copyWith(
               color: unread > 0 ? colors.info : colors.textTertiary,
             ),
           ),
-          TextButton(onPressed: onReadAll, child: const Text('全部已读')),
+          TextButton(
+            onPressed: onReadAll,
+            child: Text('notificationsMarkAllRead'.tr()),
+          ),
         ]
         .row(mainAxisAlignment: MainAxisAlignment.spaceBetween)
         .padding(const EdgeInsets.fromLTRB(16, 12, 8, 4));
@@ -292,16 +305,19 @@ class _NoticeCardState extends State<_NoticeCard> {
                         ).expandedFlex(),
                         if (notice.route == null)
                           Text(
-                            '仅此查看',
+                            'notificationsViewOnly'.tr(),
                             style: theme.textTheme.labelSmall?.copyWith(
                               color: colors.textTertiary,
                             ),
                           )
                         else
-                          _CardAction(label: '打开', onPressed: widget.onOpen),
+                          _CardAction(
+                            label: 'commonOpen'.tr(),
+                            onPressed: widget.onOpen,
+                          ),
                         if (notice.pinned)
                           _CardAction(
-                            label: '删除',
+                            label: 'commonDelete'.tr(),
                             color: colors.danger,
                             onPressed: widget.onDelete,
                           ),
@@ -362,7 +378,10 @@ class _EmptyState extends StatelessWidget {
             alignment: Alignment.center,
           )
           .paddingOnly(bottom: 14),
-      Text('暂无通知', style: theme.textTheme.titleSmall).paddingOnly(bottom: 6),
+      Text(
+        'notificationsEmptyTitle'.tr(),
+        style: theme.textTheme.titleSmall,
+      ).paddingOnly(bottom: 6),
       Text(
         hint,
         textAlign: TextAlign.center,
@@ -425,13 +444,13 @@ IconData _glyph(NoticeKind kind) => switch (kind) {
 }
 
 String _kindLabel(NoticeKind kind) => switch (kind) {
-  NoticeKind.complete => '完成',
-  NoticeKind.failure => '失败',
-  NoticeKind.approval => '待确认',
-  NoticeKind.question => '提问',
-  NoticeKind.announcement => '公告',
-  NoticeKind.update => '更新',
-  NoticeKind.host => '宿主',
+  NoticeKind.complete => 'noticeKindComplete'.tr(),
+  NoticeKind.failure => 'noticeKindFailure'.tr(),
+  NoticeKind.approval => 'noticeKindApproval'.tr(),
+  NoticeKind.question => 'noticeKindQuestion'.tr(),
+  NoticeKind.announcement => 'noticeKindAnnouncement'.tr(),
+  NoticeKind.update => 'noticeKindUpdate'.tr(),
+  NoticeKind.host => 'noticeKindHost'.tr(),
 };
 
 // 今天只给时刻，昨天给「昨天」，年内更早给月日。 见 docs/openspec/changes/add-notification-system/specs/notifications/spec.md
@@ -444,15 +463,20 @@ String _shortTime(DateTime time, DateTime now) {
     final minute = time.minute.toString().padLeft(2, '0');
     return '$hour:$minute';
   }
-  if (delta == 1) return '昨天';
-  if (time.year == now.year) return '${time.month}月${time.day}日';
+  if (delta == 1) return 'notificationsYesterday'.tr();
+  if (time.year == now.year) {
+    return 'notificationsMonthDay'
+        .tr()
+        .replaceAll('{month}', '${time.month}')
+        .replaceAll('{day}', '${time.day}');
+  }
   return '${time.year}/${time.month}/${time.day}';
 }
 
 String _source(Notice notice) {
   final host = notice.hostId;
   final session = notice.sessionId;
-  if (host == null && session == null) return '系统';
+  if (host == null && session == null) return 'notificationsSourceSystem'.tr();
   if (session == null) return host!;
   return '$host / $session';
 }

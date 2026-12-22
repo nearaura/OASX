@@ -19,6 +19,7 @@
 - 退出原因 SHALL 记录（窗口 X / 托盘 / 系统 / 单实例转发）。
 - 禁止 `destroy()`；保持「退出失败窗口仍可用」的现有行为。
 - 补单实例：第二次启动把参数转交给已运行实例并退出自身。
+- Windows 退出时保存主窗口位置、大小与最大化状态：关闭窗口前捕获普通窗口边界与是否最大化并纳入退出前有界落盘，供下次启动恢复；关闭到托盘只是隐藏，不覆盖记录；捕获或保存失败不阻止退出。启动时读取与恢复归 `app-start`。
 
 ## Capabilities
 
@@ -32,9 +33,10 @@
 
 ## Impact
 
-- `app/lib/platform/desktop/exit_sequence.dart`：加入落盘阶段与超时；
-- `app/lib/app.dart`：`_exitApp` / `_onWindowClose` 传入退出原因；
-- `app/lib/store/store.dart` 或 KV 持久化层：提供 `flush()`；
+- `app/lib/platform/desktop/exit_sequence.dart`：加入落盘阶段与超时，并在关闭窗口前捕获窗口边界；
+- `app/lib/app.dart`：`_exitApp` / `_onWindowClose` 传入退出原因；关闭到托盘隐藏前保留普通窗口边界供之后退出保存；
+- `app/lib/platform/desktop/desktop_host.dart` / `desktop_shell.dart`：窗口边界能力与退出编排接入；
+- `app/lib/store/store.dart` 或 KV 持久化层：提供 `flush()`；窗口记录格式与键归窗口域，经 store 门面的 KV 表写入键 `window.bounds`（`domain=window`），不混入通用层；
 - 平台侧（Windows 单实例 mutex、系统会话结束事件）需要新增少量原生能力；
 - 不改变正常使用路径的界面行为。
 

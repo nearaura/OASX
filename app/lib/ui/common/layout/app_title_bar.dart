@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:exui/exui.dart';
 import 'package:flutter/material.dart';
+import 'package:oasx/l10n/l10n.dart';
 import 'package:oasx/platform/desktop/desktop_host.dart';
 import 'package:oasx/platform/desktop/window_chrome.dart';
 
@@ -114,7 +115,7 @@ class _WindowControls extends StatelessWidget {
     return [
       _CaptionButton(
         key: const ValueKey('window-minimize'),
-        tooltip: '最小化',
+        tooltip: 'commonMinimize'.tr(),
         icon: Icons.remove,
         color: iconColor,
         hoverColor: hoverColor,
@@ -124,8 +125,10 @@ class _WindowControls extends StatelessWidget {
         valueListenable: chrome.maximized,
         builder: (context, maximized, _) => _CaptionButton(
           key: const ValueKey('window-maximize'),
-          tooltip: maximized ? '还原' : '最大化',
+          tooltip: maximized ? 'commonRestore'.tr() : 'commonMaximize'.tr(),
           icon: maximized ? Icons.filter_none : Icons.crop_square,
+          // filter_none 字形占满画布，缩到 13 才和 crop_square 的视觉大小一致。 见 docs/openspec/changes/skeleton/design.md
+          iconSize: maximized ? 13 : 16,
           color: iconColor,
           hoverColor: hoverColor,
           onPressed: () => unawaited(chrome.toggleMaximize()),
@@ -133,7 +136,7 @@ class _WindowControls extends StatelessWidget {
       ),
       _CaptionButton(
         key: const ValueKey('window-close'),
-        tooltip: '关闭',
+        tooltip: 'commonClose'.tr(),
         icon: Icons.close,
         color: iconColor,
         hoverColor: const Color(0xffC42B1C),
@@ -152,11 +155,13 @@ class _CaptionButton extends StatefulWidget {
     required this.color,
     required this.hoverColor,
     required this.onPressed,
+    this.iconSize = 16,
     this.hoverIconColor,
   });
 
   final String tooltip;
   final IconData icon;
+  final double iconSize;
   final Color color;
   final Color hoverColor;
   final Color? hoverIconColor;
@@ -179,7 +184,7 @@ class _CaptionButtonState extends State<_CaptionButton> {
         child:
             Icon(
                   widget.icon,
-                  size: 16,
+                  size: widget.iconSize,
                   color: _hovered
                       ? (widget.hoverIconColor ?? widget.color)
                       : widget.color,

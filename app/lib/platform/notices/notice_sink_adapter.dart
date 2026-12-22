@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:oas_platform/oas_platform.dart';
 
+import 'package:oasx/l10n/l10n.dart';
 import 'package:oasx/notices/notice.dart';
 import 'package:oasx/notices/notice_sink.dart';
 
@@ -26,8 +27,8 @@ final class NoticeSinkAdapter implements NoticeSink {
   Future<void> show(Notice notice) => _client.show(
     SystemNotificationRequest(
       id: notice.identity,
-      title: 'OASX · 有一项需要处理',
-      body: '打开 OASX 查看详情',
+      title: 'noticeSystemTitle'.tr(),
+      body: 'noticeSystemBody'.tr(),
     ),
   );
 

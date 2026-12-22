@@ -5,7 +5,9 @@ import 'package:oas_platform/oas_platform.dart';
 import 'package:oasx/platform/desktop/desktop_host.dart';
 import 'package:oasx/platform/desktop/exit_sequence.dart';
 import 'package:oasx/platform/desktop/window_chrome.dart';
+import 'package:oasx/platform/desktop/window_memory.dart';
 import 'package:oasx/platform/tray/tray_adapter.dart';
+import 'package:oasx/store/store.dart';
 
 // 桌面外壳：窗口、托盘和退出的唯一装配点，平台细节留在 `lib/platform/`。 见 docs/openspec/changes/desktop-tray/design.md$4
 final class DesktopShell {
@@ -15,6 +17,7 @@ final class DesktopShell {
     required this.onIntent,
     required this.onTrayClick,
     required this.onError,
+    required this.saveWindowBounds,
   });
 
   // 非桌面平台（Web、移动端）返回 null。 见 docs/openspec/changes/desktop-tray/design.md
@@ -24,6 +27,7 @@ final class DesktopShell {
     required ValueChanged<TrayMenuAction> onIntent,
     required VoidCallback onTrayClick,
     required ValueChanged<Object> onError,
+    Future<void> Function()? saveWindowBounds,
   }) {
     final host = createDesktopHost(
       onClose: onClose,
@@ -36,11 +40,13 @@ final class DesktopShell {
       onIntent: onIntent,
       onTrayClick: onTrayClick,
       onError: onError,
+      saveWindowBounds: saveWindowBounds,
     );
   }
 
   final DesktopHost host;
   final TrayAdapter tray;
+  final Future<void> Function()? saveWindowBounds;
 
   // 自绘标题栏的控制入口；宿主未实现窗口控制时为 null。 见 docs/openspec/changes/desktop-tray/design.md
   DesktopWindowChrome? get windowChrome =>
@@ -56,6 +62,8 @@ final class DesktopShell {
   late final ExitSequence _exit = ExitSequence(
     releaseTray: _releaseTray,
     window: host,
+    saveWindowBounds: saveWindowBounds,
+    onSaveError: onError,
   );
 
   // 初始化窗口和托盘。失败时已回收的部分由本方法清理，装配层只需处理提示和关闭偏好。 见 docs/openspec/changes/desktop-tray/design.md
@@ -81,6 +89,12 @@ final class DesktopShell {
   Future<void> setPreventClose(bool value) => host.setPreventClose(value);
 
   Future<void> exit() => _exit.run();
+
+  Future<void> restoreWindowBounds(StructuredStore store) =>
+      restoreSavedWindowBounds(host: host, store: store);
+
+  Future<void> saveWindowState(StructuredStore store) =>
+      saveCurrentWindowBounds(host: host, store: store);
 
   Future<void> dispose() async {
     await _releaseTray();
