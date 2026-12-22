@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:auto_route/auto_route.dart';
 import 'package:exui/exui.dart';
 import 'package:flutter/material.dart';
@@ -32,6 +34,16 @@ class NotificationsView extends ConsumerStatefulWidget {
 class _NotificationsViewState extends ConsumerState<NotificationsView> {
   _Filter _filter = _Filter.all;
 
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        unawaited(ref.read(notificationsProvider.notifier).pruneExpired());
+      }
+    });
+  }
+
   void _readAll(List<NoticeEntry> entries) {
     final controller = ref.read(notificationsProvider.notifier);
     for (final entry in entries) {
@@ -43,9 +55,7 @@ class _NotificationsViewState extends ConsumerState<NotificationsView> {
     ref.read(notificationsProvider.notifier).acknowledge(notice.identity);
     final route = notice.route;
     if (route == null) return;
-    await context.router.navigatePath(
-      '/instances/${Uri.encodeComponent(route.hostId)}/overview',
-    );
+    await context.router.navigatePath(route.path);
   }
 
   @override
@@ -90,8 +100,6 @@ class _NotificationsViewState extends ConsumerState<NotificationsView> {
                           onOpen: () => _open(entry.notice),
                           onRead: () =>
                               controller.acknowledge(entry.notice.identity),
-                          onDelete: () =>
-                              controller.remove(entry.notice.identity),
                         ).paddingOnly(bottom: 10);
                       },
                     ))
@@ -199,7 +207,6 @@ class _NoticeCard extends StatefulWidget {
     required this.now,
     required this.onOpen,
     required this.onRead,
-    required this.onDelete,
     super.key,
   });
 
@@ -207,7 +214,6 @@ class _NoticeCard extends StatefulWidget {
   final DateTime now;
   final VoidCallback onOpen;
   final VoidCallback onRead;
-  final VoidCallback onDelete;
 
   @override
   State<_NoticeCard> createState() => _NoticeCardState();
@@ -315,12 +321,6 @@ class _NoticeCardState extends State<_NoticeCard> {
                             label: 'commonOpen'.tr(),
                             onPressed: widget.onOpen,
                           ),
-                        if (notice.pinned)
-                          _CardAction(
-                            label: 'commonDelete'.tr(),
-                            color: colors.danger,
-                            onPressed: widget.onDelete,
-                          ),
                       ].row(spacing: 4).paddingOnly(top: 10),
                     ]
                     .column(crossAxisAlignment: CrossAxisAlignment.start)
@@ -334,11 +334,10 @@ class _NoticeCardState extends State<_NoticeCard> {
 
 // 卡片里的文字按钮，样式与正文同一套字号，不用填充或描边。 见 docs/openspec/changes/add-notification-system/specs/notifications/spec.md
 class _CardAction extends StatelessWidget {
-  const _CardAction({required this.label, required this.onPressed, this.color});
+  const _CardAction({required this.label, required this.onPressed});
 
   final String label;
   final VoidCallback onPressed;
-  final Color? color;
 
   @override
   Widget build(BuildContext context) {
@@ -352,7 +351,7 @@ class _CardAction extends StatelessWidget {
         visualDensity: VisualDensity.compact,
         textStyle: Theme.of(context).textTheme.labelSmall,
       ),
-      child: Text(label, style: TextStyle(color: color ?? colors.info)),
+      child: Text(label, style: TextStyle(color: colors.info)),
     );
   }
 }
@@ -474,6 +473,18 @@ String _shortTime(DateTime time, DateTime now) {
 }
 
 String _source(Notice notice) {
+  final update = notice.update;
+  if (update != null) {
+    final object = update.object == NoticeUpdateObject.oasx ? 'OASX' : 'OAS';
+    final details = update.object == NoticeUpdateObject.oasx
+        ? [update.platform, update.channel].whereType<String>()
+        : [
+            update.hostId ?? notice.hostId,
+            update.instanceId,
+          ].whereType<String>();
+    final label = details.where((value) => value.isNotEmpty).join(' / ');
+    return label.isEmpty ? object : '$object · $label';
+  }
   final host = notice.hostId;
   final session = notice.sessionId;
   if (host == null && session == null) return 'notificationsSourceSystem'.tr();
