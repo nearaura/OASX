@@ -68,6 +68,45 @@ void main() {
     expect(second.read(settingsProvider).themeMode, ThemeMode.dark);
   });
 
+  test('card fill persists separately for light and dark', () async {
+    final c = container();
+    final a = c.read(appearanceProvider.notifier);
+    expect(c.read(appearanceProvider).cardFillFor(Brightness.light), isNull);
+    expect(c.read(appearanceProvider).cardFillFor(Brightness.dark), isNull);
+
+    await a.setCardFill(Brightness.light, 0.4);
+    await a.setCardFill(Brightness.dark, 0.1);
+    expect(c.read(appearanceProvider).cardFillFor(Brightness.light), 0.4);
+    expect(c.read(appearanceProvider).cardFillFor(Brightness.dark), 0.1);
+
+    await pumpEventQueue();
+    final second = container();
+    second.read(appearanceProvider);
+    await pumpEventQueue();
+    expect(second.read(appearanceProvider).cardFillFor(Brightness.light), 0.4);
+    expect(second.read(appearanceProvider).cardFillFor(Brightness.dark), 0.1);
+  });
+
+  test(
+    'card fill clamps out-of-range values and ignores non-numeric records',
+    () async {
+      expect(
+        AppearanceSettings.fromJson({'cardFillLight': 2, 'cardFillDark': -1})
+            .cardFillLight,
+        1.0,
+      );
+      expect(
+        AppearanceSettings.fromJson({'cardFillLight': 2, 'cardFillDark': -1})
+            .cardFillDark,
+        0.0,
+      );
+      expect(
+        AppearanceSettings.fromJson({'cardFillLight': '0.5'}).cardFillLight,
+        isNull,
+      );
+    },
+  );
+
   test('restores appearance through storage and records the read', () async {
     await database.store.write(
       AppearancePreferences.appearance,

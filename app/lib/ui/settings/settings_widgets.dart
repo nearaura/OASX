@@ -269,6 +269,7 @@ class SettingsSliderTile extends StatelessWidget {
   const SettingsSliderTile({
     super.key,
     required this.title,
+    this.subtitle,
     required this.value,
     required this.onChanged,
     required this.onChangeEnd,
@@ -277,6 +278,7 @@ class SettingsSliderTile extends StatelessWidget {
   });
 
   final String title;
+  final String? subtitle;
 
   // 0–1。 见 docs/openspec/changes/add-wallpaper-background/design.md
   final double value;
@@ -297,27 +299,43 @@ class SettingsSliderTile extends StatelessWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final v = value.clamp(0.0, 1.0);
+    final semanticsLabel = subtitle == null ? title : '$title，$subtitle';
     return MergeSemantics(
       child:
           [
                 ExcludeSemantics(
-                  child: [
-                    Text(
-                      title,
-                      style: settingsTitleStyle(context),
-                    ).expandedFlex(1),
-                    12.0.gapHorizontal,
-                    Text(
-                      label(v),
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: scheme.onSurfaceVariant,
+                  child:
+                      [
+                        [
+                          Text(
+                            title,
+                            style: settingsTitleStyle(context),
+                          ).expandedFlex(1),
+                          12.0.gapHorizontal,
+                          Text(
+                            label(v),
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: scheme.onSurfaceVariant,
+                            ),
+                          ),
+                        ].row(),
+                        if (subtitle case final sub?) ...[
+                          1.0.gapVertical,
+                          Text(
+                            sub,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: _tertiaryColor(context),
+                            ),
+                          ),
+                        ],
+                      ].column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        mainAxisSize: MainAxisSize.min,
                       ),
-                    ),
-                  ].row(),
                 ),
                 10.0.gapVertical,
                 Semantics(
-                  label: title,
+                  label: semanticsLabel,
                   child: Slider(
                     value: v,
                     padding: EdgeInsets.zero,

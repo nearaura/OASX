@@ -260,6 +260,12 @@ class _OasxAppState extends ConsumerState<OasxApp> with WidgetsBindingObserver {
     final pack = ref.watch(activeThemePackProvider);
     final fonts = ref.watch(activeThemeFontsProvider);
     final mode = ref.watch(settingsProvider).themeMode;
+    final cardFillLight = ref.watch(
+      appearanceProvider.select((s) => s.cardFillLight),
+    );
+    final cardFillDark = ref.watch(
+      appearanceProvider.select((s) => s.cardFillDark),
+    );
     final reduced = AppMotion.reduced(context);
     final light = buildLightTheme(
       accent: accent,
@@ -267,6 +273,7 @@ class _OasxAppState extends ConsumerState<OasxApp> with WidgetsBindingObserver {
       loadedFonts: fonts,
       instantPages: reduced,
       fluid: !reduced,
+      cardFill: cardFillLight,
     );
     final dark = buildDarkTheme(
       accent: accent,
@@ -274,6 +281,7 @@ class _OasxAppState extends ConsumerState<OasxApp> with WidgetsBindingObserver {
       loadedFonts: fonts,
       instantPages: reduced,
       fluid: !reduced,
+      cardFill: cardFillDark,
     );
     return MaterialApp.router(
       title: 'OASX',

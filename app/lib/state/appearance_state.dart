@@ -34,6 +34,8 @@ class AppearanceSettings {
     this.presetId = 'mist',
     this.customColor = defaultCustom,
     this.themePackId,
+    this.cardFillLight,
+    this.cardFillDark,
     this.loaded = false,
   });
 
@@ -48,6 +50,10 @@ class AppearanceSettings {
   // 当前启用的主题包 ID(内置如 `paper` 或已安装如 `user-xxx`);null 表示默认玻璃主题。 见 docs/architecture.md
   final String? themePackId;
 
+  // 卡片填充透明度的用户覆盖(0–1),按明暗分别保存;null 跟随当前主题。 见 docs/openspec/changes/theme/design.md
+  final double? cardFillLight;
+  final double? cardFillDark;
+
   // 恢复完成:之前不把配色推给原生通知,免得推一版默认色再改。 见 docs/architecture.md
   final bool loaded;
 
@@ -60,14 +66,22 @@ class AppearanceSettings {
     int? customColor,
     String? themePackId,
     bool clearThemePack = false,
+    double? cardFillLight,
+    double? cardFillDark,
     bool? loaded,
   }) => AppearanceSettings(
     source: source ?? this.source,
     presetId: presetId ?? this.presetId,
     customColor: customColor ?? this.customColor,
     themePackId: clearThemePack ? null : (themePackId ?? this.themePackId),
+    cardFillLight: cardFillLight ?? this.cardFillLight,
+    cardFillDark: cardFillDark ?? this.cardFillDark,
     loaded: loaded ?? this.loaded,
   );
+
+  // 当前明暗的卡片填充覆盖;null 表示跟随主题。 见 docs/openspec/changes/theme/design.md
+  double? cardFillFor(Brightness brightness) =>
+      brightness == Brightness.dark ? cardFillDark : cardFillLight;
 
   // `kv` 里的形态，缺省字段按默认值补齐。 见 docs/architecture.md
   Map<String, Object?> toJson() => {
@@ -75,6 +89,8 @@ class AppearanceSettings {
     'presetId': presetId,
     'customColor': customColor,
     'themePackId': ?themePackId,
+    'cardFillLight': ?cardFillLight,
+    'cardFillDark': ?cardFillDark,
   };
 
   factory AppearanceSettings.fromJson(Object? raw) {
@@ -82,6 +98,8 @@ class AppearanceSettings {
     final presetId = map['presetId'];
     final customColor = map['customColor'];
     final themePackId = map['themePackId'];
+    final cardFillLight = map['cardFillLight'];
+    final cardFillDark = map['cardFillDark'];
     return AppearanceSettings(
       source:
           AccentSource.values.asNameMap()[map['source']] ?? AccentSource.preset,
@@ -92,9 +110,16 @@ class AppearanceSettings {
       themePackId: themePackId is String && themePackId.isNotEmpty
           ? themePackId
           : null,
+      cardFillLight: _cardFillOpacity(cardFillLight),
+      cardFillDark: _cardFillOpacity(cardFillDark),
       loaded: true,
     );
   }
+}
+
+double? _cardFillOpacity(Object? raw) {
+  if (raw is! num) return null;
+  return raw.toDouble().clamp(0.0, 1.0).toDouble();
 }
 
 // 外观设置。持久化走 Riverpod `persist` + `kv` 表，读是异步的：恢复完成后 `persist` 设置 state，`loaded` 随之为 true。 见 docs/architecture.md
@@ -168,6 +193,16 @@ class AppearanceController extends Notifier<AppearanceSettings> {
 
   // 关掉跟随壁纸:回到上一次的预设。 见 docs/architecture.md
   Future<void> leaveWallpaper() => selectPreset(state.presetId);
+
+  // 卡片填充只覆盖当前明暗,另一档保留原值。 见 docs/openspec/changes/theme/design.md
+  Future<void> setCardFill(Brightness brightness, double opacity) async {
+    final value = opacity.clamp(0.0, 1.0).toDouble();
+    final current = state.cardFillFor(brightness);
+    if (current == value) return;
+    state = brightness == Brightness.dark
+        ? state.copyWith(cardFillDark: value)
+        : state.copyWith(cardFillLight: value);
+  }
 }
 
 final appearanceProvider =
