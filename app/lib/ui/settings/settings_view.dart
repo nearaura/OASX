@@ -22,12 +22,12 @@ class SettingsView extends ConsumerStatefulWidget {
   const SettingsView({super.key});
 
   static const path = 'settingsview';
-  static final routeMeta = {
+  static const routeMeta = {
     MainDestination.metaKey: MainDestination(
       primaryMenuId: 'settings',
       id: 'general',
-      label: 'menuSettingsGeneral'.tr(),
-      title: 'menuSettings'.tr(),
+      label: 'menuSettingsGeneral',
+      title: 'menuSettings',
     ),
   };
 
@@ -73,6 +73,8 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
     final noticeState = ref.watch(notificationsProvider).asData?.value;
     final trayState = ref.watch(traySettingsProvider).asData?.value;
     final autostart = ref.watch(autostartProvider);
+    // 语言名按自身语言显示，不随界面语言翻译。 见 docs/openspec/changes/dynamic-l10n/design.md
+    final chineseLanguageName = AppLocale.text('zh', 'settingsLanguageChinese');
     final isDesktop =
         !kIsWeb &&
         switch (defaultTargetPlatform) {
@@ -92,7 +94,7 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
               title: 'settingsLanguage'.tr(),
               subtitle: switch (localeMode) {
                 LocaleMode.system => 'commonFollowSystem'.tr(),
-                LocaleMode.chinese => 'settingsLanguageChinese'.tr(),
+                LocaleMode.chinese => chineseLanguageName,
                 LocaleMode.english => 'English',
               },
               onTap: () async {
@@ -100,7 +102,7 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
                   context: context,
                   items: [
                     ('commonFollowSystem'.tr(), LocaleMode.system),
-                    ('settingsLanguageChinese'.tr(), LocaleMode.chinese),
+                    (chineseLanguageName, LocaleMode.chinese),
                     ('English', LocaleMode.english),
                   ],
                 );
