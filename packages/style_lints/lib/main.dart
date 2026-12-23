@@ -2,6 +2,7 @@ import 'package:analysis_server_plugin/plugin.dart';
 import 'package:analysis_server_plugin/registry.dart';
 
 import 'src/comment_doc_pointer.dart';
+import 'src/no_cached_translation.dart';
 import 'src/no_hardcoded_chinese.dart';
 import 'src/prefer_exui_chain.dart';
 import 'src/prefer_slider_draft.dart';
@@ -15,6 +16,7 @@ class StyleLintsPlugin extends Plugin {
     registry.registerLintRule(CommentDocPointerRule());
     registry.registerLintRule(PreferExuiChainRule());
     registry.registerLintRule(NoHardcodedChineseRule());
+    registry.registerLintRule(NoCachedTranslationRule());
     registry.registerLintRule(PreferSliderDraftRule());
   }
 }
