@@ -23,6 +23,7 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import (  # noqa: E402
 )
 
 import release  # noqa: E402
+from release_core import signing as release_signing  # noqa: E402
 
 UTC8 = timezone(timedelta(hours=8))
 
@@ -139,7 +140,9 @@ class ReleaseScriptTest(unittest.TestCase):
         )
         self.env_patch.start()
         self.addCleanup(self.env_patch.stop)
-        self.pub_patch = mock.patch.object(release, "UPDATE_PUBLIC_KEY_B64", public_b64)
+        self.pub_patch = mock.patch.object(
+            release_signing, "UPDATE_PUBLIC_KEY_B64", public_b64
+        )
         self.pub_patch.start()
         self.addCleanup(self.pub_patch.stop)
 
