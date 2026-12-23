@@ -141,6 +141,19 @@
 - 平台能力只经 `platform/` 适配；UI 不引用 `dart:io`。
 - 生成物（`*.g.dart`、`*.gr.dart`、`*.freezed.dart`）不手改，改输入后重新生成。
 
+### 10.1 后续结构优化路线
+
+当前实现已经把更新协议、共享状态、平台适配和界面分开。后续重构按职责边界收窄抽象，保留现有的 `update/`、`state/update/`、`platform/update/` 和 `ui/update/` 四层，不为单个模型或枚举增加空壳服务层。
+
+1. **收窄平台能力契约**。`AppUpdatePlatform` 目前同时承载环境探测、下载器、签名器、下载目录、安装权限、安装动作和外链打开。后续拆成环境信息、产物存储、安装器和外链启动等能力，由平台装配组合。下载器和签名器在装配时注入，平台契约不再间接导入条件平台实现。
+2. **抽出更新偏好仓储**。`AppUpdateController` 继续负责状态转换和流程编排；偏好 JSON、`PendingInstall` 恢复、串行写入和清理移入 `UpdatePreferencesRepository`，让存储细节不与检查、下载和安装流程混在同一个控制器中。
+3. **保持更新核心为纯契约**。通知事件和 `UpdateNoticePort` 留在 `update/`，Riverpod provider 与默认实现移到状态装配层。更新核心不直接依赖状态管理框架，也不创建 IO 下载器。
+4. **拆分清单传输与解析**。`HttpUpdateSource` 后续分为清单客户端、清单签名校验、Windows appcast 解析器和 Android release JSON 解析器。新增公开站、API 兜底或第三种清单格式时只扩展对应适配器。
+5. **移动全局自动检查宿主**。`AppUpdateHost` 负责前台生命周期、通知横幅和模态门控，属于骨架级装配逻辑。后续放到 `ui/skeleton/`，让 `ui/update/` 只维护更新面板和更新专属界面。
+6. **模块化发布工具**。`app/tool/release.py` 继续作为唯一 CLI 入口，版本规划、清单生成、发布主机和子命令编排可在内部拆成独立模块。工作流不直接调用内部模块，避免形成第二个发布入口。
+
+拆分顺序优先处理平台能力契约和偏好仓储，再处理清单解析与全局宿主。每一步都保留现有 provider、平台工厂和 CLI 入口，并增加对应的架构守卫或纯逻辑测试后再合并。
+
 ### 11. 代码质量管理体系
 
 - **格式与静态分析**：`cd app && dart format lib test`、`flutter analyze lib test`。
