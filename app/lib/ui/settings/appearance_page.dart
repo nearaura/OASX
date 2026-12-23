@@ -248,7 +248,7 @@ class AppearancePage extends ConsumerWidget {
                         ),
                       IconButton(
                         tooltip: 'appearanceDeleteTheme'.tr(),
-                        icon: const Icon(Icons.delete_outline),
+                        icon: const Icon(AppIcons.delete),
                         visualDensity: VisualDensity.compact,
                         padding: EdgeInsets.zero,
                         constraints: const BoxConstraints(
@@ -271,7 +271,7 @@ class AppearancePage extends ConsumerWidget {
               ],
             ),
             SettingsTile(
-              icon: Icons.file_open_outlined,
+              icon: AppIcons.download,
               title: 'appearanceImportTheme'.tr(),
               onTap: () => _run(context, () async {
                 final files = await FilePicker.pickFiles(
@@ -288,7 +288,7 @@ class AppearancePage extends ConsumerWidget {
               }),
             ),
             SettingsTile(
-              icon: Icons.file_download_outlined,
+              icon: AppIcons.share,
               title: 'appearanceExportTheme'.tr(),
               onTap: () => _run(context, () async {
                 final library = ref.read(themeLibraryProvider);

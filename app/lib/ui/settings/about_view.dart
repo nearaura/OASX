@@ -10,6 +10,7 @@ import 'package:oasx/ui/common/feedback.dart';
 import 'package:oasx/ui/common/navigator/menu_destination.dart';
 import 'package:oasx/ui/common/star_project_link.dart';
 import 'package:oasx/ui/settings/settings_widgets.dart';
+import 'package:oasx/ui/themes/app_icons.dart';
 import 'package:oasx/update/about_metadata.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -37,7 +38,7 @@ class AboutView extends ConsumerWidget {
           title: 'aboutSectionApp'.tr(),
           children: [
             SettingsTile(
-              icon: Icons.info_outline,
+              icon: AppIcons.info,
               title: 'aboutVersion'.tr(),
               value: Text(
                 state?.currentVersion.toString() ??
@@ -52,7 +53,7 @@ class AboutView extends ConsumerWidget {
             title: 'aboutSectionUpdate'.tr(),
             children: [
               SettingsTile(
-                icon: Icons.system_update_alt,
+                icon: AppIcons.checkUpdate,
                 title: 'aboutCheckUpdate'.tr(),
                 value:
                     Text(
@@ -68,7 +69,7 @@ class AboutView extends ConsumerWidget {
                     : () => _check(context, ref, state),
               ),
               SettingsSwitchTile(
-                icon: Icons.autorenew,
+                icon: AppIcons.autoUpdate,
                 title: 'aboutAutoCheck'.tr(),
                 value: state.preferences.autoCheck,
                 onChanged: (enabled) =>
@@ -80,7 +81,7 @@ class AboutView extends ConsumerWidget {
           title: 'aboutSectionSupport'.tr(),
           children: [
             SettingsTile(
-              icon: Icons.star_border,
+              icon: AppIcons.starProject,
               title: 'starPromptSettingsRow'.tr(),
               subtitle: 'starPromptStar'.tr(),
               onTap: () => openStarProject(ref, context, finish: false),
@@ -91,18 +92,18 @@ class AboutView extends ConsumerWidget {
           title: 'aboutAuthorSection'.tr(),
           children: [
             SettingsTile(
-              icon: Icons.person_outline,
+              icon: AppIcons.profile,
               title: 'aboutAuthor'.tr(),
               value: Text('aboutAuthorName'.tr(), textAlign: TextAlign.end),
             ),
             SettingsTile(
-              icon: Icons.play_circle_outline,
               title: 'aboutAuthorBilibili'.tr(),
+              trailing: _externalLinkIcon(context),
               onTap: () => _openLink(context, kOasxAuthorBilibiliUrl),
             ),
             SettingsTile(
-              icon: Icons.code,
               title: 'aboutAuthorGithub'.tr(),
+              trailing: _externalLinkIcon(context),
               onTap: () => _openLink(context, kOasxAuthorGitHubUrl),
             ),
           ],
@@ -110,6 +111,12 @@ class AboutView extends ConsumerWidget {
       ],
     );
   }
+
+  Widget _externalLinkIcon(BuildContext context) => Icon(
+    AppIcons.openExternal,
+    size: 18,
+    color: Theme.of(context).colorScheme.onSurfaceVariant,
+  );
 
   String _statusText(AppUpdateState state) {
     if (state.phase == AppUpdatePhase.checking) {

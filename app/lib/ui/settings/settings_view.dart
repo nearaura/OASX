@@ -14,6 +14,7 @@ import 'package:oasx/ui/common/navigator/menu_destination.dart';
 import 'package:oasx/ui/settings/about_view.dart';
 import 'package:oasx/ui/settings/autostart_state.dart';
 import 'package:oasx/ui/settings/settings_widgets.dart';
+import 'package:oasx/ui/themes/app_icons.dart';
 
 @RoutePage(name: 'SettingsRoute')
 class SettingsView extends ConsumerStatefulWidget {
@@ -86,7 +87,7 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
           title: 'menuSettingsGeneral'.tr(),
           children: [
             SettingsTile(
-              icon: Icons.language,
+              icon: AppIcons.translate,
               title: 'settingsLanguage'.tr(),
               subtitle: switch (localeMode) {
                 LocaleMode.system => 'commonFollowSystem'.tr(),
@@ -110,7 +111,7 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
             ValueListenableBuilder<bool>(
               valueListenable: log.fileFailed,
               builder: (context, failed, child) => SettingsTile(
-                icon: Icons.file_download_outlined,
+                icon: AppIcons.exportLog,
                 title: 'settingsExportAppLog'.tr(),
                 subtitle: failed ? 'settingsLogWriteFailed'.tr() : null,
                 onTap: _exporting ? null : () => _export(log),
@@ -235,17 +236,14 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
                       ),
               ),
               if (trayState?.available == false)
-                SettingsTile(
-                  icon: Icons.info_outline,
-                  title: 'settingsNoTray'.tr(),
-                ),
+                SettingsTile(icon: AppIcons.info, title: 'settingsNoTray'.tr()),
             ],
           ),
         SettingsSection(
           title: 'settingsAbout'.tr(),
           children: [
             SettingsTile(
-              icon: Icons.info_outline,
+              icon: AppIcons.info,
               title: 'menuSettingsAbout'.tr(),
               onTap: () => context.router.pushPath('/${AboutView.path}'),
             ),

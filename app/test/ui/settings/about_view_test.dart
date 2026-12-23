@@ -6,6 +6,7 @@ import 'package:oasx/l10n/base_messages.dart';
 import 'package:oasx/state/settings_state.dart';
 import 'package:oasx/state/update/app_update_state.dart';
 import 'package:oasx/ui/settings/about_view.dart';
+import 'package:oasx/ui/themes/app_icons.dart';
 import 'package:oasx/ui/themes/app_theme.dart';
 import 'package:oasx/update/about_metadata.dart';
 import 'package:oasx/update/app_version.dart';
@@ -79,6 +80,18 @@ void main() {
     expect(find.text(_zh['aboutAutoCheck']!), findsOneWidget);
     expect(find.byType(Switch), findsOneWidget);
     expect(find.text(_zh['starPromptSettingsRow']!), findsOneWidget);
+  });
+
+  testWidgets('关于页使用应用图标集，作者链接显示外链图标', (tester) async {
+    await _pump(tester, state: _state());
+    expect(find.byIcon(AppIcons.info), findsOneWidget);
+    expect(find.byIcon(AppIcons.checkUpdate), findsOneWidget);
+    expect(find.byIcon(AppIcons.autoUpdate), findsOneWidget);
+    expect(find.byIcon(AppIcons.starProject), findsOneWidget);
+    expect(find.byIcon(AppIcons.profile), findsOneWidget);
+    expect(find.byIcon(AppIcons.openExternal), findsNWidgets(2));
+    expect(find.byIcon(Icons.code), findsNothing);
+    expect(find.byIcon(Icons.play_circle_outline), findsNothing);
   });
 
   testWidgets('不支持更新时关于页保留版本但不展示更新区', (tester) async {
