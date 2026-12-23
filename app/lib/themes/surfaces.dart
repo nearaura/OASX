@@ -138,6 +138,16 @@ class OasxSurfaces extends ThemeExtension<OasxSurfaces> {
     GlassTier.pill => pill,
   };
 
+  // 用户覆盖卡片填充透明度;null 跟随主题。 见 docs/openspec/changes/theme/design.md
+  OasxSurfaces withCardFill(double? opacity) {
+    if (opacity == null) return this;
+    return copyWith(
+      card: card.copyWith(
+        fill: card.fill.withValues(alpha: opacity.clamp(0.0, 1.0).toDouble()),
+      ),
+    );
+  }
+
   // 浅色:晨雾渐变 + 白玻璃。渐变、阴影、实色兜底跟配色的中性色走; 玻璃本身是白的,高光也是白的 —— 换了配色,玻璃还是玻璃。 见 docs/openspec/changes/theme/design.md
   factory OasxSurfaces.light(AppAccent accent, {bool blurEnabled = true}) {
     final n = NeutralTones.forAccent(accent);

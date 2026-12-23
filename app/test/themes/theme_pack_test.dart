@@ -24,6 +24,22 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
+  test('card fill override changes only card fill opacity', () {
+    final base = buildLightTheme().extension<OasxSurfaces>()!;
+    final light = buildLightTheme(cardFill: 0.3);
+    final dark = buildDarkTheme(cardFill: 0.3);
+    final lightSurfaces = light.extension<OasxSurfaces>()!;
+    final darkSurfaces = dark.extension<OasxSurfaces>()!;
+
+    expect(lightSurfaces.card.fill.a, closeTo(0.3, 1e-9));
+    expect(darkSurfaces.card.fill.a, closeTo(0.3, 1e-9));
+    expect(lightSurfaces.card.fill.r, base.card.fill.r);
+    expect(lightSurfaces.card.fill.g, base.card.fill.g);
+    expect(lightSurfaces.card.fill.b, base.card.fill.b);
+    expect(lightSurfaces.card.hairline, base.card.hairline);
+    expect(light.cardTheme.color, lightSurfaces.card.fill);
+  });
+
   test('theme text keeps baseline role sizes and uses the platform font', () {
     const pack = ThemePack(
       id: 'custom-font',

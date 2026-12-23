@@ -11,6 +11,9 @@
 - 旧 `wallpaper_custom` 迁移写入的也是这条 JSON；`fromJson` 忽略已删除的 `guard` / `animated`
   / `play` 字段，缺失观感时用默认值。
 - 加载时列一次 `wallpaper/`，文件不在就当作没有壁纸，避免背景层反复读失败。
+- 卡片填充程度虽然在本组 UI 调整，但不属于壁纸记录：它是外观偏好，存在 `ui.appearance` 的 `cardFillLight` /
+  `cardFillDark`，不随壁纸删除或更换消失；语义与默认值见 [theme/design.md](../theme/design.md)。它的写入节奏同样遵循
+  下面的「拖动草稿、松手提交」规则。
 
 ## 导入
 
@@ -54,10 +57,13 @@
 
 - 默认 / 自定义两部手机，各占卡片内宽三分之一，间隔 12；在用的那部描主色边。
 - 自定义手机显示小烘焙图；拖动滑块时按草稿重烘，松手才写状态并重烘背景。
-- 仅在自定义壁纸使用时展开调整位置、模糊、提亮 / 压暗、更换图片。
+- 仅在自定义壁纸使用时展开调整位置、模糊、提亮 / 压暗、卡片填充程度、更换图片；每个调整项带一行说明。
+- 卡片填充程度按浅 / 深分别保存，默认跟随主题；拖动时只更新滑杆草稿，松手才写外观设置；说明里写明浅色默认 62%、深色默认 5%，只覆盖卡片填充透明度。
+- 所有滑杆统一写入节奏：`onChanged` 只更新本地草稿（自定义壁纸可同时重烘小图预览），`onChangeEnd` 才提交到控制器并持久化；不得在 `onChanged` 里调用 `state/` 控制器。该约定由 `prefer_slider_draft` 守卫。
 - 预览始终可用。
 
-字符串与现有设置页一致，直接写中文，不新增 l10n 键。
+字符串走 `base_messages.dart` 的中英词条：新增 `appearanceCardFill` / `appearanceCardFillSubtitle`
+和四个 `wallpaper*Subtitle` 说明键，标题沿用既有键；不直接写中文，受 `no_hardcoded_chinese` 守卫。
 
 ## 取舍
 
@@ -88,8 +94,13 @@
 - `test/arch/style_boundary_test.dart` 与 `prefer_exui_chain`：新增布局用 exui 链式写法。
 - `test/arch/store_direction_test.dart` 与存储门面：业务代码只从 `package:oasx/store/store.dart`
   导入，壁纸不碰 `store/` 内部实现。
-- `test/arch/l10n_boundary_test.dart`：不新增对 l10n 内部实现的依赖；本轮沿用设置页的硬编码
-  中文。
+- `test/arch/l10n_boundary_test.dart`：不新增对 l10n 内部实现的依赖；新增标题与说明通过
+  `String.tr()` 读取词条。
+- `prefer_slider_draft`（`packages/style_lints`）：`SettingsSliderTile` / `Slider` / `RangeSlider`
+  的 `onChanged` 只能更新本地草稿，禁止直接调用 `state/` 下的控制器方法；状态写入放到 `onChangeEnd`。
+  这是卡片填充曾每帧写库并重建主题的回归守卫。规则用 analyzer 解析后的元素所在库判断，放行
+  `setState` 和 `onChangeEnd`；插件测试覆盖闭包调用、方法引用、Material Slider 与合法写法，
+  widget 测试覆盖拖动不写、松手写一次。
 - 架构文档 `docs/architecture.md` 的验证矩阵是提交说明的依据；UI 改动需要附截图或录屏。
 
 ### CI 挂载
@@ -108,6 +119,18 @@
 | 存储路径 | `flutter test test/store`、`dart run tool/check_store_boundary.dart` |
 | 全量 | `dart format lib test`、`flutter analyze`、`flutter test` |
 
-平台验证：本轮只完成静态分析与 widget 测试，尚未在 Windows 桌面实际打开外观页；Android、iOS、
-macOS、Linux 与 Web 未验证。提交说明与 PR 正文必须写明「未运行」及原因，不能把测试结果写成
+平台验证：Windows debug runner 已通过自动化用例打开外观页并确认卡片填充滑杆存在；截图使用
+widget test 的受控渲染，见 [Windows 主题验证记录](../../../testing/windows-theme.md)；未做人工视觉逐项核对，
+Android、iOS、macOS、Linux 与 Web 未验证。提交说明与 PR 正文必须写明「未运行」及原因，不能把测试结果写成
 设备结果。
+
+### 已知上游限制（Flutter 3.50.1）
+
+Windows debug 下，设置页等 pushed route 里的 Material Slider 会触发原生无障碍桥日志
+`Failed to update ui::AXTree, error: ... will not be in the tree and is not the new root`。它对应
+[flutter/flutter#190357](https://github.com/flutter/flutter/issues/190357)；修复见
+[flutter/flutter#193372](https://github.com/flutter/flutter/pull/193372)，stable cherry-pick 为
+[flutter/flutter#198077](https://github.com/flutter/flutter/pull/198077)，从 Flutter 3.50.3 开始包含。
+当前 [app/.fvmrc](../../../../app/.fvmrc) 固定 3.50.1，因此这条日志仍可能出现，不能把它当作
+卡片填充保存逻辑的回归；`ExcludeSemantics` 或隐藏 value indicator 都不能绕过。彻底消除需升级到
+含 #198077 的 Flutter 版本，或在应用内替换 Material Slider；升级前继续遵守 `prefer_slider_draft`。

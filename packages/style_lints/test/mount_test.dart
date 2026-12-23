@@ -49,6 +49,44 @@ final Widget app = Padding(
     expect(chain.output, isNot(contains('prefer_exui_chain')));
   }, timeout: const Timeout(Duration(minutes: 10)));
 
+  test('滑块 onChanged 写状态报告 prefer_slider_draft', () async {
+    final result = await _analyze(
+      '''
+import 'package:oasx/state/fake_controller.dart';
+
+class SettingsSliderTile {
+  const SettingsSliderTile({
+    required this.onChanged,
+    required this.onChangeEnd,
+  });
+
+  final void Function(double) onChanged;
+  final void Function(double) onChangeEnd;
+}
+
+void build(FakeController controller) {
+  SettingsSliderTile(
+    onChanged: (v) => controller.setValue(v),
+    onChangeEnd: (v) => controller.commit(v),
+  );
+}
+''',
+      extraFiles: const {
+        'lib/state/fake_controller.dart': '''
+class FakeController {
+  void setValue(double value) {}
+  void commit(double value) {}
+}
+''',
+      },
+      diagnostics: const {'prefer_slider_draft': true},
+    );
+
+    expect(result.exitCode, isNot(0), reason: result.output);
+    expect(result.output, contains('prefer_slider_draft'));
+    expect(result.output, contains('setValue'));
+  }, timeout: const Timeout(Duration(minutes: 5)));
+
   test('可空 child、占位、命名构造和自定义同名类型通过', () async {
     final result = await _analyze('''
 import 'package:flutter/material.dart' as f;
@@ -76,7 +114,11 @@ class _AnalyzeResult {
   final String output;
 }
 
-Future<_AnalyzeResult> _analyze(String mainSource) async {
+Future<_AnalyzeResult> _analyze(
+  String mainSource, {
+  Map<String, String> extraFiles = const {},
+  Map<String, bool> diagnostics = const {'prefer_exui_chain': true},
+}) async {
   final pluginPath = Directory.current.absolute.path.replaceAll('\\', '/');
   final exuiPath = Directory('../exui').absolute.path.replaceAll('\\', '/');
   final stylePath = Directory('../../app/lib/ui/common/style');
@@ -92,17 +134,25 @@ dependencies:
   exui:
     path: '$exuiPath'
 ''');
+    final diagnosticsYaml = diagnostics.entries
+        .map((entry) => '      ${entry.key}: ${entry.value}')
+        .join('\n');
     File('${project.path}/analysis_options.yaml').writeAsStringSync('''
 plugins:
   style_lints:
     path: '$pluginPath'
     diagnostics:
-      prefer_exui_chain: true
+$diagnosticsYaml
 ''');
     final adapters = Directory('${project.path}/lib/ui/common/style')
       ..createSync(recursive: true);
     for (final name in ['style_gap.dart', 'style_animation.dart']) {
       File('${stylePath.path}/$name').copySync('${adapters.path}/$name');
+    }
+    for (final entry in extraFiles.entries) {
+      final file = File('${project.path}/${entry.key}');
+      file.parent.createSync(recursive: true);
+      file.writeAsStringSync(entry.value);
     }
     final lib = Directory('${project.path}/lib/ui')
       ..createSync(recursive: true);
