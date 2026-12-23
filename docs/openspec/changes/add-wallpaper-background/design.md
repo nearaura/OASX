@@ -62,7 +62,8 @@
 - 所有滑杆统一写入节奏：`onChanged` 只更新本地草稿（自定义壁纸可同时重烘小图预览），`onChangeEnd` 才提交到控制器并持久化；不得在 `onChanged` 里调用 `state/` 控制器。该约定由 `prefer_slider_draft` 守卫。
 - 预览始终可用。
 
-字符串与现有设置页一致，直接写中文，不新增 l10n 键。
+字符串走 `base_messages.dart` 的中英词条：新增 `appearanceCardFill` / `appearanceCardFillSubtitle`
+和四个 `wallpaper*Subtitle` 说明键，标题沿用既有键；不直接写中文，受 `no_hardcoded_chinese` 守卫。
 
 ## 取舍
 
@@ -93,8 +94,8 @@
 - `test/arch/style_boundary_test.dart` 与 `prefer_exui_chain`：新增布局用 exui 链式写法。
 - `test/arch/store_direction_test.dart` 与存储门面：业务代码只从 `package:oasx/store/store.dart`
   导入，壁纸不碰 `store/` 内部实现。
-- `test/arch/l10n_boundary_test.dart`：不新增对 l10n 内部实现的依赖；本轮沿用设置页的硬编码
-  中文。
+- `test/arch/l10n_boundary_test.dart`：不新增对 l10n 内部实现的依赖；新增标题与说明通过
+  `String.tr()` 读取词条。
 - `prefer_slider_draft`（`packages/style_lints`）：`SettingsSliderTile` / `Slider` / `RangeSlider`
   的 `onChanged` 只能更新本地草稿，禁止直接调用 `state/` 下的控制器方法；状态写入放到 `onChangeEnd`。
   这是卡片填充曾每帧写库并重建主题的回归守卫。规则用 analyzer 解析后的元素所在库判断，放行
