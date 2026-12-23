@@ -5,12 +5,12 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:oasx/l10n/l10n.dart';
 import 'package:oasx/state/update/app_update_state.dart';
+import 'package:oasx/state/update/update_sheet_presenter.dart';
 import 'package:oasx/ui/common/feedback.dart';
 import 'package:oasx/ui/common/navigator/menu_destination.dart';
 import 'package:oasx/ui/common/star_project_link.dart';
 import 'package:oasx/ui/settings/settings_widgets.dart';
 import 'package:oasx/update/about_metadata.dart';
-import 'package:oasx/update/update_sheet_presenter.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 @RoutePage(name: 'AboutRoute')

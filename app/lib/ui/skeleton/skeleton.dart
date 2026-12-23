@@ -9,10 +9,10 @@ import 'package:oasx/ui/common/layout/window_layout.dart';
 import 'package:oasx/ui/common/navigator/menu_data.dart';
 import 'package:oasx/ui/common/navigator/menu_view.dart';
 import 'package:oasx/ui/community/star_prompt_host.dart';
+import 'package:oasx/ui/skeleton/app_update_host.dart';
 import 'package:oasx/ui/skeleton/layout/layout.dart';
 import 'package:oasx/ui/skeleton/layout/narrow.dart';
 import 'package:oasx/ui/skeleton/router/app_router.gr.dart';
-import 'package:oasx/ui/update/app_update_host.dart';
 
 @RoutePage(name: 'SkeletonRoute')
 class Skeleton extends StatelessWidget {

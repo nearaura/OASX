@@ -2,7 +2,8 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:archive/archive_io.dart';
-import 'package:oasx/update/update_downloader.dart';
+import 'package:oasx/platform/update/update_downloader.dart';
+import 'package:oasx/update/update_downloader_contract.dart';
 import 'package:oasx/update/update_feed_config.dart';
 import 'package:oasx/update/update_models.dart';
 import 'package:oasx/update/update_platform.dart';
@@ -12,32 +13,83 @@ import 'package:path_provider/path_provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 final class WindowsUpdatePlatform implements AppUpdatePlatform {
-  WindowsUpdatePlatform({
+  factory WindowsUpdatePlatform({
     UpdateFeedConfig? feedConfig,
-    this.downloaderOverride,
-    this.verifierOverride,
-    this.downloadDirectoryPath,
-    this.exitAfterInstall = true,
-    this.executablePath,
-    this.freeSpaceReader,
-  }) : feedConfig =
-           feedConfig ??
-           UpdateFeedConfig.fromEnvironment(UpdatePlatform.windows);
+    UpdateDownloader? downloaderOverride,
+    UpdateSignatureVerifier? verifierOverride,
+    String? downloadDirectoryPath,
+    bool exitAfterInstall = true,
+    String? executablePath,
+    Future<int?> Function(String path)? freeSpaceReader,
+  }) {
+    final resolvedVerifier =
+        verifierOverride ?? Ed25519UpdateSignatureVerifier();
+    final storage = _WindowsUpdateArtifactStorage(downloadDirectoryPath);
+    return WindowsUpdatePlatform._(
+      environment: _WindowsUpdateEnvironment(
+        feedConfig:
+            feedConfig ??
+            UpdateFeedConfig.fromEnvironment(UpdatePlatform.windows),
+        verifier: resolvedVerifier,
+        storage: storage,
+        freeSpaceReader: freeSpaceReader,
+      ),
+      artifacts: storage,
+      installer: _WindowsUpdateInstaller(
+        storage: storage,
+        exitAfterInstall: exitAfterInstall,
+        executablePath: executablePath,
+      ),
+      launcher: const _WindowsUpdateLauncher(),
+      downloader: downloaderOverride ?? createPlatformUpdateDownloader(),
+      verifier: resolvedVerifier,
+    );
+  }
+
+  WindowsUpdatePlatform._({
+    required this.environment,
+    required this.artifacts,
+    required this.installer,
+    required this.launcher,
+    required this.downloader,
+    required this.verifier,
+  });
+
+  @override
+  final UpdateEnvironment environment;
+
+  @override
+  final UpdateArtifactStorage artifacts;
+
+  @override
+  final UpdateInstaller installer;
+
+  @override
+  final UpdateReleaseLauncher launcher;
+
+  @override
+  final UpdateDownloader downloader;
+
+  @override
+  final UpdateSignatureVerifier verifier;
+}
+
+final class _WindowsUpdateEnvironment implements UpdateEnvironment {
+  const _WindowsUpdateEnvironment({
+    required this.feedConfig,
+    required this.verifier,
+    required this.storage,
+    required this.freeSpaceReader,
+  });
 
   final UpdateFeedConfig feedConfig;
-  final UpdateDownloader? downloaderOverride;
-  final UpdateSignatureVerifier? verifierOverride;
-  final String? downloadDirectoryPath;
-  final bool exitAfterInstall;
-  final String? executablePath;
+  final UpdateSignatureVerifier verifier;
+  final _WindowsUpdateArtifactStorage storage;
   final Future<int?> Function(String path)? freeSpaceReader;
-
-  UpdateSignatureVerifier get _signatureVerifier =>
-      verifierOverride ?? Ed25519UpdateSignatureVerifier();
 
   @override
   Future<AppUpdateInfo> inspect() async {
-    final sources = feedConfig.createSources(_signatureVerifier);
+    final sources = feedConfig.createSources(verifier);
     final free = Platform.isWindows ? await _readFreeSpace() : null;
     return AppUpdateInfo(
       checkable: Platform.isWindows && sources.isNotEmpty,
@@ -51,12 +103,30 @@ final class WindowsUpdatePlatform implements AppUpdatePlatform {
     );
   }
 
-  @override
-  UpdateDownloader get downloader =>
-      downloaderOverride ?? createPlatformUpdateDownloader();
+  Future<int?> _readFreeSpace() async {
+    final reader = freeSpaceReader;
+    try {
+      final directory = await storage.downloadDirectory();
+      if (reader != null) return await reader(directory);
+      final escaped = directory.replaceAll("'", "''");
+      final result = await Process.run('powershell.exe', [
+        '-NoProfile',
+        '-NonInteractive',
+        '-Command',
+        "(Get-Item -LiteralPath '$escaped').PSDrive.Free",
+      ]).timeout(const Duration(seconds: 5));
+      if (result.exitCode != 0) return null;
+      return int.tryParse(result.stdout.toString().trim());
+    } on Object {
+      return null;
+    }
+  }
+}
 
-  @override
-  UpdateSignatureVerifier get verifier => _signatureVerifier;
+final class _WindowsUpdateArtifactStorage implements UpdateArtifactStorage {
+  const _WindowsUpdateArtifactStorage(this.downloadDirectoryPath);
+
+  final String? downloadDirectoryPath;
 
   @override
   Future<String> downloadDirectory() async {
@@ -73,7 +143,7 @@ final class WindowsUpdatePlatform implements AppUpdatePlatform {
   @override
   Future<void> discardDownload(String filePath) async {
     final directory = await downloadDirectory();
-    if (!_isInside(directory, filePath)) return;
+    if (!_contains(directory, filePath)) return;
     final file = File(filePath);
     try {
       if (await file.exists()) await file.delete();
@@ -81,6 +151,25 @@ final class WindowsUpdatePlatform implements AppUpdatePlatform {
       // The next install attempt or app launch can retry the cleanup. 见 docs/release.md
     }
   }
+
+  bool _contains(String directory, String filePath) {
+    final normalizedDirectory = p.normalize(p.absolute(directory));
+    final normalizedFile = p.normalize(p.absolute(filePath));
+    return p.equals(normalizedDirectory, normalizedFile) ||
+        p.isWithin(normalizedDirectory, normalizedFile);
+  }
+}
+
+final class _WindowsUpdateInstaller implements UpdateInstaller {
+  const _WindowsUpdateInstaller({
+    required this.storage,
+    required this.exitAfterInstall,
+    required this.executablePath,
+  });
+
+  final _WindowsUpdateArtifactStorage storage;
+  final bool exitAfterInstall;
+  final String? executablePath;
 
   @override
   Future<void> openInstallPermission() async {}
@@ -91,8 +180,9 @@ final class WindowsUpdatePlatform implements AppUpdatePlatform {
     required UpdateAsset asset,
     required UpdateRelease release,
   }) async {
-    final downloadDir = await downloadDirectory();
-    if (!_isInside(downloadDir, filePath) || !await File(filePath).exists()) {
+    final downloadDir = await storage.downloadDirectory();
+    if (!storage._contains(downloadDir, filePath) ||
+        !await File(filePath).exists()) {
       return const UpdateInstallResult(
         UpdateInstallStatus.failed,
         message: 'The downloaded update package is missing.',
@@ -165,37 +255,15 @@ final class WindowsUpdatePlatform implements AppUpdatePlatform {
     }
     return const UpdateInstallResult(UpdateInstallStatus.restarting);
   }
+}
+
+final class _WindowsUpdateLauncher implements UpdateReleaseLauncher {
+  const _WindowsUpdateLauncher();
 
   @override
   Future<void> openReleasePage(Uri url) async {
     final opened = await launchUrl(url, mode: LaunchMode.externalApplication);
     if (!opened) throw StateError('Could not open the release page.');
-  }
-
-  Future<int?> _readFreeSpace() async {
-    final reader = freeSpaceReader;
-    try {
-      final directory = await downloadDirectory();
-      if (reader != null) return await reader(directory);
-      final escaped = directory.replaceAll("'", "''");
-      final result = await Process.run('powershell.exe', [
-        '-NoProfile',
-        '-NonInteractive',
-        '-Command',
-        "(Get-Item -LiteralPath '$escaped').PSDrive.Free",
-      ]).timeout(const Duration(seconds: 5));
-      if (result.exitCode != 0) return null;
-      return int.tryParse(result.stdout.toString().trim());
-    } on Object {
-      return null;
-    }
-  }
-
-  bool _isInside(String directory, String filePath) {
-    final normalizedDirectory = p.normalize(p.absolute(directory));
-    final normalizedFile = p.normalize(p.absolute(filePath));
-    return p.equals(normalizedDirectory, normalizedFile) ||
-        p.isWithin(normalizedDirectory, normalizedFile);
   }
 }
 

@@ -15,14 +15,14 @@ import 'package:oasx/platform/desktop/desktop_host.dart';
 import 'package:oasx/platform/update/host_update_platform.dart';
 import 'package:oasx/state/notifications/update_notice_port.dart';
 import 'package:oasx/state/update/app_update_state.dart';
+import 'package:oasx/state/update/update_notice_state.dart';
+import 'package:oasx/state/update/update_sheet_presenter.dart';
 import 'package:oasx/store/store.dart';
 import 'package:oasx/themes/legacy_preferences.dart';
 import 'package:oasx/themes/theme_migration.dart';
 import 'package:oasx/ui/common/component/third_party_licenses.dart';
 import 'package:oasx/ui/common/surfaces/liquid_surface.dart';
 import 'package:oasx/ui/update/app_update_sheet.dart';
-import 'package:oasx/update/update_notice.dart';
-import 'package:oasx/update/update_sheet_presenter.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();

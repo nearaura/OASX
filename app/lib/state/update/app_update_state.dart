@@ -1,13 +1,13 @@
-import 'dart:async';
-import 'dart:convert';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:oasx/logs/app_log.dart';
+import 'package:oasx/platform/update/unsupported_update_platform.dart';
+import 'package:oasx/state/update/app_version_state.dart';
+import 'package:oasx/state/update/update_notice_state.dart';
+import 'package:oasx/state/update/update_preferences_repository.dart';
 import 'package:oasx/store/store.dart';
 import 'package:oasx/update/app_version.dart';
-import 'package:oasx/update/app_version_info.dart';
 import 'package:oasx/update/update_checker.dart';
-import 'package:oasx/update/update_downloader.dart';
+import 'package:oasx/update/update_downloader_contract.dart';
 import 'package:oasx/update/update_models.dart';
 import 'package:oasx/update/update_notice.dart';
 import 'package:oasx/update/update_platform.dart';
@@ -19,8 +19,20 @@ final updateClockProvider = Provider<DateTime Function()>(
 );
 
 final appUpdatePlatformProvider = Provider<AppUpdatePlatform>(
-  (ref) => const UnsupportedUpdatePlatform(),
+  (ref) => createUnsupportedUpdatePlatform(),
 );
+
+final updatePreferencesRepositoryProvider =
+    Provider<UpdatePreferencesRepository>((ref) {
+      final storage = ref.watch(storageReadyProvider.future);
+      final platform = ref.watch(appUpdatePlatformProvider);
+      final log = ref.watch(appLogProvider);
+      return UpdatePreferencesRepository(
+        () => storage,
+        platform.artifacts.discardDownload,
+        (error) => log.record(AppEvent.platformError, error: error),
+      );
+    });
 
 final appUpdateProvider =
     AsyncNotifierProvider<AppUpdateController, AppUpdateState>(
@@ -178,20 +190,17 @@ class AppUpdateController extends AsyncNotifier<AppUpdateState> {
   UpdateTarget? _target;
   List<AppUpdateSource> _sources = const [];
   UpdateCancelToken? _downloadToken;
-  Future<void> _preferenceWrites = Future.value();
 
   @override
   Future<AppUpdateState> build() async {
     final platform = ref.watch(appUpdatePlatformProvider);
-    final store = await ref.watch(storageReadyProvider.future);
+    final repository = ref.watch(updatePreferencesRepositoryProvider);
+    await ref.watch(storageReadyProvider.future);
     final versionInfo = await ref.watch(appVersionProvider.future);
-    final record = await store.read(AppUpdatePreferences.storageKey);
-    var preferences = record == null
-        ? const AppUpdatePreferences()
-        : AppUpdatePreferences.decode(record.valueJson);
+    var preferences = await repository.load();
     AppUpdateInfo info;
     try {
-      info = await platform.inspect();
+      info = await platform.environment.inspect();
     } on Object catch (error) {
       ref.read(appLogProvider).record(AppEvent.platformError, error: error);
       info = const AppUpdateInfo(checkable: false);
@@ -207,31 +216,16 @@ class AppUpdateController extends AsyncNotifier<AppUpdateState> {
     );
     ref.onDispose(() => _downloadToken?.cancel());
 
-    final pending = preferences.pendingInstall;
-    if (pending != null) {
-      final confirmed = versionInfo.version.compareTo(pending.version) >= 0;
-      preferences = preferences.copyWith(clearPendingInstall: true);
-      try {
-        await store.write(
-          AppUpdatePreferences.storageKey,
-          jsonEncode(preferences.toJson()),
-          domain: 'update',
-        );
-      } on Object catch (error) {
-        ref.read(appLogProvider).record(AppEvent.platformError, error: error);
-      }
-      try {
-        await platform.discardDownload(pending.filePath);
-      } on Object catch (error) {
-        ref.read(appLogProvider).record(AppEvent.platformError, error: error);
-      }
+    final pending = await repository.restorePendingInstall(versionInfo.version);
+    if (pending.pendingInstall != null) {
+      preferences = pending.preferences;
       state = state.copyWith(
         preferences: preferences,
-        installOutcome: confirmed
+        installOutcome: pending.confirmed
             ? AppUpdateInstallOutcome.installed
             : AppUpdateInstallOutcome.failed,
-        installedVersion: confirmed ? versionInfo.version : null,
-        failure: confirmed
+        installedVersion: pending.confirmed ? versionInfo.version : null,
+        failure: pending.confirmed
             ? null
             : const AppUpdateFailure(
                 AppUpdateFailureKind.install,
@@ -420,7 +414,7 @@ class AppUpdateController extends AsyncNotifier<AppUpdateState> {
     if (asset == null) return;
     final platform = ref.read(appUpdatePlatformProvider);
     try {
-      final info = await platform.inspect();
+      final info = await platform.environment.inspect();
       if (!ref.mounted) return;
       final latest = state.asData?.value;
       if (latest == null) return;
@@ -481,7 +475,7 @@ class AppUpdateController extends AsyncNotifier<AppUpdateState> {
     final token = UpdateCancelToken();
     _downloadToken = token;
     try {
-      final directory = await platform.downloadDirectory();
+      final directory = await platform.artifacts.downloadDirectory();
       final downloaded = await platform.downloader.download(
         assets: candidate.assets,
         directory: directory,
@@ -613,7 +607,7 @@ class AppUpdateController extends AsyncNotifier<AppUpdateState> {
         current.copyWith(phase: AppUpdatePhase.permissionRequired),
       );
       try {
-        await platform.openInstallPermission();
+        await platform.installer.openInstallPermission();
       } on Object catch (error) {
         if (ref.mounted) {
           ref.read(appLogProvider).record(AppEvent.platformError, error: error);
@@ -640,7 +634,7 @@ class AppUpdateController extends AsyncNotifier<AppUpdateState> {
     );
     UpdateInstallResult result;
     try {
-      result = await platform.install(
+      result = await platform.installer.install(
         filePath: downloaded.filePath,
         asset: downloaded.asset,
         release: candidate.release,
@@ -691,7 +685,7 @@ class AppUpdateController extends AsyncNotifier<AppUpdateState> {
         }
       case UpdateInstallStatus.failed:
         await _clearPending();
-        await platform.discardDownload(downloaded.filePath);
+        await platform.artifacts.discardDownload(downloaded.filePath);
         if (!ref.mounted) return;
         final latest = state.asData?.value;
         if (latest != null) {
@@ -724,7 +718,7 @@ class AppUpdateController extends AsyncNotifier<AppUpdateState> {
         }
       case UpdateInstallStatus.unsupported:
         await _clearPending();
-        await platform.discardDownload(downloaded.filePath);
+        await platform.artifacts.discardDownload(downloaded.filePath);
         if (!ref.mounted) return;
         final latest = state.asData?.value;
         if (latest != null) {
@@ -758,7 +752,10 @@ class AppUpdateController extends AsyncNotifier<AppUpdateState> {
       return;
     }
     try {
-      await ref.read(appUpdatePlatformProvider).openInstallPermission();
+      await ref
+          .read(appUpdatePlatformProvider)
+          .installer
+          .openInstallPermission();
     } on Object catch (error) {
       if (ref.mounted) {
         ref.read(appLogProvider).record(AppEvent.platformError, error: error);
@@ -771,7 +768,7 @@ class AppUpdateController extends AsyncNotifier<AppUpdateState> {
     if (current == null) return;
     final platform = ref.read(appUpdatePlatformProvider);
     try {
-      final info = await platform.inspect();
+      final info = await platform.environment.inspect();
       if (!ref.mounted) return;
       final latest = state.asData?.value;
       if (latest == null) return;
@@ -800,7 +797,7 @@ class AppUpdateController extends AsyncNotifier<AppUpdateState> {
         current?.candidate?.release.releasePage ??
         Uri.parse('https://github.com/nearaura/OASX/releases');
     try {
-      await ref.read(appUpdatePlatformProvider).openReleasePage(uri);
+      await ref.read(appUpdatePlatformProvider).launcher.openReleasePage(uri);
     } on Object catch (error) {
       if (ref.mounted) {
         ref.read(appLogProvider).record(AppEvent.platformError, error: error);
@@ -828,44 +825,27 @@ class AppUpdateController extends AsyncNotifier<AppUpdateState> {
   Future<bool> _persistPreferences(
     AppUpdatePreferences Function(AppUpdatePreferences) change,
   ) {
-    final completer = Completer<bool>();
-    _preferenceWrites = _preferenceWrites.then((_) async {
-      try {
-        final store = await ref.read(storageReadyProvider.future);
-        final current = state.asData?.value;
-        if (current == null) {
-          completer.complete(false);
-          return;
-        }
-        final next = change(current.preferences);
-        await store.write(
-          AppUpdatePreferences.storageKey,
-          jsonEncode(next.toJson()),
-          domain: 'update',
-        );
-        final latest = state.asData?.value;
-        if (ref.mounted && latest != null) {
-          state = AsyncData(latest.copyWith(preferences: next));
-        }
-        completer.complete(true);
-      } on Object catch (error) {
-        if (ref.mounted) {
-          ref.read(appLogProvider).record(AppEvent.platformError, error: error);
-          if (state.asData?.value case final latest?) {
+    if (state.asData?.value == null) return Future.value(false);
+    return ref
+        .read(updatePreferencesRepositoryProvider)
+        .update(
+          change,
+          onSettled: (preferences) {
+            if (!ref.mounted) return;
+            final latest = state.asData?.value;
+            if (latest == null) return;
             state = AsyncData(
-              latest.copyWith(
-                failure: const AppUpdateFailure(
-                  AppUpdateFailureKind.storage,
-                  'The update settings could not be saved.',
-                ),
-              ),
+              preferences == null
+                  ? latest.copyWith(
+                      failure: const AppUpdateFailure(
+                        AppUpdateFailureKind.storage,
+                        'The update settings could not be saved.',
+                      ),
+                    )
+                  : latest.copyWith(preferences: preferences),
             );
-          }
-        }
-        completer.complete(false);
-      }
-    });
-    return completer.future;
+          },
+        );
   }
 
   Future<bool> _publish(

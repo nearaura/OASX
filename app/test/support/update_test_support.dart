@@ -119,7 +119,13 @@ final class FakeUpdateDownloader implements UpdateDownloader {
   }
 }
 
-final class FakeUpdatePlatform implements AppUpdatePlatform {
+final class FakeUpdatePlatform
+    implements
+        AppUpdatePlatform,
+        UpdateEnvironment,
+        UpdateArtifactStorage,
+        UpdateInstaller,
+        UpdateReleaseLauncher {
   FakeUpdatePlatform({
     required this.info,
     FakeUpdateDownloader? downloader,
@@ -139,6 +145,18 @@ final class FakeUpdatePlatform implements AppUpdatePlatform {
   final discardedPaths = <String>[];
   final releasePages = <Uri>[];
   final installCalls = <({String filePath, UpdateAsset asset})>[];
+
+  @override
+  UpdateEnvironment get environment => this;
+
+  @override
+  UpdateArtifactStorage get artifacts => this;
+
+  @override
+  UpdateInstaller get installer => this;
+
+  @override
+  UpdateReleaseLauncher get launcher => this;
 
   @override
   Future<AppUpdateInfo> inspect() async {

@@ -8,6 +8,8 @@ import 'package:oasx/notices/notice_sink.dart';
 import 'package:oasx/state/notifications/notifications_state.dart';
 import 'package:oasx/state/notifications/update_notice_port.dart';
 import 'package:oasx/state/update/app_update_state.dart';
+import 'package:oasx/state/update/app_version_state.dart';
+import 'package:oasx/state/update/update_notice_state.dart';
 import 'package:oasx/store/store.dart';
 import 'package:oasx/update/app_version.dart';
 import 'package:oasx/update/app_version_info.dart';

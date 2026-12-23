@@ -1,7 +1,8 @@
 import 'dart:io';
 
 import 'package:flutter/services.dart';
-import 'package:oasx/update/update_downloader.dart';
+import 'package:oasx/platform/update/update_downloader.dart';
+import 'package:oasx/update/update_downloader_contract.dart';
 import 'package:oasx/update/update_feed_config.dart';
 import 'package:oasx/update/update_models.dart';
 import 'package:oasx/update/update_platform.dart';
@@ -11,35 +12,81 @@ import 'package:path_provider/path_provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 final class AndroidUpdatePlatform implements AppUpdatePlatform {
-  AndroidUpdatePlatform({
+  factory AndroidUpdatePlatform({
     UpdateFeedConfig? feedConfig,
     MethodChannel? channel,
-    this.downloaderOverride,
-    this.verifierOverride,
-    this.downloadDirectoryPath,
-  }) : feedConfig =
-           feedConfig ??
-           UpdateFeedConfig.fromEnvironment(UpdatePlatform.android),
-       _channel = channel ?? const MethodChannel('oasx/update');
+    UpdateDownloader? downloaderOverride,
+    UpdateSignatureVerifier? verifierOverride,
+    String? downloadDirectoryPath,
+  }) {
+    final resolvedChannel = channel ?? const MethodChannel('oasx/update');
+    final resolvedVerifier =
+        verifierOverride ?? Ed25519UpdateSignatureVerifier();
+    final storage = _AndroidUpdateArtifactStorage(downloadDirectoryPath);
+    return AndroidUpdatePlatform._(
+      environment: _AndroidUpdateEnvironment(
+        feedConfig:
+            feedConfig ??
+            UpdateFeedConfig.fromEnvironment(UpdatePlatform.android),
+        channel: resolvedChannel,
+        verifier: resolvedVerifier,
+      ),
+      artifacts: storage,
+      installer: _AndroidUpdateInstaller(resolvedChannel),
+      launcher: const _AndroidUpdateLauncher(),
+      downloader: downloaderOverride ?? createPlatformUpdateDownloader(),
+      verifier: resolvedVerifier,
+    );
+  }
+
+  AndroidUpdatePlatform._({
+    required this.environment,
+    required this.artifacts,
+    required this.installer,
+    required this.launcher,
+    required this.downloader,
+    required this.verifier,
+  });
+
+  @override
+  final UpdateEnvironment environment;
+
+  @override
+  final UpdateArtifactStorage artifacts;
+
+  @override
+  final UpdateInstaller installer;
+
+  @override
+  final UpdateReleaseLauncher launcher;
+
+  @override
+  final UpdateDownloader downloader;
+
+  @override
+  final UpdateSignatureVerifier verifier;
+}
+
+final class _AndroidUpdateEnvironment implements UpdateEnvironment {
+  const _AndroidUpdateEnvironment({
+    required this.feedConfig,
+    required this.channel,
+    required this.verifier,
+  });
 
   final UpdateFeedConfig feedConfig;
-  final UpdateDownloader? downloaderOverride;
-  final UpdateSignatureVerifier? verifierOverride;
-  final String? downloadDirectoryPath;
-  final MethodChannel _channel;
-
-  UpdateSignatureVerifier get _signatureVerifier =>
-      verifierOverride ?? Ed25519UpdateSignatureVerifier();
+  final MethodChannel channel;
+  final UpdateSignatureVerifier verifier;
 
   @override
   Future<AppUpdateInfo> inspect() async {
     final result =
-        await _channel.invokeMapMethod<String, Object?>('inspect') ?? const {};
+        await channel.invokeMapMethod<String, Object?>('inspect') ?? const {};
     final architecture =
         UpdateArchitecture.tryParse(result['architecture'] as String?) ??
         UpdateArchitecture.arm64;
     final canRequest = result['canRequestInstalls'] == true;
-    final sources = feedConfig.createSources(_signatureVerifier);
+    final sources = feedConfig.createSources(verifier);
     return AppUpdateInfo(
       checkable: sources.isNotEmpty,
       target: UpdateTarget(
@@ -55,13 +102,12 @@ final class AndroidUpdatePlatform implements AppUpdatePlatform {
       sources: sources,
     );
   }
+}
 
-  @override
-  UpdateDownloader get downloader =>
-      downloaderOverride ?? createPlatformUpdateDownloader();
+final class _AndroidUpdateArtifactStorage implements UpdateArtifactStorage {
+  const _AndroidUpdateArtifactStorage(this.downloadDirectoryPath);
 
-  @override
-  UpdateSignatureVerifier get verifier => _signatureVerifier;
+  final String? downloadDirectoryPath;
 
   @override
   Future<String> downloadDirectory() async {
@@ -88,11 +134,17 @@ final class AndroidUpdatePlatform implements AppUpdatePlatform {
       // The next install attempt or app launch can retry the cleanup. 见 docs/release.md
     }
   }
+}
+
+final class _AndroidUpdateInstaller implements UpdateInstaller {
+  const _AndroidUpdateInstaller(this.channel);
+
+  final MethodChannel channel;
 
   @override
   Future<void> openInstallPermission() async {
     final opened =
-        await _channel.invokeMethod<bool>('openInstallPermission') ?? false;
+        await channel.invokeMethod<bool>('openInstallPermission') ?? false;
     if (!opened) {
       throw StateError('This device has no install permission page.');
     }
@@ -105,7 +157,7 @@ final class AndroidUpdatePlatform implements AppUpdatePlatform {
     required UpdateRelease release,
   }) async {
     final result =
-        await _channel.invokeMapMethod<String, Object?>('install', {
+        await channel.invokeMapMethod<String, Object?>('install', {
           'path': filePath,
           'expectedVersionName': release.version.name,
           'expectedVersionCode': release.version.build,
@@ -140,6 +192,10 @@ final class AndroidUpdatePlatform implements AppUpdatePlatform {
       _ => UpdateInstallResult(UpdateInstallStatus.unknown, message: message),
     };
   }
+}
+
+final class _AndroidUpdateLauncher implements UpdateReleaseLauncher {
+  const _AndroidUpdateLauncher();
 
   @override
   Future<void> openReleasePage(Uri url) async {

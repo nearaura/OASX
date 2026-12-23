@@ -3,10 +3,10 @@ import 'package:oasx/update/update_models.dart';
 import 'package:oasx/update/update_signature.dart';
 
 UpdateDownloader createPlatformUpdateDownloader() =>
-    const _UnsupportedUpdateDownloader();
+    const UnsupportedUpdateDownloader();
 
-final class _UnsupportedUpdateDownloader implements UpdateDownloader {
-  const _UnsupportedUpdateDownloader();
+final class UnsupportedUpdateDownloader implements UpdateDownloader {
+  const UnsupportedUpdateDownloader();
 
   @override
   Future<DownloadedUpdate> download({

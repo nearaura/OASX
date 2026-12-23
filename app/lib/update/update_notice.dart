@@ -1,19 +1,7 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:oasx/update/update_models.dart';
-
-final updateNoticePortProvider = Provider<UpdateNoticePort>(
-  (ref) => const NoopUpdateNoticePort(),
-);
 
 abstract interface class UpdateNoticePort {
   Future<void> publish(AppUpdateNoticeEvent event);
-}
-
-final class NoopUpdateNoticePort implements UpdateNoticePort {
-  const NoopUpdateNoticePort();
-
-  @override
-  Future<void> publish(AppUpdateNoticeEvent event) async {}
 }
 
 // The update domain's only bridge into notifications; the notification domain owns the record. 见 docs/release.md

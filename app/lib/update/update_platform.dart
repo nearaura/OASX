@@ -1,4 +1,4 @@
-import 'package:oasx/update/update_downloader.dart';
+import 'package:oasx/update/update_downloader_contract.dart';
 import 'package:oasx/update/update_models.dart';
 import 'package:oasx/update/update_signature.dart';
 import 'package:oasx/update/update_source.dart';
@@ -38,17 +38,17 @@ final class UpdateInstallResult {
   final String? message;
 }
 
-abstract interface class AppUpdatePlatform {
+abstract interface class UpdateEnvironment {
   Future<AppUpdateInfo> inspect();
+}
 
-  UpdateDownloader get downloader;
-
-  UpdateSignatureVerifier get verifier;
-
+abstract interface class UpdateArtifactStorage {
   Future<String> downloadDirectory();
 
   Future<void> discardDownload(String filePath);
+}
 
+abstract interface class UpdateInstaller {
   Future<void> openInstallPermission();
 
   Future<UpdateInstallResult> install({
@@ -56,41 +56,23 @@ abstract interface class AppUpdatePlatform {
     required UpdateAsset asset,
     required UpdateRelease release,
   });
+}
 
+abstract interface class UpdateReleaseLauncher {
   Future<void> openReleasePage(Uri url);
 }
 
-final class UnsupportedUpdatePlatform implements AppUpdatePlatform {
-  const UnsupportedUpdatePlatform();
+// The platform is assembled from capabilities; downloader and signer are injected by the host. 见 docs/release.md
+abstract interface class AppUpdatePlatform {
+  UpdateEnvironment get environment;
 
-  @override
-  Future<AppUpdateInfo> inspect() async =>
-      const AppUpdateInfo(checkable: false);
+  UpdateArtifactStorage get artifacts;
 
-  @override
-  UpdateDownloader get downloader => createPlatformUpdateDownloader();
+  UpdateInstaller get installer;
 
-  @override
-  UpdateSignatureVerifier get verifier => Ed25519UpdateSignatureVerifier();
+  UpdateReleaseLauncher get launcher;
 
-  @override
-  Future<String> downloadDirectory() => throw UnsupportedError(
-    'This platform does not download update packages.',
-  );
+  UpdateDownloader get downloader;
 
-  @override
-  Future<void> discardDownload(String filePath) async {}
-
-  @override
-  Future<void> openInstallPermission() async {}
-
-  @override
-  Future<UpdateInstallResult> install({
-    required String filePath,
-    required UpdateAsset asset,
-    required UpdateRelease release,
-  }) async => const UpdateInstallResult(UpdateInstallStatus.unsupported);
-
-  @override
-  Future<void> openReleasePage(Uri url) async {}
+  UpdateSignatureVerifier get verifier;
 }

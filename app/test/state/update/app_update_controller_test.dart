@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oasx/state/update/app_update_state.dart';
+import 'package:oasx/state/update/app_version_state.dart';
+import 'package:oasx/state/update/update_notice_state.dart';
 import 'package:oasx/store/store.dart';
 import 'package:oasx/update/app_version.dart';
 import 'package:oasx/update/app_version_info.dart';

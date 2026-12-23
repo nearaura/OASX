@@ -3,8 +3,8 @@ import 'dart:io';
 
 import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:oasx/platform/update/update_downloader_io.dart';
 import 'package:oasx/update/update_downloader_contract.dart';
-import 'package:oasx/update/update_downloader_io.dart';
 import 'package:oasx/update/update_models.dart';
 import 'package:oasx/update/update_signature.dart';
 import 'package:path/path.dart' as p;
