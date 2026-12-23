@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:oasx/update/http_update_source.dart';
 import 'package:oasx/update/update_feed_config.dart';
 import 'package:oasx/update/update_models.dart';
 import 'package:oasx/update/update_signature.dart';
-import 'package:oasx/update/update_source.dart';
 
 void main() {
   test(

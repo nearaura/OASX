@@ -53,6 +53,48 @@ void main() {
     expect(violations, isEmpty, reason: '更新面板只依赖状态和通用 UI，不能反向依赖设置页。');
   });
 
+  test('更新核心不依赖状态管理、平台或存储实现', () {
+    final violations =
+        _filesUnder(lib, 'update')
+            .where((file) {
+              final source = file.readAsStringSync();
+              return _imports(source, 'dart:io') ||
+                  _imports(source, 'flutter_riverpod/') ||
+                  _imports(source, 'riverpod/') ||
+                  _imports(source, 'platform/') ||
+                  _imports(source, 'state/') ||
+                  _imports(source, 'store/');
+            })
+            .map((file) => _relative(file, lib))
+            .toList()
+          ..sort();
+    expect(violations, isEmpty, reason: 'update/ 保持纯契约，状态装配、平台实现和 IO 下载器都在外层。');
+  });
+
+  test('清单传输与解析已拆分到各自适配器', () {
+    final core = File('${lib.path}/update/update_source.dart')
+        .readAsStringSync();
+    expect(_imports(core, 'package:http/'), isFalse);
+    expect(_imports(core, 'package:xml/'), isFalse);
+    final adapter = File('${lib.path}/update/http_update_source.dart')
+        .readAsStringSync();
+    expect(adapter, contains('HttpUpdateManifestClient'));
+    expect(adapter, contains('UpdateManifestSignatureVerifier'));
+    expect(adapter, contains('WindowsAppcastParser'));
+    expect(adapter, contains('AndroidReleaseJsonParser'));
+  });
+
+  test('AppUpdateHost 位于骨架层', () {
+    expect(
+      File('${lib.path}/ui/update/app_update_host.dart').existsSync(),
+      isFalse,
+    );
+    expect(
+      File('${lib.path}/ui/skeleton/app_update_host.dart').existsSync(),
+      isTrue,
+    );
+  });
+
   test('更新域不直接调用通知删除', () {
     final violations = <String>[];
     for (final file in _dartFiles(lib)) {
