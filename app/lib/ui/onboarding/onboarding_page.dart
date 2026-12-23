@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:oasx/l10n/l10n.dart';
 import 'package:oasx/state/onboarding_state.dart';
 
+import 'package:oasx/ui/common/feedback.dart';
 import 'package:oasx/ui/common/layout/independent_layout.dart';
 
 @RoutePage()
@@ -19,8 +20,7 @@ class OnboardingPage extends ConsumerWidget {
       await ref.read(onboardingDoneProvider.notifier).complete();
     } on Exception {
       if (!context.mounted) return;
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text('onboardingSaveFailed'.tr())));
+      showFeedback(context, 'onboardingSaveFailed'.tr());
       return;
     }
     if (!context.mounted) return;
