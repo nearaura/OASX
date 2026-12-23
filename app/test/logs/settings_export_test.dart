@@ -43,16 +43,27 @@ void main() {
     );
 
     final button = find.text('导出应用日志');
-    await tester.tap(button);
-    await tester.pumpAndSettle();
+
+    Future<void> tapAndShowFeedback() async {
+      await tester.tap(button);
+      await tester.pump();
+      await tester.pump();
+    }
+
+    Future<void> waitFeedbackGone() async {
+      await tester.pump(const Duration(seconds: 2));
+      await tester.pump();
+    }
+
+    await tapAndShowFeedback();
     expect(find.text('已请求下载应用日志'), kIsWeb ? findsOneWidget : findsNothing);
+    await waitFeedbackGone();
 
-    await tester.tap(button);
-    await tester.pumpAndSettle();
+    await tapAndShowFeedback();
     expect(find.text('导出应用日志失败，请重试'), findsOneWidget);
+    await waitFeedbackGone();
 
-    await tester.tap(button);
-    await tester.pumpAndSettle();
+    await tapAndShowFeedback();
     expect(find.text(kIsWeb ? '已请求下载应用日志' : '已保存当前会话的内存日志'), findsOneWidget);
     expect(attempts, 3);
   });

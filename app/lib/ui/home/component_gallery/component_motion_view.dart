@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:oasx/l10n/l10n.dart';
 import 'package:oasx/ui/common/component/display_image.dart';
 import 'package:oasx/ui/common/component/fluid_bits.dart';
+import 'package:oasx/ui/common/feedback.dart';
 import 'package:oasx/ui/common/navigator/menu_destination.dart';
 import 'package:oasx/ui/home/component_gallery/component_showcase_section.dart';
 import 'package:oasx/ui/themes/interaction/pressable.dart';
@@ -92,9 +93,8 @@ class _ComponentMotionViewState extends State<ComponentMotionView> {
         note: 'galleryMotionNoteHold'.tr(),
         children: [
           HoldLift(
-            onLongPress: () => ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text('galleryLongPressTriggered'.tr())),
-            ),
+            onLongPress: () =>
+                showFeedback(context, 'galleryLongPressTriggered'.tr()),
             child: Text('galleryLongPressMe'.tr()).center().container(
               width: double.infinity,
               padding: const EdgeInsets.symmetric(vertical: 14),
