@@ -143,16 +143,42 @@
 
 ### 10.1 后续结构优化路线
 
-当前实现已经把更新协议、共享状态、平台适配和界面分开。后续重构按职责边界收窄抽象，保留现有的 `update/`、`state/update/`、`platform/update/` 和 `ui/update/` 四层，不为单个模型或枚举增加空壳服务层。
+当前分支已经拆分平台能力契约、更新偏好仓储、清单传输与解析，并把自动检查宿主放入 `app/lib/ui/skeleton/`、发布实现放入 `app/tool/release_core/`。剩余的结构问题是 `app/lib/update/` 仍把不同职责的文件平铺在同一目录。下一步应整理物理目录，不再重复抽象这些已拆开的职责。
 
-1. **收窄平台能力契约**。`AppUpdatePlatform` 目前同时承载环境探测、下载器、签名器、下载目录、安装权限、安装动作和外链打开。后续拆成环境信息、产物存储、安装器和外链启动等能力，由平台装配组合。下载器和签名器在装配时注入，平台契约不再间接导入条件平台实现。
-2. **抽出更新偏好仓储**。`AppUpdateController` 继续负责状态转换和流程编排；偏好 JSON、`PendingInstall` 恢复、串行写入和清理移入 `UpdatePreferencesRepository`，让存储细节不与检查、下载和安装流程混在同一个控制器中。
-3. **保持更新核心为纯契约**。通知事件和 `UpdateNoticePort` 留在 `update/`，Riverpod provider 与默认实现移到状态装配层。更新核心不直接依赖状态管理框架，也不创建 IO 下载器。
-4. **拆分清单传输与解析**。`HttpUpdateSource` 后续分为清单客户端、清单签名校验、Windows appcast 解析器和 Android release JSON 解析器。新增公开站、API 兜底或第三种清单格式时只扩展对应适配器。
-5. **移动全局自动检查宿主**。`AppUpdateHost` 负责前台生命周期、通知横幅和模态门控，属于骨架级装配逻辑。后续放到 `ui/skeleton/`，让 `ui/update/` 只维护更新面板和更新专属界面。
-6. **模块化发布工具**。`app/tool/release.py` 继续作为唯一 CLI 入口，版本规划、清单生成、发布主机和子命令编排可在内部拆成独立模块。工作流不直接调用内部模块，避免形成第二个发布入口。
+目标布局如下。`update/` 仍是更新域，不新增外层架构层；子目录按模型、来源、跨层契约和校验职责分组。每个文件只归入一个目录，避免同一模型的第二份转发出口。
 
-拆分顺序优先处理平台能力契约和偏好仓储，再处理清单解析与全局宿主。每一步都保留现有 provider、平台工厂和 CLI 入口，并增加对应的架构守卫或纯逻辑测试后再合并。
+```text
+app/lib/update/
+├── model/
+│   ├── app_version.dart
+│   ├── app_version_info.dart
+│   ├── update_models.dart
+│   └── update_preferences.dart
+├── ports/
+│   ├── update_downloader_contract.dart
+│   ├── update_notice.dart
+│   └── update_platform.dart
+├── security/
+│   ├── update_manifest_signature_verifier.dart
+│   ├── update_public_key.dart
+│   └── update_signature.dart
+└── source/
+    ├── http_update_manifest_client.dart
+    ├── http_update_source.dart
+    ├── update_checker.dart
+    ├── update_feed_config.dart
+    ├── update_source.dart
+    └── manifest/
+        ├── appcast_update_parser.dart
+        ├── release_json_update_parser.dart
+        └── update_manifest.dart
+```
+
+- `about_metadata.dart` 只由关于页使用，移到 `app/lib/ui/settings/about_metadata.dart`，不属于更新域。
+- 下载器和 Windows / Android 安装实现继续放在 `app/lib/platform/update/`；`update/ports/` 只放共享契约，平台工厂由装配层持有。
+- 控制器、版本 provider、偏好仓储、通知 provider 与 sheet presenter 继续放在 `app/lib/state/update/`；自动检查宿主继续放在 `app/lib/ui/skeleton/`。
+- `app/test/` 按源码目录镜像整理；清单解析测试放到 `test/update/source/manifest/`，平台下载器测试放到 `test/platform/update/`。
+- 迁移只改文件位置和 import，不顺手改类型职责或外部行为。保留现有测试并更新路径，然后运行更新域测试、架构测试和静态分析。
 
 ### 11. 代码质量管理体系
 
