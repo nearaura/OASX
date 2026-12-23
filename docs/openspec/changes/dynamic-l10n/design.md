@@ -190,6 +190,8 @@ l10n 只负责两件事，且都不阻塞根门：
 
 语言切换和 OTA 合并后，用 Riverpod 精准 notify 依赖方重建，不再用 GetX 的 `performReassemble()` 整树重建。缓存文案在启动时就可用，不依赖网络。
 
+UI 层统一 `ref.watch(l10nRevisionProvider)`（经 `l10n.dart` 门面暴露）驱动重建：菜单 provider 随 revision 现算译文，路由 `routeMeta` 只存词条 key、由骨架 `_MainFrame` 按当前译文现算标题；静态或顶层字段不得缓存 `.tr()` 结果。
+
 ## 五、抽离 GetX 翻译层的结构
 
 GetX 翻译的核心与它的路由/状态管理完全解耦，可独立抽出一个纯 Dart 模块。
@@ -284,6 +286,10 @@ cd app && flutter test test/arch
 - **禁止硬编码中文文案（WARNING 阻断）**：`packages/style_lints` 的 `no_hardcoded_chinese` 规则经 `app/analysis_options.yaml` 启用。它只扫描 `app/lib/` 的字符串字面量与插值文本（注释不算），跳过 `lib/l10n/` 译文源表、`test/`、生成物与 `packages/`；命中中文文案报 WARNING，`flutter analyze --no-fatal-infos` 会因此失败。存量 606 行中文文案迁入 `base_messages` 中英词条并改用 `'key'.tr()` 前，analyze 保持阻断；不得靠降级或放宽规则绕过。内部日志与异常属技术文本，改英文；确需保留中文时用行内 `// ignore: no_hardcoded_chinese` 并写理由。规则单测在 `packages/style_lints/test/no_hardcoded_chinese_test.dart`，随 `style_lints` 的 `dart test` 在 CI 运行。
 - **context 合法性**：门面层用 `[A-Za-z0-9_]+` 校验，单测覆盖空串、`::`、`-`、空格、大小写差异；非法输入必须抛 `ArgumentError`。
 - **当前语言取值守卫**：`lib/` 禁止 `Localizations.localeOf`，统一用 `AppLocale.languageCode` / `AppLocale.isEnglish`。本应用未接 Flutter 本地化体系，`localeOf(context)` 恒为默认 `en_US`，会让主题包名、主题内标签等在中文界面显示英文；`test/arch/l10n_boundary_test.dart` 扫描阻断。
+- **禁止缓存译文快照（WARNING 阻断）**：`packages/style_lints` 的 `no_cached_translation` 规则禁 `.tr()` 出现在 `static final`、`static const` 或顶层 `final`/`const` 初始化式中（豁免 `lib/l10n/`、测试、生成物、Riverpod Provider 声明及按固定语言取词的 `AppLocale.text`），避免像 `routeMeta` 那样把随界面变化的译文固化成快照；`flutter analyze --no-fatal-infos` 阻断，规则单测随 `style_lints` 的 `dart test` 在 CI 运行。
+- **Provider 订阅刷新信号**：`test/arch/l10n_boundary_test.dart` 提取每个 `= Provider...` 的构造体，含 `.tr()` 时必须同时订阅 `l10nRevisionProvider`，防止菜单 provider 缓存旧语言列表；随 `flutter test test/arch` 在 CI 运行。
+- **语言名按自身语言显示（autonym）**：语言选择器里的语言名是固有名称，不是界面文案，不得用 `'key'.tr()` 按当前界面语言翻译（否则英文界面会把中文项显示成 `Simplified Chinese`）。中文项用 `AppLocale.text('zh', 'settingsLanguageChinese')` 固定取中文，英文项固定 `English`；只有「跟随系统」这类行为描述走 `.tr()`。`test/ui/settings/language_settings_test.dart` 在英文界面下断言中文项仍显示「简体中文」且不含 `Simplified Chinese`。
+- **跨语言切换端到端测试**：`test/ui/skeleton/language_switch_test.dart` 从中文界面走真实语言偏好切换，断言主菜单、子菜单和顶部标题栏同步变为英文；任何一环（revision 无人订阅、provider 未失效、标题存快照）断掉都会红灯，随全量 `flutter test` 在 CI 运行。
 - **门面 import 守卫**：在 `test/arch/` 加测试，扫描 `app/lib/` 中除 `l10n/` 外的文件，禁止直接 import `translation_map.dart` / `locale_provider.dart` / `oas_translation_source.dart` / `connection_probe.dart`，只能 import `l10n.dart`。`ui/skeleton/gate/l10n_gate.dart` 是登记在守卫里的唯一例外：它是 l10n 就绪门闩，必须读 `l10nReadyProvider`。页面骨架测试用 `l10nReadyProvider.overrideWith((ref) async {})` 短路该门闩，OTA 链路另由 `test/l10n/` 覆盖。
 - **依赖边界守卫**：同一守卫测试断言 `app/lib/l10n/` 不 import GetX、不走 `localizationsDelegates` / `Localizations.of`，也不直接引用 `store/` 内部文件（只能走 `package:oasx/store/store.dart`）。
 - **原子写入 gate**：code review 检查 `syncFromOas()` 的落盘只调用 `BlobStore.writeAtomic` / `writeFolder`，不允许出现裸 `File.writeAsString`；改动 gate 本身时必须证明没放宽约束。
@@ -307,6 +313,8 @@ cd app && flutter test test/arch
 | 基础表对齐 | `cd app && flutter test test/l10n/base_key_parity_test.dart` | 所有语言 key 集合完全一致，缺一个即失败 |
 | 启动与订阅 | `cd app && flutter test test/l10n` | 夹具异步推送、假连接探针、本地缓存 × 可达性组合、当场生效 |
 | 语言偏好 | `cd app && flutter test test/l10n/locale_mode_test.dart` | 三选一映射、持久化恢复、门闩等恢复再定语言不闪切、运行时切换立即生效、非法值回退 |
+| 语言名与切换刷新 | `cd app && flutter test test/ui/settings/language_settings_test.dart test/ui/skeleton/language_switch_test.dart` | 语言名按自身语言显示；切语言后菜单、子菜单、标题栏同步更新 |
+| 译文快照 lint | `cd packages/style_lints && dart test test/no_cached_translation_test.dart`；`cd app && flutter analyze --no-fatal-infos` | static/顶层字段不缓存译文，Provider 订阅刷新信号 |
 | 存储边界 | `cd app && dart run tool/check_store_boundary.dart && flutter test test/arch` | 只走 store 门面，业务键不混入 store，门面 import 与依赖守卫 |
 | 硬编码中文 lint | `cd packages/style_lints && dart format --output=none --set-exit-if-changed lib test && dart analyze && dart test` | 新规则单测、路径豁免；`app` 侧命中即 WARNING，存量未清零前 analyze 会阻断 |
 | 平台 | Windows / Web / Android 各跑一次启动与语言切换 | OTA 同步涉及网络与文件系统，桌面跑通不等于移动端跑通；无设备时注明「未运行」及原因 |
