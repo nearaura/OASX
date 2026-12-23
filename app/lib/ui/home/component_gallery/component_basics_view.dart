@@ -1,4 +1,4 @@
-﻿import 'package:auto_route/auto_route.dart';
+import 'package:auto_route/auto_route.dart';
 import 'package:exui/exui.dart';
 import 'package:flutter/material.dart';
 import 'package:oasx/l10n/l10n.dart';
@@ -16,12 +16,12 @@ class ComponentBasicsView extends StatefulWidget {
   const ComponentBasicsView({super.key});
 
   static const path = 'componentbasicsview';
-  static final routeMeta = {
+  static const routeMeta = {
     MainDestination.metaKey: MainDestination(
       primaryMenuId: 'home',
       id: 'component_gallery_basics',
-      label: 'menuComponentBasics'.tr(),
-      title: 'menuComponentBasics'.tr(),
+      label: 'menuComponentBasics',
+      title: 'menuComponentBasics',
     ),
   };
 

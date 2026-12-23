@@ -17,10 +17,10 @@ class OverviewView extends ConsumerWidget {
   const OverviewView({super.key});
 
   static const path = 'instances/:instanceId/overview';
-  static final routeMeta = {
+  static const routeMeta = {
     MainDestination.metaKey: MainDestination(
       id: 'overview',
-      label: 'menuOverview'.tr(),
+      label: 'menuOverview',
     ),
   };
 

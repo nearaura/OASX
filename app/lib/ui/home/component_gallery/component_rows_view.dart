@@ -1,4 +1,4 @@
-﻿import 'package:auto_route/auto_route.dart';
+import 'package:auto_route/auto_route.dart';
 import 'package:exui/exui.dart';
 import 'package:flutter/material.dart';
 import 'package:oasx/l10n/l10n.dart';
@@ -18,12 +18,12 @@ class ComponentRowsView extends StatefulWidget {
   const ComponentRowsView({super.key});
 
   static const path = 'componentrowsview';
-  static final routeMeta = {
+  static const routeMeta = {
     MainDestination.metaKey: MainDestination(
       primaryMenuId: 'home',
       id: 'component_gallery_rows',
-      label: 'menuComponentRows'.tr(),
-      title: 'menuComponentRows'.tr(),
+      label: 'menuComponentRows',
+      title: 'menuComponentRows',
     ),
   };
 

@@ -9,11 +9,11 @@ class UpdaterView extends StatelessWidget {
   const UpdaterView({super.key});
 
   static const path = 'updaterview';
-  static final routeMeta = {
+  static const routeMeta = {
     MainDestination.metaKey: MainDestination(
       primaryMenuId: 'home',
       id: 'updater',
-      label: 'menuUpdater'.tr(),
+      label: 'menuUpdater',
     ),
   };
 

@@ -11,11 +11,11 @@ class ConnectionSettingsPage extends StatelessWidget {
   const ConnectionSettingsPage({super.key});
 
   static const path = 'settings/connectionview';
-  static final routeMeta = {
+  static const routeMeta = {
     MainDestination.metaKey: MainDestination(
       primaryMenuId: 'settings',
       id: 'connection',
-      label: 'menuSettingsConnection'.tr(),
+      label: 'menuSettingsConnection',
     ),
   };
 
