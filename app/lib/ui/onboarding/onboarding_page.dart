@@ -6,6 +6,7 @@ import 'package:oasx/state/onboarding_state.dart';
 
 import 'package:oasx/ui/common/feedback.dart';
 import 'package:oasx/ui/common/layout/independent_layout.dart';
+import 'package:oasx/ui/common/navigator/page_navigation.dart';
 
 @RoutePage()
 class OnboardingPage extends ConsumerWidget {
@@ -28,7 +29,7 @@ class OnboardingPage extends ConsumerWidget {
     if (fromConnection && router.canPop()) {
       router.pop();
     } else {
-      await router.replacePath('/homeview');
+      replacePathWithPageTransition(context, router, '/homeview');
     }
   }
 

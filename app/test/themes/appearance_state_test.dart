@@ -7,6 +7,7 @@ import 'package:oasx/state/settings_state.dart';
 import 'package:oasx/store/store.dart';
 import 'package:oasx/themes/accent.dart';
 import 'package:oasx/themes/appearance_preferences.dart';
+import 'package:oasx/themes/page_transition_style.dart';
 import 'package:oasx/themes/theme_pack.dart';
 
 import '../store/support/storage_test_support.dart';
@@ -175,6 +176,10 @@ void main() {
         legacy.read(settingsProvider).glassRenderMode,
         GlassRenderMode.auto,
       );
+      expect(
+        legacy.read(settingsProvider).pageTransitionStyle,
+        PageTransitionStyle.none,
+      );
 
       await legacy
           .read(settingsProvider.notifier)
@@ -187,6 +192,39 @@ void main() {
       expect(
         second.read(settingsProvider).glassRenderMode,
         GlassRenderMode.premium,
+      );
+    },
+  );
+
+  test(
+    'page transition style persists with the other appearance settings',
+    () async {
+      final c = container();
+      expect(
+        c.read(settingsProvider).pageTransitionStyle,
+        PageTransitionStyle.none,
+      );
+      await c
+          .read(settingsProvider.notifier)
+          .setPageTransitionStyle(PageTransitionStyle.flip);
+      await c.read(settingsProvider.notifier).setThemeMode(ThemeMode.dark);
+      await pumpEventQueue();
+
+      final second = container();
+      second.read(settingsProvider);
+      await pumpEventQueue();
+      expect(second.read(settingsProvider).themeMode, ThemeMode.dark);
+      expect(
+        second.read(settingsProvider).pageTransitionStyle,
+        PageTransitionStyle.flip,
+      );
+
+      await second
+          .read(settingsProvider.notifier)
+          .setPageTransitionStyle(PageTransitionStyle.cube);
+      expect(
+        second.read(settingsProvider).glassRenderMode,
+        GlassRenderMode.auto,
       );
     },
   );

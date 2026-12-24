@@ -153,3 +153,28 @@ final secondaryMenuProvider = Provider.autoDispose
         ),
       ];
     });
+
+int? primaryMenuIndexOf(List<PrimaryMenuItem> items, String? id) {
+  final index = items.indexWhere((item) => item.id == id);
+  return index < 0 ? null : index;
+}
+
+int? secondaryMenuIndexOf(List<MenuBranch> branches, String? id) {
+  var offset = 0;
+  for (final branch in branches) {
+    final index = branch.items.indexWhere((item) => item.id == id);
+    if (index >= 0) return offset + index;
+    offset += branch.items.length;
+  }
+  return null;
+}
+
+String? secondaryMenuIdForPath(List<MenuBranch> branches, String path) {
+  final target = path.startsWith('/') ? path : '/$path';
+  for (final branch in branches) {
+    for (final item in branch.items) {
+      if (item.path == target) return item.id;
+    }
+  }
+  return null;
+}

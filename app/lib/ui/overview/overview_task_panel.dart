@@ -3,6 +3,7 @@ import 'package:exui/exui.dart';
 import 'package:flutter/material.dart';
 import 'package:oasx/l10n/l10n.dart';
 import 'package:oasx/state/instance_state.dart';
+import 'package:oasx/ui/common/navigator/page_navigation.dart';
 import 'package:oasx/ui/common/surfaces/theme_surface.dart';
 
 class OverviewTaskPanel extends StatelessWidget {
@@ -52,7 +53,9 @@ class OverviewTaskPanel extends StatelessWidget {
             borderRadius: BorderRadius.circular(10),
           ),
         ),
-        onPressed: () => context.router.replacePath(
+        onPressed: () => replacePathWithPageTransition(
+          context,
+          context.router,
           'instances/${Uri.encodeComponent(instanceId)}/argsview/${Uri.encodeComponent(id)}',
         ),
         child: Text('menuSettings'.tr(), style: text.bodySmall),

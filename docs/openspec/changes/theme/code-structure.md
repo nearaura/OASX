@@ -6,6 +6,8 @@
 
 不使用 Mix。迁移时移除现有 Mix 依赖、mix_lint 配置、MixScope、Mix 令牌及 Styler 接入，用复制来的实现替换；本次文档更新不执行代码或依赖删除。不要将“移除 OASX 现有 Mix 实现”误解为“裁剪复制来的 dsh-go 能力”。
 
+页面切换转场不在此列：不复制 dsh-go 的横向推入、上一页左移变暗、边缘跟手、预测返回和 `CardOrigin` 卡片展开；`ui/themes/page_transitions.dart` 沿用主题目录，但内容是 OASX 的默认直接切换、上下翻页、翻转和立方体实现，样式选择存在外观设置里。规则见 [骨架的页面切换转场](../skeleton/design.md#5-动效与反馈)。
+
 ## 复制范围与命名
 
 | dsh-go 来源 | OASX 落点与规则 |

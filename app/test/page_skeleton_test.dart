@@ -13,9 +13,11 @@ import 'package:oasx/notices/notice_preferences.dart';
 import 'package:oasx/state/appearance_state.dart';
 import 'package:oasx/state/navigation_state.dart';
 import 'package:oasx/state/notifications/notifications_state.dart';
+import 'package:oasx/state/settings_state.dart';
 import 'package:oasx/state/wallpaper/wallpaper_state.dart';
 import 'package:oasx/store/store.dart';
 import 'package:oasx/themes/legacy_preferences.dart';
+import 'package:oasx/themes/page_transition_style.dart';
 import 'package:oasx/themes/theme_library.dart';
 import 'package:oasx/ui/common/surfaces/liquid_surface.dart';
 import 'package:oasx/ui/common/wallpaper/wallpaper_backdrop.dart';
@@ -398,6 +400,117 @@ void main() {
     expect(find.byType(NavigationBar), findsNothing);
   });
 
+  testWidgets('appearance page lets the user pick a page transition style', (
+    tester,
+  ) async {
+    await openApp(
+      tester,
+      const Size(1440, 900),
+      initialPath: '/settings/appearanceview',
+    );
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(OasxApp)),
+    );
+    expect(
+      container.read(settingsProvider).pageTransitionStyle,
+      PageTransitionStyle.none,
+    );
+    await tester.tap(find.text('页面切换动画'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('立方体'));
+    await tester.pumpAndSettle();
+    expect(
+      container.read(settingsProvider).pageTransitionStyle,
+      PageTransitionStyle.cube,
+    );
+    expect(find.widgetWithText(SettingsTile, '页面切换动画'), findsOneWidget);
+
+    await tester.tap(find.text('页面切换动画'));
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.descendant(of: find.byType(Dialog), matching: find.text('默认')),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      container.read(settingsProvider).pageTransitionStyle,
+      PageTransitionStyle.none,
+    );
+  });
+
+  testWidgets('menu replacement keeps the old page during the flip', (
+    tester,
+  ) async {
+    await openApp(tester, const Size(1440, 900));
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(OasxApp)),
+    );
+    await container
+        .read(settingsProvider.notifier)
+        .setPageTransitionStyle(PageTransitionStyle.pageTurn);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('设置'));
+    await tester.pumpAndSettle();
+    expect(find.text('调度器'), findsOneWidget);
+
+    await tester.tap(find.text('外观'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.text('调度器'), findsOneWidget);
+    expect(find.text('外观模式'), findsOneWidget);
+    final verticalTransforms = tester
+        .widgetList<Transform>(find.byType(Transform))
+        .where((widget) {
+          final matrix = widget.transform;
+          return matrix.entry(3, 2).abs() > 0.0001 &&
+              matrix.entry(2, 1).abs() > 0.0001;
+        });
+    expect(verticalTransforms, isNotEmpty);
+
+    await tester.pumpAndSettle();
+    expect(find.text('调度器'), findsNothing);
+    expect(appRouter(tester).currentPath, '/settings/appearanceview');
+    final nested = AutoRouter.of(tester.element(find.text('外观模式')));
+    final routes = nested.stack.map((page) => page.routeData.name).toList();
+    expect(routes, contains('AppearanceRoute'));
+    expect(routes, isNot(contains('MenuRoute')));
+  });
+
+  testWidgets('menu replacement moving up turns the page upward', (
+    tester,
+  ) async {
+    await openApp(tester, const Size(1440, 900));
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(OasxApp)),
+    );
+    await container
+        .read(settingsProvider.notifier)
+        .setPageTransitionStyle(PageTransitionStyle.pageTurn);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('设置'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('外观'));
+    await tester.pumpAndSettle();
+    expect(appRouter(tester).currentPath, '/settings/appearanceview');
+
+    await tester.tap(find.text('常规'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.text('外观模式'), findsOneWidget);
+    final upward = tester.widgetList<Transform>(find.byType(Transform)).where((
+      widget,
+    ) {
+      final matrix = widget.transform;
+      return widget.alignment == Alignment.topCenter &&
+          matrix.entry(3, 2).abs() > 0.0001 &&
+          matrix.entry(2, 1) < -0.0001;
+    });
+    expect(upward, isNotEmpty);
+
+    await tester.pumpAndSettle();
+    expect(appRouter(tester).currentPath, '/settingsview');
+    expect(find.text('语言'), findsOneWidget);
+  });
+
   testWidgets('layout selection depends on aspect ratio alone', (tester) async {
     await openApp(tester, const Size(1440, 900));
     expect(find.byTooltip('收起菜单'), findsOneWidget);
@@ -567,9 +680,11 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('首次配置'), findsOneWidget);
     expect(appRouter(tester).currentPath, '/onboarding');
+    expect(appRouter(tester).stack, hasLength(2));
     await tester.tap(find.text('打开演示'));
     await tester.pumpAndSettle();
     expect(appRouter(tester).currentPath, '/homeview');
+    expect(appRouter(tester).stack, hasLength(2));
     expect(find.byType(NavigationBar), findsOneWidget);
   });
 

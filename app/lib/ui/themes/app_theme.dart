@@ -7,12 +7,14 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:oasx/themes/accent.dart';
+import 'package:oasx/themes/page_transition_style.dart';
 import 'package:oasx/themes/palette.dart';
 import 'package:oasx/themes/surfaces.dart';
 import 'package:oasx/themes/theme_pack.dart';
 import 'package:oasx/themes/theme_platform.dart';
 import 'package:oasx/ui/themes/app_icons.dart';
 import 'package:oasx/ui/themes/ink_glow.dart';
+import 'package:oasx/ui/themes/page_transition_direction.dart';
 import 'package:oasx/ui/themes/page_transitions.dart';
 import 'package:oasx/ui/themes/platform_fonts.dart';
 import 'package:oasx/ui/themes/semantic_colors.dart';
@@ -21,13 +23,15 @@ import 'package:oasx/ui/themes/squircle.dart';
 import 'package:oasx/ui/themes/theme_style.dart';
 import 'package:oasx/ui/themes/typography.dart';
 
-// 浅色主题。[accent] 是整套配色(强调色 + 中性色的色调) `accent.dart`。[glassBlur] 关掉后所有玻璃改用近乎不透明的填充(设置里的"减少透明效果", 或性能探测判定为低端机时)。[glyphLocale] pins the locale CJK glyphs are picked by (the English UI passes zh_CN so Chinese content keeps Chinese shapes). [instantPages] 让二级页的推入 / 退出不花时间(动画开关关掉时)。[fluid] 灵动档:默认水波换成按压光晕([AppInkGlow])。 见 docs/openspec/changes/theme/design.md
+// 浅色主题。[accent] 是整套配色(强调色 + 中性色的色调) `accent.dart`。[glassBlur] 关掉后所有玻璃改用近乎不透明的填充(设置里的"减少透明效果", 或性能探测判定为低端机时)。[glyphLocale] pins the locale CJK glyphs are picked by (the English UI passes zh_CN so Chinese content keeps Chinese shapes). [instantPages] 让页面切换不花时间(动画开关关掉时)。[fluid] 灵动档:默认水波换成按压光晕([AppInkGlow])。 见 docs/openspec/changes/theme/design.md
 ThemeData buildLightTheme({
   AppAccent accent = AppAccent.mist,
   bool glassBlur = true,
   Locale? glyphLocale,
   bool instantPages = false,
   bool fluid = false,
+  PageTransitionStyle pageTransitionStyle = PageTransitionStyle.none,
+  PageTransitionDirections? pageTransitionDirections,
   ThemePack? themePack,
   Map<String, String> loadedFonts = const {},
   double? cardFill,
@@ -48,8 +52,10 @@ ThemeData buildLightTheme({
   glyphLocale,
   instantPages,
   fluid,
-  themePack,
-  loadedFonts,
+  pageTransitionStyle: pageTransitionStyle,
+  pageTransitionDirections: pageTransitionDirections,
+  themePack: themePack,
+  loadedFonts: loadedFonts,
 );
 
 // 深色主题。 见 docs/openspec/changes/theme/design.md
@@ -59,6 +65,8 @@ ThemeData buildDarkTheme({
   Locale? glyphLocale,
   bool instantPages = false,
   bool fluid = false,
+  PageTransitionStyle pageTransitionStyle = PageTransitionStyle.none,
+  PageTransitionDirections? pageTransitionDirections,
   ThemePack? themePack,
   Map<String, String> loadedFonts = const {},
   double? cardFill,
@@ -79,8 +87,10 @@ ThemeData buildDarkTheme({
   glyphLocale,
   instantPages,
   fluid,
-  themePack,
-  loadedFonts,
+  pageTransitionStyle: pageTransitionStyle,
+  pageTransitionDirections: pageTransitionDirections,
+  themePack: themePack,
+  loadedFonts: loadedFonts,
 );
 
 // 边到边(edge-to-edge)的系统栏样式:状态栏、导航栏全透明,图标随明暗。自绘顶栏的页面(聊天页没有 AppBar)要自己包一层 `AnnotatedRegion<SystemUiOverlayStyle>(value: oasxSystemOverlay(...))`, 并在 `main()` 里 `SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge)`。 见 docs/openspec/changes/theme/design.md
@@ -113,16 +123,19 @@ ThemeData _build(
   AppAccent accent,
   Locale? glyphLocale,
   bool instantPages,
-  bool fluid, [
+  bool fluid, {
+  required PageTransitionStyle pageTransitionStyle,
+  PageTransitionDirections? pageTransitionDirections,
   ThemePack? themePack,
   Map<String, String> loadedFonts = const {},
-]) {
-  // iOS 式水平推入,上一页左移变暗;系统预测返回与边缘右滑都跟手 ( page_transitions.dart)。全平台同一套,二级页的观感只此一处。 见 docs/openspec/changes/theme/design.md
+}) {
+  // 页面切换绕水平轴翻转或翻页,不保留 iOS 式水平推入。全平台共用一套。 见 docs/openspec/changes/skeleton/design.md$5
   final pages = instantPages
       ? const AppPageTransitionsBuilder.instant()
-      : fluid
-      ? const AppPageTransitionsBuilder.fluid()
-      : const AppPageTransitionsBuilder();
+      : AppPageTransitionsBuilder(
+          style: pageTransitionStyle,
+          directions: pageTransitionDirections,
+        );
   final transitions = PageTransitionsTheme(
     builders: {for (final platform in TargetPlatform.values) platform: pages},
   );

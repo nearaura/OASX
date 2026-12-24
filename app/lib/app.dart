@@ -23,6 +23,8 @@ import 'package:oasx/ui/skeleton/router/app_router.dart';
 import 'package:oasx/ui/themes/app_theme.dart';
 import 'package:oasx/ui/themes/legacy_theme.dart';
 import 'package:oasx/ui/themes/motion.dart';
+import 'package:oasx/ui/themes/page_transition_direction.dart';
+import 'package:oasx/ui/themes/page_transitions.dart';
 import 'package:oasx/ui/themes/theme_reveal.dart';
 
 class OasxApp extends ConsumerStatefulWidget {
@@ -38,6 +40,7 @@ class _OasxAppState extends ConsumerState<OasxApp> with WidgetsBindingObserver {
   DesktopShell? _shell;
   bool _trayReady = false;
   final _blink = TrayBlink();
+  final _pageTransitionDirections = PageTransitionDirections();
   final Set<Route<dynamic>> _modalOverlays = {};
 
   @override
@@ -238,6 +241,7 @@ class _OasxAppState extends ConsumerState<OasxApp> with WidgetsBindingObserver {
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     unawaited(_shell?.dispose());
+    _pageTransitionDirections.dispose();
     super.dispose();
   }
 
@@ -259,7 +263,8 @@ class _OasxAppState extends ConsumerState<OasxApp> with WidgetsBindingObserver {
     final accent = ref.watch(accentProvider);
     final pack = ref.watch(activeThemePackProvider);
     final fonts = ref.watch(activeThemeFontsProvider);
-    final mode = ref.watch(settingsProvider).themeMode;
+    final settings = ref.watch(settingsProvider);
+    final mode = settings.themeMode;
     final cardFillLight = ref.watch(
       appearanceProvider.select((s) => s.cardFillLight),
     );
@@ -273,6 +278,8 @@ class _OasxAppState extends ConsumerState<OasxApp> with WidgetsBindingObserver {
       loadedFonts: fonts,
       instantPages: reduced,
       fluid: !reduced,
+      pageTransitionStyle: settings.pageTransitionStyle,
+      pageTransitionDirections: _pageTransitionDirections,
       cardFill: cardFillLight,
     );
     final dark = buildDarkTheme(
@@ -281,6 +288,8 @@ class _OasxAppState extends ConsumerState<OasxApp> with WidgetsBindingObserver {
       loadedFonts: fonts,
       instantPages: reduced,
       fluid: !reduced,
+      pageTransitionStyle: settings.pageTransitionStyle,
+      pageTransitionDirections: _pageTransitionDirections,
       cardFill: cardFillDark,
     );
     return MaterialApp.router(
@@ -295,15 +304,23 @@ class _OasxAppState extends ConsumerState<OasxApp> with WidgetsBindingObserver {
               duration: AppMotion.standard,
               curve: AppMotion.std,
             ),
-      builder: (context, child) => DesktopWindowChromeScope(
-        chrome: _shell?.windowChrome,
-        child: Theme(
-          data: legacyPageTheme(Theme.of(context)),
-          child: AppMotionScope(
-            fluid: !reduced,
-            child: NoticeHost(
-              onRoute: (route) => router.navigatePath(route.path),
-              child: ThemeRevealHost(child: ThemeBackground(child: child!)),
+      builder: (context, child) => PageTransitionScope(
+        directions: _pageTransitionDirections,
+        child: DesktopWindowChromeScope(
+          chrome: _shell?.windowChrome,
+          child: Theme(
+            data: legacyPageTheme(Theme.of(context)),
+            child: AppMotionScope(
+              fluid: !reduced,
+              child: NoticeHost(
+                onRoute: (route) => router.navigatePath(route.path),
+                child: AppPageTransitionsTheme(
+                  style: settings.pageTransitionStyle,
+                  directions: _pageTransitionDirections,
+                  instant: reduced,
+                  child: ThemeRevealHost(child: ThemeBackground(child: child!)),
+                ),
+              ),
             ),
           ),
         ),
