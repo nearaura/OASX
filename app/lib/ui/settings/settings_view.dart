@@ -10,6 +10,7 @@ import 'package:oasx/state/locale_mode_state.dart';
 import 'package:oasx/state/notifications/notifications_state.dart';
 import 'package:oasx/state/tray/tray_state.dart';
 import 'package:oasx/ui/common/app_overlay.dart';
+import 'package:oasx/ui/common/feedback.dart';
 import 'package:oasx/ui/common/navigator/menu_destination.dart';
 import 'package:oasx/ui/settings/about_view.dart';
 import 'package:oasx/ui/settings/autostart_state.dart';
@@ -59,11 +60,7 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
     }
   }
 
-  void _showMessage(String text) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(text)));
-  }
+  void _showMessage(String text) => showFeedback(context, text);
 
   @override
   Widget build(BuildContext context) {

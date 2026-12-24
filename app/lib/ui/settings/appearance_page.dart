@@ -15,6 +15,7 @@ import 'package:oasx/themes/accent.dart';
 import 'package:oasx/themes/theme_library.dart';
 import 'package:oasx/themes/theme_pack.dart';
 import 'package:oasx/ui/common/app_overlay.dart';
+import 'package:oasx/ui/common/feedback.dart';
 import 'package:oasx/ui/common/navigator/menu_destination.dart';
 import 'package:oasx/ui/settings/settings_widgets.dart';
 import 'package:oasx/ui/settings/wallpaper_section.dart';
@@ -42,12 +43,9 @@ class AppearancePage extends ConsumerWidget {
       await action();
     } on Object catch (e) {
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              'appearanceOperationFailed'.tr().replaceAll('{error}', '$e'),
-            ),
-          ),
+        showFeedback(
+          context,
+          'appearanceOperationFailed'.tr().replaceAll('{error}', '$e'),
         );
       }
     }

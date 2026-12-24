@@ -66,14 +66,11 @@ class _NotificationTestViewState extends ConsumerState<NotificationTestView> {
         .read(notificationsProvider.notifier)
         .receive(notice);
     if (mounted && delivery.degradedReason != null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            'noticeTestSystemUnavailable'.tr().replaceAll(
-              '{reason}',
-              '${delivery.degradedReason}',
-            ),
-          ),
+      showFeedback(
+        context,
+        'noticeTestSystemUnavailable'.tr().replaceAll(
+          '{reason}',
+          '${delivery.degradedReason}',
         ),
       );
     }

@@ -73,6 +73,7 @@ class _ComponentFeedbackViewState extends State<ComponentFeedbackView> {
       _note('galleryUndoBusy'.tr());
       return;
     }
+    // 撤销窗口演示依赖 SnackBar 的 closed/close，保留原生调用。 feedback-boundary: allow-undo 见 docs/openspec/changes/component-system/design.md$7
     final notice = messenger.showSnackBar(
       SnackBar(
         content: Text('galleryUndoArchived'.tr()),

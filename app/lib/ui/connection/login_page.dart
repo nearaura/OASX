@@ -3,6 +3,7 @@ import 'package:exui/exui.dart';
 import 'package:flutter/material.dart';
 
 import 'package:oasx/l10n/l10n.dart';
+import 'package:oasx/ui/common/feedback.dart';
 import 'package:oasx/ui/common/layout/independent_layout.dart';
 
 @RoutePage()
@@ -20,8 +21,7 @@ class _LoginPageState extends State<LoginPage> {
 
   void _submit() {
     if (!_form.currentState!.validate()) return;
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text('loginNotAvailable'.tr())));
+    showFeedback(context, 'loginNotAvailable'.tr());
   }
 
   @override
