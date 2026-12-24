@@ -10,6 +10,7 @@ import 'package:oasx/ui/settings/wallpaper_section.dart';
 import 'package:oasx/ui/themes/app_theme.dart';
 import 'package:oasx/ui/themes/wallpaper/wallpaper_render.dart';
 import 'package:oasx/wallpaper/custom_wallpaper.dart';
+import 'package:oasx/wallpaper/wallpaper_import.dart';
 
 void main() {
   testWidgets('card fill slider only saves after release', (tester) async {
@@ -60,6 +61,62 @@ void main() {
     expect(appearance.saved.single.$1, Brightness.light);
     expect(container.read(appearanceProvider).cardFillLight, isNot(0.4));
   });
+
+  testWidgets('首次点自定义选用随包默认图，不打开文件选择器', (tester) async {
+    late _DefaultWallpaperController controller;
+    final container = ProviderContainer(
+      overrides: [
+        appearanceProvider.overrideWith(
+          () => _RecordingAppearance(const AppearanceSettings(loaded: true)),
+        ),
+        customWallpaperProvider.overrideWith(() {
+          controller = _DefaultWallpaperController();
+          return controller;
+        }),
+        wallpaperRendererProvider.overrideWithValue(_NullWallpaperRenderer()),
+      ],
+    );
+    addTearDown(container.dispose);
+
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(
+          theme: buildLightTheme(),
+          home: const Scaffold(
+            body: SingleChildScrollView(child: WallpaperSection()),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const ValueKey('wallpaper-custom')));
+    await tester.pumpAndSettle();
+
+    expect(controller.usedDefault, 1);
+    expect(controller.chooseCalls, 0);
+  });
+}
+
+class _DefaultWallpaperController extends CustomWallpaperController {
+  var usedDefault = 0;
+  var chooseCalls = 0;
+
+  @override
+  Future<CustomWallpaper?> build() async => null;
+
+  @override
+  Future<WallpaperImportProblem?> useDefault() async {
+    usedDefault++;
+    return null;
+  }
+
+  @override
+  Future<WallpaperImportProblem?> choose() async {
+    chooseCalls++;
+    return null;
+  }
 }
 
 class _RecordingAppearance extends AppearanceController {

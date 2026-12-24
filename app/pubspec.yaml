@@ -136,6 +136,8 @@ flutter:
     - assets/release.txt
     - assets/images/Icon-app.png
     - assets/images/hero-shiranui-chibi.png
+    - assets/images/default-background.jpg
+    - assets/item_icons/
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/assets-and-images/#resolution-aware

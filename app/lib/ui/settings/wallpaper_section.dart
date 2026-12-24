@@ -105,16 +105,36 @@ class _WallpaperSectionState extends ConsumerState<WallpaperSection> {
     } finally {
       if (mounted) setState(() => _busy = false);
     }
-    final text = switch (problem) {
-      null => 'wallpaperReplaced'.tr(),
-      WallpaperImportProblem.cancelled => null,
-      WallpaperImportProblem.unavailable => 'wallpaperPickUnavailable'.tr(),
-      WallpaperImportProblem.tooLarge => 'wallpaperTooLarge'.tr(),
-      WallpaperImportProblem.unsupported => 'wallpaperUnsupported'.tr(),
-      WallpaperImportProblem.unreadable => 'wallpaperUnreadable'.tr(),
-    };
+    final text = problem == null
+        ? 'wallpaperReplaced'.tr()
+        : _problemText(problem);
     if (text != null && mounted) showFeedback(context, text);
   }
+
+  // 首次点选「自定义」：先选随包默认图，不直接弹文件选择器。 见 docs/openspec/changes/add-wallpaper-background/design.md
+  Future<void> _chooseDefault() async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    WallpaperImportProblem? problem;
+    try {
+      problem = await ref.read(customWallpaperProvider.notifier).useDefault();
+    } on Object catch (error) {
+      debugPrint('wallpaper: use default failed: $error');
+      problem = WallpaperImportProblem.unreadable;
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+    final text = problem == null ? null : _problemText(problem);
+    if (text != null && mounted) showFeedback(context, text);
+  }
+
+  String? _problemText(WallpaperImportProblem problem) => switch (problem) {
+    WallpaperImportProblem.cancelled => null,
+    WallpaperImportProblem.unavailable => 'wallpaperPickUnavailable'.tr(),
+    WallpaperImportProblem.tooLarge => 'wallpaperTooLarge'.tr(),
+    WallpaperImportProblem.unsupported => 'wallpaperUnsupported'.tr(),
+    WallpaperImportProblem.unreadable => 'wallpaperUnreadable'.tr(),
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -135,7 +155,7 @@ class _WallpaperSectionState extends ConsumerState<WallpaperSection> {
         busy: _busy,
         onDefault: () => unawaited(notifier.use(false)),
         onCustom: stored == null
-            ? () => unawaited(_choose())
+            ? () => unawaited(_chooseDefault())
             : () => unawaited(notifier.use(true)),
       ),
       ExpandReveal(
