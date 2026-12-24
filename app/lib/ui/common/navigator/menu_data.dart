@@ -41,6 +41,11 @@ final secondaryMenuProvider = Provider.autoDispose
               label: '',
               items: [
                 (id: 'home', label: 'menuHome'.tr(), path: '/homeview'),
+                (
+                  id: 'updater',
+                  label: 'menuOasUpdate'.tr(),
+                  path: '/updaterview',
+                ),
                 (id: 'tools', label: 'menuTools'.tr(), path: '/toolview'),
                 (
                   id: 'notification_test',
@@ -130,11 +135,6 @@ final secondaryMenuProvider = Provider.autoDispose
               id: 'overview',
               label: 'menuOverview'.tr(),
               path: '$base/overview',
-            ),
-            (
-              id: 'oas_update',
-              label: 'menuOasUpdate'.tr(),
-              path: '$base/update',
             ),
           ],
         ),

@@ -9,14 +9,13 @@ import 'package:oasx/ui/common/navigator/menu_destination.dart';
 
 @RoutePage(name: 'OasUpdateRoute')
 class OasUpdateView extends ConsumerWidget {
-  const OasUpdateView({required this.instanceId, super.key});
+  const OasUpdateView({super.key});
 
-  final String instanceId;
-
-  static const path = 'instances/:instanceId/update';
+  static const path = 'updaterview';
   static final routeMeta = {
     MainDestination.metaKey: MainDestination(
-      id: 'oas_update',
+      primaryMenuId: 'home',
+      id: 'updater',
       label: 'menuOasUpdate'.tr(),
       title: 'oasUpdateTitle'.tr(),
     ),
@@ -24,16 +23,10 @@ class OasUpdateView extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final projection = ref.watch(oasUpdateProvider(instanceId));
+    final projection = ref.watch(oasUpdateProvider);
     return SingleChildScrollView(
       padding: const EdgeInsets.all(24),
       child: [
-        Text(
-          'oasUpdateInstance'.tr().replaceAll('{instance}', instanceId),
-          style: Theme.of(context).textTheme.labelLarge
-              ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
-        ),
-        20.0.gapVertical,
         projection.when(
           loading: () => EmptyView(
             icon: Icons.hourglass_empty,

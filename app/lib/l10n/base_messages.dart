@@ -384,7 +384,6 @@ final baseMessages = <Locale, Map<String, String>>{
     'notificationsUnreadCount': '{count} 条未读',
     'notificationsViewOnly': '仅此查看',
     'notificationsYesterday': '昨天',
-    'oasUpdateInstance': '实例：{instance}',
     'oasUpdateScope': 'OAS 本体更新与 OASX 前端更新分开管理。',
     'oasUpdateTitle': 'OAS 本体更新',
     'oasUpdateUnavailable': '暂时无法检查 OAS 本体更新',
@@ -1008,9 +1007,8 @@ final baseMessages = <Locale, Map<String, String>>{
     'notificationsUnreadCount': '{count} unread',
     'notificationsViewOnly': 'View only',
     'notificationsYesterday': 'Yesterday',
-    'oasUpdateInstance': 'Instance: {instance}',
     'oasUpdateScope':
-        'OAS host updates are managed separately from OASX updates.',
+        'OAS server updates are managed separately from OASX updates.',
     'oasUpdateTitle': 'OAS update',
     'oasUpdateUnavailable': 'OAS updates are unavailable right now',
     'oasUpdateUnavailableDetail': 'OASX does not yet have an OAS connection and update interface, so updates cannot be shown or installed here. Support is planned for a later release.',

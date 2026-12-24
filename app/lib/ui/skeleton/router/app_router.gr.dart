@@ -346,49 +346,18 @@ class NotificationsRoute extends _i24.PageRouteInfo<void> {
 
 /// generated route for
 /// [_i17.OasUpdateView]
-class OasUpdateRoute extends _i24.PageRouteInfo<OasUpdateRouteArgs> {
-  OasUpdateRoute({
-    required String instanceId,
-    _i27.Key? key,
-    List<_i24.PageRouteInfo>? children,
-  }) : super(
-         OasUpdateRoute.name,
-         args: OasUpdateRouteArgs(instanceId: instanceId, key: key),
-         initialChildren: children,
-       );
+class OasUpdateRoute extends _i24.PageRouteInfo<void> {
+  const OasUpdateRoute({List<_i24.PageRouteInfo>? children})
+    : super(OasUpdateRoute.name, initialChildren: children);
 
   static const String name = 'OasUpdateRoute';
 
   static _i24.PageInfo page = _i24.PageInfo(
     name,
     builder: (data) {
-      final args = data.argsAs<OasUpdateRouteArgs>();
-      return _i17.OasUpdateView(instanceId: args.instanceId, key: args.key);
+      return const _i17.OasUpdateView();
     },
   );
-}
-
-class OasUpdateRouteArgs {
-  const OasUpdateRouteArgs({required this.instanceId, this.key});
-
-  final String instanceId;
-
-  final _i27.Key? key;
-
-  @override
-  String toString() {
-    return 'OasUpdateRouteArgs{instanceId: $instanceId, key: $key}';
-  }
-
-  @override
-  bool operator ==(Object other) {
-    if (identical(this, other)) return true;
-    if (other is! OasUpdateRouteArgs) return false;
-    return instanceId == other.instanceId && key == other.key;
-  }
-
-  @override
-  int get hashCode => instanceId.hashCode ^ key.hashCode;
 }
 
 /// generated route for

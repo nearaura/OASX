@@ -1,6 +1,6 @@
 import 'package:oasx/update/app_version.dart';
 
-// OASX-frontend updates are global; OAS updates are bound to a host or instance. 见 docs/release.md
+// OASX-frontend and OAS updates are both global; there is one OAS server per client. 见 docs/release.md
 enum UpdateObject { oasx, oas }
 
 enum UpdateChannel {
