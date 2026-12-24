@@ -302,9 +302,7 @@ class _OasxAppState extends ConsumerState<OasxApp> with WidgetsBindingObserver {
           child: AppMotionScope(
             fluid: !reduced,
             child: NoticeHost(
-              onRoute: (route) => router.navigatePath(
-                '/instances/${Uri.encodeComponent(route.hostId)}/overview',
-              ),
+              onRoute: (route) => router.navigatePath(route.path),
               child: ThemeRevealHost(child: ThemeBackground(child: child!)),
             ),
           ),

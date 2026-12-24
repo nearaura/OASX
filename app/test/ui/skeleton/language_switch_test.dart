@@ -10,6 +10,7 @@ import 'package:oasx/themes/legacy_preferences.dart';
 import 'package:oasx/themes/theme_library.dart';
 import 'package:oasx/ui/common/layout/app_title_bar.dart';
 import 'package:oasx/ui/skeleton/gate/gate.dart';
+import 'package:oasx/ui/themes/app_icons.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../store/support/storage_test_support.dart';
@@ -70,7 +71,7 @@ void main() {
       findsWidgets,
     );
 
-    await tester.tap(find.byIcon(Icons.language));
+    await tester.tap(find.byIcon(AppIcons.translate));
     await tester.pumpAndSettle();
     await tester.tap(find.text('English'));
     await tester.pumpAndSettle();

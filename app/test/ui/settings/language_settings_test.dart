@@ -8,6 +8,7 @@ import 'package:oasx/logs/native_log_files.dart'
 import 'package:oasx/state/locale_mode_state.dart';
 import 'package:oasx/ui/settings/settings_view.dart';
 import 'package:oasx/ui/settings/settings_widgets.dart';
+import 'package:oasx/ui/themes/app_icons.dart';
 import 'package:oasx/ui/themes/app_theme.dart';
 
 import '../../store/support/storage_test_support.dart';
@@ -53,7 +54,7 @@ Future<ProviderContainer> _pumpSettings(
 
 SettingsTile _languageTile(WidgetTester tester) => tester.widget<SettingsTile>(
   find.ancestor(
-    of: find.byIcon(Icons.language),
+    of: find.byIcon(AppIcons.translate),
     matching: find.byType(SettingsTile),
   ),
 );
@@ -61,7 +62,7 @@ SettingsTile _languageTile(WidgetTester tester) => tester.widget<SettingsTile>(
 Future<void> _openLanguageMenu(WidgetTester tester) async {
   await tester.tap(
     find.ancestor(
-      of: find.byIcon(Icons.language),
+      of: find.byIcon(AppIcons.translate),
       matching: find.byType(SettingsTile),
     ),
   );

@@ -9,6 +9,38 @@
 
 > 0.1.0 及更早的条目当时没有记录，已丢失；下面从 0.1.1 起。
 
+## v0.4.0 · 2026-12-23
+
+### 新增
+
+- Windows 与 Android 的 OASX 前端自更新：整包下载、哈希与 Ed25519 校验、自动检查、忽略版本、后台下载、下载完成后再次确认才安装、重启后按实际版本确认。
+- 独立的“设置 → 关于”页和更新面板：显示当前版本/构建号、目标版本、大小、来源、进度、校验与安装状态；保留 OAS Star、作者链接加载失败复制地址等入口。关于页和更新面板的 UI 质感与 dsh-Go 保持一致。
+- 更新与公告通知接入：发现更新即写入通知存储，不依赖通知总开关；更新和公告按创建时间保留 6 个自然月且没有用户删除入口；OASX 更新点击进入关于页，OAS 本体更新点击进入 Home 菜单下的 `/updaterview`，点击不直接安装。
+- OAS 本体更新页面与独立投影：按单个 OAS 服务端整体更新，不按实例或主机拆分；有空能力提示、原因和重新读取；OAS 本体与 OASX 前端两套状态、通知对象和目标互不覆盖。
+- 发布侧：唯一 Python 发布入口，标签推送只建草稿，Windows/Android 产物与签名清单回读后才转正式；支持可选 Gitee / GitCode 镜像入口和内测显式源。
+- Windows 使用 Sparkle 兼容 appcast 与 PowerShell helper；Android 使用 `release.json`、APK 整包与系统 `PackageInstaller`。
+
+### 改进
+
+- 移除旧“更新器”页面和菜单入口，关于页成为 OASX 前端更新的入口。
+- Android release 构建接入固定发布签名；缺少 `app/android/key.properties` 时构建失败，不再产出 debug 签名 release。
+- 发布工作流拆出可复用的 Windows/Android 构建，产物文件名校验和安装前版本校验统一到发布流程。
+
+### 修复
+
+- 修复 Windows 安装 helper 以 detached 模式启动后不执行、不写日志的问题；改用普通子进程启动，由 helper 等待主进程退出后替换目录。
+- 修复 Android 分 ABI APK 的 Flutter ABI 版本偏移导致安装预检拒绝的问题：发布构建统一使用 `force-version-code-ignoring-abi=true`，universal APK 与分 ABI APK 共享构建号，CI 用 `aapt` 对账。
+- 修复空的编译期更新源覆盖被解析成空 URI、导致签名文件请求失败的问题。
+- Android 下载在网络中断或 HTTP/1.0 测试服务提前断开时，错误被归类为网络失败并保留可重试路径；正式源使用 HTTP/1.1/2。
+
+### 验证情况
+
+- 自动化：`flutter analyze lib test` 无问题；`flutter test` 624 个测试通过；`uv run --locked python -m unittest discover -s app/tool/tests -p "test_*.py"` 78 个测试通过；`dart run tool/check_store_boundary.dart` 通过；OpenSpec strict 校验通过。
+- 构建：Windows 与 Android 均成功构建 `0.4.2+2026122303`；Android universal 与 arm64-v8a、armeabi-v7a、x86_64 四个 APK 的 `versionCode` 均为 `2026122303`。
+- Windows：Windows 11 Pro `10.0.26300` 上用本地签名源验证 `0.4.1+2026122302` → `0.4.2+2026122303`，helper 替换目录并重启，关于页显示 `Up to date`，通知中心更新记录 `Open` 回到关于页。
+- Android：Android 17（API 37）x86_64 模拟器上用本地签名源验证 `0.4.1+2026122302` → `0.4.2+2026122303`，包括安装未知应用权限、包名/签名/版本预检、覆盖安装、重启后版本确认、关于页 `Up to date` 和通知中心 `Open` 回到关于页。
+- 未验证：物理 Android 真机、Android 取消安装、关闭更新面板后的下载进度恢复实跑、6 个自然月保留到期实跑、Windows 启动自动弹面板、生产 Android 签名、真实标签发布与 Gitee/GitCode 镜像同步、OAS 真实传输层（当前没有连接层和 `Update` 主题，只验证了投影与不可用态）。详细记录见 `docs/testing/release-and-update-windows.md` 与 `docs/testing/release-and-update-android.md`。
+
 ## v0.3.2 · 2025-11-22
 
 ### 新增

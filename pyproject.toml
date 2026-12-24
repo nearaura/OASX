@@ -4,6 +4,7 @@ version = "0.0.0"
 description = "仓库级 Python 工具环境：app/tool/ 下的脚本与其测试"
 requires-python = ">=3.14"
 dependencies = [
+  "cryptography>=45",
   "requests>=2.32",
   "ruamel.yaml>=0.18",
 ]

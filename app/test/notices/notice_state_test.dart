@@ -26,7 +26,7 @@ void main() {
     sink = _TestNoticeSink();
   });
 
-  test('更新与公告跨启动保留，已读与删除都落盘', () async {
+  test('更新与公告跨启动保留，已读状态落盘且没有删除入口', () async {
     Notice notice(String id, NoticeKind kind) => Notice(
       id: id,
       kind: kind,
@@ -75,15 +75,17 @@ void main() {
       isFalse,
     );
 
-    // 删除后重启不再出现。 见 docs/openspec/changes/add-notification-system/specs/notifications/spec.md
-    third.read(notificationsProvider.notifier).remove(update.identity);
+    // 没有用户删除入口，常驻记录在到期前一直保留。 见 docs/openspec/changes/add-notification-system/specs/notifications/spec.md
+    third.read(notificationsProvider.notifier).acknowledge(update.identity);
     await Future<void>.delayed(Duration.zero);
     final fourth = createContainer();
     addTearDown(fourth.dispose);
-    final afterRemove = await fourth.read(notificationsProvider.future);
-    expect(afterRemove.entries.map((entry) => entry.notice.id), [
+    final afterReadAgain = await fourth.read(notificationsProvider.future);
+    expect(afterReadAgain.entries.map((entry) => entry.notice.id), [
+      'update-1',
       'announcement-1',
     ]);
+    expect(afterReadAgain.unreadCount, 1);
   });
 
   test('偏好经 store 门面跨 provider 重建持久化', () async {

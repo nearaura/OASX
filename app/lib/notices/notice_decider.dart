@@ -12,10 +12,17 @@ final class NoticeDecision {
 }
 
 final class NoticeDelivery {
-  const NoticeDelivery({required this.target, this.degradedReason});
+  const NoticeDelivery({
+    required this.target,
+    this.degradedReason,
+    this.stored = true,
+  });
 
   final NoticeTarget target;
   final String? degradedReason;
+
+  // Pinned notifications report whether their durable write succeeded. 见 docs/openspec/changes/release-and-update/design.md
+  final bool stored;
 }
 
 final class NoticeDecider {

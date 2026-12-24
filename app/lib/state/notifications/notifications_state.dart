@@ -17,6 +17,10 @@ final notificationsProvider =
       NotificationsController.new,
     );
 
+final notificationClockProvider = Provider<DateTime Function()>(
+  (ref) => DateTime.now,
+);
+
 final modalGateProvider = Provider<ModalGate>((ref) => ModalGate());
 
 final noticeSinkProvider = Provider<NoticeSink>((ref) {
@@ -43,13 +47,14 @@ final class NoticeEntry {
   final bool hidden;
 
   NoticeEntry copyWith({
+    Notice? notice,
     NoticeTarget? target,
     bool? unread,
     bool? dismissed,
     bool? pending,
     bool? hidden,
   }) => NoticeEntry(
-    notice: notice,
+    notice: notice ?? this.notice,
     target: target ?? this.target,
     unread: unread ?? this.unread,
     dismissed: dismissed ?? this.dismissed,
@@ -81,6 +86,7 @@ final class NotificationsState {
         (entry) =>
             foreground &&
             entry.target == NoticeTarget.inApp &&
+            preferences.allows(entry.notice.kind) &&
             !entry.hidden &&
             !entry.dismissed,
       )
@@ -116,7 +122,7 @@ class NotificationsController extends AsyncNotifier<NotificationsState> {
   Future<void> _preferenceWrites = Future.value();
   Future<void> _pinnedWrites = Future.value();
 
-  // 更新与公告跨启动保留，只有用户手动删除才会移除。 见 docs/openspec/changes/add-notification-system/design.md$3
+  // 更新与公告跨启动保留半年，到期整条删除且不提供手动删除。 见 docs/openspec/changes/add-notification-system/design.md$3
   static const _pinnedNoticesKey = 'oasx.notice.pinned';
 
   @override
@@ -142,7 +148,10 @@ class NotificationsController extends AsyncNotifier<NotificationsState> {
     final subscription = sink.taps.listen(_handleSystemTap);
     ref.onDispose(subscription.cancel);
     scheduleMicrotask(() {
-      if (ref.mounted) markInitialStateReady();
+      if (!ref.mounted) return;
+      final tap = _pendingLaunchTap;
+      if (tap != null) _matchTap(tap);
+      markInitialStateReady();
     });
     return NotificationsState(preferences: preferences, entries: pinned);
   }
@@ -153,12 +162,27 @@ class NotificationsController extends AsyncNotifier<NotificationsState> {
     if (record == null) return const [];
     try {
       final json = jsonDecode(record.valueJson) as Map<String, Object?>;
-      final entries = [
-        for (final item in json['entries']! as List<Object?>)
-          _decodePinnedEntry(item! as Map<String, Object?>),
-      ];
+      final now = ref.read(notificationClockProvider)();
+      final entries = <NoticeEntry>[];
+      for (final item in json['entries']! as List<Object?>) {
+        try {
+          final entry = _decodePinnedEntry(item! as Map<String, Object?>);
+          if (_isExpired(entry.notice.createdAt, now)) continue;
+          entries.add(entry);
+        } on Object catch (error) {
+          // 单条损坏只跳过该条，其余有效常驻记录继续恢复。 见 docs/openspec/changes/release-and-update/design.md
+          ref.read(appLogProvider).record(AppEvent.platformError, error: error);
+        }
+      }
       for (final entry in entries) {
         _seen.add(entry.notice.identity);
+      }
+      if (entries.length != (json['entries']! as List<Object?>).length) {
+        try {
+          await _writePinnedEntries(store, entries);
+        } on Object catch (error) {
+          ref.read(appLogProvider).record(AppEvent.platformError, error: error);
+        }
       }
       return entries;
     } on Object catch (error) {
@@ -167,35 +191,119 @@ class NotificationsController extends AsyncNotifier<NotificationsState> {
     }
   }
 
+  Future<void> _writePinnedEntries(
+    StructuredStore store,
+    List<NoticeEntry> entries,
+  ) async {
+    if (entries.isEmpty) {
+      await store.delete(_pinnedNoticesKey);
+      return;
+    }
+    await store.write(
+      _pinnedNoticesKey,
+      jsonEncode({
+        'version': 2,
+        'entries': [for (final entry in entries) _encodePinnedEntry(entry)],
+      }),
+      domain: 'notifications',
+    );
+  }
+
   // 串行落盘：每次写入当前列表里的常驻条目，删完就清掉整条记录。 见 docs/openspec/changes/add-notification-system/design.md$3
-  Future<void> _persistPinnedNotices() {
-    final write = _pinnedWrites.then((_) async {
-      final entries = state.requireValue.entries
-          .where((entry) => entry.notice.pinned)
-          .toList(growable: false);
-      final store = await ref.read(storageReadyProvider.future);
-      if (entries.isEmpty) {
-        await store.delete(_pinnedNoticesKey);
-        return;
+  Future<bool> _persistPinnedNotices({bool prune = true}) {
+    if (prune) {
+      final before = state.requireValue;
+      final removed = _removeExpiredPinned();
+      for (final entry in removed) {
+        if (entry.target == NoticeTarget.system) {
+          unawaited(_cancelNotice(entry.notice.identity, before));
+        }
       }
-      await store.write(
-        _pinnedNoticesKey,
-        jsonEncode({
-          'version': 1,
-          'entries': [for (final entry in entries) _encodePinnedEntry(entry)],
-        }),
-        domain: 'notifications',
-      );
-    });
-    _pinnedWrites = write.catchError((Object error) {
-      ref.read(appLogProvider).record(AppEvent.platformError, error: error);
-    });
-    return _pinnedWrites;
+    }
+    final write = _pinnedWrites
+        .then((_) async {
+          final entries = state.requireValue.entries
+              .where((entry) => entry.notice.pinned)
+              .toList(growable: false);
+          final store = await ref.read(storageReadyProvider.future);
+          await _writePinnedEntries(store, entries);
+          return true;
+        })
+        .catchError((Object error) {
+          ref.read(appLogProvider).record(AppEvent.platformError, error: error);
+          return false;
+        });
+    _pinnedWrites = write.then((_) {});
+    return write;
+  }
+
+  Future<void> pruneExpired() async {
+    final removed = _removeExpiredPinned();
+    if (removed.isEmpty) return;
+    await _persistPinnedNotices(prune: false);
+  }
+
+  List<NoticeEntry> _removeExpiredPinned() {
+    final current = state.asData?.value;
+    if (current == null) return const [];
+    final now = ref.read(notificationClockProvider)();
+    final expired = current.entries
+        .where(
+          (entry) =>
+              entry.notice.pinned && _isExpired(entry.notice.createdAt, now),
+        )
+        .toList(growable: false);
+    if (expired.isEmpty) return expired;
+    for (final entry in expired) {
+      _seen.remove(entry.notice.identity);
+    }
+    state = AsyncData(
+      current.copyWith(
+        entries: [
+          for (final entry in current.entries)
+            if (!expired.contains(entry)) entry,
+        ],
+      ),
+    );
+    return expired;
+  }
+
+  bool _isExpired(DateTime createdAt, DateTime now) =>
+      !now.isBefore(_addCalendarMonths(createdAt, 6));
+
+  DateTime _addCalendarMonths(DateTime value, int months) {
+    final monthIndex = value.year * 12 + value.month - 1 + months;
+    final year = monthIndex ~/ 12;
+    final month = monthIndex % 12 + 1;
+    final lastDay = DateTime(year, month + 1, 0).day;
+    final day = value.day > lastDay ? lastDay : value.day;
+    return value.isUtc
+        ? DateTime.utc(
+            year,
+            month,
+            day,
+            value.hour,
+            value.minute,
+            value.second,
+            value.millisecond,
+            value.microsecond,
+          )
+        : DateTime(
+            year,
+            month,
+            day,
+            value.hour,
+            value.minute,
+            value.second,
+            value.millisecond,
+            value.microsecond,
+          );
   }
 
   Map<String, Object?> _encodePinnedEntry(NoticeEntry entry) {
     final notice = entry.notice;
     final route = notice.route;
+    final update = notice.update;
     return {
       'id': notice.id,
       'kind': notice.kind.name,
@@ -207,34 +315,84 @@ class NotificationsController extends AsyncNotifier<NotificationsState> {
       'accountId': notice.accountId,
       'route': route == null
           ? null
-          : {'hostId': route.hostId, 'sessionId': route.sessionId},
+          : {
+              'hostId': route.hostId,
+              'sessionId': route.sessionId,
+              'destination': route.destination.name,
+            },
+      'update': update == null
+          ? null
+          : {
+              'object': update.object.name,
+              'version': update.version,
+              'build': update.build,
+              'notes': update.notes,
+              'source': update.source,
+              'sourceUrl': update.sourceUrl,
+              'publishedAt': update.publishedAt?.toIso8601String(),
+              'platform': update.platform,
+              'channel': update.channel,
+            },
       'unread': entry.unread,
     };
   }
 
   NoticeEntry _decodePinnedEntry(Map<String, Object?> json) {
-    final route = json['route'];
+    final kind = NoticeKind.values.byName(json['kind']! as String);
+    final update = _decodeUpdate(json['update']);
+    final route = _decodeRoute(json['route']);
     return NoticeEntry(
       notice: Notice(
         id: json['id']! as String,
-        kind: NoticeKind.values.byName(json['kind']! as String),
+        kind: kind,
         title: json['title']! as String,
         body: json['body']! as String,
         createdAt: DateTime.parse(json['createdAt']! as String),
         hostId: json['hostId'] as String?,
         sessionId: json['sessionId'] as String?,
         accountId: json['accountId'] as String?,
-        route: route is Map<String, Object?>
-            ? NoticeRoute(
-                hostId: route['hostId']! as String,
-                sessionId: route['sessionId'] as String?,
-              )
-            : null,
+        route: kind == NoticeKind.update && update == null ? null : route,
+        update: update,
       ),
       target: NoticeTarget.inApp,
       unread: json['unread'] as bool? ?? false,
       // 恢复出来的常驻条目直接进列表，不再补一次启动横幅。 见 docs/openspec/changes/add-notification-system/design.md$3
       dismissed: true,
+    );
+  }
+
+  NoticeRoute? _decodeRoute(Object? raw) {
+    if (raw is! Map<String, Object?>) return null;
+    final destination = NoticeRouteDestination.values
+        .where((value) => value.name == raw['destination'])
+        .firstOrNull;
+    return NoticeRoute(
+      hostId: raw['hostId']! as String,
+      sessionId: raw['sessionId'] as String?,
+      destination: destination ?? NoticeRouteDestination.host,
+    );
+  }
+
+  NoticeUpdate? _decodeUpdate(Object? raw) {
+    if (raw is! Map<String, Object?>) return null;
+    final object = NoticeUpdateObject.values
+        .where((value) => value.name == raw['object'])
+        .firstOrNull;
+    if (object == null) return null;
+    final version = raw['version'];
+    if (version is! String || version.isEmpty) return null;
+    return NoticeUpdate(
+      object: object,
+      version: version,
+      build: raw['build'] as String?,
+      notes: raw['notes'] as String? ?? '',
+      source: raw['source'] as String?,
+      sourceUrl: raw['sourceUrl'] as String?,
+      publishedAt: raw['publishedAt'] is String
+          ? DateTime.tryParse(raw['publishedAt']! as String)
+          : null,
+      platform: raw['platform'] as String?,
+      channel: raw['channel'] as String?,
     );
   }
 
@@ -306,6 +464,7 @@ class NotificationsController extends AsyncNotifier<NotificationsState> {
     if (_resolved.contains(notice.identity)) {
       return const NoticeDelivery(target: NoticeTarget.none);
     }
+    if (notice.pinned) return _receivePinned(notice);
     final current = state.requireValue;
     final decision = NoticeDecider().decide(
       notice: notice,
@@ -340,9 +499,6 @@ class NotificationsController extends AsyncNotifier<NotificationsState> {
         ],
       ),
     );
-    if (notice.pinned) {
-      await _persistPinnedNotices();
-    }
     if (target == NoticeTarget.system) {
       try {
         await ref.read(noticeSinkProvider).show(notice);
@@ -371,6 +527,82 @@ class NotificationsController extends AsyncNotifier<NotificationsState> {
       state = AsyncData(
         state.requireValue.copyWith(pendingRoute: notice.route),
       );
+    }
+    if (degradedReason != null) {
+      ref
+          .read(appLogProvider)
+          .record(AppEvent.platformError, error: StateError(degradedReason));
+    }
+    return NoticeDelivery(target: target, degradedReason: degradedReason);
+  }
+
+  Future<NoticeDelivery> _receivePinned(Notice notice) async {
+    final removed = _removeExpiredPinned();
+    if (removed.isNotEmpty) await _persistPinnedNotices(prune: false);
+
+    final current = state.requireValue;
+    final existing = current.entries
+        .where((entry) => entry.notice.identity == notice.identity)
+        .firstOrNull;
+    final wasSeen = !_seen.add(notice.identity);
+    if (existing == null) {
+      state = AsyncData(
+        current.copyWith(
+          entries: [
+            ...current.entries,
+            NoticeEntry(
+              notice: notice,
+              target: NoticeTarget.inApp,
+              unread: true,
+            ),
+          ],
+        ),
+      );
+    } else {
+      final merged = Notice(
+        id: notice.id,
+        kind: notice.kind,
+        title: notice.title,
+        body: notice.body,
+        createdAt: existing.notice.createdAt,
+        hostId: notice.hostId ?? existing.notice.hostId,
+        sessionId: notice.sessionId ?? existing.notice.sessionId,
+        accountId: notice.accountId ?? existing.notice.accountId,
+        route: notice.route ?? existing.notice.route,
+        update: notice.update ?? existing.notice.update,
+      );
+      _replaceEntry(notice.identity, (entry) => entry.copyWith(notice: merged));
+    }
+    final saved = await _persistPinnedNotices(prune: false);
+    if (!saved) {
+      return const NoticeDelivery(target: NoticeTarget.none, stored: false);
+    }
+    if (existing != null || wasSeen) {
+      return const NoticeDelivery(target: NoticeTarget.none);
+    }
+    if (!current.preferences.allows(notice.kind)) {
+      return const NoticeDelivery(target: NoticeTarget.none);
+    }
+    var target = state.requireValue.foreground
+        ? NoticeTarget.inApp
+        : NoticeTarget.system;
+    String? degradedReason;
+    if (target == NoticeTarget.system && !_permissionGranted) {
+      target = NoticeTarget.inApp;
+      degradedReason = 'notificationPermissionUnavailable'.tr();
+    }
+    _replaceEntry(notice.identity, (entry) => entry.copyWith(target: target));
+    if (target == NoticeTarget.system) {
+      try {
+        await ref.read(noticeSinkProvider).show(notice);
+      } on Object catch (error) {
+        target = NoticeTarget.inApp;
+        degradedReason = error.toString();
+        _replaceEntry(
+          notice.identity,
+          (entry) => entry.copyWith(target: NoticeTarget.inApp),
+        );
+      }
     }
     if (degradedReason != null) {
       ref
@@ -455,7 +687,7 @@ class NotificationsController extends AsyncNotifier<NotificationsState> {
       unawaited(_cancelNotice(id, current));
     }
     if (entry?.notice.pinned ?? false) {
-      unawaited(_persistPinnedNotices());
+      unawaited(_persistPinnedNotices().then((_) {}));
     }
   }
 
@@ -471,30 +703,6 @@ class NotificationsController extends AsyncNotifier<NotificationsState> {
         ],
       ),
     );
-  }
-
-  // 删除一条常驻通知（更新、公告），没有删除入口的类别不调用。 见 docs/openspec/changes/add-notification-system/specs/notifications/spec.md
-  void remove(String id) {
-    final current = state.requireValue;
-    final entry = current.entries
-        .where((entry) => entry.notice.identity == id)
-        .firstOrNull;
-    if (entry == null) return;
-    state = AsyncData(
-      current.copyWith(
-        entries: [
-          for (final entry in current.entries)
-            if (entry.notice.identity != id) entry,
-        ],
-      ),
-    );
-    // 只有真正提交过系统通知的条目才需要撤回；应用内条目没有可撤回的通知。 见 docs/architecture.md
-    if (entry.target == NoticeTarget.system) {
-      unawaited(_cancelNotice(id, current));
-    }
-    if (entry.notice.pinned) {
-      unawaited(_persistPinnedNotices());
-    }
   }
 
   void clearPendingRoute() {

@@ -1,52 +1,96 @@
-on:
-    push:
-      # Sequence of patterns matched against refs/tags
-      tags: 
-        - 'v*' # Push events to matching v*, i.e. v1.0, v20.15.10
-      
 name: Release[tag]
 
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref_name }}
+  cancel-in-progress: false
+
 jobs:
-  create-release:
-    name: Create Release
+  draft:
+    name: Create draft release
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.draft.outputs.tag }}
+      version: ${{ steps.draft.outputs.version }}
+      build: ${{ steps.draft.outputs.build }}
+      channel: ${{ steps.draft.outputs.channel }}
+      prerelease: ${{ steps.draft.outputs.prerelease }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - name: Ensure draft
+        id: draft
+        env:
+          TAG: ${{ github.ref_name }}
+          OASX_GITHUB_TOKEN: ${{ secrets.RELEASE_TOKEN || github.token }}
+          OASX_GITHUB_REPO: ${{ github.repository }}
+        run: uv run --locked python app/tool/release.py ensure-draft --tag "$TAG" --github-output >> "$GITHUB_OUTPUT"
+
+  windows:
+    name: Build Windows
+    needs: draft
+    uses: ./.github/workflows/release-windows.yml
+    with:
+      tag: ${{ needs.draft.outputs.tag }}
+      version: ${{ needs.draft.outputs.version }}
+      build: ${{ needs.draft.outputs.build }}
+      channel: ${{ needs.draft.outputs.channel }}
+    secrets:
+      RELEASE_TOKEN: ${{ secrets.RELEASE_TOKEN }}
+
+  android:
+    name: Build Android
+    needs: draft
+    uses: ./.github/workflows/release-android.yml
+    with:
+      tag: ${{ needs.draft.outputs.tag }}
+      version: ${{ needs.draft.outputs.version }}
+      build: ${{ needs.draft.outputs.build }}
+      channel: ${{ needs.draft.outputs.channel }}
+    secrets:
+      RELEASE_TOKEN: ${{ secrets.RELEASE_TOKEN }}
+      OASX_ANDROID_KEYSTORE_BASE64: ${{ secrets.OASX_ANDROID_KEYSTORE_BASE64 }}
+      KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+      KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+      KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+
+  finalize:
+    name: Verify and publish
+    needs: [draft, windows, android]
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v2
-      # 查询发布  
-      - name: Check if release exists
-        id: check_release
-        uses: actions/github-script@v4
-        with:
-          github-token: ${{ secrets.RELEASE_TOKEN }}
-          script: |
-            const { data: releases } = await github.repos.listReleases({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-            });
-            const tagExists = releases.some(release => release.tag_name === context.ref);
-            console.log(tagExists);
-            console.log(JSON.stringify(releases, null, 2));
-            return tagExists;
-      # 提取change
-      - name: Extract changelog
-        id: extract_changelog
-        uses: actions/setup-python@v4
-        with:
-          python-version: '3.10'
-      - run: python ./script/extract_changelog.py
-
-
-      # 创建发布  
-      - name: Create Release
-        id: create_release
-        if: startsWith(github.event.ref, 'refs/tags/') && steps.check_release.outputs.result == 'false'
-        uses: actions/create-release@v1
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - name: Upload manifests and promote release
         env:
-          GITHUB_TOKEN: ${{ secrets.RELEASE_TOKEN }} # This token is provided by Actions, you do not need to create your own token
-        with:
-          tag_name: ${{ github.ref }}
-          release_name: Release ${{ github.ref }}
-          body_path: ./CHANGELATEST.md
-          draft: false
-          prerelease: false
+          TAG: ${{ needs.draft.outputs.tag }}
+          OASX_GITHUB_TOKEN: ${{ secrets.RELEASE_TOKEN || github.token }}
+          OASX_GITHUB_REPO: ${{ github.repository }}
+          OASX_UPDATE_SIGNING_KEY: ${{ secrets.OASX_UPDATE_SIGNING_KEY }}
+        run: uv run --locked python app/tool/release.py finalize --tag "$TAG" --platform all
+
+  mirror:
+    name: Sync optional mirrors
+    needs: [draft, finalize]
+    if: needs.draft.outputs.prerelease != 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - name: Sync mirrors after official release
+        env:
+          TAG: ${{ needs.draft.outputs.tag }}
+          OASX_GITHUB_TOKEN: ${{ secrets.RELEASE_TOKEN || github.token }}
+          OASX_GITHUB_REPO: ${{ github.repository }}
+          OASX_MIRROR_GITEE_TOKEN: ${{ secrets.OASX_MIRROR_GITEE_TOKEN }}
+          OASX_MIRROR_GITEE_REPO: ${{ vars.OASX_MIRROR_GITEE_REPO }}
+          OASX_MIRROR_GITCODE_TOKEN: ${{ secrets.OASX_MIRROR_GITCODE_TOKEN }}
+          OASX_MIRROR_GITCODE_REPO: ${{ vars.OASX_MIRROR_GITCODE_REPO }}
+        run: uv run --locked python app/tool/release.py mirror --tag "$TAG"
