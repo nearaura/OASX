@@ -12,11 +12,61 @@ enum NoticeKind {
 
 enum NoticeTone { info, success, warning, danger }
 
+enum NoticeRouteDestination { host, oasxAbout, oasUpdate }
+
 final class NoticeRoute {
-  const NoticeRoute({required this.hostId, this.sessionId});
+  const NoticeRoute({
+    required this.hostId,
+    this.sessionId,
+    this.destination = NoticeRouteDestination.host,
+  });
+
+  const NoticeRoute.oasxAbout()
+    : hostId = '',
+      sessionId = null,
+      destination = NoticeRouteDestination.oasxAbout;
+
+  const NoticeRoute.oasUpdate()
+    : hostId = '',
+      sessionId = null,
+      destination = NoticeRouteDestination.oasUpdate;
 
   final String hostId;
   final String? sessionId;
+  final NoticeRouteDestination destination;
+
+  String get path => switch (destination) {
+    NoticeRouteDestination.host =>
+      '/instances/${Uri.encodeComponent(hostId)}/overview',
+    NoticeRouteDestination.oasxAbout => '/settings/aboutview',
+    NoticeRouteDestination.oasUpdate => '/updaterview',
+  };
+}
+
+enum NoticeUpdateObject { oasx, oas }
+
+final class NoticeUpdate {
+  const NoticeUpdate({
+    required this.object,
+    required this.version,
+    this.build,
+    this.notes = '',
+    this.source,
+    this.sourceUrl,
+    this.publishedAt,
+    this.platform,
+    this.channel,
+  });
+
+  final NoticeUpdateObject object;
+  final String version;
+  final String? build;
+  final String notes;
+  final String? source;
+  final String? sourceUrl;
+  final DateTime? publishedAt;
+  final String? platform;
+  final String? channel;
 }
 
 final class Notice {
@@ -30,6 +80,7 @@ final class Notice {
     this.sessionId,
     this.route,
     this.accountId,
+    this.update,
   });
 
   final String id;
@@ -41,6 +92,7 @@ final class Notice {
   final String? sessionId;
   final NoticeRoute? route;
   final String? accountId;
+  final NoticeUpdate? update;
 
   String get identity => jsonEncode([accountId, hostId, id]);
 
@@ -56,7 +108,7 @@ final class Notice {
   bool get requiresAttention =>
       kind == NoticeKind.approval || kind == NoticeKind.question;
 
-  // 更新与公告是常驻条目：不会自动消失，需要用户手动删除。 见 docs/openspec/changes/add-notification-system/specs/notifications/spec.md
+  // 更新与公告是常驻条目：保留半年，到期删除整条记录，不提供手动删除。 见 docs/openspec/changes/release-and-update/design.md
   bool get pinned =>
       kind == NoticeKind.update || kind == NoticeKind.announcement;
 }

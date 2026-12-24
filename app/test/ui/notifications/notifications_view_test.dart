@@ -165,24 +165,25 @@ void main() {
     expect(find.text('公告通知'), findsNothing);
   });
 
-  testWidgets('只有更新和公告提供删除文字按钮', (tester) async {
+  testWidgets('更新和公告卡片不提供删除入口', (tester) async {
     await _pump(tester, [
       _entry('update', kind: NoticeKind.update, title: '更新通知', routed: true),
+      _entry(
+        'announcement',
+        kind: NoticeKind.announcement,
+        title: '公告通知',
+        routed: true,
+      ),
       _entry('done', kind: NoticeKind.complete, title: '完成通知', routed: true),
     ]);
-    expect(find.text('删除'), findsOneWidget);
-    expect(find.text('打开'), findsNWidgets(2));
+    expect(find.text('删除'), findsNothing);
+    expect(find.byIcon(Icons.delete), findsNothing);
+    expect(find.byType(Dismissible), findsNothing);
+    expect(find.text('打开'), findsNWidgets(3));
 
-    // 打开和删除排在同一行，删除在右侧。 见 docs/openspec/changes/add-notification-system/specs/notifications/spec.md
-    final open = tester.getCenter(find.text('打开').last);
-    final remove = tester.getCenter(find.text('删除'));
-    expect(open.dy, moreOrLessEquals(remove.dy, epsilon: 0.5));
-    expect(open.dx, lessThan(remove.dx));
-
-    await tester.tap(find.text('删除'));
+    await tester.longPress(find.text('更新通知'));
     await tester.pump();
-
-    expect(find.text('更新通知'), findsNothing);
-    expect(find.text('完成通知'), findsOneWidget);
+    expect(find.text('更新通知'), findsOneWidget);
+    expect(find.text('公告通知'), findsOneWidget);
   });
 }

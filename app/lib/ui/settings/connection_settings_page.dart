@@ -5,6 +5,7 @@ import 'package:oasx/l10n/l10n.dart';
 import 'package:oasx/ui/common/navigator/menu_destination.dart';
 import 'package:oasx/ui/settings/settings_widgets.dart';
 import 'package:oasx/ui/skeleton/router/app_router.gr.dart';
+import 'package:oasx/ui/themes/app_icons.dart';
 
 @RoutePage(name: 'ConnectionSettingsRoute')
 class ConnectionSettingsPage extends StatelessWidget {
@@ -28,7 +29,7 @@ class ConnectionSettingsPage extends StatelessWidget {
           title: 'menuSettingsConnection'.tr(),
           children: [
             SettingsTile(
-              icon: Icons.dns_outlined,
+              icon: AppIcons.remoteHosts,
               title: 'connectionSetAddress'.tr(),
               onTap: () => context.router.root.push(
                 OnboardingRoute(fromConnection: true),

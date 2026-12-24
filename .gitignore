@@ -59,6 +59,7 @@ app.*.map.json
 
 # Local signing credentials
 **/upload-keystore.jks
+.secrets/
 
 .workbuddy/
 .codebuddy/

@@ -17,10 +17,10 @@ import 'package:oasx/ui/home/component_gallery/component_rows_view.dart';
 import 'package:oasx/ui/home/home_view.dart';
 import 'package:oasx/ui/home/notification_test_view.dart';
 import 'package:oasx/ui/home/tool_view.dart';
-import 'package:oasx/ui/home/updater_view.dart';
 import 'package:oasx/ui/notifications/notifications_view.dart';
 import 'package:oasx/ui/onboarding/onboarding_page.dart';
 import 'package:oasx/ui/overview/overview_view.dart';
+import 'package:oasx/ui/settings/about_view.dart';
 import 'package:oasx/ui/settings/appearance_page.dart';
 import 'package:oasx/ui/settings/connection_settings_page.dart';
 import 'package:oasx/ui/settings/settings_view.dart';
@@ -28,6 +28,7 @@ import 'package:oasx/ui/skeleton/gate/gate_page.dart';
 import 'package:oasx/ui/skeleton/gate/storage_error_page.dart';
 import 'package:oasx/ui/skeleton/router/app_router.gr.dart';
 import 'package:oasx/ui/skeleton/skeleton.dart';
+import 'package:oasx/ui/update/oas_update_view.dart';
 
 final appRouterProvider = Provider.autoDispose<AppRouter>((ref) {
   final router = AppRouter();
@@ -94,6 +95,12 @@ class AppRouter extends RootStackRouter {
           usesPathAsKey: true,
         ),
         AutoRoute(
+          path: OasUpdateView.path,
+          page: OasUpdateRoute.page,
+          meta: OasUpdateView.routeMeta,
+          usesPathAsKey: true,
+        ),
+        AutoRoute(
           path: ArgsView.path,
           page: ArgsRoute.page,
           meta: ArgsView.routeMeta,
@@ -150,14 +157,14 @@ class AppRouter extends RootStackRouter {
           meta: ToolView.routeMeta,
         ),
         AutoRoute(
-          path: UpdaterView.path,
-          page: UpdaterRoute.page,
-          meta: UpdaterView.routeMeta,
-        ),
-        AutoRoute(
           path: SettingsView.path,
           page: SettingsRoute.page,
           meta: SettingsView.routeMeta,
+        ),
+        AutoRoute(
+          path: AboutView.path,
+          page: AboutRoute.page,
+          meta: AboutView.routeMeta,
         ),
         AutoRoute(
           path: AppearancePage.path,

@@ -1,127 +1,142 @@
-on:
-  push:
-    tags:
-      - v*
 name: Build-Release[Android]
 
+on:
+  workflow_call:
+    inputs:
+      tag:
+        required: true
+        type: string
+      version:
+        required: true
+        type: string
+      build:
+        required: true
+        type: string
+      channel:
+        required: true
+        type: string
+    secrets:
+      RELEASE_TOKEN:
+        required: false
+      OASX_ANDROID_KEYSTORE_BASE64:
+        required: true
+      KEYSTORE_PASSWORD:
+        required: true
+      KEY_ALIAS:
+        required: true
+      KEY_PASSWORD:
+        required: true
+
+permissions:
+  contents: write
+
 jobs:
-  release:
+  build_and_package:
+    name: Build Android packages
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: app
-    # 配置环境
+    env:
+      RELEASE_TAG: ${{ inputs.tag }}
+      RELEASE_VERSION: ${{ inputs.version }}
+      RELEASE_BUILD: ${{ inputs.build }}
+      RELEASE_CHANNEL: ${{ inputs.channel }}
     steps:
-      - run: echo "🎉 The job was automatically triggered by a ${{ github.event_name }} event."
-      - run: echo "🐧 This job is now running on a ${{ runner.os }} server hosted by GitHub!"
-      - run: echo "🔎 The name of your branch is ${{ github.ref }} and your repository is ${{ github.repository }}."
-      # 下拉仓库
-      - name: Check out repository code
-        uses: actions/checkout@v3
-      # 下载 Flutter
+      - uses: actions/checkout@v4
+
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.50.1'
-          channel: 'stable'
-      # 下载 Java JDK
-      - name: Setup Java JDK
-        uses: actions/setup-java@v3
+          flutter-version: "3.50.1"
+          channel: "stable"
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
         with:
-          distribution: 'zulu'
+          distribution: "zulu"
           java-version: "21"
-      - name: List files in the repository
-        run: |
-          echo '' > ${{ secrets.OASX_RELEASE }}
-          ls ${{ github.workspace }}
-      - run: echo "🍏 This job's status is ${{ job.status }}."
-      - run: flutter --version
-      - run: java -version
-      # 下载依赖
+
+      - name: Setup uv
+        uses: astral-sh/setup-uv@v5
+
       - name: Install dependencies
+        working-directory: app
         run: flutter pub get
-      # 最新的发布url
-      - name: Get latest release
-        id: get_release
-        uses: actions/github-script@v4
-        with:
-          github-token: ${{ secrets.RELEASE_TOKEN }}
-          script: |
-            const { data: releases } = await github.repos.listReleases({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-            });
-            const latestRelease = releases[0];
-            const version = latestRelease.tag_name.replace(/^v/, '') + '+1'
-            console.log(JSON.stringify(latestRelease, null, 2));
-            core.setOutput('upload_url', latestRelease.upload_url);
-            core.setOutput('tag_name', latestRelease.tag_name);
-            core.setOutput('version', version);
-      # 修改 yaml 版本号
-      - name: Update version
-        uses: fjogeleit/yaml-update-action@main
-        with:
-          valueFile: 'app/pubspec.yaml'
-          propertyPath: 'version'
-          value: ${{ steps.get_release.outputs.version }}
-          commitChange: false
 
-      # 构建通用胖 apk
+      - name: Stamp shared version
+        run: uv run --locked python app/tool/release.py stamp --version "$RELEASE_VERSION" --build "$RELEASE_BUILD"
+
+      - name: Write release signing config
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.OASX_ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [ -z "$ANDROID_KEYSTORE_BASE64" ] || [ -z "$KEYSTORE_PASSWORD" ] || [ -z "$KEY_ALIAS" ] || [ -z "$KEY_PASSWORD" ]; then
+            echo "Android release signing secrets are not configured." >&2
+            exit 1
+          fi
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > app/android/upload-keystore.jks
+          cat > app/android/key.properties <<EOF
+          storePassword=${KEYSTORE_PASSWORD}
+          keyPassword=${KEY_PASSWORD}
+          keyAlias=${KEY_ALIAS}
+          storeFile=upload-keystore.jks
+          EOF
+          chmod 600 app/android/upload-keystore.jks app/android/key.properties
+
       - name: Build universal APK
-        run: flutter build apk --release --dart-define=OASX_STAR_PROMPT=true
-        env:
-          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        working-directory: app
+        run: flutter build apk --release --android-project-arg=force-version-code-ignoring-abi=true --dart-define=OASX_STAR_PROMPT=true
 
-      # 构建分 abi apk
       - name: Build split-per-abi APKs
-        run: flutter build apk --release --split-per-abi --dart-define=OASX_STAR_PROMPT=true
-        env:
-          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        working-directory: app
+        run: flutter build apk --release --split-per-abi --android-project-arg=force-version-code-ignoring-abi=true --dart-define=OASX_STAR_PROMPT=true
 
-      # 上传通用胖 apk
-      - name: Upload universal APK
-        uses: actions/upload-release-asset@v1
-        env:
-          GITHUB_TOKEN: ${{ secrets.RELEASE_TOKEN }}
-        with:
-          upload_url: ${{ steps.get_release.outputs.upload_url }}
-          asset_path: ./app/build/app/outputs/flutter-apk/app-release.apk
-          asset_name: oasx_${{ steps.get_release.outputs.tag_name }}_universal.apk
-          asset_content_type: application/vnd.android.package-archive
+      - name: Check APK outputs
+        run: |
+          for file in \
+            app/build/app/outputs/flutter-apk/app-release.apk \
+            app/build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk \
+            app/build/app/outputs/flutter-apk/app-arm64-v8a-release.apk \
+            app/build/app/outputs/flutter-apk/app-x86_64-release.apk; do
+            test -f "$file"
+          done
 
-      # 上传 armeabi-v7a apk
-      - name: Upload armeabi-v7a APK
-        uses: actions/upload-release-asset@v1
-        env:
-          GITHUB_TOKEN: ${{ secrets.RELEASE_TOKEN }}
-        with:
-          upload_url: ${{ steps.get_release.outputs.upload_url }}
-          asset_path: ./app/build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk
-          asset_name: oasx_${{ steps.get_release.outputs.tag_name }}_armeabi-v7a.apk
-          asset_content_type: application/vnd.android.package-archive
+      - name: Verify APK version codes
+        run: |
+          set -euo pipefail
+          AAPT="$(find "${ANDROID_HOME}/build-tools" -maxdepth 2 -name aapt -type f | sort -V | tail -n 1)"
+          test -n "$AAPT"
+          for file in \
+            app/build/app/outputs/flutter-apk/app-release.apk \
+            app/build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk \
+            app/build/app/outputs/flutter-apk/app-arm64-v8a-release.apk \
+            app/build/app/outputs/flutter-apk/app-x86_64-release.apk; do
+            version=$("$AAPT" dump badging "$file" | sed -n "s/^package: .*versionCode='\([0-9]*\)'.*/\1/p")
+            if [ "$version" != "$RELEASE_BUILD" ]; then
+              echo "APK versionCode mismatch for $file: got $version, expected $RELEASE_BUILD" >&2
+              exit 1
+            fi
+          done
 
-      # 上传 arm64-v8a apk
-      - name: Upload arm64-v8a APK
-        uses: actions/upload-release-asset@v1
-        env:
-          GITHUB_TOKEN: ${{ secrets.RELEASE_TOKEN }}
-        with:
-          upload_url: ${{ steps.get_release.outputs.upload_url }}
-          asset_path: ./app/build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
-          asset_name: oasx_${{ steps.get_release.outputs.tag_name }}_arm64-v8a.apk
-          asset_content_type: application/vnd.android.package-archive
+      - name: Stage release assets
+        run: |
+          mkdir -p release-assets
+          cp app/build/app/outputs/flutter-apk/app-release.apk "release-assets/oasx_${RELEASE_TAG}_universal.apk"
+          cp app/build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk "release-assets/oasx_${RELEASE_TAG}_armeabi-v7a.apk"
+          cp app/build/app/outputs/flutter-apk/app-arm64-v8a-release.apk "release-assets/oasx_${RELEASE_TAG}_arm64-v8a.apk"
+          cp app/build/app/outputs/flutter-apk/app-x86_64-release.apk "release-assets/oasx_${RELEASE_TAG}_x86_64.apk"
 
-      # 上传 x86_64 apk
-      - name: Upload x86_64 APK
-        uses: actions/upload-release-asset@v1
+      - name: Upload and verify Android packages
         env:
-          GITHUB_TOKEN: ${{ secrets.RELEASE_TOKEN }}
-        with:
-          upload_url: ${{ steps.get_release.outputs.upload_url }}
-          asset_path: ./app/build/app/outputs/flutter-apk/app-x86_64-release.apk
-          asset_name: oasx_${{ steps.get_release.outputs.tag_name }}_x86_64.apk
-          asset_content_type: application/vnd.android.package-archive
+          OASX_GITHUB_TOKEN: ${{ secrets.RELEASE_TOKEN || github.token }}
+          OASX_GITHUB_REPO: ${{ github.repository }}
+        run: |
+          uv run --locked python app/tool/release.py upload \
+            --tag "$RELEASE_TAG" \
+            --platform android \
+            --asset "release-assets/oasx_${RELEASE_TAG}_universal.apk" \
+            --asset "release-assets/oasx_${RELEASE_TAG}_armeabi-v7a.apk" \
+            --asset "release-assets/oasx_${RELEASE_TAG}_arm64-v8a.apk" \
+            --asset "release-assets/oasx_${RELEASE_TAG}_x86_64.apk"

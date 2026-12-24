@@ -43,7 +43,7 @@ final secondaryMenuProvider = Provider.autoDispose
                 (id: 'home', label: 'menuHome'.tr(), path: '/homeview'),
                 (
                   id: 'updater',
-                  label: 'menuUpdater'.tr(),
+                  label: 'menuOasUpdate'.tr(),
                   path: '/updaterview',
                 ),
                 (id: 'tools', label: 'menuTools'.tr(), path: '/toolview'),
@@ -114,6 +114,11 @@ final secondaryMenuProvider = Provider.autoDispose
                   id: 'connection',
                   label: 'menuSettingsConnection'.tr(),
                   path: '/settings/connectionview',
+                ),
+                (
+                  id: 'about',
+                  label: 'menuSettingsAbout'.tr(),
+                  path: '/settings/aboutview',
                 ),
               ],
             ),

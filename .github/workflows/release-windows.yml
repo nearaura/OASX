@@ -1,103 +1,86 @@
-on:
-  push:
-    tags:
-      - "v*"
-    # branches:
-    #   - master
 name: Build-Release[Windows]
+
+on:
+  workflow_call:
+    inputs:
+      tag:
+        required: true
+        type: string
+      version:
+        required: true
+        type: string
+      build:
+        required: true
+        type: string
+      channel:
+        required: true
+        type: string
+    secrets:
+      RELEASE_TOKEN:
+        required: false
+
+permissions:
+  contents: write
 
 jobs:
   build_and_package:
+    name: Build Windows package
     runs-on: windows-latest
-    defaults:
-      run:
-        working-directory: app
-    # 配置环境
+    env:
+      RELEASE_TAG: ${{ inputs.tag }}
+      RELEASE_VERSION: ${{ inputs.version }}
+      RELEASE_BUILD: ${{ inputs.build }}
+      RELEASE_CHANNEL: ${{ inputs.channel }}
     steps:
-      - run: echo "🎉 The job was automatically triggered by a ${{ github.event_name }} event."
-      - run: echo "🐧 This job is now running on a ${{ runner.os }} server hosted by GitHub!"
-      - run: echo '🔎 The name of your branch is ${{ github.ref }} and your repository is ${{ github.repository }}'
-      # 下拉仓库
-      - name: Check out repository code
-        uses: actions/checkout@v3
-      # 下载 Flutter
+      - uses: actions/checkout@v4
+
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
         with:
           flutter-version: "3.50.1"
           channel: "stable"
-      - name: List files in the repository
-        run: |
-          echo '' > ${{ secrets.OASX_RELEASE }}
-          ls ${{ github.workspace }}
-      - name: Build Window
-        uses: DamianReeves/write-file-action@master
-        with:
-          path: ${{ secrets.WINDOWS_PATH_KEY }}
-          contents: ${{ secrets.WINDOWS_PATH_VALUES }}
-          write-mode: append
-      - run: echo "🍏 This job's status is ${{ job.status }}."
-      - run: flutter --version
-      - name: "Read file contents"
-        uses: andstor/file-reader-action@v1
-        with:
-          path: ${{ secrets.WINDOWS_PATH_KEY }}
-      # 下载依赖
+
+      - name: Setup uv
+        uses: astral-sh/setup-uv@v5
+
       - name: Install dependencies
+        working-directory: app
         run: flutter pub get
-      # 最新的发布url
-      - name: Get latest release
-        id: get_release
-        uses: actions/github-script@v4
-        with:
-          github-token: ${{ secrets.RELEASE_TOKEN }}
-          script: |
-            const { data: releases } = await github.repos.listReleases({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-            });
-            const latestRelease = releases[0];
-            const version = latestRelease.tag_name.replace(/^v/, '') + '+1'
-            console.log(JSON.stringify(latestRelease, null, 2));
-            core.setOutput('upload_url', latestRelease.upload_url);
-            core.setOutput('tag_name', latestRelease.tag_name);
-            core.setOutput('version', version);
-      # 修改 yaml 版本号
-      - name: Update version
-        uses: fjogeleit/yaml-update-action@main
-        with:
-          valueFile: "app/pubspec.yaml"
-          propertyPath: "version"
-          value: ${{ steps.get_release.outputs.version }}
-          commitChange: false
-      # 构建
-      - name: Build Flutter Windows app
-        id: build
-        run: flutter build windows --dart-define=OASX_STAR_PROMPT=true
-      # 安装UPX
+
+      - name: Stamp shared version
+        run: uv run --locked python app/tool/release.py stamp --version "$env:RELEASE_VERSION" --build "$env:RELEASE_BUILD"
+
+      - name: Build Windows app
+        working-directory: app
+        run: flutter build windows --release --dart-define=OASX_STAR_PROMPT=true
+
       - name: Install UPX
+        run: choco install upx -y --no-progress
+
+      - name: Compress binaries with UPX
+        shell: pwsh
         run: |
-          choco install upx -y
-          echo "UPX version:"
-          upx --version
-      # 使用UPX优化体积
-      - name: Compress exe/dll with UPX
+          Push-Location "app/build/windows/x64/runner/Release"
+          upx --best --lzma *.exe
+          $exeCode = $LASTEXITCODE
+          upx --best --lzma *.dll
+          $dllCode = $LASTEXITCODE
+          Pop-Location
+          Write-Host "UPX exit codes: $exeCode / $dllCode"
+          exit 0
+
+      - name: Package release zip
+        shell: pwsh
         run: |
-          cd build/windows/x64/runner/Release
-          upx --best --lzma *.exe || true
-          upx --best --lzma *.dll || true
-      # 打包
-      - name: Package Release zip
-        run: |
-          cd build/windows/x64/runner/Release
-          7z a ${{ github.workspace }}/app/build/oasx_${{ steps.get_release.outputs.tag_name }}_windows.zip *
-      # 发布到 Release
-      - name: Upload Release Windows
-        uses: actions/upload-release-asset@v1
+          $tag = $env:RELEASE_TAG
+          $zip = "app/build/oasx_${tag}_windows.zip"
+          if (Test-Path $zip) { Remove-Item $zip }
+          Push-Location "app/build/windows/x64/runner/Release"
+          7z a "$env:GITHUB_WORKSPACE/$zip" *
+          Pop-Location
+
+      - name: Upload and verify Windows package
         env:
-          GITHUB_TOKEN: ${{ secrets.RELEASE_TOKEN }}
-        with:
-          upload_url: ${{ steps.get_release.outputs.upload_url }} # This pulls from the CREATE RELEASE step above, referencing it's ID to get its outputs object, which include a `upload_url`. See this blog post for more info: https://jasonet.co/posts/new-features-of-github-actions/#passing-data-to-future-steps
-          asset_path: ./app/build/oasx_${{ steps.get_release.outputs.tag_name }}_windows.zip
-          asset_name: oasx_${{ steps.get_release.outputs.tag_name }}_windows.zip
-          asset_content_type: application/gzip
+          OASX_GITHUB_TOKEN: ${{ secrets.RELEASE_TOKEN || github.token }}
+          OASX_GITHUB_REPO: ${{ github.repository }}
+        run: uv run --locked python app/tool/release.py upload --tag "$env:RELEASE_TAG" --platform windows --asset "app/build/oasx_${env:RELEASE_TAG}_windows.zip"
