@@ -26,11 +26,11 @@ class AppearancePage extends ConsumerWidget {
   const AppearancePage({super.key});
 
   static const path = 'settings/appearanceview';
-  static final routeMeta = {
+  static const routeMeta = {
     MainDestination.metaKey: MainDestination(
       primaryMenuId: 'settings',
       id: 'appearance',
-      label: 'menuSettingsAppearance'.tr(),
+      label: 'menuSettingsAppearance',
     ),
   };
 

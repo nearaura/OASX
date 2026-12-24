@@ -11,11 +11,8 @@ class ArgsView extends ConsumerWidget {
   const ArgsView({super.key});
 
   static const path = 'instances/:instanceId/argsview/:taskId';
-  static final routeMeta = {
-    MainDestination.metaKey: MainDestination(
-      id: 'args',
-      label: 'menuArgs'.tr(),
-    ),
+  static const routeMeta = {
+    MainDestination.metaKey: MainDestination(id: 'args', label: 'menuArgs'),
   };
 
   @override

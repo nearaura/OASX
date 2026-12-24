@@ -18,12 +18,12 @@ class NotificationsView extends ConsumerStatefulWidget {
   const NotificationsView({super.key});
 
   static const path = 'notificationsview';
-  static final routeMeta = {
+  static const routeMeta = {
     MainDestination.metaKey: MainDestination(
       primaryMenuId: 'home',
       id: 'notifications',
-      label: 'menuNotifications'.tr(),
-      title: 'menuNotifications'.tr(),
+      label: 'menuNotifications',
+      title: 'menuNotifications',
     ),
   };
 

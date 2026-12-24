@@ -12,12 +12,12 @@ class OasUpdateView extends ConsumerWidget {
   const OasUpdateView({super.key});
 
   static const path = 'updaterview';
-  static final routeMeta = {
+  static const routeMeta = {
     MainDestination.metaKey: MainDestination(
       primaryMenuId: 'home',
       id: 'updater',
-      label: 'menuOasUpdate'.tr(),
-      title: 'oasUpdateTitle'.tr(),
+      label: 'menuOasUpdate',
+      title: 'oasUpdateTitle',
     ),
   };
 

@@ -13,8 +13,9 @@ typedef PrimaryMenuItem = ({
 typedef SecondaryMenuItem = ({String id, String label, String path});
 typedef MenuBranch = ({String label, List<SecondaryMenuItem> items});
 
-final primaryMenuProvider = Provider<List<PrimaryMenuItem>>(
-  (ref) => [
+final primaryMenuProvider = Provider<List<PrimaryMenuItem>>((ref) {
+  ref.watch(l10nRevisionProvider);
+  return [
     (
       id: 'home',
       label: 'menuHome'.tr(),
@@ -29,11 +30,12 @@ final primaryMenuProvider = Provider<List<PrimaryMenuItem>>(
       icon: Icons.settings,
       pinned: true,
     ),
-  ],
-);
+  ];
+});
 
 final secondaryMenuProvider = Provider.autoDispose
     .family<List<MenuBranch>, String>((ref, primaryMenuId) {
+      ref.watch(l10nRevisionProvider);
       switch (primaryMenuId) {
         case 'home':
           return [

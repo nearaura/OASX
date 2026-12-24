@@ -32,6 +32,7 @@ class _MainFrame extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    ref.watch(l10nRevisionProvider);
     final router = AutoRouter.of(context, watch: true);
     final current = router.current;
     final navigation = ref.watch(navigationProvider);
@@ -52,7 +53,8 @@ class _MainFrame extends ConsumerWidget {
     final returnPath = active?.path ?? '/homeview';
     final layout = WindowLayout.forSize(MediaQuery.sizeOf(context));
     final instanceId = active?.instanceId;
-    final title = active?.title ?? 'menuHome'.tr();
+    // navigation state 存词条 key，显示时按当前译文现算。 见 docs/openspec/changes/dynamic-l10n/design.md
+    final title = (active?.title ?? 'menuHome').tr();
 
     void open(String path) {
       if (router.currentPath != path) {
