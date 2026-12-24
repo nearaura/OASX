@@ -10,6 +10,7 @@ import 'package:oasx/state/appearance_state.dart';
 import 'package:oasx/store/store.dart';
 import 'package:oasx/themes/appearance_preferences.dart';
 import 'package:oasx/themes/theme_pack_validator.dart';
+import 'package:oasx/ui/themes/legacy_theme.dart';
 import 'package:oasx/ui/themes/platform_fonts.dart';
 import 'package:oasx/ui/themes/theme.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -38,6 +39,102 @@ void main() {
     expect(lightSurfaces.card.fill.b, base.card.fill.b);
     expect(lightSurfaces.card.hairline, base.card.hairline);
     expect(light.cardTheme.color, lightSurfaces.card.fill);
+  });
+
+  test('cards default to the 12 radius baseline', () {
+    for (final theme in [buildLightTheme(), buildDarkTheme()]) {
+      final shape = theme.cardTheme.shape as RoundedSuperellipseBorder;
+      expect(shape.borderRadius, AppShape.radiusCard);
+    }
+    final themed = buildLightTheme(
+      themePack: const ThemePack(
+        id: 'default-card-radius',
+        name: 'Default card radius',
+      ),
+    );
+    final shape = themed.cardTheme.shape as RoundedSuperellipseBorder;
+    expect(shape.borderRadius, AppShape.radiusCard);
+  });
+
+  test('theme pack cardRadius overrides the card shape', () {
+    final themed = buildLightTheme(
+      themePack: const ThemePack(
+        id: 'card-radius-18',
+        name: 'Card radius 18',
+        shapes: ThemeShapeSpec(cardRadius: 18),
+      ),
+    );
+    final shape = themed.cardTheme.shape as RoundedSuperellipseBorder;
+    expect(shape.borderRadius, const BorderRadius.all(Radius.circular(18)));
+  });
+
+  test('drawer right corners use the 12 radius baseline', () {
+    for (final theme in [buildLightTheme(), buildDarkTheme()]) {
+      final shape = theme.drawerTheme.shape as SquircleBorder;
+      expect(
+        shape.borderRadius,
+        const BorderRadius.only(
+          topRight: Radius.circular(AppShape.cardRadius),
+          bottomRight: Radius.circular(AppShape.cardRadius),
+        ),
+      );
+    }
+  });
+
+  test('dialogs and bottom sheets default to the 12 radius baseline', () {
+    for (final theme in [buildLightTheme(), buildDarkTheme()]) {
+      final dialog = theme.dialogTheme.shape as RoundedSuperellipseBorder;
+      expect(dialog.borderRadius, AppShape.radiusCard);
+
+      final sheet = theme.bottomSheetTheme.shape as RoundedSuperellipseBorder;
+      expect(
+        sheet.borderRadius,
+        const BorderRadius.vertical(top: Radius.circular(AppShape.cardRadius)),
+      );
+    }
+  });
+
+  test('dialogs and bottom sheets follow the theme card radius', () {
+    final themed = buildLightTheme(
+      themePack: const ThemePack(
+        id: 'modal-radius-18',
+        name: 'Modal radius 18',
+        shapes: ThemeShapeSpec(cardRadius: 18),
+      ),
+    );
+
+    final dialog = themed.dialogTheme.shape as RoundedSuperellipseBorder;
+    expect(dialog.borderRadius, const BorderRadius.all(Radius.circular(18)));
+
+    final sheet = themed.bottomSheetTheme.shape as RoundedSuperellipseBorder;
+    expect(
+      sheet.borderRadius,
+      const BorderRadius.vertical(top: Radius.circular(18)),
+    );
+
+    final drawer = themed.drawerTheme.shape as RoundedSuperellipseBorder;
+    expect(
+      drawer.borderRadius,
+      const BorderRadius.only(
+        topRight: Radius.circular(18),
+        bottomRight: Radius.circular(18),
+      ),
+    );
+  });
+
+  test('legacy page theme no longer overrides the card shape', () {
+    final themed = buildLightTheme(
+      themePack: const ThemePack(
+        id: 'legacy-card-radius-18',
+        name: 'Legacy card radius 18',
+        shapes: ThemeShapeSpec(cardRadius: 18),
+      ),
+    );
+    final legacy = legacyPageTheme(themed);
+
+    expect(legacy.cardTheme, same(themed.cardTheme));
+    final shape = legacy.cardTheme.shape as RoundedSuperellipseBorder;
+    expect(shape.borderRadius, const BorderRadius.all(Radius.circular(18)));
   });
 
   test('theme text keeps baseline role sizes and uses the platform font', () {

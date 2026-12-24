@@ -107,7 +107,8 @@ class OasxThemeStyle extends ThemeExtension<OasxThemeStyle> {
 
   // Per-component radii: the pack's absolute value, else the scaled step. 见 docs/openspec/changes/theme/design.md
   double get bubbleRadius => shapes.bubbleRadius ?? scaleRadius(AppShape.lg);
-  double get cardRadius => shapes.cardRadius ?? scaleRadius(AppShape.md);
+  double get cardRadius =>
+      shapes.cardRadius ?? scaleRadius(AppShape.cardRadius);
   double get codeRadius => shapes.codeRadius ?? scaleRadius(AppShape.md);
   double get composerRadius =>
       shapes.composerRadius ?? scaleRadius(AppShape.xl);

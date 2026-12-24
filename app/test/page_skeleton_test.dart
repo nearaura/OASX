@@ -457,6 +457,30 @@ void main() {
     );
   });
 
+  testWidgets('medium primary menu marks the selected group without a fill', (
+    tester,
+  ) async {
+    await openApp(
+      tester,
+      const Size(820, 900),
+      initialPath: '/settings/appearanceview',
+    );
+    await tester.tap(find.byTooltip('打开菜单抽屉'));
+    await tester.pumpAndSettle();
+    final settings = find.descendant(
+      of: find.byKey(const ValueKey('primary-menu')),
+      matching: find.text('设置'),
+    );
+    final tile = find.ancestor(of: settings, matching: find.byType(ListTile));
+    final widget = tester.widget<ListTile>(tile);
+    expect(widget.selected, isTrue);
+    expect(widget.selectedTileColor, Colors.transparent);
+    expect(
+      widget.selectedColor,
+      Theme.of(tester.element(settings)).colorScheme.primary,
+    );
+  });
+
   testWidgets('narrow menu resets to the first level after a selection', (
     tester,
   ) async {

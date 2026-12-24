@@ -20,6 +20,7 @@ import 'package:oasx/ui/skeleton/gate/l10n_gate.dart';
 import 'package:oasx/ui/skeleton/gate/storage_gate.dart';
 import 'package:oasx/ui/skeleton/router/app_router.dart';
 import 'package:oasx/ui/skeleton/router/app_router.gr.dart';
+import 'package:oasx/ui/themes/theme_style.dart';
 
 typedef GlassWarmUp = Future<void> Function(GlobalKey boundaryKey);
 
@@ -200,6 +201,7 @@ class _GlassWarmUpNotice extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final radius = OasxThemeStyle.of(context).cardRadius;
     final content =
         [
               Icon(
@@ -230,11 +232,15 @@ class _GlassWarmUpNotice extends StatelessWidget {
       return content.decoratedBox(
         decoration: BoxDecoration(
           color: theme.colorScheme.surface.withValues(alpha: 0.94),
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(radius),
         ),
       );
     }
-    return LiquidSurface.overlay(quality: GlassQuality.premium, child: content);
+    return LiquidSurface.overlay(
+      radius: radius,
+      quality: GlassQuality.premium,
+      child: content,
+    );
   }
 }
 

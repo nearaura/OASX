@@ -13,12 +13,7 @@ class ThemeSurface extends StatelessWidget {
   final EdgeInsetsGeometry margin;
   @override
   Widget build(BuildContext context) {
-    final Widget surface = GlassSurface(
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.all(Radius.circular(12)),
-      ),
-      child: child,
-    );
+    final Widget surface = GlassSurface(child: child);
     return surface.padding(margin);
   }
 }

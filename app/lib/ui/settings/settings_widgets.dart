@@ -6,11 +6,12 @@ import 'package:exui/exui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:oasx/themes/surfaces.dart';
+import 'package:oasx/ui/common/component/option_hover.dart';
 import 'package:oasx/ui/themes/app_icons.dart';
 import 'package:oasx/ui/themes/glass.dart';
 import 'package:oasx/ui/themes/motion.dart';
 import 'package:oasx/ui/themes/semantic_colors.dart';
-import 'package:oasx/ui/themes/shapes.dart';
+import 'package:oasx/ui/themes/theme_style.dart';
 
 // 设置页的分组间距：分组之间 24。 见 docs/openspec/changes/add-wallpaper-background/design.md
 const kSettingsGroupMargin = EdgeInsets.only(bottom: 24);
@@ -63,6 +64,7 @@ class SettingsSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final cardShape = OasxThemeStyle.of(context).cardShape();
     return [
           if (title case final title?)
             Semantics(
@@ -71,22 +73,21 @@ class SettingsSection extends StatelessWidget {
             ).paddingOnly(left: 8, right: 8, bottom: 8),
           GlassSurface(
             tier: GlassTier.card,
-            borderRadius: AppShape.radiusLg,
+            shape: cardShape,
             child: Material(
               type: MaterialType.transparency,
               clipBehavior: Clip.antiAlias,
-              shape: const RoundedSuperellipseBorder(
-                borderRadius: AppShape.radiusLg,
-              ),
-              child:
-                  [
-                        for (final (index, child) in children.indexed) ...[
-                          if (index > 0) 2.0.gapVertical,
-                          child,
-                        ],
-                      ]
-                      .column(mainAxisSize: MainAxisSize.min)
-                      .paddingSymmetric(vertical: 4),
+              shape: cardShape,
+              child: [
+                for (final (index, child) in children.indexed)
+                  OptionHoverSurface(
+                    padding: EdgeInsets.only(
+                      top: index == 0 ? 4 : 1,
+                      bottom: index == children.length - 1 ? 4 : 1,
+                    ),
+                    child: child,
+                  ),
+              ].column(mainAxisSize: MainAxisSize.min),
             ),
           ),
           if (footer case final footer?)
@@ -153,6 +154,9 @@ class SettingsTile extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       splashFactory: NoSplash.splashFactory,
+      hoverColor: OptionHoverSurface.disablesRowHoverOf(context)
+          ? Colors.transparent
+          : null,
       highlightColor: scheme.onSurface.withValues(alpha: 0.05),
       child:
           [

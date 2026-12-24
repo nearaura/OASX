@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:oasx/l10n/l10n.dart';
 import 'package:oasx/ui/common/surfaces/liquid_surface.dart';
+import 'package:oasx/ui/themes/theme_style.dart';
 
 // 主页液态玻璃展示：质量跟随设置里的玻璃渲染档位（默认自动），背景是彩绘（大字 + 光斑），用来观察多通道着色器的折射与色散；展示页不常驻动画，避免测试里 `pumpAndSettle` 无法收敛。 见 docs/openspec/changes/home/design.md$5
 class LiquidGlassShowcase extends ConsumerStatefulWidget {
@@ -95,6 +96,9 @@ class _LiquidGlassShowcaseState extends ConsumerState<LiquidGlassShowcase> {
       message: 'glassDialogMessage'.tr(),
       quality: ref.read(glassQualityProvider),
       settings: settings,
+      shape: LiquidRoundedSuperellipse(
+        borderRadius: OasxThemeStyle.of(context).cardRadius,
+      ),
       actions: [
         GlassDialogAction(
           label: 'commonClose'.tr(),

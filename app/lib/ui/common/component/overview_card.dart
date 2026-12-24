@@ -65,6 +65,7 @@ class OverviewCard extends StatelessWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final highlight = scheme.onSurface.withValues(alpha: 0.05);
+    final cardShape = OasxThemeStyle.of(context).cardShape();
 
     Widget tappable(Widget child, VoidCallback? onTap) => onTap == null
         ? child
@@ -172,13 +173,11 @@ class OverviewCard extends StatelessWidget {
       enabled: onTap != null || onFooterTap != null,
       child: GlassSurface(
         tier: GlassTier.card,
-        borderRadius: AppShape.radiusLg,
+        shape: cardShape,
         child: Material(
           type: MaterialType.transparency,
           clipBehavior: Clip.antiAlias,
-          shape: const RoundedSuperellipseBorder(
-            borderRadius: AppShape.radiusLg,
-          ),
+          shape: cardShape,
           child: content,
         ),
       ),

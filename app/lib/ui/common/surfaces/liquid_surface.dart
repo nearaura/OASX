@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:oasx/state/settings_state.dart';
 import 'package:oasx/themes/surfaces.dart';
+import 'package:oasx/ui/themes/theme_style.dart';
 
 // 启动时液态玻璃着色器预热模式：Premium 多通道 shader 只在 Android、iOS 和 macOS 启用，Windows 与 Linux 限为 standard，启动时预热 premium 会拖延首帧。 见 docs/openspec/changes/theme/code-structure.md
 @visibleForTesting
@@ -79,16 +80,18 @@ class LiquidSurface extends ConsumerWidget {
   const LiquidSurface.overlay({
     super.key,
     required this.child,
-    this.radius = 12,
+    this.radius,
     this.backgroundKey,
     this.quality,
   });
   const LiquidSurface.bottomBar({super.key, required this.child})
-    : radius = 12,
+    : radius = null,
       backgroundKey = null,
       quality = null;
   final Widget child;
-  final double radius;
+
+  // 缺省跟随主题 cardRadius（缺省 12）；显式值只给确实需要独立半径的浮层。 见 docs/openspec/changes/theme/design.md
+  final double? radius;
   final GlobalKey? backgroundKey;
 
   // 覆盖 [glassQualityProvider]；根门预热时强制 premium，即使设置尚未恢复。 见 docs/openspec/changes/root-gate/design.md$3.1
@@ -98,6 +101,7 @@ class LiquidSurface extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = OasxSurfaces.of(context);
     final dark = Theme.of(context).brightness == Brightness.dark;
+    final surfaceRadius = radius ?? OasxThemeStyle.of(context).cardRadius;
     final GlassQuality resolvedQuality =
         quality ?? ref.watch(glassQualityProvider);
     final settings = LiquidGlassSettings(
@@ -110,7 +114,7 @@ class LiquidSurface extends ConsumerWidget {
       lightIntensity: .7,
       saturation: 1.25,
     );
-    final shape = LiquidRoundedSuperellipse(borderRadius: radius);
+    final shape = LiquidRoundedSuperellipse(borderRadius: surfaceRadius);
     final content = Material(type: MaterialType.transparency, child: child);
     // Web 背景采样。 见 docs/openspec/changes/theme/code-structure.md
     final glass =
@@ -133,7 +137,7 @@ class LiquidSurface extends ConsumerWidget {
     return glass
         .decoratedBox(
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(radius),
+            borderRadius: BorderRadius.circular(surfaceRadius),
             border: Border.all(
               color: Colors.white.withValues(alpha: dark ? .18 : .75),
               width: .75,
@@ -143,7 +147,7 @@ class LiquidSurface extends ConsumerWidget {
         )
         .decoratedBox(
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(radius),
+            borderRadius: BorderRadius.circular(surfaceRadius),
             boxShadow: [
               BoxShadow(
                 color: Colors.black.withValues(alpha: dark ? .18 : .06),
