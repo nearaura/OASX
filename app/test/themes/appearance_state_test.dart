@@ -30,6 +30,14 @@ void main() {
     return container;
   }
 
+  test('defaults to the dusk preset when nothing is stored', () async {
+    final c = container();
+    c.read(appearanceProvider);
+    await pumpEventQueue();
+    expect(c.read(appearanceProvider).presetId, 'dusk');
+    expect(c.read(accentProvider), AppAccent.dusk);
+  });
+
   test(
     'pack owns colors and exiting restores the saved custom selection',
     () async {
@@ -152,7 +160,7 @@ void main() {
       await pumpEventQueue();
 
       expect(c.read(appearanceProvider).loaded, isTrue);
-      expect(c.read(appearanceProvider).presetId, 'mist');
+      expect(c.read(appearanceProvider).presetId, 'dusk');
       expect(lines.single, contains('appearanceReadFailed'));
       expect(lines.single, isNot(contains('fixture-disallowed-plaintext')));
     },

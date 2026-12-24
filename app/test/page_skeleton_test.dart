@@ -77,13 +77,13 @@ AppRouter appRouter(WidgetTester tester) {
 
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
-  testWidgets('wide layout uses the global mist theme without liquid glass', (
+  testWidgets('wide layout uses the global dusk theme without liquid glass', (
     tester,
   ) async {
     await openApp(tester, const Size(1200, 800));
     final context = tester.element(find.text('调度器'));
-    expect(Theme.of(context).colorScheme.primary, const Color(0xff4b67b4));
-    expect(Theme.of(context).colorScheme.surface, const Color(0xfff0f4fd));
+    expect(Theme.of(context).colorScheme.primary, const Color(0xff755d9f));
+    expect(Theme.of(context).colorScheme.surface, const Color(0xfff5f2fc));
     expect(find.byType(LiquidSurface), findsNothing);
   });
 
@@ -114,13 +114,15 @@ void main() {
       ),
     );
     expect(overlay.backgroundKey, same(source));
-    await tester.tap(find.text('暮紫'));
+    await tester.tap(
+      find.descendant(of: find.byType(Dialog), matching: find.text('雾蓝')),
+    );
     await tester.pumpAndSettle();
     expect(find.byType(Dialog), findsNothing);
     expect(find.byType(LiquidSurface), findsOneWidget);
     expect(
       Theme.of(tester.element(accentTile)).colorScheme.primary,
-      isNot(const Color(0xff4b67b4)),
+      const Color(0xff4b67b4),
     );
   });
 
@@ -596,6 +598,18 @@ void main() {
     await tester.tap(find.text('总览'));
     await tester.pumpAndSettle();
     expect(find.text('已停止 · oas1'), findsOneWidget);
+  });
+
+  testWidgets('没有自定义壁纸时背景保持主题渐变', (tester) async {
+    final renderer = _ControlledWallpaperRenderer();
+    await openApp(
+      tester,
+      const Size(1200, 800),
+      overrides: [wallpaperRendererProvider.overrideWithValue(renderer)],
+    );
+
+    expect(renderer.requests, isEmpty);
+    expect(_wallpaperBackdrop(tester).picture, isNull);
   });
 
   for (final entry in EntryScreen.values) {

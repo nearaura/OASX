@@ -83,7 +83,7 @@ void main() {
       '琥珀',
       '石墨',
     ]);
-    expect(AppAccent.preset('nope'), AppAccent.mist);
+    expect(AppAccent.preset('nope'), AppAccent.dusk);
     expect(AppAccent.preset('amber'), AppAccent.amber);
   });
 
