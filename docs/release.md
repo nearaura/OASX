@@ -2,7 +2,7 @@
 
 OASX 是覆盖 Windows、macOS、Linux、Android、iOS 和 Web 的 Flutter 客户端。OAS 本体更新由 OAS 自己的更新流程执行，本文只约束 OASX 前端的发版和自更新：产物、版本、更新源、签名、发布顺序、各平台更新方式和失败恢复。
 
-本文保留全平台长期发布方案；当前 `release-and-update` 变更只实现并验收 Windows 与 Android 的 OASX 前端更新。macOS、Linux、Web 和 iOS 的客户端更新及发布工作流不属于本次交付门槛。OAS 本体更新的界面与投影在本变更有独立页面，但当前 `app/lib` 还没有 OAS 连接层、主机注册表和 `Update` 主题，因此真实 OAS 更新能力尚不可运行，见下文“已知限制”。
+本文保留全平台长期发布方案；当前 `release-and-update` 变更只实现并验收 Windows 与 Android 的 OASX 前端更新。macOS、Linux、Web 和 iOS 的客户端更新及发布工作流不属于本次交付门槛。OAS 本体更新的界面与投影在本变更有独立页面，但当前 `app/lib` 还没有 OAS 连接层和 `Update` 主题，因此真实 OAS 更新能力尚不可运行，见下文“已知限制”。
 
 ## 当前实现情况
 
@@ -135,9 +135,9 @@ GitHub 配置：
 - **下载与安装**：客户端先下载完整包，校验大小、SHA-256 和 Ed25519，再进入可安装状态；下载完成不自动安装。关闭面板不丢进度，重新打开从共享状态恢复。用户再次点击“更新”才调用平台安装器。
 - **Windows**：`WindowsUpdatePlatform` 从 appcast 取 Windows zip，使用共享下载器校验，解压到暂存目录并确认 `oasx.exe` 存在；随后启动分离的 PowerShell helper，等待当前进程退出、备份旧目录、复制新文件、重启并失败回滚。
 - **Android**：`AndroidUpdatePlatform` 通过 MethodChannel `oasx/update` 调用 Kotlin 侧 `inspect`、`openInstallPermission`、`install`；安装前验证包名、签名（含 v3 rotation）、版本号不降级、APK 内容和目标版本，再交给 `PackageInstaller`。首次可能需要“安装未知应用”权限；不覆盖 Google Play 安装来源，不做特权安装。
-- **通知**：发现 OASX 前端或 OAS 本体可用更新时写入 `update` 类通知记录，即使通知总开关关闭；记录带对象、版本、构建、发行说明、来源和目标。OASX 更新点击进入 `/settings/aboutview`；OAS 本体更新点击进入对应主机/实例的更新页面；点击不直接安装。
+- **通知**：发现 OASX 前端或 OAS 本体可用更新时写入 `update` 类通知记录，即使通知总开关关闭；记录带对象、版本、构建、发行说明、来源和目标。OASX 更新点击进入 `/settings/aboutview`；OAS 本体更新点击进入 Home 菜单下的 `/updaterview`，目标不随实例或主机变化；点击不直接安装。
 - **保留与删除**：更新和公告记录从创建时间起保留 6 个自然月，到期在启动恢复、接收常驻通知、打开通知中心、回读/回写时整条删除；不提供用户删除按钮或控制器删除路径。其他通知类别仍在当前进程内保留。
-- **OAS 本体更新**：`app/lib/ui/update/oas_update_view.dart` 在 `/instances/:instanceId/update` 提供独立页面；`app/lib/state/update/oas_update_state.dart` 定义 `OasUpdateSource` 投影契约。当前默认实现 `UnavailableOasUpdateSource` 明确显示不可用，不伪造版本、进度或成功状态。
+- **OAS 本体更新**：`app/lib/ui/update/oas_update_view.dart` 在 Home 菜单下的 `/updaterview` 提供独立页面；OASX 只保留一份 OAS 服务端更新，不按实例或主机拆分，路由和状态不带实例或主机参数。`app/lib/state/update/oas_update_state.dart` 定义 `OasUpdateSource` 投影契约。当前默认实现 `UnavailableOasUpdateSource` 明确显示不可用，不伪造版本、进度或成功状态。
 
 ## 失败恢复
 
@@ -166,7 +166,7 @@ GitHub 配置：
 
 ## 已知限制
 
-- **OAS 真实接入**：当前 `app/lib` 没有 OAS 传输层、主机注册表、连接状态和 `Update` 主题 schema，`hasCredentialsProvider` 仍返回 false，登录/引导页仍是占位；因此 OAS 本体更新只能显示不可用，不能触发真实检查、更新或重启。通知和路由已为 OAS 对象预留，但真实推送未接入。
+- **OAS 真实接入**：当前 `app/lib` 没有 OAS 传输层、连接状态和 `Update` 主题 schema，`hasCredentialsProvider` 仍返回 false，登录/引导页仍是占位；因此 OAS 本体更新只能显示不可用，不能触发真实检查、更新或重启。通知和路由已为单个 OAS 服务端预留，但真实推送未接入。
 - **真实发布密钥与 CI**：本地没有生产 Android keystore、Ed25519 私钥和 GitHub/Gitee/GitCode 凭据；本变实验证的是脚本假服务测试、构建和本地可用设备记录，不能代替一次真实标签发布。
 - **镜像和公开站**：Gitee / GitCode 镜像的 API、配额和实际回读尚未用真实仓库验证；自有公开站、公共镜像站点和 GitHub API 兜底尚未接线。
 - **作者 Bilibili 地址**：`kOasxAuthorBilibiliUrl` 仍是占位 `https://space.bilibili.com/`，发布前替换。

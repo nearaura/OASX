@@ -9,8 +9,9 @@
 ## Context
 
 - 当前 OASX 前端代码在 `app/lib/`。旧实现 `app/lib-bak/` 仍保留作参考，但不参与分析和构建。
-- `app/lib` 还没有 OAS 传输层、主机注册表和 `Update` 主题 schema；`hasCredentialsProvider` 仍为 false，登录和引导页是占位。OAS 本体更新只能先提供投影契约与显式不可用态。
+- `app/lib` 还没有 OAS 传输层和 `Update` 主题 schema；`hasCredentialsProvider` 仍为 false，登录和引导页是占位。OAS 本体更新只能先提供投影契约与显式不可用态。
 - OAS 本体更新由 OAS 的 `Update` 主题提供当前版本、最新版本、状态、进度和消息；更新与重启由 OAS 维护流执行。
+- 这里的“OAS 本体更新”指 OAS 服务端整体更新，不是某个 OAS 实例或主机的更新。OASX 只保留一份 OAS 服务端更新对象；实例和主机是其他业务的上下文，不能据此复制 OAS 更新页面、状态、通知、菜单入口或路由参数。
 - OASX 前端更新是客户端全局状态，平台差异由适配器吸收。Windows 和 Android 本次实现，其他平台后续扩展。
 - 旧 Android OASX 的 `manifest.json` + APK 自更新和 dsh-Go 的整包 APK 更新可以作为参考；本次不采用差分更新，也不接入第三方统一更新库。
 - 旧发版工作流在标签上直接创建正式 Release，Android release 使用 debug 签名，构建号由线上最新 tag 加一生成；本变更把发布时机、签名和构建号一起修正。
@@ -20,7 +21,7 @@
 
 **Goals:**
 
-- 固定两个更新对象：OAS 本体更新使用独立页面、独立状态和 OAS 目标；OASX 前端更新使用独立面板、独立状态和客户端平台适配器。
+- 固定两个更新对象：OAS 本体更新使用独立页面、独立状态和单个 OAS 服务端目标；OASX 前端更新使用独立面板、独立状态和客户端平台适配器。
 - Windows 与 Android 完成 OASX 前端自更新的检查、下载、校验、用户确认安装、失败恢复和重启确认。
 - 建立唯一 Python 发布入口、标签触发的草稿发布流程、必需产物回读校验、签名清单、正式发布后镜像同步和回滚验证。
 - 在“设置 → 关于”提供版本、实时更新行、自动检查、OAS Star 和作者信息；更新面板只在空闲时自动打开，手动检查发现可用更新也打开面板，下载完成不自动安装。
@@ -30,6 +31,7 @@
 **Non-Goals:**
 
 - 不把两类更新合并到同一界面、同一进度或同一操作。
+- 不按实例或主机拆分 OAS 本体更新，也不为它们建立独立页面、状态、通知、菜单入口或路由参数。
 - 不实现 macOS、Linux、Web 或 iOS 的 OASX 前端更新适配器。
 - 不接入 Google Play / App Store 的应用内更新，也不使用企业分发或 TestFlight；iOS 客户端更新后续另行确定。
 - 不做差分更新；OASX 客户端一律下载完整包。
@@ -41,17 +43,18 @@
 
 ### 1. 一个更新域，两个独立界面和两套状态
 
-- OAS 本体更新页面：`app/lib/ui/update/oas_update_view.dart`，路由 `/instances/:instanceId/update`；状态投影在 `app/lib/state/update/oas_update_state.dart`。
+- OAS 本体更新页面：`app/lib/ui/update/oas_update_view.dart`，固定在 Home 菜单下的 `/updaterview`；OASX 只保留一份 OAS 服务端更新，不按实例或主机拆分，页面和状态不接收实例或主机参数；状态投影在 `app/lib/state/update/oas_update_state.dart`。
 - OASX 前端更新面板：`app/lib/ui/update/app_update_sheet.dart`，由关于页或自动检查通过 `showAppSheet` 打开；状态在 `app/lib/state/update/app_update_state.dart`。
-- 关于页在 `app/lib/ui/settings/about_view.dart`，不能直接 import `ui/update`；它通过 `appUpdateSheetPresenterProvider`（`app/lib/update/update_sheet_presenter.dart`）注入面板打开动作，装配在 `main.dart`。
-- 旧 `ui/home/updater_view.dart` 和旧“更新器”菜单入口已移除，不保留第二个更新入口。
+- 关于页在 `app/lib/ui/settings/about_view.dart`，不能直接 import `ui/update`；它通过 `appUpdateSheetPresenterProvider`（`app/lib/state/update/update_sheet_presenter.dart`）注入面板打开动作，装配在 `main.dart`。
+- 旧通用 `ui/home/updater_view.dart` 占位不恢复；Home 菜单的更新入口直接指向新的 OAS 本体更新页 `/updaterview`，不保留第二个更新入口。
 
 ### 2. OAS 本体更新是 OAS 流程的投影
 
+- OAS 本体更新是单个 OAS 服务端的全局更新：OASX 只维护一份该服务端的更新，一次更新覆盖整个服务端。版本、状态、进度和通知 MUST NOT 按实例或主机拆分；路由、状态和通知 MUST NOT 接收 `instanceId` 或 `hostId` 作为更新目标，实例或主机切换不改变更新对象。
 - `OasUpdateProjection` 只承载 OAS 给出的版本、状态、进度和原因；`OasUpdateSource` 是读取契约。
 - 页面按 `OasUpdateAvailability` 显示：当前只有 `unavailable`，默认实现 `UnavailableOasUpdateSource` 明确返回不可用原因，不伪造版本、进度或成功。
 - 页面不提供本地安装、重启 OASX 或自行拼装更新的动作。等 OAS 连接层和 `Update` 主题落地后，由适配器填充投影和受支持动作。
-- OAS 本体更新的通知记录和回跳路由已支持主机/实例，但当前没有真实 OAS 推送入口，不能验收真实检查/更新/重启；这是当前实现的明确限制，不作为伪造成功的理由。
+- OAS 本体更新的通知记录和回跳路由已按单个 OAS 服务端支持，但当前没有真实 OAS 推送入口，不能验收真实检查/更新/重启；这是当前实现的明确限制，不作为伪造成功的理由。
 
 ### 3. OASX 前端更新的共享层与平台适配
 
@@ -128,10 +131,10 @@
 ### 9. 通知、保留与回跳
 
 - `state/update` 不直接 import `state/notifications`；它通过 `UpdateNoticePort` 发布 `AppUpdateNoticeEvent`，应用根在 `main.dart` 装配真实 `NotificationUpdateNoticePort`。
-- 发现 OASX 前端或 OAS 本体可用更新时写入 `update` 记录，不依赖通知总开关。记录包含对象、版本、构建、发行说明、来源、平台/渠道或主机/实例、发布时间和通知时间。
+- 发现 OASX 前端或 OAS 本体可用更新时写入 `update` 记录，不依赖通知总开关。记录包含对象、版本、构建、发行说明、来源、平台/渠道（OASX 前端）、发布时间和通知时间；OAS 本体记录不带实例或主机字段。
 - 同一稳定身份 upsert，保留原已读状态和创建时间；不同版本创建新记录；随机 id、标题和正文不参与身份。
 - 更新和公告记录从创建时间起保留 6 个自然月，到期在启动恢复、接收常驻通知、打开通知中心、回读/回写时整条删除；不提供用户删除按钮和控制器删除方法。其他通知类别只在当前进程保留。
-- `NoticeRoute` 是类型化目标：OASX 更新点击进 `/settings/aboutview`，OAS 本体更新点击进 `/instances/<host 或 instance>/update`，点击不直接安装。冷启动点击在控制器启动恢复阶段匹配置顶记录。
+- `NoticeRoute` 是类型化目标：OASX 更新点击进 `/settings/aboutview`，OAS 本体更新点击进 `/updaterview`，路由不带实例或主机参数，点击不直接安装。冷启动点击在控制器启动恢复阶段匹配置顶记录。
 - 旧 v1 记录和缺更新字段的旧更新记录不伪造回跳；损坏记录按条跳过，写入失败不静默清空内存记录。
 
 ### 10. 存储与代码边界
@@ -229,7 +232,7 @@ Windows/Android 的主要更新链路和通知回跳没有未解决的阻断级�
 
 ## Risks / Trade-offs
 
-- **OAS 真实接入阻断**：当前没有 OAS 传输层、主机注册表和 `Update` 主题。OAS 本体更新只能显示不可用；真实 OAS 检查、更新、重启和推送未验收。要解除阻断，需要 OAS 连接层的独立变更，不应在本变更里伪造连接状态。
+- **OAS 真实接入阻断**：当前没有 OAS 传输层和 `Update` 主题。OAS 本体更新只能显示不可用；真实 OAS 检查、更新、重启和推送未验收。要解除阻断，需要 OAS 连接层的独立变更，不应在本变更里伪造连接状态。
 - **发布密钥未实跑**：本地没有生产 Android keystore、Ed25519 私钥和 GitHub/Gitee/GitCode 凭据。脚本用假服务验证了发布顺序和回读，真实标签发布仍需在 CI 中验证一次。
 - **镜像配额和 API 未实测**：Gitee 单文件/单仓配额、GitCode 最大产物和实际回读未用真实仓库确认；失败重跑设计为幂等，但需要一次真实镜像验证。
 - **公开站与内测托管未部署**：自有公开站、CDN、私有桶鉴权尚未接线；beta 需要显式 feed URL，正式包只读公开源。
@@ -238,7 +241,7 @@ Windows/Android 的主要更新链路和通知回跳没有未解决的阻断级�
 
 ## Migration Plan
 
-1. 新关于页、OASX 更新面板和 OAS 本体更新页落地，旧 `ui/home/updater_view.dart` 和“更新器”菜单移除。
+1. 新关于页、OASX 更新面板和 OAS 本体更新页落地；OAS 本体更新页接回 Home 菜单的 `/updaterview` 入口，旧通用 `ui/home/updater_view.dart` 占位不恢复。
 2. 更新偏好和通知记录按新 schema 恢复；旧 v1 记录兼容，缺更新字段的旧更新记录不伪造回跳，损坏记录跳过。
 3. 发布工作流切到唯一 Python 入口；标签只建草稿，产物和清单验证后转正式，镜像只在正式后运行。
 4. Android release 切到固定签名配置；缺签名时构建失败，不再产出 debug 签名 release。
@@ -246,7 +249,7 @@ Windows/Android 的主要更新链路和通知回跳没有未解决的阻断级�
 
 ## Open Questions
 
-- OAS 连接层和 `Update` 主题何时进入 `app/lib`，以及主机/实例的真实映射规则。
+- OAS 连接层和 `Update` 主题何时进入 `app/lib`。
 - 自有公开站、CDN 和备案域名何时启用；Gitee / GitCode 的真实配额和镜像策略。
 - 作者 Bilibili 正式地址和署名是否需要调整。
 

@@ -451,6 +451,6 @@ OpenSpec 的进行中变更一般含 `proposal.md`、`specs/<capability>/spec.md
 
 - **更新域**：`app/lib/update/` 定义版本、源、签名、下载与平台契约；`state/update/` 管理 OASX 前端共享状态与 OAS 本体投影；`ui/update/` 放更新面板、关于页注入的面板入口和 OAS 本体页面；`platform/update/` 放 Windows 与 Android 适配器。
 - **关于页隔离**：`ui/settings/about_view.dart` 不 import `ui/update/`，经 `appUpdateSheetPresenterProvider` 调面板。OAS 本体页面不触发 OASX 安装或重启。
-- **通知入口**：`state/update` 不 import `state/notifications`，通过 `UpdateNoticePort` 发布更新记录；`main.dart` 装配真实通知端口。更新点击只跳到关于页或对应 OAS 更新页，不直接安装。
+- **通知入口**：`state/update` 不 import `state/notifications`，通过 `UpdateNoticePort` 发布更新记录；`main.dart` 装配真实通知端口。OAS 本体更新是单个 OAS 服务端更新，页面、状态和路由不带实例或主机参数；点击通知进入 Home 菜单下的 `/updaterview`；OASX 更新进入关于页，点击都不直接安装。
 - **发布入口**：`app/tool/release.py` 是唯一入口，支持 `ensure-draft`、`stamp`、`upload`、`finalize`、`mirror`、`rollback`。`release-create.yml` 标签只建草稿；Windows/Android 必需产物上传回读、签名清单齐全后才转正式；Gitee/GitCode 镜像只在正式发布后运行。规则见 [发布与更新约定](release.md)。
 - **已知未接入**：`packages/oas_client` 尚未落地，OAS 本体更新只显示不可用；自有公开站、GitHub API 兜底和真实镜像凭据未接入。更新平台验收记录见 `docs/testing/release-and-update-windows.md` 与 `release-and-update-android.md`。
