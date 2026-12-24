@@ -478,10 +478,7 @@ String _source(Notice notice) {
     final object = update.object == NoticeUpdateObject.oasx ? 'OASX' : 'OAS';
     final details = update.object == NoticeUpdateObject.oasx
         ? [update.platform, update.channel].whereType<String>()
-        : [
-            update.hostId ?? notice.hostId,
-            update.instanceId,
-          ].whereType<String>();
+        : const <String>[];
     final label = details.where((value) => value.isNotEmpty).join(' / ');
     return label.isEmpty ? object : '$object · $label';
   }

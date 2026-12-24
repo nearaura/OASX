@@ -18,33 +18,28 @@ final class NoticeRoute {
   const NoticeRoute({
     required this.hostId,
     this.sessionId,
-    this.instanceId,
     this.destination = NoticeRouteDestination.host,
   });
 
   const NoticeRoute.oasxAbout()
     : hostId = '',
       sessionId = null,
-      instanceId = null,
       destination = NoticeRouteDestination.oasxAbout;
 
-  const NoticeRoute.oasUpdate({
-    required this.hostId,
-    this.instanceId,
-    this.sessionId,
-  }) : destination = NoticeRouteDestination.oasUpdate;
+  const NoticeRoute.oasUpdate()
+    : hostId = '',
+      sessionId = null,
+      destination = NoticeRouteDestination.oasUpdate;
 
   final String hostId;
   final String? sessionId;
-  final String? instanceId;
   final NoticeRouteDestination destination;
 
   String get path => switch (destination) {
     NoticeRouteDestination.host =>
       '/instances/${Uri.encodeComponent(hostId)}/overview',
     NoticeRouteDestination.oasxAbout => '/settings/aboutview',
-    NoticeRouteDestination.oasUpdate =>
-      '/instances/${Uri.encodeComponent(instanceId ?? hostId)}/update',
+    NoticeRouteDestination.oasUpdate => '/updaterview',
   };
 }
 
@@ -61,8 +56,6 @@ final class NoticeUpdate {
     this.publishedAt,
     this.platform,
     this.channel,
-    this.hostId,
-    this.instanceId,
   });
 
   final NoticeUpdateObject object;
@@ -74,8 +67,6 @@ final class NoticeUpdate {
   final DateTime? publishedAt;
   final String? platform;
   final String? channel;
-  final String? hostId;
-  final String? instanceId;
 }
 
 final class Notice {

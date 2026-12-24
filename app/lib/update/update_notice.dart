@@ -15,8 +15,6 @@ final class AppUpdateNoticeEvent {
     required this.observedAt,
     this.sourceUrl,
     this.target,
-    this.hostId,
-    this.instanceId,
     this.accountId,
     this.publishedAt,
   });
@@ -46,7 +44,5 @@ final class AppUpdateNoticeEvent {
   final DateTime? publishedAt;
   final DateTime observedAt;
   final UpdateTarget? target;
-  final String? hostId;
-  final String? instanceId;
   final String? accountId;
 }

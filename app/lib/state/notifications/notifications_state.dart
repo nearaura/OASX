@@ -318,7 +318,6 @@ class NotificationsController extends AsyncNotifier<NotificationsState> {
           : {
               'hostId': route.hostId,
               'sessionId': route.sessionId,
-              'instanceId': route.instanceId,
               'destination': route.destination.name,
             },
       'update': update == null
@@ -333,8 +332,6 @@ class NotificationsController extends AsyncNotifier<NotificationsState> {
               'publishedAt': update.publishedAt?.toIso8601String(),
               'platform': update.platform,
               'channel': update.channel,
-              'hostId': update.hostId,
-              'instanceId': update.instanceId,
             },
       'unread': entry.unread,
     };
@@ -372,7 +369,6 @@ class NotificationsController extends AsyncNotifier<NotificationsState> {
     return NoticeRoute(
       hostId: raw['hostId']! as String,
       sessionId: raw['sessionId'] as String?,
-      instanceId: raw['instanceId'] as String?,
       destination: destination ?? NoticeRouteDestination.host,
     );
   }
@@ -397,8 +393,6 @@ class NotificationsController extends AsyncNotifier<NotificationsState> {
           : null,
       platform: raw['platform'] as String?,
       channel: raw['channel'] as String?,
-      hostId: raw['hostId'] as String?,
-      instanceId: raw['instanceId'] as String?,
     );
   }
 

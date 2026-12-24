@@ -55,19 +55,15 @@ void main() {
   AppUpdateNoticeEvent oasEvent({
     String version = '2.0.0',
     String? build = '202612231430',
-    String hostId = 'host1',
-    String instanceId = 'inst1',
   }) => AppUpdateNoticeEvent(
     object: UpdateObject.oas,
     version: version,
     build: build,
     notes: 'OAS 更新说明',
-    source: 'oas-host',
+    source: 'oas',
     sourceUrl: 'https://example.test/oas/$version',
     publishedAt: DateTime.utc(2026, 12, 23),
     observedAt: DateTime.utc(2026, 12, 23, 12),
-    hostId: hostId,
-    instanceId: instanceId,
     accountId: 'acct',
   );
 
@@ -155,35 +151,31 @@ void main() {
     expect(entries, hasLength(2));
   });
 
-  test('两个对象和不同主机实例的更新互不覆盖', () async {
+  test('两个更新对象互不覆盖，OAS 更新不按实例拆分', () async {
     final container = createContainer();
     addTearDown(container.dispose);
     await container.read(notificationsProvider.future);
     final port = container.read(_testUpdateNoticePortProvider);
     await port.publish(oasxEvent());
-    await port.publish(oasEvent(hostId: 'host1', instanceId: 'inst1'));
-    await port.publish(oasEvent(hostId: 'host2', instanceId: 'inst2'));
+    await port.publish(oasEvent());
+    await port.publish(oasEvent());
 
-    final entries = container.read(notificationsProvider).requireValue.entries;
-    expect(entries, hasLength(3));
+    var entries = container.read(notificationsProvider).requireValue.entries;
+    expect(entries, hasLength(2));
     final oasx = entries.singleWhere(
       (entry) => entry.notice.update?.object == NoticeUpdateObject.oasx,
     );
-    final host1 = entries.singleWhere(
-      (entry) =>
-          entry.notice.update?.object == NoticeUpdateObject.oas &&
-          entry.notice.update?.hostId == 'host1',
-    );
-    final host2 = entries.singleWhere(
-      (entry) =>
-          entry.notice.update?.object == NoticeUpdateObject.oas &&
-          entry.notice.update?.hostId == 'host2',
+    final oas = entries.singleWhere(
+      (entry) => entry.notice.update?.object == NoticeUpdateObject.oas,
     );
     expect(oasx.notice.route?.path, '/settings/aboutview');
-    expect(host1.notice.route?.path, '/instances/inst1/update');
-    expect(host2.notice.route?.path, '/instances/inst2/update');
-    expect(host1.notice.update?.instanceId, 'inst1');
-    expect(host2.notice.update?.instanceId, 'inst2');
+    expect(oas.notice.route?.path, '/updaterview');
+    expect(oas.notice.hostId, isNull);
+    expect(oas.notice.update?.source, 'oas');
+
+    await port.publish(oasEvent(version: '2.1.0'));
+    entries = container.read(notificationsProvider).requireValue.entries;
+    expect(entries, hasLength(3));
   });
 
   test('冷启动点击恢复的更新通知按对象回跳，不直接安装', () async {
@@ -192,7 +184,7 @@ void main() {
     await first.read(notificationsProvider.future);
     final port = first.read(_testUpdateNoticePortProvider);
     await port.publish(oasxEvent());
-    await port.publish(oasEvent(hostId: 'host1', instanceId: 'inst1'));
+    await port.publish(oasEvent());
     final entries = first.read(notificationsProvider).requireValue.entries;
     final oasxEntry = entries.singleWhere(
       (entry) => entry.notice.update?.object == NoticeUpdateObject.oasx,
@@ -203,7 +195,7 @@ void main() {
 
     for (final (identity, path) in [
       (oasxEntry.notice.identity, '/settings/aboutview'),
-      (oasEntry.notice.identity, '/instances/inst1/update'),
+      (oasEntry.notice.identity, '/updaterview'),
     ]) {
       final secondSink = _TestSink()..launchTap = identity;
       final second = ProviderContainer(

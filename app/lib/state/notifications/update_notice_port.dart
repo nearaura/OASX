@@ -16,29 +16,21 @@ final class NotificationUpdateNoticePort implements UpdateNoticePort {
     final target = event.target;
     final id = isOasx
         ? 'oasx:${target?.id ?? ''}:${event.version}:${event.build ?? ''}'
-        : 'oas:${event.instanceId ?? ''}:${event.version}:${event.build ?? ''}';
+        : 'oas:${event.version}:${event.build ?? ''}';
     final details = <String>[
       event.version,
       if (event.build != null) '#${event.build}',
       if (isOasx && target != null) target.id,
-      if (!isOasx) ...[
-        if (event.hostId != null) event.hostId!,
-        if (event.instanceId != null) event.instanceId!,
-      ],
     ];
     final route = isOasx
         ? const NoticeRoute.oasxAbout()
-        : NoticeRoute.oasUpdate(
-            hostId: event.hostId ?? '',
-            instanceId: event.instanceId,
-          );
+        : const NoticeRoute.oasUpdate();
     final notice = Notice(
       id: id,
       kind: NoticeKind.update,
       title: (isOasx ? 'updateNoticeOasxTitle' : 'updateNoticeOasTitle').tr(),
       body: details.join(' · '),
       createdAt: event.observedAt,
-      hostId: isOasx ? null : event.hostId,
       route: route,
       accountId: event.accountId,
       update: NoticeUpdate(
@@ -51,8 +43,6 @@ final class NotificationUpdateNoticePort implements UpdateNoticePort {
         publishedAt: event.publishedAt,
         platform: target?.platform.wireName,
         channel: target?.channel.wireName,
-        hostId: event.hostId,
-        instanceId: event.instanceId,
       ),
     );
     final delivery = await ref
