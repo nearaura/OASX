@@ -135,4 +135,4 @@ Material 2021 的其余档位（`headlineLarge` 32、`displayMedium` 45、`displ
 
 ## 卡片圆角补充
 
-旧总览普通 Card 未显式指定 shape，使用 Material 3 默认圆角。当前项目 Flutter SDK 的 material/card.dart 中普通 Card 默认圆角为 12；这项为源码核对值，旧运行环境未完成复现。迁移时核实后固定，不改用 dsh-go 的 20。显式设置的任务按钮、参数及服务器表单容器圆角为 10，两者不可混同。
+旧总览普通 Card 未显式指定 shape，使用 Material 3 默认圆角。当前项目 Flutter SDK 的 material/card.dart 中普通 Card 默认圆角为 12；这项为源码核对值，旧运行环境未完成复现。迁移时核实后以 12 作为默认基线，不改用 dsh-go 的 20。旧页卡片、通用 `GlassSurface(card)`、新组件系统卡片、设置分组卡、中屏抽屉与模态弹窗统一读取主题 `cardRadius`（缺省 12），主题包可覆盖；原旧页固定 12 的 `legacyPageTheme` 兼容覆写已删除。显式设置的任务按钮、参数及服务器表单容器圆角仍为 10，两者不可混同。

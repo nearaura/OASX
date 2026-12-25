@@ -9,6 +9,7 @@ import 'package:oasx/state/notifications/notifications_state.dart';
 import 'package:oasx/ui/common/surfaces/liquid_surface.dart';
 import 'package:oasx/ui/themes/motion.dart';
 import 'package:oasx/ui/themes/semantic_colors.dart';
+import 'package:oasx/ui/themes/theme_style.dart';
 
 class NoticeHost extends ConsumerStatefulWidget {
   const NoticeHost({required this.child, required this.onRoute, super.key});
@@ -78,7 +79,6 @@ class _NoticeHostState extends ConsumerState<NoticeHost> {
   }
 }
 
-const _bannerRadius = 12.0;
 const _flowStroke = 2.0;
 
 class _NoticeBanner extends StatefulWidget {
@@ -172,17 +172,18 @@ class _NoticeBannerState extends State<_NoticeBanner>
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final flowColor = _flowColor(context);
+    final radius = OasxThemeStyle.of(context).cardRadius;
     return CustomPaint(
       key: const ValueKey('notice-banner-flow'),
       foregroundPainter: _BannerFlowPainter(
         progress: _flow,
         color: flowColor,
-        radius: _bannerRadius,
+        radius: radius,
       ),
       child: LiquidSurface.overlay(
-        radius: _bannerRadius,
+        radius: radius,
         child: InkWell(
-          borderRadius: BorderRadius.circular(_bannerRadius),
+          borderRadius: BorderRadius.circular(radius),
           onTap: widget.onTap,
           child: [
             Icon(switch (widget.tone) {

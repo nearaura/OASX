@@ -103,6 +103,7 @@ class PrimaryMenu extends ConsumerWidget {
       );
     }
 
+    final scheme = Theme.of(context).colorScheme;
     Widget tile(PrimaryMenuItem item) => ListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: 8),
       minLeadingWidth: 24,
@@ -110,6 +111,8 @@ class PrimaryMenu extends ConsumerWidget {
       leading: Icon(item.icon),
       title: Text(item.label, maxLines: 1, overflow: TextOverflow.ellipsis),
       selected: item.id == selected,
+      selectedColor: scheme.primary,
+      selectedTileColor: Colors.transparent,
       onTap: () => onSelect(item.id),
     );
 

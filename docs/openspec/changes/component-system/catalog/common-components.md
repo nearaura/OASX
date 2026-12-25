@@ -10,7 +10,7 @@
 
 | 文件 | 现有内容 | 对应 dsh-Go |
 |---|---|---|
-| `ui/common/app_overlay.dart` | `showAppDialog`、`showAppSheet`、`showAppMenu`（已迁 exui 链式写法） | `app_dialog.dart`（`app_sheet.dart` 的弹层机制不采用） |
+| `ui/common/app_overlay.dart` | `showAppDialog`、`showAppSheet`、`showAppMenu`（已迁 exui 链式写法；外层不画边、不裁切，圆角由 `LiquidSurface` 读取主题 `cardRadius`） | `app_dialog.dart`（`app_sheet.dart` 的弹层机制不采用） |
 | `ui/common/feedback.dart` | `showFeedback`（底部/右上、排队、液态玻璃，已迁 exui 链式写法） | `brief_notice.dart` |
 | `ui/common/star_project_link.dart` | `openStarProject`（求 star 提示的打开入口） | 既有业务入口函数，不属于组件目录 |
 | `ui/common/surfaces/liquid_surface.dart`、`theme_surface.dart`、`theme_background.dart` | `LiquidSurface`、`ThemeSurface`、`ThemeBody`、`ThemeBackground` | 弹层与卡片表面依赖 |
@@ -38,7 +38,7 @@
 
 | dsh-Go 文件 | 组件 / 符号 | 含义 | OASX 处置与落点 |
 |---|---|---|---|
-| `list_page_row.dart` | `ListPageRow`、`ListPageCard` | 列表页统一行（左 32 图形位、主/副标题、右元信息或任意尾部、可选箭头，52/64 高）与卡片容器（圆角 20、行间不画线） | **迁入** `ui/common/component/list_page_row.dart`（去掉 settings 域 `SettingSpot` / `anchorSpot`，改为入参） |
+| `list_page_row.dart` | `ListPageRow`、`ListPageCard` | 列表页统一行（左 32 图形位、主/副标题、右元信息或任意尾部、可选箭头，52/64 高）与卡片容器（圆角读取主题 `cardRadius`，缺省 12；行间不画线） | **迁入** `ui/common/component/list_page_row.dart`（去掉 settings 域 `SettingSpot` / `anchorSpot`，改为入参） |
 | `row_marks.dart` | `RowCheck`、`RowExpandArrow` | 行尾标记：选中对勾与展开箭头，按笔画光学对齐右缘，不选中也占同宽 | **迁入** `ui/common/component/row_marks.dart` |
 | `breadcrumb_row.dart` | `BreadcrumbRow`、`BreadcrumbCapsule` | 一行横向滚动的面包屑胶囊，自动滚到当前项 | **迁入** `ui/common/component/breadcrumb_row.dart` |
 | `tile_grid.dart` | `TileGrid`、`FeatureCard` | 两列磁贴网格（列等宽、同行等高）与功能卡片（图形/图标、标题、说明、角标） | **迁入** `ui/common/component/tile_grid.dart` |

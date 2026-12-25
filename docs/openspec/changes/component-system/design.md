@@ -124,7 +124,7 @@ app/lib/ui/common/
 
 | 组件 | 含义（一句话） | 谁调谁 / 耦合接口 |
 |---|---|---|
-| `showAppDialog`、`showAppSheet`、`showAppMenu` | 全 App 弹层唯一入口，挂玻璃表面 | 内部调 `LiquidSurface.overlay`；弹层内容要用内页栈时自己包 `SheetNavigator`；业务域只调这三个函数 |
+| `showAppDialog`、`showAppSheet`、`showAppMenu` | 全 App 弹层唯一入口，挂玻璃表面；外层 `Dialog` / `BottomSheet` 只负责定位，不画描边、不裁切圆角 | 内部调 `LiquidSurface.overlay`，表面、阴影和圆角由玻璃层单独绘制，圆角读取主题 `cardRadius`（缺省 12）；弹层内容要用内页栈时自己包 `SheetNavigator`；业务域只调这三个函数 |
 | `SheetTitleBar`、`SheetIconButton`、`SheetSectionLabel` | 弹层标题行（标题＋关闭/操作圆钮）与分组小标题 | 由弹层内容显式组合；只依赖主题令牌与 exui |
 | `SheetNavigator` | 弹层内部页面栈：二级页 push/pop，弹层不动 | 弹层内容用 `SheetNavigator.of(context)` 推/弹子页，弹层外层不参与路由 |
 | `showFeedback` | 轻提示唯一入口（窄屏底部、中宽屏右上，排队显示；可选动作与撤销窗口） | 内部用 `Overlay`、`WindowLayout`、`LiquidSurface`；撤销窗口走 `undo_notice_window`；业务域只调它 |
@@ -136,6 +136,7 @@ app/lib/ui/common/
 | `ProgressHalo`、`SmoothSize`、`readListStatusText` / `readListHeading` | 首装进度环、可关动画的尺寸过渡、刷新时不占行的状态文字 | 只依赖 `AppMotion`；不读业务状态 |
 | `CapsuleChoiceChip`、`SegmentedPill`、`SearchCapsule`、`SearchCapsuleButton` | 筛选胶囊、分段控件、搜索胶囊（输入/跳转两版） | 受控组件：`value`/`selected` 由调用方持有，变更回调返回 |
 | `ListPageRow`、`ListPageCard`、`RowCheck`、`RowExpandArrow` | 列表页统一行与卡片；行尾对勾与展开箭头（光学对齐右缘） | `leading`/`trailing` 接受任意 Widget；dsh-Go 的 `spot` 入参去掉（见 §8），标题与锚点由调用方传 |
+| `OptionHoverSurface` | 卡片内单选项的悬停覆盖：只铺满当前选项槽位，其他选项保持底色 | 包在卡片裁剪 `Material` 内，按选项包裹并分配该选项的上下内边距/半行间隙；卡内 `InkWell` 用 `OptionHoverSurface.disablesRowHoverOf(context)` 关闭行级 hover；设置分组、列表卡复用 |
 | `BreadcrumbRow`、`BreadcrumbCapsule` | 面包屑横向滚动行，自动滚到当前项 | 调用方传 `items` 与当前下标 |
 | `TileGrid`、`FeatureCard` | 两列磁贴网格（同行等高）与功能卡片 | 传 `art`/`icon`、标题、说明、角标；不绑定具体功能目录 |
 | `OverviewCard` 系列、`PageHero`、`HeroStat` | 枢纽页概览卡与详情页页头（图形、标题、状态、指标） | 图标/图形、数值与回调都由调用方传 |
@@ -143,6 +144,8 @@ app/lib/ui/common/
 | `HorizontalEdgeFade`、`ScrollEdgeFade`、`OverscrollForwarder`、`SideSafeArea`、`MirroredSideInsets` | 滚动边缘淡出、嵌套滚动到头让路、左右安全区对称 | 作为滚动/布局包装器使用；不改内容布局 |
 | `EasedKeyboardInset`、`imageForDisplay` | 键盘过渡内边距；为 `BoxFit.cover` 生成合适的图片解码尺寸 | 纯工具型组件/函数 |
 | `UiTrace`、`uiTrace`、`registerThirdPartyLicenses` | UI 追踪探针（只收尺寸/布尔/固定事件名）与许可注册 | `registerThirdPartyLicenses` 在 `main()` 调一次；探针默认关闭时不挂监听 |
+
+卡片内选项的悬停反馈按选项独立绘制：`SettingsSection`、`ListPageCard` 的每个选项都用 `OptionHoverSurface` 包裹，只覆盖该选项自己的槽位（含分配到的卡片上下内边距与行间空隙），同一张卡的其他选项保持底色，禁止把覆盖层提升到整张卡片。选项内行只保留按下高亮与点击语义，不再画各自的行级 hover。`OverviewCard` 的头部与 footer 各自是独立点击区，维持各自 InkWell 的悬停；整卡只有一个点击区的 `GlassSurface(onTap:)` / `FeatureCard` 继续沿用整卡 InkWell。
 
 ## 5 文件依赖（import 方向）
 
@@ -240,6 +243,7 @@ segmented_pill.dart → 去掉 ui/fx/gooey 依赖后只剩 exui + ui/themes/moti
 - 目录完整性：`catalog/common-components.md` 覆盖 dsh-Go `ui/common/` 全部 46 个文件，处置合计必须等于 46（并入现有 2 + 迁入 `ui/common/component/` 31 + 复用 2 + 不迁 2 + 延后 9）；`catalog/business-components.md` 覆盖 `ui/` 41 个业务域与 `common`（共 42 个一级目录）。
 - 展示页覆盖：§11.1 的对照表里，31 个迁入组件、2 个复用组件与 3 类现有入口各自至少出现在一个分类页，没有"无页可去"的组件。
 - 迁入以展示页与守卫为验收面，不以业务调用为准：`cd app && flutter test test/arch` 通过（含 `ui/` 不引 `dart:io`）、展示页覆盖表对账通过，即算迁入完成；不要求任何业务域先消费这些组件。
+- 轻提示边界：`flutter test test/arch/feedback_boundary_test.dart` 必须通过；`lib/` 中除唯一入口 `ui/common/feedback.dart` 和带 `feedback-boundary: allow-undo` 标记的撤销窗口外，不得直接调用原生 `SnackBar` / `Get.snackbar`。
 - 展示页对齐：`design.md` §11、`specs/component-gallery/spec.md` 与 `tasks.md` §4 的目录、类、主题切换入口和依赖方向一致。
 - 与 `style-system` 的接口核对（以合入后的 exui 版为准）：`packages/exui` 本地依赖与 `package:exui/exui.dart`、`ui/common/style/` 仅 `style_gap.dart` / `style_animation.dart` 两个缺口适配、`packages/style_lints` 的 `prefer_exui_chain`、映射表 `style-system/styled-widget-mapping.md`、守卫与测试路径（`test/arch/style_boundary_test.dart`、`test/ui/common/style/`）均已写进 design.md §6。
 
@@ -270,7 +274,7 @@ app/lib/ui/home/component_gallery/
 | 分类页 | 必须陈列的组件 |
 |---|---|
 | `ComponentBasicsView` | `StatusDot`（各 `StatusTone`）、`StatusChip`、`AnimatedStatusDot`、`CapsuleChoiceChip`、`SegmentedPill` / `PillSegment`、`BreadcrumbRow` / `BreadcrumbCapsule`、`SearchCapsule` / `SearchCapsuleButton`、`RowCheck` / `RowExpandArrow` |
-| `ComponentRowsView` | `ListPageRow` / `ListPageCard`、`RowCheck` / `RowExpandArrow`、`TileGrid` / `FeatureCard`、`OverviewCard` / `OverviewFooter` / `OverviewGlyph` / `OverviewChevron`、`PageHero` / `HeroStat`、`readListStatusText` / `readListHeading`（current / updating / offline / failed） |
+| `ComponentRowsView` | `ListPageRow` / `ListPageCard`（含 `OptionHoverSurface` 单选项悬停）、`RowCheck` / `RowExpandArrow`、`TileGrid` / `FeatureCard`、`OverviewCard` / `OverviewFooter` / `OverviewGlyph` / `OverviewChevron`、`PageHero` / `HeroStat`、`readListStatusText` / `readListHeading`（current / updating / offline / failed） |
 | `ComponentFeedbackView` | `EmptyView`、`ProgressHalo`（0 / 中间 / 满 / 不确定）、`SmoothSize`、`showFeedback`（普通 / 长文案 / 带撤销 / 连续调用排队）、`UndoNoticeIntent` / `UndoNoticeLease`（经撤销提示展示）、`showAppDialog` / `showAppSheet` / `showAppMenu`、`SheetTitleBar` / `SheetIconButton` / `SheetSectionLabel`、`SheetNavigator`（弹层内二级页 push / pop）、`DiscardGuard`（脏表单拦返回） |
 | `ComponentLayoutView` | `ExpandReveal`、`FadeSlideIn` / `FadeInList`、`Bleed`、`HorizontalEdgeFade` / `EdgeFadeScrollBehavior` / `ScrollEdgeFade`、`OverscrollForwarder`、`SideSafeArea` / `MirroredSideInsets` / `sideInsetOf` / `sideInsetFor`、`EasedKeyboardInset` |
 | `ComponentMotionView` | `Pressable`（复用 `ui/themes/interaction/`）、`HoldLift` / `DrawnCheck` / `FluidTextSwap` / `FluidFadeIn` / `RollingCount` / `QuietArc`、`imageForDisplay`（cover / contain、不同解码尺寸） |

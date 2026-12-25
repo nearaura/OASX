@@ -170,21 +170,17 @@ ThemeData _build(
   final rMd = themePack == null
       ? AppShape.md
       : themeStyle.scaleRadius(AppShape.md);
-  final rXl = themePack == null
-      ? AppShape.xl
-      : themeStyle.scaleRadius(AppShape.xl);
+  final rCard = themeStyle.cardRadius;
   final radiusMd = themePack == null
       ? AppShape.radiusMd
       : BorderRadius.all(Radius.circular(rMd));
   final borderW = themePack == null ? 0.5 : themeStyle.borderWidth;
-  final cardBorder = themePack == null
-      ? AppShape.card
+  final controlBorder = themePack == null
+      ? AppShape.control
       : SquircleBorder(borderRadius: radiusMd);
-  final sheetBorder = themePack == null
-      ? AppShape.sheet
-      : SquircleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(rXl)),
-        );
+  final sheetBorder = themeStyle.shapeFor(
+    BorderRadius.vertical(top: Radius.circular(rCard)),
+  );
   // 输入框 / Chip 的填充:与卡片玻璃同值,保证"表单是长在页面上的"。 见 docs/openspec/changes/theme/design.md
   final fieldFill = surfaces.card.fallbackFill;
   // 弹出层(对话框、菜单)用不透明面:它们压在遮罩上,不需要也不应该透。 见 docs/openspec/changes/theme/design.md
@@ -233,9 +229,7 @@ ThemeData _build(
       elevation: 0,
       margin: EdgeInsets.zero,
       clipBehavior: Clip.antiAlias,
-      shape: themePack == null
-          ? AppShape.outlined(hairline, radius: rMd, width: borderW)
-          : themeStyle.cardShape(hairline, borderW),
+      shape: themeStyle.cardShape(hairline, borderW),
     ),
 
     // 输入框:长在页面上的玻璃片。描边用 outline(≥ 3:1,WCAG 1.4.11), 聚焦时换主色。 见 docs/openspec/changes/theme/design.md
@@ -283,7 +277,7 @@ ThemeData _build(
             minimumSize: const Size(64, 50),
             padding: const EdgeInsets.symmetric(horizontal: 24),
             elevation: 0,
-            shape: cardBorder,
+            shape: controlBorder,
             textStyle: textTheme.labelLarge,
           ),
     ),
@@ -311,7 +305,7 @@ ThemeData _build(
             minimumSize: const Size(64, 50),
             padding: const EdgeInsets.symmetric(horizontal: 22),
             foregroundColor: scheme.onSurface,
-            shape: cardBorder,
+            shape: controlBorder,
             textStyle: textTheme.labelLarge,
           ).copyWith(
             side: WidgetStateProperty.resolveWith(
@@ -411,14 +405,14 @@ ThemeData _build(
       backgroundColor: popupFill,
       surfaceTintColor: Colors.transparent,
       barrierColor: surfaces.scrim,
-      shape: AppShape.outlined(hairline, radius: rXl, width: borderW),
+      shape: themeStyle.cardShape(hairline, borderW),
       titleTextStyle: textTheme.headlineSmall,
       contentTextStyle: textTheme.bodyMedium?.copyWith(
         color: scheme.onSurfaceVariant,
       ),
     ),
 
-    // 默认弹层是不透明的;要玻璃弹层用 common/app_sheet.dart 的 `showAppSheet(glass: true)`(背景透明 + GlassSurface)。 见 docs/openspec/changes/theme/design.md
+    // 默认弹层是不透明的;要玻璃弹层用 common/app_overlay.dart 的 `showAppSheet`(背景透明 + LiquidSurface)。 见 docs/openspec/changes/theme/design.md
     bottomSheetTheme: BottomSheetThemeData(
       backgroundColor: surfaces.sheet.fallbackFill,
       modalBackgroundColor: surfaces.sheet.fallbackFill,
@@ -442,7 +436,7 @@ ThemeData _build(
       ),
       actionTextColor: scheme.inversePrimary,
       insetPadding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-      shape: cardBorder,
+      shape: controlBorder,
     ),
 
     dividerTheme: DividerThemeData(color: hairline, thickness: 0.5, space: 1),
@@ -492,7 +486,7 @@ ThemeData _build(
       selectedTileColor: scheme.primaryContainer,
       minVerticalPadding: 10,
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
-      shape: cardBorder,
+      shape: controlBorder,
     ),
 
     floatingActionButtonTheme: FloatingActionButtonThemeData(
@@ -505,17 +499,17 @@ ThemeData _build(
       shape: AppShape.bubble,
     ),
 
-    // 抽屉默认不透明兜底;会话抽屉自己用 sheet 玻璃画。 见 docs/openspec/changes/theme/design.md
+    // 抽屉默认不透明兜底;会话抽屉自己用玻璃画;中屏抽屉右侧圆角与卡片/玻璃共用 cardRadius。 见 docs/openspec/changes/theme/design.md
     drawerTheme: DrawerThemeData(
       backgroundColor: surfaces.sheet.fallbackFill,
       surfaceTintColor: Colors.transparent,
       scrimColor: surfaces.scrim,
       elevation: 0,
       width: 320,
-      shape: const SquircleBorder(
-        borderRadius: BorderRadius.only(
-          topRight: Radius.circular(AppShape.xl),
-          bottomRight: Radius.circular(AppShape.xl),
+      shape: themeStyle.shapeFor(
+        BorderRadius.only(
+          topRight: Radius.circular(rCard),
+          bottomRight: Radius.circular(rCard),
         ),
       ),
     ),

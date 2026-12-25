@@ -8,7 +8,7 @@ import 'package:oasx/themes/accent.dart';
 import 'package:oasx/themes/oklch.dart';
 import 'package:oasx/themes/surfaces.dart';
 
-// 雾蓝玻璃(Mist Glass)配色:**手工构造**,不走 `ColorScheme.fromSeed`。为什么不用 fromSeed:M3 tonalSpot 会把任何种子推成一套高彩度"现代 App" 色阶,恰好抹掉这里要的低饱和。所以每个槽位手工指定。## 两套印次 - 浅色:晨雾蓝纸面。页面是一条极淡的竖向渐变(顶 `#EBF1FE` → 底 `#F6F7FC`), 彩度 ≤ 0.019。- 深色:深海石板。明度 0.23–0.25,**不是**纯黑科技风: 纯黑底上的亮字长时间看会"晕"。- 浅深都**不用**纯白 / 纯黑做大面积面色;纯白只出现在玻璃的高光和主按钮字上。## 比例 70% 中性面(渐变 + 玻璃)、25% 文字与细线、≤5% 强调色。强调色只出现在 主按钮、发送键、选中态、链接、进度。铺多了就不"静"了。## 配色 这里的中性色常量是默认配色(雾蓝)的。用户换了配色,页面、玻璃、文字 走 [NeutralTones](同明度、换色调),界面代码一律从主题取色,不直接用 这些常量;暮紫 tertiary 和错误色是语义色,不随配色转。 见 docs/openspec/changes/theme/design.md
+// 雾蓝玻璃(Mist Glass)配色:**手工构造**,不走 `ColorScheme.fromSeed`。为什么不用 fromSeed:M3 tonalSpot 会把任何种子推成一套高彩度"现代 App" 色阶,恰好抹掉这里要的低饱和。所以每个槽位手工指定。## 两套印次 - 浅色:晨雾蓝纸面。页面是一条极淡的竖向渐变(顶 `#EBF1FE` → 底 `#F6F7FC`), 彩度 ≤ 0.019。- 深色:深海石板。明度 0.23–0.25,**不是**纯黑科技风: 纯黑底上的亮字长时间看会"晕"。- 浅深都**不用**纯白 / 纯黑做大面积面色;纯白只出现在玻璃的高光和主按钮字上。## 比例 70% 中性面(渐变 + 玻璃)、25% 文字与细线、≤5% 强调色。强调色只出现在 主按钮、发送键、选中态、链接、进度。铺多了就不"静"了。## 配色 这里的中性色常量是基准配色(雾蓝)的。用户换了配色,页面、玻璃、文字 走 [NeutralTones](同明度、换色调),界面代码一律从主题取色,不直接用 这些常量;暮紫 tertiary 和错误色是语义色,不随配色转。 见 docs/openspec/changes/theme/design.md
 abstract final class OasxPalette {
   // ══ 浅色:晨雾 ══════════════════════════════════════════ 页面渐变顶 · 晨雾蓝(与 DSH 官方 deepseek-50 同族)。 见 docs/openspec/changes/theme/design.md
   static const mistTop = Color(0xFFEBF1FE);

@@ -31,7 +31,7 @@ enum AccentSource {
 class AppearanceSettings {
   const AppearanceSettings({
     this.source = AccentSource.preset,
-    this.presetId = 'mist',
+    this.presetId = 'dusk',
     this.customColor = defaultCustom,
     this.themePackId,
     this.cardFillLight,
