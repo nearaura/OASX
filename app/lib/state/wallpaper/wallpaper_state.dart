@@ -16,9 +16,15 @@ class CustomWallpaperController extends AsyncNotifier<CustomWallpaper?> {
   }
 
   // 从系统选择器换一张图；取消时什么也不做。 见 docs/openspec/changes/add-wallpaper-background/design.md
-  Future<WallpaperImportProblem?> choose() async {
+  Future<WallpaperImportProblem?> choose() async =>
+      _install(await importWallpaper(ref.read(blobStoreProvider)));
+
+  // 首次点选「自定义」时选用随包默认图；之后按普通自定义壁纸处理。 见 docs/openspec/changes/add-wallpaper-background/design.md
+  Future<WallpaperImportProblem?> useDefault() async =>
+      _install(await importDefaultWallpaper(ref.read(blobStoreProvider)));
+
+  Future<WallpaperImportProblem?> _install(WallpaperImportResult result) async {
     final previous = state.value;
-    final result = await importWallpaper(ref.read(blobStoreProvider));
     final picked = result.wallpaper;
     if (picked == null) return result.problem;
 

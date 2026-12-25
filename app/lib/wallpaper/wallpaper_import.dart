@@ -5,8 +5,10 @@ import 'dart:ui' as ui;
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:oasx/store/store.dart';
 import 'package:oasx/wallpaper/custom_wallpaper.dart';
+import 'package:oasx/wallpaper/default_wallpaper.dart';
 
 // 导入没成的原因，界面据此给一句话。 见 docs/openspec/changes/add-wallpaper-background/design.md
 enum WallpaperImportProblem {
@@ -87,6 +89,47 @@ Future<WallpaperImportResult> importWallpaper(BlobStore blobs) async {
       width: look.width,
       height: look.height,
       edge: look.edge,
+    ),
+    problem: null,
+  );
+}
+
+// 随包默认图按普通导入写进 [blobs] 的 `wallpaper/`；之后就是一条常规自定义壁纸。 见 docs/openspec/changes/add-wallpaper-background/design.md
+Future<WallpaperImportResult> importDefaultWallpaper(BlobStore blobs) async {
+  final Uint8List bytes;
+  try {
+    final data = await rootBundle.load(defaultWallpaperAsset);
+    bytes = data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes);
+  } on Object catch (error) {
+    debugPrint('wallpaper: default asset unreadable: $error');
+    return (wallpaper: null, problem: WallpaperImportProblem.unreadable);
+  }
+  final format = _sniff(bytes);
+  if (format == null) {
+    return (wallpaper: null, problem: WallpaperImportProblem.unsupported);
+  }
+  final look = await _look(bytes);
+  if (look == null || look.frames > 1) {
+    return (wallpaper: null, problem: WallpaperImportProblem.unreadable);
+  }
+  final path =
+      '${CustomWallpaper.directory}/wallpaper-'
+      '${DateTime.now().microsecondsSinceEpoch}.${format.extension}';
+  try {
+    await blobs.writeAtomic(path, bytes);
+  } on Object catch (error) {
+    debugPrint('wallpaper: write failed: $error');
+    return (wallpaper: null, problem: WallpaperImportProblem.unreadable);
+  }
+  return (
+    wallpaper: CustomWallpaper(
+      path: path,
+      width: look.width,
+      height: look.height,
+      edge: look.edge,
+      blur: defaultWallpaper.blur,
+      lighten: defaultWallpaper.lighten,
+      dim: defaultWallpaper.dim,
     ),
     problem: null,
   );

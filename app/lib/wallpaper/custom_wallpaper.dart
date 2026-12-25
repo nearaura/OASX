@@ -59,7 +59,7 @@ class CustomWallpaper {
   final double lighten;
   final double dim;
 
-  // 正在使用。关掉时回到默认背景，但保留这张图以便再切回来。 见 docs/openspec/changes/add-wallpaper-background/design.md
+  // 正在使用。关掉时回到主题渐变 / 主题包背景，但保留这张图以便再切回来。 见 docs/openspec/changes/add-wallpaper-background/design.md
   final bool on;
 
   // [brightness] 下应该用的提亮 / 压暗值。 见 docs/openspec/changes/add-wallpaper-background/design.md

@@ -10,7 +10,7 @@ import 'package:oasx/themes/oklch.dart';
 import 'package:oasx/themes/palette.dart';
 import 'package:oasx/themes/theme_pack.dart';
 
-// 一套配色:强调色的浅深两套色阶,加上中性色(页面、玻璃、文字)往哪个 色调上染。枚举不了的(自定义、跟随壁纸)由 [AppAccent.derive] 现推。## 推导规则(OKLCH,所有色相同一把尺子) DeepSeek 品牌蓝 `#4D6BFE` 是 OKLCH(0.59, 0.22, 270):饱和度几乎顶格, 大面积看久了刺眼。默认 [mist] 保留它的色相(267°),彩度压到 0.125, 明度 0.53,白字 5.39。其余每套只换色相和彩度,明度沿用: | 角色 | 明度 L | 彩度(× 强调彩度) | |---|---|---| | seed / pressed | 0.53 / 0.47 | 1 / 0.95 | | container / onContainer | 0.93 / 0.33 | 0.26 / 0.70 | | bubble / glow | 0.918 / 0.819 | 0.29 / 0.68 | | seedDark / pressedDark | 0.764 / 0.704 | 0.76 | | onSeedDark | 0.231 | 0.39 | | containerDark / onContainerDark | 0.361 / 0.909 | 0.51 / 0.24 | | bubbleDark / glowDark | 0.314 / 0.52 | 0.29 / 0.72 | - 浅色主色上用白字(≥ 4.5),深色主色上用同色相的深墨字(≥ 7)。- 中性色:雾蓝那条中性色阶原样转到 [tintHue],彩度乘 [tintChroma] ( `NeutralTones`)。明度不动,所以各级文字的对比度不随配色变。- [haze]:页面左下角那团光,配主色的邻近色,给玻璃一点可透的颜色。每套预设都在 `test/theme/palette_contrast_test.dart` 里逐条验对比度。 见 docs/openspec/changes/theme/design.md
+// 一套配色:强调色的浅深两套色阶,加上中性色(页面、玻璃、文字)往哪个 色调上染。枚举不了的(自定义、跟随壁纸)由 [AppAccent.derive] 现推。## 推导规则(OKLCH,所有色相同一把尺子) DeepSeek 品牌蓝 `#4D6BFE` 是 OKLCH(0.59, 0.22, 270):饱和度几乎顶格, 大面积看久了刺眼。基准 [mist] 保留它的色相(267°),彩度压到 0.125, 明度 0.53,白字 5.39。默认预设为 [dusk]。其余每套只换色相和彩度,明度沿用: | 角色 | 明度 L | 彩度(× 强调彩度) | |---|---|---| | seed / pressed | 0.53 / 0.47 | 1 / 0.95 | | container / onContainer | 0.93 / 0.33 | 0.26 / 0.70 | | bubble / glow | 0.918 / 0.819 | 0.29 / 0.68 | | seedDark / pressedDark | 0.764 / 0.704 | 0.76 | | onSeedDark | 0.231 | 0.39 | | containerDark / onContainerDark | 0.361 / 0.909 | 0.51 / 0.24 | | bubbleDark / glowDark | 0.314 / 0.52 | 0.29 / 0.72 | - 浅色主色上用白字(≥ 4.5),深色主色上用同色相的深墨字(≥ 7)。- 中性色:雾蓝那条中性色阶原样转到 [tintHue],彩度乘 [tintChroma] ( `NeutralTones`)。明度不动,所以各级文字的对比度不随配色变。- [haze]:页面左下角那团光,配主色的邻近色,给玻璃一点可透的颜色。每套预设都在 `test/theme/palette_contrast_test.dart` 里逐条验对比度。 见 docs/openspec/changes/theme/design.md
 @immutable
 class AppAccent {
   const AppAccent({
@@ -95,7 +95,7 @@ class AppAccent {
   Color seedFor(Brightness brightness) =>
       brightness == Brightness.dark ? seedDark : seed;
 
-  // ══ 预设 ══════════════════════════════════════════════════════════════ 默认:雾蓝。DeepSeek 色相,低彩度。 见 docs/openspec/changes/theme/design.md
+  // ══ 预设 ══════════════════════════════════════════════════════════════ 默认:暮紫。雾蓝保留为推导基准。 见 docs/openspec/changes/theme/design.md
   static const mist = AppAccent(
     id: 'mist',
     seed: Color(0xFF4B67B4),
@@ -139,26 +139,26 @@ class AppAccent {
     hazeDark: Color(0xFF444C66),
   );
 
-  // 暮紫:灰调薰衣草(300°,彩度 0.075)。光晕配一点灰玫瑰。 见 docs/openspec/changes/theme/design.md
+  // 暮紫:薰衣草紫(300°,彩度 0.105)。光晕配一点灰玫瑰。 见 docs/openspec/changes/theme/design.md
   static const dusk = AppAccent(
     id: 'dusk',
-    seed: Color(0xFF726291),
-    pressed: Color(0xFF61517D),
-    container: Color(0xFFEAE5F4),
-    onContainer: Color(0xFF392F4C),
-    bubble: Color(0xFFE6E1F1),
-    glow: Color(0xFFC8BDE1),
-    seedDark: Color(0xFFB8ABD2),
-    pressedDark: Color(0xFFA598BF),
-    onSeedDark: Color(0xFF1F1A29),
-    containerDark: Color(0xFF40394F),
-    onContainerDark: Color(0xFFE2DEEC),
-    bubbleDark: Color(0xFF332F3B),
-    glowDark: Color(0xFF6D6284),
-    tintHue: 295,
-    tintChroma: 0.85,
-    haze: Color(0xFFE6C7D7),
-    hazeDark: Color(0xFF5F4353),
+    seed: Color(0xFF755D9F),
+    pressed: Color(0xFF644C8A),
+    container: Color(0xFFEAE4F8),
+    onContainer: Color(0xFF3B2C55),
+    bubble: Color(0xFFE7E0F6),
+    glow: Color(0xFFCABAEC),
+    seedDark: Color(0xFFBAA7DE),
+    pressedDark: Color(0xFFA795CA),
+    onSeedDark: Color(0xFF20182D),
+    containerDark: Color(0xFF423755),
+    onContainerDark: Color(0xFFE3DEF0),
+    bubbleDark: Color(0xFF342E3F),
+    glowDark: Color(0xFF705F8E),
+    tintHue: 300,
+    tintChroma: 1,
+    haze: Color(0xFFEFC1DD),
+    hazeDark: Color(0xFF673D58),
   );
 
   // 松石:低饱和青绿(186°,彩度 0.068)。中性色只带三成青,免得发绿发灰; 光晕配天青。 见 docs/openspec/changes/theme/design.md
@@ -233,12 +233,12 @@ class AppAccent {
   static const customId = 'custom';
   static const wallpaperId = 'wallpaper';
 
-  // 按 [id] 取预设;未知 / 缺失回退雾蓝(向前兼容旧值)。 见 docs/openspec/changes/theme/design.md
+  // 按 [id] 取预设;未知 / 缺失回退默认的暮紫。 见 docs/openspec/changes/theme/design.md
   static AppAccent preset(String? id) {
     for (final p in presets) {
       if (p.id == id) return p;
     }
-    return mist;
+    return dusk;
   }
 
   // 由 [ThemePack] 构造配色:支持细粒度主色、气泡色、光晕与中性色相覆盖。 见 docs/openspec/changes/theme/design.md
