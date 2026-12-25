@@ -12,6 +12,7 @@ import 'package:oasx/l10n/l10n.dart';
 import 'package:oasx/state/appearance_state.dart';
 import 'package:oasx/state/settings_state.dart';
 import 'package:oasx/themes/accent.dart';
+import 'package:oasx/themes/page_transition_style.dart';
 import 'package:oasx/themes/theme_library.dart';
 import 'package:oasx/themes/theme_pack.dart';
 import 'package:oasx/ui/common/app_overlay.dart';
@@ -21,6 +22,13 @@ import 'package:oasx/ui/settings/settings_widgets.dart';
 import 'package:oasx/ui/settings/wallpaper_section.dart';
 import 'package:oasx/ui/themes/app_icons.dart';
 import 'package:oasx/ui/themes/theme_reveal.dart';
+
+String _pageTransitionLabel(PageTransitionStyle style) => switch (style) {
+  PageTransitionStyle.none => 'appearancePageTransitionNone'.tr(),
+  PageTransitionStyle.flip => 'appearancePageTransitionFlip'.tr(),
+  PageTransitionStyle.fadeThrough => 'appearancePageTransitionFadeThrough'.tr(),
+  PageTransitionStyle.sharedAxis => 'appearancePageTransitionSharedAxis'.tr(),
+};
 
 @RoutePage(name: 'AppearanceRoute')
 class AppearancePage extends ConsumerWidget {
@@ -55,8 +63,10 @@ class AppearancePage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final appearance = ref.watch(appearanceProvider);
     final actions = ref.read(appearanceProvider.notifier);
-    final mode = ref.watch(settingsProvider).themeMode;
-    final glassMode = ref.watch(settingsProvider).glassRenderMode;
+    final settings = ref.watch(settingsProvider);
+    final mode = settings.themeMode;
+    final glassMode = settings.glassRenderMode;
+    final pageTransition = settings.pageTransitionStyle;
     final installed = ref.watch(userThemesProvider);
     final wallpaperAvailable = ref.watch(wallpaperAccentProvider).value != null;
     final selectedId = appearance.themePackId;
@@ -136,6 +146,24 @@ class AppearancePage extends ConsumerWidget {
                   await ref
                       .read(settingsProvider.notifier)
                       .setGlassRenderMode(selected);
+                }
+              }),
+            ),
+            SettingsTile(
+              title: 'appearancePageTransition'.tr(),
+              subtitle: _pageTransitionLabel(pageTransition),
+              onTap: () => _run(context, () async {
+                final selected = await showAppMenu<PageTransitionStyle>(
+                  context: context,
+                  items: [
+                    for (final style in PageTransitionStyle.values)
+                      (_pageTransitionLabel(style), style),
+                  ],
+                );
+                if (selected != null) {
+                  await ref
+                      .read(settingsProvider.notifier)
+                      .setPageTransitionStyle(selected);
                 }
               }),
             ),

@@ -107,8 +107,14 @@ class _AppUpdateHostState extends ConsumerState<AppUpdateHost>
 
   bool _textFieldFocused() {
     final context = FocusManager.instance.primaryFocus?.context;
-    if (context == null) return false;
+    if (context == null || !context.mounted) return false;
     if (context.widget is EditableText) return true;
+    var active = true;
+    assert(() {
+      active = context is Element && context.debugIsActive;
+      return true;
+    }());
+    if (!active) return false;
     return context.findAncestorWidgetOfExactType<EditableText>() != null;
   }
 

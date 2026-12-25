@@ -1,40 +1,118 @@
-// The push itself follows the shape of Flutter's CupertinoPageTransition; the back gesture reuses the framework's public PredictiveBackRoute hooks on TransitionRoute. 见 docs/openspec/changes/theme/design.md
+import 'dart:math' as math;
 
-import 'dart:async';
-
-import 'package:flutter/foundation.dart' show kIsWeb;
-import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/scheduler.dart';
-import 'package:flutter/services.dart' show PredictiveBackEvent;
+import 'package:material_ui/material_ui.dart' as material_ui;
 
+import 'package:oasx/themes/page_transition_style.dart';
 import 'package:oasx/ui/themes/motion.dart';
-import 'package:oasx/ui/themes/shapes.dart';
+import 'package:oasx/ui/themes/page_transition_direction.dart';
 import 'package:oasx/ui/themes/sheet_recede.dart';
 
-// Secondary pages push in from the right, iOS style: the new page slides over with a soft shadow on its leading edge while the page underneath drifts a quarter to the left and dims a little. The back gesture follows the finger, two ways: - Android's system back gesture (Android 14+, when the app opts into predictive back with `android:enableOnBackInvokedCallback="true"`) drives the same transition through the framework's predictive-back hooks; - a 20dp strip at the leading edge takes an in-app swipe (three-button navigation, tablets, desktop). Release past the middle, or fling right, and the page leaves; otherwise it settles back. The in-app swipe hands its speed to a spring for either. The fluid tier ([AppMotion.fluid]) adds two things: - the page underneath is drawn from a snapshot while it moves, so its glass doesn't re-sample the backdrop every frame (the transition gets cheaper); - a page pushed from a card ([CardOrigin]) grows out of that card, and shrinks back into it on the way out. 见 docs/openspec/changes/theme/design.md
+// 窗口宽高比到窄屏的判定由上层注入，themes 不直接引用 ui/common。 见 docs/architecture.md$2.5
+typedef PageTransitionNarrowResolver = bool Function(Size size);
+
+typedef PageTransitionFlipPose = ({
+  double angle,
+  bool visible,
+  Alignment alignment,
+});
+
+@visibleForTesting
+PageTransitionFlipPose pageTransitionFlipPose({
+  required bool incoming,
+  required PageTransitionDirection direction,
+  required double progress,
+}) {
+  final t = progress.clamp(0.0, 1.0).toDouble();
+  final sign = direction == PageTransitionDirection.up ? -1.0 : 1.0;
+
+  if (incoming) {
+    final visible = t >= 0.5;
+    return (
+      angle: visible ? sign * (1 - t) * math.pi : sign * math.pi / 2,
+      visible: visible,
+      alignment: Alignment.center,
+    );
+  }
+  final visible = t <= 0.5;
+  return (
+    angle: visible ? -sign * t * math.pi : -sign * math.pi / 2,
+    visible: visible,
+    alignment: Alignment.center,
+  );
+}
+
+// 共享轴在窄屏横向，其余布局纵向；方向由页面切换方向决定。 见 docs/openspec/changes/skeleton/design.md$5
+@visibleForTesting
+Axis pageTransitionSharedAxis(
+  Size size,
+  PageTransitionNarrowResolver narrowResolver,
+) => narrowResolver(size) ? Axis.horizontal : Axis.vertical;
+
+Axis _sharedAxisFor(
+  BuildContext context,
+  PageTransitionNarrowResolver narrowResolver,
+) => pageTransitionSharedAxis(MediaQuery.sizeOf(context), narrowResolver);
+
 class AppPageTransitionsBuilder extends PageTransitionsBuilder {
-  const AppPageTransitionsBuilder() : _duration = AppMotion.push;
+  const AppPageTransitionsBuilder({
+    this.style = PageTransitionStyle.none,
+    this.directions,
+    this.narrowResolver,
+    Duration duration = AppMotion.page,
+  }) : assert(
+         style != PageTransitionStyle.sharedAxis || narrowResolver != null,
+         'shared axis page transitions require a narrow layout resolver',
+       ),
+       transitionDuration = style == PageTransitionStyle.none
+           ? Duration.zero
+           : duration;
 
-  // The same transition taking no time, for [AppMotion.reduced]. A builder has no context to ask, and the route reads this duration from the theme at every push and pop, so the theme picks this one (lib/app.dart). 见 docs/openspec/changes/theme/design.md
-  const AppPageTransitionsBuilder.instant() : _duration = Duration.zero;
+  const AppPageTransitionsBuilder.instant()
+    : style = PageTransitionStyle.none,
+      directions = null,
+      narrowResolver = null,
+      transitionDuration = Duration.zero;
 
-  // A little more time on the fluid tier: a page growing out of a card has further to go than one sliding in, and the route reads one duration for both. 见 docs/openspec/changes/theme/design.md
-  const AppPageTransitionsBuilder.fluid() : _duration = AppMotion.pushFluid;
-
-  final Duration _duration;
+  final PageTransitionStyle style;
+  final PageTransitionDirections? directions;
+  final PageTransitionNarrowResolver? narrowResolver;
+  @override
+  final Duration transitionDuration;
 
   @override
-  Duration get transitionDuration => _duration;
+  Duration get reverseTransitionDuration => transitionDuration;
+
+  bool get _instant => transitionDuration == Duration.zero;
 
   @override
-  DelegatedTransitionBuilder? get delegatedTransition =>
-      (context, animation, secondaryAnimation, allowSnapshotting, child) =>
-          _Recede(
-            animation: secondaryAnimation,
-            linear: false,
-            child: child ?? const SizedBox.shrink(),
-          );
+  DelegatedTransitionBuilder? get delegatedTransition {
+    if (_instant) return null;
+    return (context, animation, secondaryAnimation, allowSnapshotting, child) {
+      final page = child ?? const SizedBox.shrink();
+      return switch (style) {
+        PageTransitionStyle.none => page,
+        PageTransitionStyle.flip => _FlipMotion(
+          animation: secondaryAnimation,
+          directions: directions,
+          incoming: false,
+          child: page,
+        ),
+        PageTransitionStyle.fadeThrough => _FadeThroughTransition(
+          animation: kAlwaysCompleteAnimation,
+          secondaryAnimation: secondaryAnimation,
+          child: page,
+        ),
+        PageTransitionStyle.sharedAxis => _SharedAxisTransition(
+          animation: kAlwaysCompleteAnimation,
+          secondaryAnimation: secondaryAnimation,
+          directions: directions,
+          narrowResolver: narrowResolver!,
+          child: page,
+        ),
+      };
+    };
+  }
 
   @override
   Widget buildTransitions<T>(
@@ -44,620 +122,534 @@ class AppPageTransitionsBuilder extends PageTransitionsBuilder {
     Animation<double> secondaryAnimation,
     Widget child,
   ) {
-    final linear = route.popGestureInProgress;
-    final origin = CardOrigin._claim(route);
-    return _BackGesture(
-      route: route,
-      child: SheetRecedePage(
-        child: _Recede(
-          animation: secondaryAnimation,
-          linear: linear,
-          route: route,
-          child: origin == null
-              ? _PushIn(animation: animation, linear: linear, child: child)
-              : _CardMorph(
-                  animation: animation,
-                  linear: linear,
-                  origin: origin,
-                  child: child,
-                ),
+    if (_instant) return SheetRecedePage(child: child);
+
+    final Widget motion = switch (style) {
+      PageTransitionStyle.none => child,
+      PageTransitionStyle.flip => _FlipMotion(
+        animation: secondaryAnimation,
+        directions: directions,
+        incoming: false,
+        child: _FlipMotion(
+          animation: animation,
+          directions: directions,
+          incoming: true,
+          child: child,
         ),
+      ),
+      PageTransitionStyle.fadeThrough => _FadeThroughTransition(
+        animation: animation,
+        secondaryAnimation: secondaryAnimation,
+        child: child,
+      ),
+      PageTransitionStyle.sharedAxis => _SharedAxisTransition(
+        animation: animation,
+        secondaryAnimation: secondaryAnimation,
+        directions: directions,
+        narrowResolver: narrowResolver!,
+        child: child,
+      ),
+    };
+
+    return SheetRecedePage(
+      child: _ReplaceCompletion(
+        animation: animation,
+        directions: directions,
+        child: motion,
       ),
     );
   }
 }
 
-// Where the page about to be pushed comes from: a card just tapped. The card calls [remember] right before its `onTap`. If that tap pushes a page with this theme's transition in the same frame, the page takes the card as its origin; a tap that opens a sheet, or pushes after waiting for something, leaves it unused and gets the normal push. Only in the fluid tier. 见 docs/openspec/changes/theme/design.md
-class CardOrigin {
-  CardOrigin._(this.rect, this.radius, this.source);
+// auto_route 的页面过渡读取 material_ui 主题,这里把同一套页面切换器挂到它的 Navigator 上。 见 docs/openspec/changes/skeleton/design.md$5
+class AppPageTransitionsTheme extends StatelessWidget {
+  const AppPageTransitionsTheme({
+    super.key,
+    required this.style,
+    required this.directions,
+    required this.narrowResolver,
+    required this.instant,
+    required this.child,
+  });
 
-  // In the navigator's coordinates. 见 docs/openspec/changes/theme/design.md
-  final Rect rect;
-  final double radius;
+  final PageTransitionStyle style;
+  final PageTransitionDirections? directions;
+  final PageTransitionNarrowResolver narrowResolver;
+  final bool instant;
+  final Widget child;
 
-  // The page holding the card. It stays put while the card grows over it. 见 docs/openspec/changes/theme/design.md
-  final Route<dynamic>? source;
-
-  static CardOrigin? _pending;
-  static final _claims = Expando<_Claim>('CardOrigin.claims');
-  static final _covers = Expando<int>('CardOrigin.covers');
-
-  // [card]'s render box is the card's outline. 见 docs/openspec/changes/theme/design.md
-  static void remember(BuildContext card, {double radius = AppShape.lg}) {
-    if (!AppMotion.fluid(card)) return;
-    final box = card.findRenderObject();
-    final frame = Navigator.maybeOf(card)?.context.findRenderObject();
-    if (box is! RenderBox || !box.hasSize || frame is! RenderBox) return;
-    _pending = CardOrigin._(
-      box.localToGlobal(Offset.zero, ancestor: frame) & box.size,
-      radius,
-      ModalRoute.of(card),
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final pages = instant
+        ? const AppPageTransitionsBuilder.instant()
+        : AppPageTransitionsBuilder(
+            style: style,
+            directions: directions,
+            narrowResolver: narrowResolver,
+          );
+    return material_ui.Theme(
+      data: material_ui.ThemeData(
+        brightness: theme.brightness,
+        platform: theme.platform,
+        pageTransitionsTheme: material_ui.PageTransitionsTheme(
+          builders: {
+            for (final platform in TargetPlatform.values) platform: pages,
+          },
+        ),
+      ),
+      child: child,
     );
-    // Gone after the next frame, whether or not anything took it. 见 docs/openspec/changes/theme/design.md
-    SchedulerBinding.instance
-      ..addPostFrameCallback((_) => _pending = null)
-      ..ensureVisualUpdate();
   }
-
-  // The origin of [route], fixed the first time the route is built. 见 docs/openspec/changes/theme/design.md
-  static CardOrigin? _claim(PageRoute<dynamic> route) {
-    final known = _claims[route];
-    if (known != null) return known.origin;
-    final pending = _pending;
-    final origin =
-        pending != null && route.isCurrent && !identical(route, pending.source)
-        ? pending
-        : null;
-    _claims[route] = _Claim(origin);
-    if (origin != null) {
-      _pending = null;
-      final source = origin.source;
-      if (source != null) {
-        _covers[source] = (_covers[source] ?? 0) + 1;
-        unawaited(
-          route.completed.whenComplete(
-            () => _covers[source] = (_covers[source] ?? 1) - 1,
-          ),
-        );
-      }
-    }
-    return origin;
-  }
-
-  static bool _covered(Route<dynamic>? route) =>
-      route != null && (_covers[route] ?? 0) > 0;
 }
 
-// Expando can't hold null: "looked, no origin" needs a value of its own. 见 docs/openspec/changes/theme/design.md
-class _Claim {
-  const _Claim(this.origin);
-  final CardOrigin? origin;
-}
-
-// A page growing out of its card: laid out at full size, drawn scaled to the card's width and cut to the card's height, until both reach the whole window. Linear (finger-driven) while a back gesture is in progress. 见 docs/openspec/changes/theme/design.md
-class _CardMorph extends StatefulWidget {
-  const _CardMorph({
+class _ReplaceCompletion extends StatefulWidget {
+  const _ReplaceCompletion({
     required this.animation,
-    required this.linear,
-    required this.origin,
+    required this.directions,
     required this.child,
   });
 
   final Animation<double> animation;
-  final bool linear;
-  final CardOrigin origin;
+  final PageTransitionDirections? directions;
   final Widget child;
 
   @override
-  State<_CardMorph> createState() => _CardMorphState();
+  State<_ReplaceCompletion> createState() => _ReplaceCompletionState();
 }
 
-class _CardMorphState extends State<_CardMorph> {
-  // The page has faded in by this far along: the card is still small, so the page seems to be the card from early on. 见 docs/openspec/changes/theme/design.md
-  static const _fadeBy = 0.3;
-
-  late CurvedAnimation _curved;
+class _ReplaceCompletionState extends State<_ReplaceCompletion> {
+  int? _marker;
 
   @override
   void initState() {
     super.initState();
-    _curved = _curve();
-  }
-
-  CurvedAnimation _curve() => CurvedAnimation(
-    parent: widget.animation,
-    // Not the push's glide: most of that happens in the first 100ms, too quick to see where the page came from. 见 docs/openspec/changes/theme/design.md
-    curve: widget.linear ? Curves.linear : AppMotion.std,
-    reverseCurve: widget.linear ? Curves.linear : AppMotion.std.flipped,
-  );
-
-  @override
-  void didUpdateWidget(_CardMorph old) {
-    super.didUpdateWidget(old);
-    if (old.animation != widget.animation || old.linear != widget.linear) {
-      _curved.dispose();
-      _curved = _curve();
-    }
+    _marker = widget.directions?.activeId;
+    widget.animation.addStatusListener(_onStatus);
   }
 
   @override
   void dispose() {
-    _curved.dispose();
+    widget.animation.removeStatusListener(_onStatus);
     super.dispose();
+  }
+
+  void _onStatus(AnimationStatus status) {
+    final marker = _marker;
+    if (status != AnimationStatus.completed || marker == null) return;
+    _marker = null;
+    widget.directions?.complete(marker);
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
+}
+
+class _FlipMotion extends StatefulWidget {
+  const _FlipMotion({
+    required this.animation,
+    required this.directions,
+    required this.incoming,
+    required this.child,
+  });
+
+  final Animation<double> animation;
+  final PageTransitionDirections? directions;
+  final bool incoming;
+  final Widget child;
+
+  @override
+  State<_FlipMotion> createState() => _FlipMotionState();
+}
+
+class _FlipMotionState extends State<_FlipMotion> {
+  late final CurvedAnimation _curve;
+  late PageTransitionDirection _direction;
+
+  @override
+  void initState() {
+    super.initState();
+    _curve = CurvedAnimation(
+      parent: widget.animation,
+      curve: AppMotion.std,
+      reverseCurve: AppMotion.std.flipped,
+    );
+    _direction = _directionNow();
+    widget.animation.addStatusListener(_onStatus);
+  }
+
+  @override
+  void dispose() {
+    widget.animation.removeStatusListener(_onStatus);
+    _curve.dispose();
+    super.dispose();
+  }
+
+  PageTransitionDirection _directionNow() =>
+      widget.animation.status == AnimationStatus.reverse
+      ? PageTransitionDirection.up
+      : PageTransitionDirection.down;
+
+  void _onStatus(AnimationStatus status) {
+    if (status == AnimationStatus.forward) {
+      _direction = PageTransitionDirection.down;
+    } else if (status == AnimationStatus.reverse) {
+      _direction = PageTransitionDirection.up;
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    final dim = Theme.of(context).brightness == Brightness.dark ? 0.32 : 0.10;
-    final origin = widget.origin;
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final size = constraints.biggest;
-        return AnimatedBuilder(
-          animation: _curved,
-          child: widget.child,
-          builder: (context, child) {
-            final t = _curved.value.clamp(0.0, 1.0);
-            final rect = Rect.lerp(origin.rect, Offset.zero & size, t)!;
-            final scale = rect.width / size.width;
-            return Stack(
-              fit: StackFit.expand,
-              children: [
-                IgnorePointer(
-                  child: ColoredBox(
-                    color: Colors.black.withValues(alpha: dim * t),
-                  ),
-                ),
-                Transform(
-                  transform: Matrix4.identity()
-                    ..translateByDouble(rect.left, rect.top, 0, 1)
-                    ..scaleByDouble(scale, scale, 1, 1),
-                  child: ClipRRect(
-                    clipBehavior: t < 1 ? Clip.antiAlias : Clip.none,
-                    clipper: _PageCut(
-                      height: rect.height / scale,
-                      radius: origin.radius * (1 - t) / scale,
-                    ),
-                    child: Opacity(
-                      opacity: (t / _fadeBy).clamp(0.0, 1.0),
-                      alwaysIncludeSemantics: true,
-                      child: child,
-                    ),
-                  ),
-                ),
-              ],
-            );
-          },
+    final dark = Theme.of(context).brightness == Brightness.dark;
+
+    return AnimatedBuilder(
+      animation: _curve,
+      child: widget.child,
+      builder: (context, child) {
+        final directions = widget.directions;
+        if (directions != null && directions.isActive) {
+          _direction = directions.value;
+        }
+        final pose = pageTransitionFlipPose(
+          incoming: widget.incoming,
+          direction: _direction,
+          progress: _curve.value,
         );
+        if (!pose.visible) {
+          return IgnorePointer(
+            child: ExcludeSemantics(child: Opacity(opacity: 0, child: child!)),
+          );
+        }
+
+        final angle = pose.angle;
+        if (angle.abs() < 1e-6) return child!;
+
+        final shade = math.sin(angle.abs()) * (dark ? 0.22 : 0.08);
+        Widget face = child!;
+        if (shade > 0.001) {
+          face = Stack(
+            fit: StackFit.passthrough,
+            children: [
+              face,
+              Positioned.fill(
+                child: IgnorePointer(
+                  child: ColoredBox(
+                    color: Colors.black.withValues(alpha: shade),
+                  ),
+                ),
+              ),
+            ],
+          );
+        }
+        face = Transform(
+          alignment: pose.alignment,
+          transform: Matrix4.identity()
+            ..setEntry(3, 2, 0.001)
+            ..rotateX(angle),
+          child: face,
+        );
+        return ClipRect(child: face);
       },
     );
   }
 }
 
-// The top [height] of the page, rounded. 见 docs/openspec/changes/theme/design.md
-class _PageCut extends CustomClipper<RRect> {
-  const _PageCut({required this.height, required this.radius});
-
-  final double height;
-  final double radius;
-
-  @override
-  RRect getClip(Size size) => RRect.fromRectAndRadius(
-    Offset.zero & Size(size.width, height),
-    Radius.circular(radius),
-  );
-
-  @override
-  bool shouldReclip(_PageCut old) =>
-      old.height != height || old.radius != radius;
-}
-
-// The incoming page: slides in from the right with a shadow on its leading edge. Linear (finger-driven) while a back gesture is in progress. 见 docs/openspec/changes/theme/design.md
-class _PushIn extends StatefulWidget {
-  const _PushIn({
+class _FadeThroughTransition extends StatelessWidget {
+  const _FadeThroughTransition({
     required this.animation,
-    required this.linear,
+    required this.secondaryAnimation,
     required this.child,
   });
 
   final Animation<double> animation;
-  final bool linear;
+  final Animation<double> secondaryAnimation;
   final Widget child;
 
   @override
-  State<_PushIn> createState() => _PushInState();
-}
-
-class _PushInState extends State<_PushIn> {
-  late CurvedAnimation _curved;
-
-  @override
-  void initState() {
-    super.initState();
-    _curved = _curve();
-  }
-
-  CurvedAnimation _curve() => CurvedAnimation(
-    parent: widget.animation,
-    curve: widget.linear ? Curves.linear : AppMotion.glide,
-    reverseCurve: widget.linear ? Curves.linear : AppMotion.glide.flipped,
-  );
-
-  @override
-  void didUpdateWidget(_PushIn old) {
-    super.didUpdateWidget(old);
-    if (old.animation != widget.animation || old.linear != widget.linear) {
-      _curved.dispose();
-      _curved = _curve();
-    }
-  }
-
-  @override
-  void dispose() {
-    _curved.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
-    final dark = Theme.of(context).brightness == Brightness.dark;
-    final position = Tween<Offset>(
-      begin: const Offset(1, 0),
-      end: Offset.zero,
-    ).animate(_curved);
-    return SlideTransition(
-      position: position,
-      textDirection: Directionality.of(context),
-      child: Stack(
-        clipBehavior: Clip.none,
-        fit: StackFit.passthrough,
-        children: [
-          widget.child,
-          PositionedDirectional(
-            start: -14,
-            width: 14,
-            top: 0,
-            bottom: 0,
-            child: IgnorePointer(
-              child: FadeTransition(
-                opacity: _curved,
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: AlignmentDirectional.centerStart,
-                      end: AlignmentDirectional.centerEnd,
-                      colors: [
-                        Colors.black.withValues(alpha: 0),
-                        Colors.black.withValues(alpha: dark ? 0.22 : 0.06),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ],
+    return _ZoomedFadeInFadeOut(
+      animation: animation,
+      child: _ZoomedFadeInFadeOut(
+        animation: ReverseAnimation(secondaryAnimation),
+        child: child,
       ),
     );
   }
 }
 
-// The page underneath while another is pushed over it: drifts a quarter to the left and dims slightly. Under a page growing out of one of its cards it stays where it is, and that page does the dimming. 见 docs/openspec/changes/theme/design.md
-class _Recede extends StatefulWidget {
-  const _Recede({
+class _ZoomedFadeInFadeOut extends StatelessWidget {
+  const _ZoomedFadeInFadeOut({required this.animation, this.child});
+
+  final Animation<double> animation;
+  final Widget? child;
+
+  @override
+  Widget build(BuildContext context) {
+    return DualTransitionBuilder(
+      animation: animation,
+      forwardBuilder: (context, animation, child) =>
+          _ZoomedFadeIn(animation: animation, child: child),
+      reverseBuilder: (context, animation, child) =>
+          _FadeOut(animation: animation, child: child),
+      child: child,
+    );
+  }
+}
+
+class _ZoomedFadeIn extends StatelessWidget {
+  const _ZoomedFadeIn({required this.animation, this.child});
+
+  final Animation<double> animation;
+  final Widget? child;
+
+  static final CurveTween _inCurve = CurveTween(
+    curve: const Cubic(0.0, 0.0, 0.2, 1.0),
+  );
+  static final TweenSequence<double> _scaleIn = TweenSequence<double>([
+    TweenSequenceItem<double>(
+      tween: ConstantTween<double>(0.92),
+      weight: 6 / 20,
+    ),
+    TweenSequenceItem<double>(
+      tween: Tween<double>(begin: 0.92, end: 1.0).chain(_inCurve),
+      weight: 14 / 20,
+    ),
+  ]);
+  static final TweenSequence<double> _fadeInOpacity = TweenSequence<double>([
+    TweenSequenceItem<double>(
+      tween: ConstantTween<double>(0.0),
+      weight: 6 / 20,
+    ),
+    TweenSequenceItem<double>(
+      tween: Tween<double>(begin: 0.0, end: 1.0).chain(_inCurve),
+      weight: 14 / 20,
+    ),
+  ]);
+
+  @override
+  Widget build(BuildContext context) {
+    return FadeTransition(
+      opacity: _fadeInOpacity.animate(animation),
+      child: ScaleTransition(scale: _scaleIn.animate(animation), child: child),
+    );
+  }
+}
+
+class _FadeOut extends StatelessWidget {
+  const _FadeOut({required this.animation, this.child});
+
+  final Animation<double> animation;
+  final Widget? child;
+
+  static final CurveTween _outCurve = CurveTween(
+    curve: const Cubic(0.4, 0.0, 1.0, 1.0),
+  );
+  static final TweenSequence<double> _fadeOutOpacity = TweenSequence<double>([
+    TweenSequenceItem<double>(
+      tween: Tween<double>(begin: 1.0, end: 0.0).chain(_outCurve),
+      weight: 6 / 20,
+    ),
+    TweenSequenceItem<double>(
+      tween: ConstantTween<double>(0.0),
+      weight: 14 / 20,
+    ),
+  ]);
+
+  @override
+  Widget build(BuildContext context) {
+    return FadeTransition(
+      opacity: _fadeOutOpacity.animate(animation),
+      child: child,
+    );
+  }
+}
+
+class _SharedAxisTransition extends StatefulWidget {
+  const _SharedAxisTransition({
     required this.animation,
-    required this.linear,
+    required this.secondaryAnimation,
+    required this.directions,
+    required this.narrowResolver,
     required this.child,
-    this.route,
   });
 
   final Animation<double> animation;
-  final bool linear;
+  final Animation<double> secondaryAnimation;
+  final PageTransitionDirections? directions;
+  final PageTransitionNarrowResolver narrowResolver;
   final Widget child;
-  final PageRoute<dynamic>? route;
 
   @override
-  State<_Recede> createState() => _RecedeState();
+  State<_SharedAxisTransition> createState() => _SharedAxisTransitionState();
 }
 
-class _RecedeState extends State<_Recede> {
-  late CurvedAnimation _curved;
-
-  // Only while the page moves: it would otherwise hold a full-screen image for as long as it is covered. 见 docs/openspec/changes/theme/design.md
-  final _snapshot = SnapshotController();
-  bool _fluid = false;
-
+class _SharedAxisTransitionState extends State<_SharedAxisTransition> {
   @override
   void initState() {
     super.initState();
-    _curved = _curve();
-    widget.animation.addStatusListener(_syncSnapshot);
-  }
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    _fluid = AppMotion.fluid(context);
-    _syncSnapshot(widget.animation.status);
-  }
-
-  void _syncSnapshot(AnimationStatus status) {
-    // CanvasKit renders on the UI thread: no gain there (see SnapshotWidget). 见 docs/openspec/changes/theme/design.md
-    _snapshot.allowSnapshotting =
-        !kIsWeb &&
-        _fluid &&
-        status.isAnimating &&
-        (widget.route?.allowSnapshotting ?? true);
-  }
-
-  CurvedAnimation _curve() => CurvedAnimation(
-    parent: widget.animation,
-    curve: widget.linear ? Curves.linear : AppMotion.glide,
-    reverseCurve: widget.linear ? Curves.linear : AppMotion.glide.flipped,
-  );
-
-  @override
-  void didUpdateWidget(_Recede old) {
-    super.didUpdateWidget(old);
-    if (old.animation != widget.animation) {
-      old.animation.removeStatusListener(_syncSnapshot);
-      widget.animation.addStatusListener(_syncSnapshot);
-      _syncSnapshot(widget.animation.status);
-    }
-    if (old.animation != widget.animation || old.linear != widget.linear) {
-      _curved.dispose();
-      _curved = _curve();
-    }
+    widget.animation.addStatusListener(_onStatus);
+    widget.secondaryAnimation.addStatusListener(_onStatus);
+    widget.directions?.addListener(_onDirection);
   }
 
   @override
   void dispose() {
-    widget.animation.removeStatusListener(_syncSnapshot);
-    _snapshot.dispose();
-    _curved.dispose();
+    widget.animation.removeStatusListener(_onStatus);
+    widget.secondaryAnimation.removeStatusListener(_onStatus);
+    widget.directions?.removeListener(_onDirection);
     super.dispose();
+  }
+
+  void _onStatus(AnimationStatus _) {
+    if (mounted) setState(() {});
+  }
+
+  void _onDirection() {
+    if (mounted) setState(() {});
   }
 
   @override
   Widget build(BuildContext context) {
-    final dark = Theme.of(context).brightness == Brightness.dark;
-    final Animation<double> motion = CardOrigin._covered(widget.route)
-        ? kAlwaysDismissedAnimation
-        : _curved;
-    return SlideTransition(
-      position: Tween<Offset>(
-        begin: Offset.zero,
-        end: const Offset(-0.25, 0),
-      ).animate(motion),
-      textDirection: Directionality.of(context),
-      transformHitTests: false,
-      child: Stack(
-        fit: StackFit.passthrough,
-        children: [
-          SnapshotWidget(
-            controller: _snapshot,
-            mode: SnapshotMode.permissive,
-            autoresize: true,
-            child: widget.child,
-          ),
-          Positioned.fill(
-            child: IgnorePointer(
-              child: FadeTransition(
-                opacity: motion,
-                child: ColoredBox(
-                  color: Colors.black.withValues(alpha: dark ? 0.32 : 0.10),
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
+    final axis = _sharedAxisFor(context, widget.narrowResolver);
+    final primarySign = _directionSign(widget.animation, widget.directions);
+    final secondarySign = _directionSign(
+      widget.secondaryAnimation,
+      widget.directions,
     );
-  }
-}
 
-// Drives the route's transition from a back gesture: Android's predictive back events, or a swipe from the leading edge. 见 docs/openspec/changes/theme/design.md
-class _BackGesture extends StatefulWidget {
-  const _BackGesture({required this.route, required this.child});
-
-  final PageRoute<dynamic> route;
-  final Widget child;
-
-  @override
-  State<_BackGesture> createState() => _BackGestureState();
-}
-
-class _BackGestureState extends State<_BackGesture>
-    with WidgetsBindingObserver, SingleTickerProviderStateMixin {
-  static const _edge = 20.0;
-  // screen widths per second。 见 docs/openspec/changes/theme/design.md
-  static const _minFlingVelocity = 1.0;
-
-  late final AnimationController _settle = AnimationController(vsync: this);
-  HorizontalDragGestureRecognizer? _drag;
-
-  // Route progress while the in-app swipe owns the route (1 = fully shown). 见 docs/openspec/changes/theme/design.md
-  double? _progress;
-
-  // The start we must balance until commit/cancel hands it back to the route. 见 docs/openspec/changes/theme/design.md
-  NavigatorState? _gestureNavigator;
-
-  PageRoute<dynamic> get _route => widget.route;
-
-  bool get _canGesture =>
-      _gestureNavigator == null && _route.isCurrent && _route.popGestureEnabled;
-
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addObserver(this);
-    _settle.addListener(() {
-      if (_route.isCurrent) {
-        _route.handleUpdateBackGestureProgress(progress: _settle.value);
-      }
-      // Off screen: the rest of the spring has nothing to show, so don't wait. 见 docs/openspec/changes/theme/design.md
-      if (_settle.value == 0 && _settle.isAnimating) _settle.stop();
-    });
-  }
-
-  @override
-  void dispose() {
-    WidgetsBinding.instance.removeObserver(this);
-    final navigator = _gestureNavigator;
-    _gestureNavigator = null;
-    _progress = null;
-    _drag?.dispose();
-    _settle.dispose();
-    if (navigator != null) {
-      // The route can leave before the swipe or its spring finishes. Updating the surviving routes' IgnorePointer must wait until unmounting ends. 见 docs/openspec/changes/theme/design.md
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (navigator.mounted) navigator.didStopUserGesture();
-      });
-    }
-    super.dispose();
-  }
-
-  // ── Android predictive back ────────────────────────────────────────────────。 见 docs/openspec/changes/theme/design.md
-
-  @override
-  bool handleStartBackGesture(PredictiveBackEvent backEvent) {
-    if (backEvent.isButtonEvent || !_canGesture || _progress != null) {
-      return false;
-    }
-    _gestureNavigator = _route.navigator;
-    _route.handleStartBackGesture(progress: 1 - backEvent.progress);
-    return true;
-  }
-
-  @override
-  void handleUpdateBackGestureProgress(PredictiveBackEvent backEvent) {
-    _route.handleUpdateBackGestureProgress(progress: 1 - backEvent.progress);
-  }
-
-  @override
-  void handleCancelBackGesture() {
-    if (_gestureNavigator == null) return;
-    _gestureNavigator = null;
-    _route.handleCancelBackGesture();
-  }
-
-  @override
-  void handleCommitBackGesture() {
-    if (_gestureNavigator == null) return;
-    _gestureNavigator = null;
-    _route.handleCommitBackGesture();
-  }
-
-  // ── In-app edge swipe ──────────────────────────────────────────────────────。 见 docs/openspec/changes/theme/design.md
-
-  void _onPointerDown(PointerDownEvent event) {
-    if (!_canGesture || _settle.isAnimating) return;
-    (_drag ??= HorizontalDragGestureRecognizer(debugOwner: this)
-          ..onStart = _onStart
-          ..onUpdate = _onUpdate
-          ..onEnd = _onEnd
-          ..onCancel = _onCancel)
-        .addPointer(event);
-  }
-
-  double get _width => context.size?.width ?? MediaQuery.sizeOf(context).width;
-
-  double _sign() => Directionality.of(context) == TextDirection.rtl ? -1 : 1;
-
-  void _onStart(DragStartDetails details) {
-    if (!_canGesture) return;
-    _progress = 1;
-    _gestureNavigator = _route.navigator;
-    _route.handleStartBackGesture(progress: 1);
-  }
-
-  void _onUpdate(DragUpdateDetails details) {
-    final progress = _progress;
-    if (progress == null) return;
-    final next = (progress - _sign() * details.primaryDelta! / _width).clamp(
-      0.0,
-      1.0,
-    );
-    _progress = next;
-    _route.handleUpdateBackGestureProgress(progress: next);
-  }
-
-  void _onEnd(DragEndDetails details) {
-    final progress = _progress;
-    if (progress == null) return;
-    final velocity = _sign() * details.velocity.pixelsPerSecond.dx / _width;
-    final leave = velocity.abs() >= _minFlingVelocity
-        ? velocity > 0
-        : progress < 0.5;
-    _finish(from: progress, leave: leave, velocity: -velocity);
-  }
-
-  void _onCancel() {
-    final progress = _progress;
-    if (progress != null) _finish(from: progress, leave: false);
-  }
-
-  // [velocity]: route values a second. 见 docs/openspec/changes/theme/design.md
-  void _finish({
-    required double from,
-    required bool leave,
-    double velocity = 0,
-  }) {
-    final target = leave ? 0.0 : 1.0;
-    _settle.value = from;
-    void done() {
-      _progress = null;
-      if (!mounted) return;
-      if (leave) {
-        handleCommitBackGesture();
-      } else {
-        handleCancelBackGesture();
-      }
-    }
-
-    if (AppMotion.reduced(context) || from == target) {
-      if (_route.isCurrent) {
-        _route.handleUpdateBackGestureProgress(progress: target);
-      }
-      done();
-      return;
-    }
-    _settle
-        .animateWith(
-          AppMotion.settle(
-            AppMotion.sheetSpring,
-            from,
-            target,
-            velocity,
-            landing: !leave,
-          ),
-        )
-        .whenCompleteOrCancel(done);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final inset = MediaQuery.paddingOf(context);
-    final edge =
-        _edge +
-        (Directionality.of(context) == TextDirection.rtl
-            ? inset.right
-            : inset.left);
-    return Stack(
-      fit: StackFit.passthrough,
-      children: [
-        widget.child,
-        PositionedDirectional(
-          start: 0,
-          width: edge,
-          top: 0,
-          bottom: 0,
-          child: Listener(
-            onPointerDown: _onPointerDown,
-            behavior: HitTestBehavior.translucent,
-          ),
+    return ClipRect(
+      child: DualTransitionBuilder(
+        animation: widget.animation,
+        forwardBuilder: (context, animation, child) => _SharedAxisEnter(
+          animation: animation,
+          axis: axis,
+          sign: primarySign,
+          child: child,
         ),
-      ],
+        reverseBuilder: (context, animation, child) => _SharedAxisExit(
+          animation: animation,
+          axis: axis,
+          sign: primarySign,
+          child: child,
+        ),
+        child: DualTransitionBuilder(
+          animation: ReverseAnimation(widget.secondaryAnimation),
+          forwardBuilder: (context, animation, child) => _SharedAxisEnter(
+            animation: animation,
+            axis: axis,
+            sign: secondarySign,
+            child: child,
+          ),
+          reverseBuilder: (context, animation, child) => _SharedAxisExit(
+            animation: animation,
+            axis: axis,
+            sign: secondarySign,
+            child: child,
+          ),
+          child: widget.child,
+        ),
+      ),
     );
   }
+}
+
+double _directionSign(
+  Animation<double> animation,
+  PageTransitionDirections? directions,
+) {
+  final direction = directions != null && directions.isActive
+      ? directions.value
+      : animation.status == AnimationStatus.reverse
+      ? PageTransitionDirection.up
+      : PageTransitionDirection.down;
+  return direction == PageTransitionDirection.up ? -1.0 : 1.0;
+}
+
+class _SharedAxisEnter extends StatelessWidget {
+  const _SharedAxisEnter({
+    required this.animation,
+    required this.axis,
+    required this.sign,
+    this.child,
+  });
+
+  final Animation<double> animation;
+  final Axis axis;
+  final double sign;
+  final Widget? child;
+
+  static final Animatable<double> _fadeInTransition = CurveTween(
+    curve: Easing.legacyDecelerate,
+  ).chain(CurveTween(curve: const Interval(0.3, 1.0)));
+
+  @override
+  Widget build(BuildContext context) {
+    final begin = axis == Axis.horizontal
+        ? Offset(sign * 30, 0)
+        : Offset(0, sign * 30);
+    final slide = Tween<Offset>(
+      begin: begin,
+      end: Offset.zero,
+    ).chain(CurveTween(curve: Easing.legacy));
+
+    return FadeTransition(
+      opacity: _fadeInTransition.animate(animation),
+      child: AnimatedBuilder(
+        animation: animation,
+        builder: (context, child) => Transform.translate(
+          offset: slide.evaluate(animation),
+          child: child,
+        ),
+        child: child,
+      ),
+    );
+  }
+}
+
+class _SharedAxisExit extends StatelessWidget {
+  const _SharedAxisExit({
+    required this.animation,
+    required this.axis,
+    required this.sign,
+    this.child,
+  });
+
+  final Animation<double> animation;
+  final Axis axis;
+  final double sign;
+  final Widget? child;
+
+  static final Animatable<double> _fadeOutTransition = _FlippedCurveTween(
+    curve: Easing.legacyAccelerate,
+  ).chain(CurveTween(curve: const Interval(0.0, 0.3)));
+
+  @override
+  Widget build(BuildContext context) {
+    final end = axis == Axis.horizontal
+        ? Offset(-sign * 30, 0)
+        : Offset(0, -sign * 30);
+    final slide = Tween<Offset>(
+      begin: Offset.zero,
+      end: end,
+    ).chain(CurveTween(curve: Easing.legacy));
+
+    return FadeTransition(
+      opacity: _fadeOutTransition.animate(animation),
+      child: AnimatedBuilder(
+        animation: animation,
+        builder: (context, child) => Transform.translate(
+          offset: slide.evaluate(animation),
+          child: child,
+        ),
+        child: child,
+      ),
+    );
+  }
+}
+
+class _FlippedCurveTween extends CurveTween {
+  _FlippedCurveTween({required super.curve});
+
+  @override
+  double transform(double t) => 1.0 - super.transform(t);
 }

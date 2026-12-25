@@ -15,6 +15,7 @@ import 'package:oasx/state/settings_state.dart';
 import 'package:oasx/state/tray/tray_blink.dart';
 import 'package:oasx/state/tray/tray_state.dart';
 import 'package:oasx/store/store.dart';
+import 'package:oasx/ui/common/layout/window_layout.dart';
 import 'package:oasx/ui/common/surfaces/theme_background.dart';
 import 'package:oasx/ui/notifications/notice_host.dart';
 import 'package:oasx/ui/skeleton/gate/gate.dart';
@@ -23,7 +24,12 @@ import 'package:oasx/ui/skeleton/router/app_router.dart';
 import 'package:oasx/ui/themes/app_theme.dart';
 import 'package:oasx/ui/themes/legacy_theme.dart';
 import 'package:oasx/ui/themes/motion.dart';
+import 'package:oasx/ui/themes/page_transition_direction.dart';
+import 'package:oasx/ui/themes/page_transitions.dart';
 import 'package:oasx/ui/themes/theme_reveal.dart';
+
+bool _isNarrowPageTransition(Size size) =>
+    WindowLayout.forSize(size) == WindowLayout.narrow;
 
 class OasxApp extends ConsumerStatefulWidget {
   const OasxApp({super.key, this.initialScreen});
@@ -38,6 +44,7 @@ class _OasxAppState extends ConsumerState<OasxApp> with WidgetsBindingObserver {
   DesktopShell? _shell;
   bool _trayReady = false;
   final _blink = TrayBlink();
+  final _pageTransitionDirections = PageTransitionDirections();
   final Set<Route<dynamic>> _modalOverlays = {};
 
   @override
@@ -238,6 +245,7 @@ class _OasxAppState extends ConsumerState<OasxApp> with WidgetsBindingObserver {
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     unawaited(_shell?.dispose());
+    _pageTransitionDirections.dispose();
     super.dispose();
   }
 
@@ -259,7 +267,8 @@ class _OasxAppState extends ConsumerState<OasxApp> with WidgetsBindingObserver {
     final accent = ref.watch(accentProvider);
     final pack = ref.watch(activeThemePackProvider);
     final fonts = ref.watch(activeThemeFontsProvider);
-    final mode = ref.watch(settingsProvider).themeMode;
+    final settings = ref.watch(settingsProvider);
+    final mode = settings.themeMode;
     final cardFillLight = ref.watch(
       appearanceProvider.select((s) => s.cardFillLight),
     );
@@ -273,6 +282,9 @@ class _OasxAppState extends ConsumerState<OasxApp> with WidgetsBindingObserver {
       loadedFonts: fonts,
       instantPages: reduced,
       fluid: !reduced,
+      pageTransitionStyle: settings.pageTransitionStyle,
+      pageTransitionDirections: _pageTransitionDirections,
+      pageTransitionNarrowResolver: _isNarrowPageTransition,
       cardFill: cardFillLight,
     );
     final dark = buildDarkTheme(
@@ -281,6 +293,9 @@ class _OasxAppState extends ConsumerState<OasxApp> with WidgetsBindingObserver {
       loadedFonts: fonts,
       instantPages: reduced,
       fluid: !reduced,
+      pageTransitionStyle: settings.pageTransitionStyle,
+      pageTransitionDirections: _pageTransitionDirections,
+      pageTransitionNarrowResolver: _isNarrowPageTransition,
       cardFill: cardFillDark,
     );
     return MaterialApp.router(
@@ -295,15 +310,24 @@ class _OasxAppState extends ConsumerState<OasxApp> with WidgetsBindingObserver {
               duration: AppMotion.standard,
               curve: AppMotion.std,
             ),
-      builder: (context, child) => DesktopWindowChromeScope(
-        chrome: _shell?.windowChrome,
-        child: Theme(
-          data: legacyPageTheme(Theme.of(context)),
-          child: AppMotionScope(
-            fluid: !reduced,
-            child: NoticeHost(
-              onRoute: (route) => router.navigatePath(route.path),
-              child: ThemeRevealHost(child: ThemeBackground(child: child!)),
+      builder: (context, child) => PageTransitionScope(
+        directions: _pageTransitionDirections,
+        child: DesktopWindowChromeScope(
+          chrome: _shell?.windowChrome,
+          child: Theme(
+            data: legacyPageTheme(Theme.of(context)),
+            child: AppMotionScope(
+              fluid: !reduced,
+              child: NoticeHost(
+                onRoute: (route) => router.navigatePath(route.path),
+                child: AppPageTransitionsTheme(
+                  style: settings.pageTransitionStyle,
+                  directions: _pageTransitionDirections,
+                  narrowResolver: _isNarrowPageTransition,
+                  instant: reduced,
+                  child: ThemeRevealHost(child: ThemeBackground(child: child!)),
+                ),
+              ),
             ),
           ),
         ),

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:oasx/state/navigation_state.dart';
 import 'package:oasx/ui/common/navigator/menu_data.dart';
+import 'package:oasx/ui/common/navigator/page_navigation.dart';
 import 'package:oasx/ui/common/navigator/tree_node.dart';
 import 'package:oasx/ui/common/navigator/tree_view.dart';
 
@@ -16,8 +17,11 @@ class MenuPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) => PrimaryMenu(
     selected: ref.watch(navigationProvider).active?.primaryMenuId,
-    onSelect: (id) =>
-        context.router.replacePath('menu/${Uri.encodeComponent(id)}'),
+    onSelect: (id) => replacePathWithPageTransition(
+      context,
+      context.router,
+      'menu/${Uri.encodeComponent(id)}',
+    ),
   );
 }
 
@@ -35,7 +39,11 @@ class SubmenuPage extends ConsumerWidget {
     }
     return SecondaryMenu(
       primaryMenuId: section,
-      onSelect: (path) => context.router.replacePath(path.substring(1)),
+      onSelect: (path) => replacePathWithPageTransition(
+        context,
+        context.router,
+        path.substring(1),
+      ),
     );
   }
 }
