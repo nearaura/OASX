@@ -2,7 +2,7 @@
 
 范围包括本次迁移中的主题模型、状态、存储、渲染代码，以及这些代码在应用内的主要入口。路径以 `app/lib/` 为起点。表中列出文件对外声明的类、枚举、类型别名、扩展，以及部分关键函数；只含内部实现的文件会列出其内部类型。直接依赖按源码的 `import` 与 `export` 提取，条件导出的两个目标均列出。外部依赖按 Dart 或 Flutter 包名汇总。
 
-`ui/themes/page_transitions.dart` 是 OASX 自研的默认直接切换、上下翻页、翻转与立方体转场；dsh-go 的横向推入、边缘跟手与卡片展开不复制。规则见 [骨架的页面切换转场](../skeleton/design.md#5-动效与反馈)。
+`ui/themes/page_transitions.dart` 是 OASX 自研的无、翻转、淡入淡出与共享轴转场；dsh-go 的横向推入、边缘跟手与卡片展开不复制。规则见 [骨架的页面切换转场](../skeleton/design.md#5-动效与反馈)。
 
 ## 与 dsh-go 的目录对照
 
@@ -42,7 +42,7 @@ flowchart LR
 | 文件 | 主要类型或入口 | 直接仓库依赖 | 外部库 |
 | --- | --- | --- | --- |
 | `main.dart` | 初始化并运行应用 | `app.dart` | `flutter`、`flutter_riverpod`、`liquid_glass_widgets` |
-| `app.dart` | `OasxApp` | `logs/app_log.dart`、`platform/desktop/desktop_shell.dart`、`platform/desktop/window_chrome.dart`、`state/appearance_state.dart`、`state/common/modal_overlay_state.dart`、`state/community/star_prompt_state.dart`、`state/navigation_state.dart`、`state/notifications/notifications_state.dart`、`state/settings_state.dart`、`state/tray/tray_blink.dart`、`state/tray/tray_state.dart`、`store/store.dart`、`ui/common/surfaces/theme_background.dart`、`ui/notifications/notice_host.dart`、`ui/skeleton/gate/gate.dart`、`ui/skeleton/gate/gate_page.dart`、`ui/skeleton/router/app_router.dart`、`ui/themes/app_theme.dart`、`ui/themes/legacy_theme.dart`、`ui/themes/motion.dart`、`ui/themes/page_transition_direction.dart`、`ui/themes/page_transitions.dart`、`ui/themes/theme_reveal.dart` | `dart:async`、`flutter`、`flutter_riverpod`、`oas_platform` |
+| `app.dart` | `OasxApp` | `logs/app_log.dart`、`platform/desktop/desktop_shell.dart`、`platform/desktop/window_chrome.dart`、`state/appearance_state.dart`、`state/common/modal_overlay_state.dart`、`state/community/star_prompt_state.dart`、`state/navigation_state.dart`、`state/notifications/notifications_state.dart`、`state/settings_state.dart`、`state/tray/tray_blink.dart`、`state/tray/tray_state.dart`、`store/store.dart`、`ui/common/layout/window_layout.dart`、`ui/common/surfaces/theme_background.dart`、`ui/notifications/notice_host.dart`、`ui/skeleton/gate/gate.dart`、`ui/skeleton/gate/gate_page.dart`、`ui/skeleton/router/app_router.dart`、`ui/themes/app_theme.dart`、`ui/themes/legacy_theme.dart`、`ui/themes/motion.dart`、`ui/themes/page_transition_direction.dart`、`ui/themes/page_transitions.dart`、`ui/themes/theme_reveal.dart` | `dart:async`、`flutter`、`flutter_riverpod`、`oas_platform` |
 | `state/appearance_state.dart` | `AccentSource`、`AppearanceSettings`、`AppearanceController`、`DynamicColorChannel`；含 accentProvider、activeThemePackProvider、wallpaperAccentProvider | `state/settings_state.dart`（导出）、`l10n/l10n.dart`、`themes/theme_library.dart`、`themes/theme_pack.dart`、`themes/accent.dart` | `dart:async`、`dynamic_color`、`flutter`、`flutter_riverpod`、`shared_preferences` |
 | `state/settings_state.dart` | `GlassRenderMode`、`AppSettings`、`SettingsController` | `store/store.dart`、`themes/appearance_preferences.dart`、`themes/page_transition_style.dart` | `flutter`、`flutter_riverpod`、`riverpod` |
 | `ui/settings/appearance_page.dart` | `AppearancePage` | `ui/common/app_overlay.dart`、`ui/common/navigator/menu_destination.dart`、`state/appearance_state.dart`、`themes/page_transition_style.dart`、`themes/theme_pack.dart`、`themes/theme_library.dart`、`themes/accent.dart`、`ui/themes/theme_reveal.dart`、`state/settings_state.dart`、`ui/settings/settings_widgets.dart`、`ui/settings/wallpaper_section.dart`、`ui/themes/app_icons.dart` | `auto_route`、`exui`、`flutter`、`flutter_riverpod`、`dart:convert`、`dart:typed_data`、`archive`、`file_picker` |

@@ -57,7 +57,7 @@
 
 不提供主题编辑器入口，不代表删除主题系统里可供编辑器使用的通用能力。品牌文字和素材改为 OASX；旧页布局与字号约束在对应页面和部件消费处落实，不通过改变模型类型、默认值或解析规则实现。必要的平台适配保持原功能语义，具体落点见 code-structure.md。
 
-页面切换转场是明确的例外：不复制 dsh-go 的 `AppPageTransitionsBuilder`、`CardOrigin` 及其横向推入、边缘跟手、预测返回和卡片展开；OASX 页面切换采用 [骨架的页面切换转场](../skeleton/design.md#5-动效与反馈)。主题只保留时长、曲线和减少动效令牌；`ui/themes/page_transitions.dart` 是 OASX 自研的默认直接切换、上下翻页、翻转和立方体实现，样式由外观设置里的「页面切换动画」选择，具体行为归骨架规范。
+页面切换转场是明确的例外：不复制 dsh-go 的 `AppPageTransitionsBuilder`、`CardOrigin` 及其横向推入、边缘跟手、预测返回和卡片展开；OASX 页面切换采用 [骨架的页面切换转场](../skeleton/design.md#5-动效与反馈)。主题只保留时长、曲线和减少动效令牌；`ui/themes/page_transitions.dart` 是 OASX 自研的无、翻转、淡入淡出和共享轴实现，样式由外观设置里的「页面切换动画」选择，具体行为归骨架规范。
 
 ### 6. 字体的平台差异
 
@@ -243,4 +243,4 @@ OASX 的情况不同：页面是任务台、日志、表单和列表，主要动
 
 修复应隔离普通主题与主题包的生效来源，并保留普通选择的恢复能力；不能通过清空历史选择代替。对照依据为 dsh-go 的 `AppearanceController.selectThemePack`、`accentProvider` 和 `AppAccent.fromThemePack`；对应代码位置及实施方案维护在 code-structure.md。此处记录的是未修复的实现偏差，不是允许偏离 dsh-go 的设计决定。
 
-**页面切换转场已替换。** 当前实现默认直接切换，可选 OASX 的上下翻页、翻转和立方体，不再使用 dsh-go 的横向推入、上一页左移变暗、边缘跟手、预测返回钩子和 `CardOrigin` 卡片展开；外观设置里提供样式选择，见 [骨架的页面切换转场](../skeleton/design.md#5-动效与反馈)。
+**页面切换转场已替换。** 当前实现提供 OASX 的无、翻转、淡入淡出和共享轴，默认选中淡入淡出，不再使用 dsh-go 的横向推入、上一页左移变暗、边缘跟手、预测返回钩子和 `CardOrigin` 卡片展开；外观设置里提供样式选择，见 [骨架的页面切换转场](../skeleton/design.md#5-动效与反馈)。
