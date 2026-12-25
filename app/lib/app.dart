@@ -15,6 +15,7 @@ import 'package:oasx/state/settings_state.dart';
 import 'package:oasx/state/tray/tray_blink.dart';
 import 'package:oasx/state/tray/tray_state.dart';
 import 'package:oasx/store/store.dart';
+import 'package:oasx/ui/common/layout/window_layout.dart';
 import 'package:oasx/ui/common/surfaces/theme_background.dart';
 import 'package:oasx/ui/notifications/notice_host.dart';
 import 'package:oasx/ui/skeleton/gate/gate.dart';
@@ -26,6 +27,9 @@ import 'package:oasx/ui/themes/motion.dart';
 import 'package:oasx/ui/themes/page_transition_direction.dart';
 import 'package:oasx/ui/themes/page_transitions.dart';
 import 'package:oasx/ui/themes/theme_reveal.dart';
+
+bool _isNarrowPageTransition(Size size) =>
+    WindowLayout.forSize(size) == WindowLayout.narrow;
 
 class OasxApp extends ConsumerStatefulWidget {
   const OasxApp({super.key, this.initialScreen});
@@ -280,6 +284,7 @@ class _OasxAppState extends ConsumerState<OasxApp> with WidgetsBindingObserver {
       fluid: !reduced,
       pageTransitionStyle: settings.pageTransitionStyle,
       pageTransitionDirections: _pageTransitionDirections,
+      pageTransitionNarrowResolver: _isNarrowPageTransition,
       cardFill: cardFillLight,
     );
     final dark = buildDarkTheme(
@@ -290,6 +295,7 @@ class _OasxAppState extends ConsumerState<OasxApp> with WidgetsBindingObserver {
       fluid: !reduced,
       pageTransitionStyle: settings.pageTransitionStyle,
       pageTransitionDirections: _pageTransitionDirections,
+      pageTransitionNarrowResolver: _isNarrowPageTransition,
       cardFill: cardFillDark,
     );
     return MaterialApp.router(
@@ -317,6 +323,7 @@ class _OasxAppState extends ConsumerState<OasxApp> with WidgetsBindingObserver {
                 child: AppPageTransitionsTheme(
                   style: settings.pageTransitionStyle,
                   directions: _pageTransitionDirections,
+                  narrowResolver: _isNarrowPageTransition,
                   instant: reduced,
                   child: ThemeRevealHost(child: ThemeBackground(child: child!)),
                 ),

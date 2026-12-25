@@ -32,6 +32,7 @@ ThemeData buildLightTheme({
   bool fluid = false,
   PageTransitionStyle pageTransitionStyle = PageTransitionStyle.none,
   PageTransitionDirections? pageTransitionDirections,
+  PageTransitionNarrowResolver? pageTransitionNarrowResolver,
   ThemePack? themePack,
   Map<String, String> loadedFonts = const {},
   double? cardFill,
@@ -54,6 +55,7 @@ ThemeData buildLightTheme({
   fluid,
   pageTransitionStyle: pageTransitionStyle,
   pageTransitionDirections: pageTransitionDirections,
+  pageTransitionNarrowResolver: pageTransitionNarrowResolver,
   themePack: themePack,
   loadedFonts: loadedFonts,
 );
@@ -67,6 +69,7 @@ ThemeData buildDarkTheme({
   bool fluid = false,
   PageTransitionStyle pageTransitionStyle = PageTransitionStyle.none,
   PageTransitionDirections? pageTransitionDirections,
+  PageTransitionNarrowResolver? pageTransitionNarrowResolver,
   ThemePack? themePack,
   Map<String, String> loadedFonts = const {},
   double? cardFill,
@@ -89,6 +92,7 @@ ThemeData buildDarkTheme({
   fluid,
   pageTransitionStyle: pageTransitionStyle,
   pageTransitionDirections: pageTransitionDirections,
+  pageTransitionNarrowResolver: pageTransitionNarrowResolver,
   themePack: themePack,
   loadedFonts: loadedFonts,
 );
@@ -126,15 +130,17 @@ ThemeData _build(
   bool fluid, {
   required PageTransitionStyle pageTransitionStyle,
   PageTransitionDirections? pageTransitionDirections,
+  PageTransitionNarrowResolver? pageTransitionNarrowResolver,
   ThemePack? themePack,
   Map<String, String> loadedFonts = const {},
 }) {
-  // 页面切换绕水平轴翻转或翻页,不保留 iOS 式水平推入。全平台共用一套。 见 docs/openspec/changes/skeleton/design.md$5
+  // 页面切换支持无、翻转、淡入淡出和共享轴；翻转只绕水平轴，淡入淡出无方向，共享轴按注入的窄屏判定选轴。全平台共用一套。 见 docs/openspec/changes/skeleton/design.md$5
   final pages = instantPages
       ? const AppPageTransitionsBuilder.instant()
       : AppPageTransitionsBuilder(
           style: pageTransitionStyle,
           directions: pageTransitionDirections,
+          narrowResolver: pageTransitionNarrowResolver,
         );
   final transitions = PageTransitionsTheme(
     builders: {for (final platform in TargetPlatform.values) platform: pages},

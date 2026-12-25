@@ -131,7 +131,7 @@ abstract final class AppMotion {
       (1 - 1 / (x * 0.55 / limit + 1)) * limit;
 
   // 页面级的步骤切换(引导各步、启动页 → 主页)。 见 docs/openspec/changes/theme/design.md
-  static const page = Duration(milliseconds: 300);
+  static const page = Duration(milliseconds: 600);
 
   // 首次出现的列表逐项错开(≤ 30ms,只错开前 [staggerLimit] 项)。 见 docs/openspec/changes/theme/design.md
   static const stagger = Duration(milliseconds: 30);

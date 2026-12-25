@@ -29,6 +29,7 @@ import 'package:oasx/ui/settings/settings_widgets.dart';
 import 'package:oasx/ui/skeleton/gate/gate.dart';
 import 'package:oasx/ui/skeleton/router/app_router.dart';
 import 'package:oasx/ui/themes/backdrop.dart';
+import 'package:oasx/ui/themes/motion.dart';
 import 'package:oasx/ui/themes/wallpaper/wallpaper_render.dart';
 import 'package:oasx/wallpaper/custom_wallpaper.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -415,22 +416,34 @@ void main() {
     );
     expect(
       container.read(settingsProvider).pageTransitionStyle,
-      PageTransitionStyle.none,
+      PageTransitionStyle.fadeThrough,
     );
     await tester.tap(find.text('页面切换动画'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('立方体'));
+    for (final label in ['无', '翻转', '淡入淡出', '共享轴']) {
+      expect(
+        find.descendant(of: find.byType(Dialog), matching: find.text(label)),
+        findsOneWidget,
+      );
+    }
+    expect(
+      find.descendant(of: find.byType(Dialog), matching: find.text('默认')),
+      findsNothing,
+    );
+    expect(find.text('翻页'), findsNothing);
+    expect(find.text('立方体'), findsNothing);
+    await tester.tap(find.text('共享轴'));
     await tester.pumpAndSettle();
     expect(
       container.read(settingsProvider).pageTransitionStyle,
-      PageTransitionStyle.cube,
+      PageTransitionStyle.sharedAxis,
     );
     expect(find.widgetWithText(SettingsTile, '页面切换动画'), findsOneWidget);
 
     await tester.tap(find.text('页面切换动画'));
     await tester.pumpAndSettle();
     await tester.tap(
-      find.descendant(of: find.byType(Dialog), matching: find.text('默认')),
+      find.descendant(of: find.byType(Dialog), matching: find.text('无')),
     );
     await tester.pumpAndSettle();
     expect(
@@ -448,7 +461,7 @@ void main() {
     );
     await container
         .read(settingsProvider.notifier)
-        .setPageTransitionStyle(PageTransitionStyle.pageTurn);
+        .setPageTransitionStyle(PageTransitionStyle.flip);
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('设置'));
     await tester.pumpAndSettle();
@@ -456,7 +469,7 @@ void main() {
 
     await tester.tap(find.text('外观'));
     await tester.pump();
-    await tester.pump(const Duration(milliseconds: 100));
+    await tester.pump(AppMotion.page * 0.33);
     expect(find.text('调度器'), findsOneWidget);
     expect(find.text('外观模式'), findsOneWidget);
     final verticalTransforms = tester
@@ -477,7 +490,7 @@ void main() {
     expect(routes, isNot(contains('MenuRoute')));
   });
 
-  testWidgets('menu replacement moving up turns the page upward', (
+  testWidgets('menu replacement moving up reverses the flip direction', (
     tester,
   ) async {
     await openApp(tester, const Size(1440, 900));
@@ -486,7 +499,7 @@ void main() {
     );
     await container
         .read(settingsProvider.notifier)
-        .setPageTransitionStyle(PageTransitionStyle.pageTurn);
+        .setPageTransitionStyle(PageTransitionStyle.flip);
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('设置'));
     await tester.pumpAndSettle();
@@ -496,17 +509,15 @@ void main() {
 
     await tester.tap(find.text('常规'));
     await tester.pump();
-    await tester.pump(const Duration(milliseconds: 100));
+    await tester.pump(AppMotion.page * 0.33);
     expect(find.text('外观模式'), findsOneWidget);
-    final upward = tester.widgetList<Transform>(find.byType(Transform)).where((
+    final reverse = tester.widgetList<Transform>(find.byType(Transform)).where((
       widget,
     ) {
       final matrix = widget.transform;
-      return widget.alignment == Alignment.topCenter &&
-          matrix.entry(3, 2).abs() > 0.0001 &&
-          matrix.entry(2, 1) < -0.0001;
+      return matrix.entry(3, 2).abs() > 0.0001 && matrix.entry(2, 1) < -0.0001;
     });
-    expect(upward, isNotEmpty);
+    expect(reverse, isNotEmpty);
 
     await tester.pumpAndSettle();
     expect(appRouter(tester).currentPath, '/settingsview');

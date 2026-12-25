@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -186,7 +188,7 @@ void main() {
       );
       expect(
         legacy.read(settingsProvider).pageTransitionStyle,
-        PageTransitionStyle.none,
+        PageTransitionStyle.fadeThrough,
       );
 
       await legacy
@@ -210,11 +212,11 @@ void main() {
       final c = container();
       expect(
         c.read(settingsProvider).pageTransitionStyle,
-        PageTransitionStyle.none,
+        PageTransitionStyle.fadeThrough,
       );
       await c
           .read(settingsProvider.notifier)
-          .setPageTransitionStyle(PageTransitionStyle.flip);
+          .setPageTransitionStyle(PageTransitionStyle.none);
       await c.read(settingsProvider.notifier).setThemeMode(ThemeMode.dark);
       await pumpEventQueue();
 
@@ -224,16 +226,46 @@ void main() {
       expect(second.read(settingsProvider).themeMode, ThemeMode.dark);
       expect(
         second.read(settingsProvider).pageTransitionStyle,
-        PageTransitionStyle.flip,
+        PageTransitionStyle.none,
       );
 
       await second
           .read(settingsProvider.notifier)
-          .setPageTransitionStyle(PageTransitionStyle.cube);
+          .setPageTransitionStyle(PageTransitionStyle.sharedAxis);
+      await pumpEventQueue();
+      final third = container();
+      third.read(settingsProvider);
+      await pumpEventQueue();
       expect(
-        second.read(settingsProvider).glassRenderMode,
+        third.read(settingsProvider).pageTransitionStyle,
+        PageTransitionStyle.sharedAxis,
+      );
+      expect(
+        third.read(settingsProvider).glassRenderMode,
         GlassRenderMode.auto,
       );
     },
   );
+
+  test('removed page transition styles fall back to the default', () async {
+    for (final removed in ['pageTurn', 'cube']) {
+      await database.store.write(
+        AppearancePreferences.themeMode,
+        jsonEncode({
+          'themeMode': ThemeMode.dark.name,
+          'glassRenderMode': GlassRenderMode.standard.name,
+          'pageTransitionStyle': removed,
+        }),
+        domain: AppearancePreferences.domain,
+        destroyKey: AppearancePreferences.version,
+      );
+      final c = container();
+      c.read(settingsProvider);
+      await pumpEventQueue();
+      expect(
+        c.read(settingsProvider).pageTransitionStyle,
+        PageTransitionStyle.fadeThrough,
+      );
+    }
+  });
 }

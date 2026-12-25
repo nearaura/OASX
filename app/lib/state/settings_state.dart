@@ -23,7 +23,7 @@ class AppSettings {
   const AppSettings({
     this.themeMode = ThemeMode.system,
     this.glassRenderMode = GlassRenderMode.auto,
-    this.pageTransitionStyle = PageTransitionStyle.none,
+    this.pageTransitionStyle = PageTransitionStyle.fadeThrough,
   });
 
   final ThemeMode themeMode;
@@ -93,7 +93,7 @@ AppSettings _decodeSettings(String encoded) {
         pageTransitionStyle:
             PageTransitionStyle.values
                 .asNameMap()[raw['pageTransitionStyle']] ??
-            PageTransitionStyle.none,
+            PageTransitionStyle.fadeThrough,
       );
     }
   } on FormatException {

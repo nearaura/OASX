@@ -8,7 +8,7 @@ import 'package:oasx/ui/themes/motion.dart';
 import 'package:oasx/ui/themes/page_transition_direction.dart';
 import 'package:oasx/ui/themes/page_transitions.dart';
 
-// 需要动画时直接 replacePath 会先移除旧页;先 push 保住旧页,新页进入动画完成后再移除;默认样式和减少动画直接替换,历史语义仍是替换。 见 docs/openspec/changes/skeleton/design.md$5
+// 需要动画时直接 replacePath 会先移除旧页;先 push 保住旧页,新页进入动画完成后再移除;「无」样式和减少动画直接替换,历史语义仍是替换。 见 docs/openspec/changes/skeleton/design.md$5
 void replacePathWithPageTransition(
   BuildContext context,
   StackRouter router,

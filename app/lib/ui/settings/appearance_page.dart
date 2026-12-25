@@ -25,9 +25,9 @@ import 'package:oasx/ui/themes/theme_reveal.dart';
 
 String _pageTransitionLabel(PageTransitionStyle style) => switch (style) {
   PageTransitionStyle.none => 'appearancePageTransitionNone'.tr(),
-  PageTransitionStyle.pageTurn => 'appearancePageTransitionPageTurn'.tr(),
   PageTransitionStyle.flip => 'appearancePageTransitionFlip'.tr(),
-  PageTransitionStyle.cube => 'appearancePageTransitionCube'.tr(),
+  PageTransitionStyle.fadeThrough => 'appearancePageTransitionFadeThrough'.tr(),
+  PageTransitionStyle.sharedAxis => 'appearancePageTransitionSharedAxis'.tr(),
 };
 
 @RoutePage(name: 'AppearanceRoute')
