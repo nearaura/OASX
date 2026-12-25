@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0
 // 迁入自 dsh-go 的 ui/common/discard_guard.dart，见 THIRD_PARTY_NOTICES.md。
 
+import 'package:exui/exui.dart';
 import 'package:flutter/material.dart';
 import 'package:oasx/l10n/l10n.dart';
 import 'package:oasx/ui/common/app_overlay.dart';
@@ -38,23 +39,37 @@ class DiscardGuard extends StatefulWidget {
   static Future<bool> _ask(BuildContext context) async {
     final discard = await showAppDialog<bool>(
       context: context,
-      builder: (dialog) => AlertDialog(
-        title: Text('discardTitle'.tr()),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialog, false),
-            child: Text('discardKeepEditing'.tr()),
-          ),
-          FilledButton(
-            style: FilledButton.styleFrom(
-              backgroundColor: OasxColors.of(dialog).danger,
-              foregroundColor: OasxColors.of(dialog).onDanger,
+      builder: (dialog) =>
+          [
+            Text(
+              'discardTitle'.tr(),
+              style: Theme.of(dialog).textTheme.headlineSmall,
             ),
-            onPressed: () => Navigator.pop(dialog, true),
-            child: Text('discardConfirm'.tr()),
+            const SizedBox(height: 16),
+            OverflowBar(
+              alignment: MainAxisAlignment.end,
+              overflowAlignment: OverflowBarAlignment.end,
+              spacing: 8,
+              overflowSpacing: 8,
+              children: [
+                TextButton(
+                  onPressed: () => Navigator.pop(dialog, false),
+                  child: Text('discardKeepEditing'.tr()),
+                ),
+                FilledButton(
+                  style: FilledButton.styleFrom(
+                    backgroundColor: OasxColors.of(dialog).danger,
+                    foregroundColor: OasxColors.of(dialog).onDanger,
+                  ),
+                  onPressed: () => Navigator.pop(dialog, true),
+                  child: Text('discardConfirm'.tr()),
+                ),
+              ],
+            ),
+          ].column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
           ),
-        ],
-      ),
     );
     return discard ?? false;
   }

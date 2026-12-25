@@ -6,6 +6,7 @@
 
 import 'package:exui/exui.dart';
 import 'package:flutter/material.dart';
+import 'package:oasx/ui/common/component/option_hover.dart';
 import 'package:oasx/ui/common/component/overview_card.dart'
     show OverviewChevron;
 import 'package:oasx/ui/common/component/sheet_title_bar.dart'
@@ -132,6 +133,9 @@ class ListPageRow extends StatelessWidget {
           );
     Widget row(double maxValueWidth) => InkWell(
       onTap: onTap,
+      hoverColor: OptionHoverSurface.disablesRowHoverOf(context)
+          ? Colors.transparent
+          : null,
       child:
           [
                 if (glyph != null) ...[
@@ -230,7 +234,7 @@ class ListPageRow extends StatelessWidget {
   }
 }
 
-// A card of [ListPageRow]s: card-tier glass, radius 20, rows touching (no dividers), 4 above and below. 见 docs/openspec/changes/component-system/design.md
+// A card of [ListPageRow]s: card-tier glass, themed radius (default 12), rows touching (no dividers), 4 above and below. 见 docs/openspec/changes/component-system/design.md
 class ListPageCard extends StatelessWidget {
   const ListPageCard({
     super.key,
@@ -247,6 +251,7 @@ class ListPageCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cardShape = OasxThemeStyle.of(context).cardShape();
     return [
           if (title case final title?)
             Semantics(
@@ -255,19 +260,25 @@ class ListPageCard extends StatelessWidget {
             ).padding(const EdgeInsets.fromLTRB(8, 0, 8, 8)),
           GlassSurface(
             tier: GlassTier.card,
-            borderRadius: AppShape.radiusLg,
+            shape: cardShape,
             child: Material(
               type: MaterialType.transparency,
               clipBehavior: Clip.antiAlias,
-              shape: const RoundedSuperellipseBorder(
-                borderRadius: AppShape.radiusLg,
-              ),
-              child: children
-                  .column(
+              shape: cardShape,
+              child:
+                  [
+                    for (final (index, child) in children.indexed)
+                      OptionHoverSurface(
+                        padding: EdgeInsets.only(
+                          top: index == 0 ? 4 : 0,
+                          bottom: index == children.length - 1 ? 4 : 0,
+                        ),
+                        child: child,
+                      ),
+                  ].column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     mainAxisSize: MainAxisSize.min,
-                  )
-                  .paddingSymmetric(vertical: 4),
+                  ),
             ),
           ),
         ]

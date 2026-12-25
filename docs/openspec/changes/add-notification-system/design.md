@@ -62,11 +62,11 @@ acquire(owner) → Future<ModalPermit>；空闲立即完成，否则 FIFO 等待
 
 业务 await 后检查所属页面是否仍存活，并在 try/finally 中归还许可；退出时取消等待。若退出与授予同时发生，await 后的存活检查触发 finally 释放。许可不受通知开关影响，不包含 Widget、BuildContext 或业务文案。相比 queued(position)，Future 让业务直接等待最终结果，不需要轮询和另建授予流。
 
-弹窗界面归业务，但形态统一为液态玻璃：经应用现有浮层入口渲染（`ui/common/app_overlay.dart` 的 `showAppDialog`：透明 `Dialog` 背景 + `LiquidSurface.overlay`），沿用现有玻璃表面与“减少透明效果”降级，不直接使用主题默认的不透明 `AlertDialog`。遵循 `liquid_glass_widgets` 的规则“绝不要在折射玻璃中嵌套折射玻璃”：弹窗内只使用一层液态玻璃表面，不再嵌套其他折射玻璃组件；多个玻璃浮层只可平铺，不能上下叠加。
+弹窗界面归业务，但形态统一为液态玻璃：经应用现有浮层入口渲染（`ui/common/app_overlay.dart` 的 `showAppDialog`：透明 `Dialog` 背景 + `LiquidSurface.overlay`），沿用现有玻璃表面与“减少透明效果”降级，不直接使用主题默认的不透明 `AlertDialog`。模态圆角统一读取主题 `cardRadius`（缺省 12），不使用 `AppShape.xl` 的 28；`showAppDialog` 的透明 `Dialog` 与 `showAppSheet` 的 `BottomSheet` 外层不设置可见描边、不做圆角裁切，表面、阴影和描边只由内层 `LiquidSurface` 绘制。`DiscardGuard` 的确认内容直接放进玻璃层，不嵌套 `AlertDialog`。遵循 `liquid_glass_widgets` 的规则“绝不要在折射玻璃中嵌套折射玻璃”：弹窗内只使用一层液态玻璃表面，不再嵌套其他折射玻璃组件；多个玻璃浮层只可平铺，不能上下叠加。
 
 ### 7. 轻提示独立入口
 
-应用内反馈入口负责复制、保存及其显示期限，不走系统分派。需要撤销时由业务提供动作及有效期，轻提示不持有业务状态副本。实时活动及节奏反馈不混入当前提醒模型。
+应用内反馈入口负责复制、保存及其显示期限，不走系统分派。需要撤销时由业务提供动作及有效期，轻提示不持有业务状态副本。实时活动及节奏反馈不混入当前提醒模型。设置页的系统通知权限请求结果（已启用/被拒绝）也走这个入口，按窗口布局显示在底部或右上角，不使用底部 `SnackBar`。
 
 轻提示的位置与形态按窗口布局（`ui/common/layout/window_layout.dart` 的 `WindowLayout`，宽高比分档，与骨架共用）区分：
 

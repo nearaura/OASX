@@ -24,10 +24,13 @@ Future<T?> showAppDialog<T>({
           )
         : null,
     builder: (context) {
+      // 外层只负责路由和定位，表面、阴影和描边全部由液态玻璃层绘制。 见 docs/openspec/changes/add-notification-system/design.md$6
       final dialog = Dialog(
         backgroundColor: Colors.transparent,
         constraints: const BoxConstraints(maxWidth: 560),
         elevation: 0,
+        shape: const Border(),
+        clipBehavior: Clip.none,
         child: LiquidSurface.overlay(
           backgroundKey: backgroundKey,
           child: builder(context).paddingAll(16),
@@ -92,6 +95,9 @@ Future<T?> showAppSheet<T>({
     context: context,
     backgroundColor: Colors.transparent,
     isScrollControlled: true,
+    // 外层不画描边、不做圆角裁切，底部弹层的圆角和边框由玻璃层统一提供。 见 docs/openspec/changes/add-notification-system/design.md$6
+    shape: const Border(),
+    clipBehavior: Clip.none,
     builder: (context) => LiquidSurface.overlay(
       backgroundKey: backgroundKey,
       child: builder(context)

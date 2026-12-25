@@ -6,6 +6,7 @@ import 'package:oasx/ui/themes/interaction/pressable.dart';
 import 'package:oasx/ui/themes/interaction/ui_trace.dart';
 import 'package:oasx/ui/themes/motion.dart';
 import 'package:oasx/ui/themes/shapes.dart';
+import 'package:oasx/ui/themes/theme_style.dart';
 
 // 玻璃表面:**模糊背后的内容 → 叠半透明填充 → 发丝描边 + 顶边高光 → 外投影**。`dart GlassSurface( tier: GlassTier.chrome, stadium: true, onTap: openSessions, padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10), child: Text('修复登录重复提交'), ) ` ## 性能约定 - 只有 [GlassTier.chrome] / [GlassTier.sheet] 默认真模糊;同屏真模糊的 元素控制在 3 个以内(顶栏、输入条、弹层)。- 同屏多个**互不重叠**的模糊件(顶栏左圆钮 + 标题胶囊 + 右圆钮)放进同一个 `BackdropGroup`,并传 [grouped] = true,引擎只采一次背景。- 模糊用 `ImageFilterConfig.blur(bounded: true)`:采样不越出形状边界, 边缘不会被外面的颜色"渗"进来(iOS 同款)。- 降级:主题里 `OasxSurfaces.blurEnabled == false`(设置"减少透明效果"/ 低端机)或系统高对比度时,不创建 `BackdropFilter`,改用近乎不透明的 `fallbackFill` —— 观感是"磨砂纸",可读性不降。## 为什么阴影要单独画 玻璃内部是半透明的,普通 `BoxShadow` 画在形状下方会透过玻璃、又被模糊 一次,玻璃中间发灰。这里用 even-odd 裁剪,只在形状**外部**画投影。 见 docs/openspec/changes/theme/design.md
 class GlassSurface extends StatelessWidget {
@@ -32,7 +33,7 @@ class GlassSurface extends StatelessWidget {
   // 材质层级,决定默认的填充 / 模糊 / 阴影 / 圆角。 见 docs/openspec/changes/theme/design.md
   final GlassTier tier;
 
-  // 连续圆角半径。缺省按层级:chrome / sheet 用 xl(28)、card 用 md(14)、pill 用胶囊。 见 docs/openspec/changes/theme/design.md
+  // 连续圆角半径。缺省按层级:chrome 用 xl(28)、sheet/card 用主题 cardRadius(缺省 12)、pill 用胶囊。 见 docs/openspec/changes/theme/design.md
   final BorderRadiusGeometry? borderRadius;
   final ShapeBorder? shape;
 
@@ -60,27 +61,33 @@ class GlassSurface extends StatelessWidget {
   final VoidCallback? onLongPress;
   final Widget? child;
 
-  BorderRadiusGeometry get _radius =>
+  BorderRadiusGeometry _radius(OasxThemeStyle themeStyle) =>
       borderRadius ??
       switch (tier) {
-        GlassTier.chrome || GlassTier.sheet => AppShape.radiusXl,
-        GlassTier.card => AppShape.radiusMd,
+        GlassTier.chrome => AppShape.radiusXl,
+        GlassTier.sheet || GlassTier.card => BorderRadius.all(
+          Radius.circular(themeStyle.cardRadius),
+        ),
         GlassTier.pill => AppShape.radiusLg,
       };
 
   bool get _isStadium =>
       stadium || (!circle && borderRadius == null && tier == GlassTier.pill);
 
-  ShapeBorder get _shape {
+  ShapeBorder _shape(OasxThemeStyle themeStyle) {
     if (shape case final customShape?) return customShape;
     if (circle) return const CircleBorder();
     if (_isStadium) return const StadiumBorder();
-    return RoundedSuperellipseBorder(borderRadius: _radius);
+    if (tier == GlassTier.card && borderRadius == null) {
+      return themeStyle.cardShape();
+    }
+    return RoundedSuperellipseBorder(borderRadius: _radius(themeStyle));
   }
 
   @override
   Widget build(BuildContext context) {
     final surfaces = OasxSurfaces.of(context);
+    final themeStyle = OasxThemeStyle.of(context);
     final s = style ?? surfaces.glass(tier);
     final highContrast = MediaQuery.maybeHighContrastOf(context) ?? false;
     final reduce = !surfaces.blurEnabled || highContrast || uiTraceNoBlur;
@@ -95,7 +102,7 @@ class GlassSurface extends StatelessWidget {
     final fill = useBlur
         ? Color.lerp(s.fallbackFill, s.fill, settled ?? 1)!
         : (reduce || s.blurs ? s.fallbackFill : s.fill);
-    final shape = _shape;
+    final shape = _shape(themeStyle);
     final textDirection = Directionality.maybeOf(context);
 
     Widget content = child ?? const SizedBox.shrink();
@@ -144,7 +151,7 @@ class GlassSurface extends StatelessWidget {
               enabled: sampling,
               child: content,
             );
-      content = _clip(content);
+      content = _clip(content, themeStyle);
     }
 
     if (s.shadows.isNotEmpty) {
@@ -160,7 +167,7 @@ class GlassSurface extends StatelessWidget {
     return content;
   }
 
-  Widget _clip(Widget child) {
+  Widget _clip(Widget child, OasxThemeStyle themeStyle) {
     if (shape case final customShape?) {
       return ClipPath.shape(shape: customShape, child: child);
     }
@@ -171,7 +178,7 @@ class GlassSurface extends StatelessWidget {
         child: child,
       );
     }
-    return ClipRSuperellipse(borderRadius: _radius, child: child);
+    return ClipRSuperellipse(borderRadius: _radius(themeStyle), child: child);
   }
 
   static ImageFilterConfig _filterFor(double sigma, double saturation) {

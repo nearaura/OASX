@@ -94,6 +94,7 @@ class FeatureCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = OasxColors.of(context);
+    final cardShape = OasxThemeStyle.of(context).cardShape();
     final scheme = theme.colorScheme;
     final (:fill, :ink) =
         circle ?? (fill: scheme.primaryContainer, ink: scheme.primary);
@@ -166,13 +167,11 @@ class FeatureCard extends StatelessWidget {
           duration: AppMotion.of(context, AppMotion.quick),
           child: GlassSurface(
             tier: GlassTier.card,
-            borderRadius: AppShape.radiusLg,
+            shape: cardShape,
             child: Material(
               type: MaterialType.transparency,
               clipBehavior: Clip.antiAlias,
-              shape: const RoundedSuperellipseBorder(
-                borderRadius: AppShape.radiusLg,
-              ),
+              shape: cardShape,
               child: InkWell(
                 onTap: enabled ? onTap : null,
                 child: body.constrainedBox(

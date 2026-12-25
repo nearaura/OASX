@@ -236,7 +236,6 @@ class _NoticeCardState extends State<_NoticeCard> {
     final tone = _tone(context, notice.kind);
     return GlassSurface(
       tier: GlassTier.card,
-      borderRadius: BorderRadius.circular(14),
       onTap: _toggle,
       child:
           [
