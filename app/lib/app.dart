@@ -275,6 +275,12 @@ class _OasxAppState extends ConsumerState<OasxApp> with WidgetsBindingObserver {
     final cardFillDark = ref.watch(
       appearanceProvider.select((s) => s.cardFillDark),
     );
+    final submenuFillLight = ref.watch(
+      appearanceProvider.select((s) => s.submenuFillLight),
+    );
+    final submenuFillDark = ref.watch(
+      appearanceProvider.select((s) => s.submenuFillDark),
+    );
     final reduced = AppMotion.reduced(context);
     final light = buildLightTheme(
       accent: accent,
@@ -286,6 +292,7 @@ class _OasxAppState extends ConsumerState<OasxApp> with WidgetsBindingObserver {
       pageTransitionDirections: _pageTransitionDirections,
       pageTransitionNarrowResolver: _isNarrowPageTransition,
       cardFill: cardFillLight,
+      submenuFill: submenuFillLight,
     );
     final dark = buildDarkTheme(
       accent: accent,
@@ -297,6 +304,7 @@ class _OasxAppState extends ConsumerState<OasxApp> with WidgetsBindingObserver {
       pageTransitionDirections: _pageTransitionDirections,
       pageTransitionNarrowResolver: _isNarrowPageTransition,
       cardFill: cardFillDark,
+      submenuFill: submenuFillDark,
     );
     return MaterialApp.router(
       title: 'OASX',

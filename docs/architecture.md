@@ -112,8 +112,9 @@ main.dart (ProviderScope)
 | 分组 | 目录 | 说明 |
 |---|---|---|
 | 骨架与布局 | `skeleton/` `skeleton/gate/` `skeleton/layout/` `onboarding/` | 启动壳与判定、导航与抽屉、窗口与系统栏、跨端布局 |
+| 子菜单导航 | `submenu/` | 二级菜单的树、图标、选中态、展开/收起、尾部信息、子菜单样式展示页、数据与分支展开状态（`state/submenu/`）；一级菜单、共享选择状态和 `MainDestination` 路由元数据契约留在原位置 |
 | 安装与接入 | `install/` `update/` `connection/` `hosts/` `engine/` `devices/` `remote/` | 安装与更新、登录与连接、主机切换、后端管理与救援、设备探测、远程配对与备份 |
-| 任务与执行 | `overview/` `tasks/` `config/` | 总览负责当前运行、任务启停、队列调整、优先级、中断与续跑、实时画面和日志。任务与实例管理归 `tasks/`，参数与计划归 `config/`。 |
+| 任务与执行 | `overview/` `tasks/` `config/` | 总览负责当前运行、任务启停、队列调整、优先级、中断与续跑、实时画面和日志。任务与实例管理归 `tasks/`，包含任务配置页 `TaskConfigView`（`/instances/:instanceId/taskconfigview`）；参数与计划归 `config/`。 |
 | 运行观测 | `statistics/` `audit/` `monitor/` | 运行统计、审计时间线、设备与环境状态 |
 | 会话与回放 | `sessions/` `replay/` | 会话列表、详情与产物、归档导出、运行回放与续跑 |
 | AI 与桌宠 | `chat/` `assistant/` `pets/` | AI 对话、全局助手、媒体与语音、桌宠与悬浮窗 |
@@ -121,7 +122,7 @@ main.dart (ProviderScope)
 | 通知与社区 | `notifications/` `share/` `community/` | 通知与公告、分享码与托管、活动日历、社区与 Star 提醒 |
 | 设置与平台 | `settings/` `platform/` | 应用设置、搜索与关于、各操作系统专属界面 |
 | 通用界面 | `themes/` `themes/interaction/` `common/` `common/component/` | 品牌与主题、字体与动效、交互层（`Pressable` / `UiTrace`）、跨页复用的入口与写法层、通用组件（31 个自 dsh-Go 迁入的控件，见 `openspec/changes/component-system/`） |
-| 组件展示 | `home/component_gallery/` | 通用组件与交互层的验收面：六个分类页直接挂在 home 二级菜单的「组件」分组下（不设单页入口），逐组件陈列状态，外观/配色走页头的设置入口 |
+| 组件展示 | `home/component_gallery/` | 通用组件与交互层的验收面：六个分类页直接挂在 home 二级菜单的「组件」分组下（不设单页入口），逐组件陈列状态，外观/配色走页头的设置入口；同一分组末尾另有由 `ui/submenu/` 提供的子菜单样式展示页 |
 
 **链式样式**以 exui 为基础，完整覆盖 styled_widget 的 Widget、Text、TextSpan、Icon、列表、动画和手势组合能力，再补充选定的 exui 常用基础方法。优先复用 exui 的完整实现，效果、参数或属性保留存在缺口时允许最小适配或定点修正。迁移保留原配置值、key、文字全部属性及组件行为。prefer_exui_chain 依据已实现并通过等价测试的方法及参数范围约束 lib/ui/，超出当前支持范围的原生构造允许使用，必需能力缺口继续列为待办。详细要求见 [style-system 设计](openspec/changes/style-system/design.md)，能力与实现状态见 [映射表](openspec/changes/style-system/styled-widget-mapping.md)。
 
@@ -131,7 +132,8 @@ main.dart (ProviderScope)
 - 新增总览的执行控制、实时画面或日志时，放 `ui/overview/`。手机上的画面全屏页也放这里。文件增多时再在域内加子目录。
 - `ui/` 下的业务子域各自维护页面、组件和逻辑，禁止直接导入其他业务子域的实现。跨域共用的组件、数据类型、窗口断点和独立页布局放在 `ui/common/`，骨架自身的布局留在 `ui/skeleton/layout/`。各端专属界面按上表归入 `ui/platform/`。
 - 主视图导航负责切换主视区的业务目的地。`/menu` 和 `/menu/<分组>` 是窄屏专用路由。一级菜单无左上角返回按钮，二级菜单左上角返回 `/menu`，底栏左侧回到最近选中的业务目的地。独立页通过整页跳转打开，完成后回到发起跳转的目的地，主界面按当前窗口宽高比排布。采用 `auto_route`，详见 [骨架设计 · 路由方案](openspec/changes/skeleton/design.md#21-路由方案auto_route)。
-- 一级菜单、二级菜单及目的地分组放在 `ui/common/navigator/`。每个主视图在自己的文件声明菜单分组、菜单文案和可选标题。总路由表引用该页的 `routeMeta`，骨架决定菜单的呈现位置。选择与返回规则见 [navigator](openspec/changes/navigator/design.md)。
+- 二级菜单、树组件、子菜单数据、子菜单样式展示页放在 `ui/submenu/`；子菜单的行为、尺寸、颜色和设置契约由 [submenu OpenSpec](openspec/changes/submenu/design.md) 维护；分支展开/收起状态放在 `state/submenu/submenu_state.dart`。一级菜单、窄屏一级菜单页和 `MainDestination` 等共享导航契约留在 `ui/common/navigator/`；选择状态继续由根级 `state/navigation_state.dart` 提供，不搬进子菜单域。子菜单样式展示页挂在主页的「组件」分组下，但页面归子菜单域，直接复用本域树与行组件。每个主视图在自己的文件声明菜单分组、菜单文案和可选标题。总路由表引用该页的 `routeMeta`，骨架决定菜单的呈现位置。选择与返回规则见 [navigator](openspec/changes/navigator/design.md)。
+- 任务定义卡片与任务配置页共用 `state/tasks/` 的任务实例、显示方案和分组状态；`ui/submenu/` 不导入 `ui/tasks/`，`ui/tasks/` 也不反向依赖其他业务 UI 域。任务配置页是 `/instances/:instanceId/taskconfigview` 的页面级主视图，从左侧任务定义卡片进入，返回 `/instances/:instanceId/overview` 时恢复原调度器、运行队列和日志。
 - 页面组件、`@RoutePage()`、路径和该页的路由入口放在同一个源文件。先有页面，再登记路由。`ui/skeleton/router/app_router.dart` 负责导入、注册和组织路由层级。表单、按钮以及页面专属的返回处理归页面文件。共享跳转规则归路由层，页面用生成的类型化入口或回调衔接。
 - 应用内跳转优先使用已登记的路径。当前页可以被替换时优先用 `replacePath`。目标页完成后需要返回原页时用 `pushPath`。
 - 挂载到 `main_area` 的业务主视图，组件类名以 `View` 结尾，文件名以 `_view.dart` 结尾，路由路径末段直接拼接 `view`，无需连字符。业务名已以 `view` 结尾时沿用原名，例如 `/overview`。菜单页、独立页、骨架和面板沿用各自的命名。例如 `OverviewView` 对应 `overview_view.dart` 和 `/overview`。
@@ -180,7 +182,7 @@ cd app && flutter test test/arch/import_direction_test.dart
 - 生成物（`*.gr.dart`、`*.g.dart`、`*.freezed.dart`）不参与分层判断：`app_router.gr.dart` 需要引用所有页面。
 - `ui/` 的一级目录就是层。新增业务域自动纳入规则，不用登记清单；`ui/` 根下的散文件不参与分层。
 - `_allowedExternal` 只记录已经存在的反向边，只减不增。import 消失后要同步删掉，否则测试会报"这条边已经不存在"。
-- 现状：`skeleton/`、`common/` 和 `config/`、`connection/`、`home/`、`onboarding/`、`overview/`、`settings/` 已落地。主题模型与分平台存储在 `lib/themes/`，ZIP 校验依赖放在 `lib/pets/`，主题文案放在 `lib/l10n/`。状态层所需的强调色及其计算依赖直接放在 `lib/themes/`。`lib/workshop/` 保留从 dsh-go 搬入的导出、包模型与安装收据代码。`ui/themes/` 装配 ThemeData、语义色和渲染部件。
+- 现状：`skeleton/`、`common/` 和 `config/`、`connection/`、`home/`、`onboarding/`、`overview/`、`settings/`、`submenu/`、`tasks/` 已落地；[navigator 变更](openspec/changes/navigator/tasks.md) 已将二级菜单从 `menu/` 迁到 `submenu/`，共享选择状态在根级 `state/navigation_state.dart`，分支展开状态在 `state/submenu/`，任务与实例数据在根级 `state/tasks/`。主题模型与分平台存储在 `lib/themes/`，ZIP 校验依赖放在 `lib/pets/`，主题文案放在 `lib/l10n/`。状态层所需的强调色及其计算依赖直接放在 `lib/themes/`。`lib/workshop/` 保留从 dsh-go 搬入的导出、包模型与安装收据代码。`ui/themes/` 装配 ThemeData、语义色和渲染部件。
 
 #### `store/` 门面
 

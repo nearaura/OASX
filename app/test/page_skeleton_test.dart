@@ -14,11 +14,14 @@ import 'package:oasx/state/appearance_state.dart';
 import 'package:oasx/state/navigation_state.dart';
 import 'package:oasx/state/notifications/notifications_state.dart';
 import 'package:oasx/state/settings_state.dart';
+import 'package:oasx/state/tasks/tasks_state.dart';
 import 'package:oasx/state/wallpaper/wallpaper_state.dart';
 import 'package:oasx/store/store.dart';
 import 'package:oasx/themes/legacy_preferences.dart';
 import 'package:oasx/themes/page_transition_style.dart';
+import 'package:oasx/themes/submenu_icon_style.dart';
 import 'package:oasx/themes/theme_library.dart';
+import 'package:oasx/ui/common/navigator/menu_destination.dart';
 import 'package:oasx/ui/common/surfaces/liquid_surface.dart';
 import 'package:oasx/ui/common/wallpaper/wallpaper_backdrop.dart';
 import 'package:oasx/ui/common/wallpaper/wallpaper_providers.dart';
@@ -28,8 +31,11 @@ import 'package:oasx/ui/onboarding/onboarding_page.dart';
 import 'package:oasx/ui/settings/settings_widgets.dart';
 import 'package:oasx/ui/skeleton/gate/gate.dart';
 import 'package:oasx/ui/skeleton/router/app_router.dart';
+import 'package:oasx/ui/tasks/task_config_view.dart';
+import 'package:oasx/ui/themes/app_icons.dart';
 import 'package:oasx/ui/themes/backdrop.dart';
 import 'package:oasx/ui/themes/motion.dart';
+import 'package:oasx/ui/themes/semantic_colors.dart';
 import 'package:oasx/ui/themes/wallpaper/wallpaper_render.dart';
 import 'package:oasx/wallpaper/custom_wallpaper.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -89,6 +95,66 @@ void main() {
     expect(Theme.of(context).colorScheme.surface, const Color(0xfff5f2fc));
     expect(find.byType(LiquidSurface), findsNothing);
   });
+
+  testWidgets(
+    'secondary menu uses compact rows, icons, and selected text styling',
+    (tester) async {
+      await openApp(tester, const Size(1440, 900), initialPath: '/homeview');
+      final secondary = find.byKey(const ValueKey('secondary-menu'));
+      final selectedButton = find.descendant(
+        of: secondary,
+        matching: find.widgetWithText(TextButton, '主页'),
+      );
+      expect(selectedButton, findsOneWidget);
+      expect(tester.getSize(selectedButton).height, 32);
+      final selectedText = tester.widget<Text>(
+        find.descendant(of: selectedButton, matching: find.text('主页')),
+      );
+      expect(selectedText.style?.fontWeight, FontWeight.w700);
+      expect(selectedText.style?.fontSize, 14);
+      expect(
+        tester.widget<TextButton>(selectedButton).style?.backgroundColor,
+        isNull,
+      );
+
+      final leafButton = find.descendant(
+        of: secondary,
+        matching: find.widgetWithText(TextButton, '工具'),
+      );
+      expect(tester.getSize(leafButton).height, 32);
+      final leafText = tester.widget<Text>(
+        find.descendant(of: leafButton, matching: find.text('工具')),
+      );
+      expect(leafText.style?.fontWeight, FontWeight.w400);
+      expect(leafText.style?.fontSize, 14);
+      expect(
+        find.descendant(
+          of: leafButton,
+          matching: find.byIcon(
+            AppIcons.resolve(AppIcons.tool, SubmenuIconStyle.semiBold),
+          ),
+        ),
+        findsOneWidget,
+      );
+
+      final branchButton = find.descendant(
+        of: secondary,
+        matching: find.widgetWithText(TextButton, '组件'),
+      );
+      expect(tester.getSize(branchButton).height, 32);
+      expect(
+        find.descendant(
+          of: branchButton,
+          matching: find.byIcon(AppIcons.expand),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: branchButton, matching: find.byType(IconButton)),
+        findsNothing,
+      );
+    },
+  );
 
   testWidgets('narrow menu carries its page background into the glass dialog', (
     tester,
@@ -288,8 +354,18 @@ void main() {
     await tester.tap(find.text('oas1'));
     await tester.pumpAndSettle();
     expect(router.currentPath, oas2);
-    await tester.tap(find.text('任务'));
+    await tester.tap(
+      find.descendant(
+        of: find.byKey(const ValueKey('secondary-menu')),
+        matching: find.widgetWithText(TextButton, '日常'),
+      ),
+    );
     await tester.pumpAndSettle();
+    expect(router.currentPath, oas2);
+    expect(find.text('重启'), findsOneWidget);
+    await tester.tap(find.text('重启'));
+    await tester.pumpAndSettle();
+    expect(router.currentPath, '/instances/oas1/argsview/restart');
     await tester.tap(find.text('日常任务'));
     await tester.pumpAndSettle();
     expect(router.currentPath, oas1);
@@ -541,6 +617,37 @@ void main() {
     expect(find.byType(NavigationBar), findsOneWidget);
   });
 
+  testWidgets('wide primary menu switches submenu and keeps the destination', (
+    tester,
+  ) async {
+    await openApp(
+      tester,
+      const Size(1440, 900),
+      initialPath: '/instances/oas1/argsview/daily',
+    );
+    final router = appRouter(tester);
+    await tester.tap(
+      find.descendant(
+        of: find.byKey(const ValueKey('primary-menu')),
+        matching: find.text('oas2'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(router.currentPath, '/instances/oas1/argsview/daily');
+    final secondary = find.byKey(const ValueKey('secondary-menu'));
+    expect(
+      find.descendant(of: secondary, matching: find.text('总览')),
+      findsOneWidget,
+    );
+    await tester.tap(find.byTooltip('设置'));
+    await tester.pumpAndSettle();
+    expect(router.currentPath, '/instances/oas1/argsview/daily');
+    expect(
+      find.descendant(of: secondary, matching: find.text('外观')),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('wide menu toggle keeps the current destination', (tester) async {
     await openApp(tester, const Size(1440, 900));
     await tester.tap(find.byTooltip('设置'));
@@ -574,8 +681,14 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    expect(appRouter(tester).currentPath, '/instances/oas1/overview');
+    expect(
+      tester.state<ScaffoldState>(find.byType(Scaffold)).isDrawerOpen,
+      true,
+    );
     await tester.tap(find.text('连接'));
     await tester.pumpAndSettle();
+    expect(appRouter(tester).currentPath, '/settings/connectionview');
     expect(find.text('OASX · 连接'), findsOneWidget);
     expect(
       tester.state<ScaffoldState>(find.byType(Scaffold)).isDrawerOpen,
@@ -625,6 +738,479 @@ void main() {
     expect(find.byKey(const ValueKey('primary-menu')), findsOneWidget);
     expect(find.byKey(const ValueKey('secondary-menu')), findsNothing);
   });
+
+  testWidgets(
+    'primary menu keeps Material icons while submenu follows the icon style',
+    (tester) async {
+      await openApp(tester, const Size(1440, 900), initialPath: '/homeview');
+      final primary = find.byKey(const ValueKey('primary-menu'));
+      final primaryIcons = [
+        find.descendant(of: primary, matching: find.byIcon(Icons.home_rounded)),
+        find.descendant(of: primary, matching: find.byIcon(Icons.play_circle)),
+        find.descendant(of: primary, matching: find.byIcon(Icons.settings)),
+      ];
+      expect(
+        find.descendant(of: primary, matching: find.byIcon(Icons.home_rounded)),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: primary, matching: find.byIcon(Icons.play_circle)),
+        findsNWidgets(2),
+      );
+      expect(
+        find.descendant(of: primary, matching: find.byIcon(Icons.settings)),
+        findsOneWidget,
+      );
+      expect(tester.widget<Icon>(primaryIcons.first).color, isNull);
+
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(OasxApp)),
+      );
+      await container
+          .read(appearanceProvider.notifier)
+          .selectSubmenuIconStyle(SubmenuIconStyle.filled);
+      await tester.pumpAndSettle();
+
+      expect(
+        find.descendant(of: primary, matching: find.byIcon(Icons.home_rounded)),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: primary, matching: find.byIcon(Icons.play_circle)),
+        findsNWidgets(2),
+      );
+      expect(
+        find.descendant(of: primary, matching: find.byIcon(Icons.settings)),
+        findsOneWidget,
+      );
+      final secondary = find.byKey(const ValueKey('secondary-menu'));
+      final filledHome = AppIcons.resolve(
+        AppIcons.home,
+        SubmenuIconStyle.filled,
+      );
+      expect(
+        find.descendant(of: primary, matching: find.byIcon(filledHome)),
+        findsNothing,
+      );
+      expect(
+        find.descendant(of: secondary, matching: find.byIcon(filledHome)),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: secondary, matching: find.byIcon(AppIcons.home)),
+        findsNothing,
+      );
+    },
+  );
+
+  testWidgets(
+    'wide branch rows toggle without navigating and leaf rows navigate',
+    (tester) async {
+      await openApp(
+        tester,
+        const Size(1440, 900),
+        initialPath: '/instances/oas1/overview',
+      );
+      final router = appRouter(tester);
+      final secondary = find.byKey(const ValueKey('secondary-menu'));
+      const childKey = ValueKey('submenu-row-restart');
+      final tasksRow = find.descendant(
+        of: secondary,
+        matching: find.widgetWithText(TextButton, '日常'),
+      );
+      await tester.tap(tasksRow);
+      await tester.pumpAndSettle();
+      expect(router.currentPath, '/instances/oas1/overview');
+      expect(
+        find.descendant(of: secondary, matching: find.byKey(childKey)),
+        findsOneWidget,
+      );
+
+      final taskIndicator = find.byKey(
+        const ValueKey('submenu-indicator-default_daily'),
+      );
+      expect(
+        find.descendant(of: tasksRow, matching: taskIndicator),
+        findsOneWidget,
+      );
+      await tester.tap(taskIndicator);
+      await tester.pumpAndSettle();
+      expect(router.currentPath, '/instances/oas1/overview');
+      expect(
+        find.descendant(of: secondary, matching: find.byKey(childKey)),
+        findsNothing,
+      );
+
+      await tester.tap(tasksRow);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(childKey));
+      await tester.pumpAndSettle();
+      expect(router.currentPath, '/instances/oas1/argsview/restart');
+      expect(
+        find.descendant(of: secondary, matching: find.byKey(childKey)),
+        findsOneWidget,
+      );
+
+      await tester.tap(
+        find.descendant(
+          of: find.byKey(const ValueKey('primary-menu')),
+          matching: find.text('主页'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(router.currentPath, '/instances/oas1/argsview/restart');
+      final componentsRow = find.descendant(
+        of: find.byKey(const ValueKey('secondary-menu')),
+        matching: find.widgetWithText(TextButton, '组件'),
+      );
+      await tester.tap(componentsRow);
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.descendant(
+          of: find.byKey(const ValueKey('secondary-menu')),
+          matching: find.byKey(const ValueKey('submenu-row-component_submenu')),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(router.currentPath, '/componentsubmenuview');
+    },
+  );
+
+  testWidgets(
+    'medium branch rows toggle and keep the drawer while leaf rows navigate',
+    (tester) async {
+      await openApp(
+        tester,
+        const Size(820, 900),
+        initialPath: '/instances/oas1/overview',
+      );
+      final router = appRouter(tester);
+      await tester.tap(find.byTooltip('打开菜单抽屉'));
+      await tester.pumpAndSettle();
+      var scaffold = tester.state<ScaffoldState>(find.byType(Scaffold));
+      expect(scaffold.isDrawerOpen, isTrue);
+      final secondary = find.byKey(const ValueKey('secondary-menu'));
+      const childKey = ValueKey('submenu-row-restart');
+      final tasksRow = find.descendant(
+        of: secondary,
+        matching: find.widgetWithText(TextButton, '日常'),
+      );
+
+      await tester.tap(tasksRow);
+      await tester.pumpAndSettle();
+      expect(router.currentPath, '/instances/oas1/overview');
+      expect(scaffold.isDrawerOpen, isTrue);
+      expect(
+        find.descendant(of: secondary, matching: find.byKey(childKey)),
+        findsOneWidget,
+      );
+
+      await tester.tap(tasksRow);
+      await tester.pumpAndSettle();
+      expect(router.currentPath, '/instances/oas1/overview');
+      expect(scaffold.isDrawerOpen, isTrue);
+      expect(
+        find.descendant(of: secondary, matching: find.byKey(childKey)),
+        findsNothing,
+      );
+
+      await tester.tap(tasksRow);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(childKey));
+      await tester.pumpAndSettle();
+      expect(router.currentPath, '/instances/oas1/argsview/restart');
+      expect(scaffold.isDrawerOpen, isFalse);
+
+      await tester.tap(find.byTooltip('打开菜单抽屉'));
+      await tester.pumpAndSettle();
+      scaffold = tester.state<ScaffoldState>(find.byType(Scaffold));
+      expect(scaffold.isDrawerOpen, isTrue);
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('secondary-menu')),
+          matching: find.byKey(childKey),
+        ),
+        findsOneWidget,
+      );
+    },
+  );
+
+  testWidgets('narrow branch rows toggle and leaf rows enter', (tester) async {
+    await openApp(tester, const Size(390, 844), initialPath: '/menu/oas1');
+    final router = appRouter(tester);
+    final secondary = find.byKey(const ValueKey('secondary-menu'));
+    const childKey = ValueKey('submenu-row-restart');
+    expect(
+      find.descendant(of: secondary, matching: find.byKey(childKey)),
+      findsNothing,
+    );
+    final tasksRow = find.descendant(
+      of: secondary,
+      matching: find.widgetWithText(TextButton, '日常'),
+    );
+    expect(
+      find.descendant(of: tasksRow, matching: find.byIcon(AppIcons.disclosure)),
+      findsNothing,
+    );
+    expect(
+      find.descendant(of: tasksRow, matching: find.byIcon(AppIcons.expand)),
+      findsOneWidget,
+    );
+    final overviewRow = find.descendant(
+      of: secondary,
+      matching: find.widgetWithText(TextButton, '总览'),
+    );
+    expect(
+      find.descendant(
+        of: overviewRow,
+        matching: find.byIcon(AppIcons.disclosure),
+      ),
+      findsOneWidget,
+    );
+
+    await tester.tap(tasksRow);
+    await tester.pumpAndSettle();
+    expect(router.currentPath, '/menu/oas1');
+    expect(
+      find.descendant(of: secondary, matching: find.byKey(childKey)),
+      findsOneWidget,
+    );
+
+    await tester.tap(tasksRow);
+    await tester.pumpAndSettle();
+    expect(router.currentPath, '/menu/oas1');
+    expect(
+      find.descendant(of: secondary, matching: find.byKey(childKey)),
+      findsNothing,
+    );
+
+    await tester.tap(tasksRow);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(childKey));
+    await tester.pumpAndSettle();
+    expect(router.currentPath, '/instances/oas1/argsview/restart');
+
+    await tester.tap(find.widgetWithText(NavigationDestination, '菜单'));
+    await tester.pumpAndSettle();
+    expect(router.currentPath, '/menu');
+    await tester.tap(
+      find.descendant(
+        of: find.byKey(const ValueKey('primary-menu')),
+        matching: find.text('oas1'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(router.currentPath, '/menu/oas1');
+    final reentered = find.byKey(const ValueKey('secondary-menu'));
+    final child = find.descendant(
+      of: reentered,
+      matching: find.byKey(childKey),
+    );
+    expect(child, findsOneWidget);
+    final childText = tester.widget<Text>(
+      find.descendant(of: child, matching: find.byType(Text)).first,
+    );
+    expect(childText.style?.fontWeight, FontWeight.w700);
+
+    await tester.tap(
+      find.descendant(
+        of: reentered,
+        matching: find.widgetWithText(TextButton, '日常'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(router.currentPath, '/menu/oas1');
+    expect(
+      find.descendant(of: reentered, matching: find.byKey(childKey)),
+      findsNothing,
+    );
+
+    await tester.tap(find.widgetWithText(NavigationDestination, '主视图'));
+    await tester.pumpAndSettle();
+    expect(router.currentPath, '/instances/oas1/argsview/restart');
+    await tester.tap(find.widgetWithText(NavigationDestination, '菜单'));
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.descendant(
+        of: find.byKey(const ValueKey('primary-menu')),
+        matching: find.text('oas1'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(router.currentPath, '/menu/oas1');
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('secondary-menu')),
+        matching: find.byKey(childKey),
+      ),
+      findsNothing,
+    );
+  });
+
+  testWidgets('narrow leaf row with > enters the leaf', (tester) async {
+    await openApp(tester, const Size(390, 844), initialPath: '/menu/home');
+    final router = appRouter(tester);
+    final toolsRow = find.widgetWithText(TextButton, '工具');
+    expect(
+      find.descendant(of: toolsRow, matching: find.byIcon(AppIcons.disclosure)),
+      findsOneWidget,
+    );
+    await tester.tap(find.byKey(const ValueKey('submenu-indicator-tools')));
+    await tester.pumpAndSettle();
+    expect(router.currentPath, '/toolview');
+  });
+
+  testWidgets('branch expansion is stored per primary menu', (tester) async {
+    await openApp(tester, const Size(1440, 900), initialPath: '/homeview');
+    final router = appRouter(tester);
+    final secondary = find.byKey(const ValueKey('secondary-menu'));
+    await tester.tap(
+      find.descendant(
+        of: secondary,
+        matching: find.widgetWithText(TextButton, '组件'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(router.currentPath, '/homeview');
+    expect(
+      find.descendant(of: secondary, matching: find.text('基础组件')),
+      findsOneWidget,
+    );
+
+    await tester.tap(
+      find.descendant(
+        of: find.byKey(const ValueKey('primary-menu')),
+        matching: find.text('oas1'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(router.currentPath, '/homeview');
+    final oasSecondary = find.byKey(const ValueKey('secondary-menu'));
+    expect(
+      find.descendant(of: oasSecondary, matching: find.text('总览')),
+      findsOneWidget,
+    );
+    await tester.tap(
+      find.descendant(
+        of: oasSecondary,
+        matching: find.widgetWithText(TextButton, '日常'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('submenu-row-restart')), findsOneWidget);
+
+    await tester.tap(
+      find.descendant(
+        of: find.byKey(const ValueKey('primary-menu')),
+        matching: find.text('主页'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('secondary-menu')),
+        matching: find.text('基础组件'),
+      ),
+      findsOneWidget,
+    );
+
+    await tester.tap(
+      find.descendant(
+        of: find.byKey(const ValueKey('primary-menu')),
+        matching: find.text('oas1'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('submenu-row-restart')), findsOneWidget);
+  });
+
+  testWidgets(
+    'selected child does not auto-expand and manual collapse persists',
+    (tester) async {
+      await openApp(
+        tester,
+        const Size(1440, 900),
+        initialPath: '/instances/oas1/argsview/restart',
+      );
+      final router = appRouter(tester);
+      final secondary = find.byKey(const ValueKey('secondary-menu'));
+      const childKey = ValueKey('submenu-row-restart');
+      final tasksRow = find.descendant(
+        of: secondary,
+        matching: find.widgetWithText(TextButton, '日常'),
+      );
+      expect(
+        find.descendant(of: secondary, matching: find.byKey(childKey)),
+        findsNothing,
+      );
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('submenu-indicator-default_daily')),
+          matching: find.byIcon(AppIcons.expand),
+        ),
+        findsOneWidget,
+      );
+
+      await tester.tap(tasksRow);
+      await tester.pumpAndSettle();
+      final child = find.descendant(
+        of: secondary,
+        matching: find.byKey(childKey),
+      );
+      expect(child, findsOneWidget);
+      final childText = tester.widget<Text>(
+        find.descendant(of: child, matching: find.byType(Text)).first,
+      );
+      expect(childText.style?.fontWeight, FontWeight.w700);
+
+      await tester.tap(tasksRow);
+      await tester.pumpAndSettle();
+      expect(router.currentPath, '/instances/oas1/argsview/restart');
+      expect(
+        find.descendant(of: secondary, matching: find.byKey(childKey)),
+        findsNothing,
+      );
+
+      await tester.tap(
+        find.descendant(
+          of: find.byKey(const ValueKey('primary-menu')),
+          matching: find.text('主页'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.descendant(
+          of: find.byKey(const ValueKey('primary-menu')),
+          matching: find.text('oas1'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('secondary-menu')),
+          matching: find.byKey(childKey),
+        ),
+        findsNothing,
+      );
+
+      await tester.tap(
+        find.descendant(
+          of: find.byKey(const ValueKey('secondary-menu')),
+          matching: find.widgetWithText(TextButton, '日常'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final selected = find.descendant(
+        of: find.byKey(const ValueKey('secondary-menu')),
+        matching: find.byKey(childKey),
+      );
+      expect(selected, findsOneWidget);
+      final selectedText = tester.widget<Text>(
+        find.descendant(of: selected, matching: find.byType(Text)).first,
+      );
+      expect(selectedText.style?.fontWeight, FontWeight.w700);
+    },
+  );
 
   testWidgets('swiping changes the selected panel dot', (tester) async {
     await openApp(tester, const Size(390, 844));
@@ -806,6 +1392,771 @@ void main() {
       expect(_wallpaperBackdrop(tester).picture?.image, isNotNull);
     });
   }
+
+  testWidgets(
+    'task definition card fixes device, overview, search, and config entry',
+    (tester) async {
+      await openApp(
+        tester,
+        const Size(1440, 900),
+        initialPath: '/instances/oas1/overview',
+      );
+      final router = appRouter(tester);
+      final secondary = find.byKey(const ValueKey('secondary-menu'));
+      expect(
+        find.descendant(
+          of: secondary,
+          matching: find.byKey(const ValueKey('task-device-header')),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: secondary, matching: find.text('LDPlayer')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: secondary, matching: find.text('127.0.0.1:5555')),
+        findsOneWidget,
+      );
+      final deviceIcon = find.descendant(
+        of: secondary,
+        matching: find.byKey(const ValueKey('task-device-icon')),
+      );
+      expect(deviceIcon, findsOneWidget);
+      expect(
+        (tester.widget<Image>(deviceIcon).image as AssetImage).assetName,
+        'assets/icons/ldplayer.png',
+      );
+      expect(
+        find.descendant(of: secondary, matching: find.text('连接设备')),
+        findsNothing,
+      );
+      expect(
+        find.descendant(of: secondary, matching: find.text('在线')),
+        findsNothing,
+      );
+      expect(
+        tester
+            .widget<Semantics>(
+              find.descendant(
+                of: secondary,
+                matching: find.byKey(const ValueKey('task-device-header')),
+              ),
+            )
+            .properties
+            .label,
+        contains('在线'),
+      );
+      final statusDot = find.descendant(
+        of: secondary,
+        matching: find.byKey(const ValueKey('task-device-status')),
+      );
+      expect(tester.getSize(statusDot), const Size(6, 6));
+      final searchField = tester.widget<TextField>(
+        find.byKey(const ValueKey('task-definition-search')),
+      );
+      expect(searchField.decoration?.hintText, '搜索实例 / 分组');
+      expect(searchField.style?.fontSize, 10);
+      expect(searchField.decoration?.hintStyle?.fontSize, 10);
+      expect(
+        tester
+            .getSize(find.byKey(const ValueKey('task-definition-search')))
+            .height,
+        28,
+      );
+      expect(
+        tester
+            .getSize(find.byKey(const ValueKey('task-definition-search')))
+            .width,
+        greaterThan(92),
+      );
+      final theme = Theme.of(
+        tester.element(find.byKey(const ValueKey('task-definition-search'))),
+      );
+      final expectedControlFill = theme.colorScheme.onSurface.withValues(
+        alpha: 0.06,
+      );
+      final expectedControlBorder = theme.colorScheme.onSurface.withValues(
+        alpha: 0.14,
+      );
+      expect(searchField.decoration?.fillColor, expectedControlFill);
+      expect(
+        (searchField.decoration?.enabledBorder as OutlineInputBorder)
+            .borderSide
+            .color,
+        expectedControlBorder,
+      );
+      final configButton = find.byKey(const ValueKey('task-config-entry'));
+      expect(
+        tester.getRect(configButton).right,
+        closeTo(tester.getRect(secondary).right - 12, 1),
+      );
+      final configStyle = tester.widget<IconButton>(configButton).style!;
+      expect(
+        configStyle.backgroundColor?.resolve(const {}),
+        expectedControlFill,
+      );
+      final configShape =
+          configStyle.shape?.resolve(const {}) as RoundedRectangleBorder?;
+      expect(configShape?.side.color, expectedControlBorder);
+      expect(
+        find.descendant(of: secondary, matching: find.byTooltip('任务配置')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: secondary,
+          matching: find.byKey(const ValueKey('task-definition-overview')),
+        ),
+        findsOneWidget,
+      );
+      for (final label in ['日常', '御魂', '结界与探索', '未分组']) {
+        expect(
+          find.descendant(of: secondary, matching: find.text(label)),
+          findsOneWidget,
+          reason: label,
+        );
+      }
+      expect(
+        find.descendant(
+          of: secondary,
+          matching: find.byKey(const ValueKey('submenu-row-daily')),
+        ),
+        findsNothing,
+      );
+      expect(find.byKey(const ValueKey('task-config-entry')), findsOneWidget);
+      final dailyGroupRow = find.descendant(
+        of: secondary,
+        matching: find.widgetWithText(TextButton, '日常'),
+      );
+      await tester.tap(dailyGroupRow);
+      await tester.pumpAndSettle();
+      expect(
+        find.descendant(
+          of: secondary,
+          matching: find.byKey(const ValueKey('submenu-row-daily_extra')),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: secondary, matching: find.text('日常任务@extra')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: secondary, matching: find.text('日常任务@default')),
+        findsNothing,
+      );
+      expect(
+        find.descendant(of: secondary, matching: find.text('日常任务')),
+        findsOneWidget,
+      );
+      await tester.tap(dailyGroupRow);
+      await tester.pumpAndSettle();
+
+      final search = find.byKey(const ValueKey('task-definition-search'));
+      await tester.enterText(search, '重启');
+      await tester.pumpAndSettle();
+      expect(
+        find.descendant(
+          of: secondary,
+          matching: find.byKey(const ValueKey('submenu-row-restart')),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: secondary, matching: find.text('御魂')),
+        findsNothing,
+      );
+      expect(router.currentPath, '/instances/oas1/overview');
+
+      await tester.tap(
+        find.byKey(const ValueKey('task-definition-search-clear')),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.descendant(
+          of: secondary,
+          matching: find.byKey(const ValueKey('submenu-row-restart')),
+        ),
+        findsNothing,
+      );
+
+      await tester.enterText(search, '御魂');
+      await tester.pumpAndSettle();
+      expect(
+        find.descendant(
+          of: secondary,
+          matching: find.byKey(const ValueKey('submenu-row-patrol')),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: secondary, matching: find.text('日常')),
+        findsNothing,
+      );
+      expect(router.currentPath, '/instances/oas1/overview');
+
+      await tester.tap(
+        find.byKey(const ValueKey('task-definition-search-clear')),
+      );
+      await tester.pumpAndSettle();
+      await tester.enterText(search, '不存在');
+      await tester.pumpAndSettle();
+      expect(find.text('没有匹配的分组或任务'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: secondary,
+          matching: find.byKey(const ValueKey('task-definition-overview')),
+        ),
+        findsOneWidget,
+      );
+      expect(find.byKey(const ValueKey('task-config-entry')), findsOneWidget);
+
+      await tester.tap(
+        find.byKey(const ValueKey('task-definition-search-clear')),
+      );
+      await tester.pumpAndSettle();
+      await tester.enterText(search, '小猫咪');
+      await tester.pumpAndSettle();
+      final catRow = find.byKey(const ValueKey('submenu-row-cat'));
+      expect(catRow, findsOneWidget);
+      final catButton = tester.widget<TextButton>(catRow);
+      expect(
+        catButton.style?.foregroundColor?.resolve({}),
+        OasxColors.of(tester.element(secondary)).textDisabled,
+      );
+
+      await tester.tap(
+        find.byKey(const ValueKey('task-definition-search-clear')),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(dailyGroupRow);
+      await tester.pumpAndSettle();
+      expect(
+        find.descendant(
+          of: secondary,
+          matching: find.byKey(const ValueKey('submenu-row-restart')),
+        ),
+        findsOneWidget,
+      );
+      await tester.tap(find.byKey(const ValueKey('task-config-entry')));
+      await tester.pumpAndSettle();
+      expect(router.currentPath, '/instances/oas1/taskconfigview');
+      expect(find.byType(TaskConfigView), findsOneWidget);
+      expect(find.byType(Dialog), findsNothing);
+      expect(find.byKey(const ValueKey('task-config-return')), findsOneWidget);
+      expect(
+        find.descendant(
+          of: secondary,
+          matching: find.byKey(const ValueKey('task-device-header')),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: secondary,
+          matching: find.byKey(const ValueKey('submenu-row-restart')),
+        ),
+        findsOneWidget,
+      );
+      await tester.tap(find.byKey(const ValueKey('task-config-return')));
+      await tester.pumpAndSettle();
+      expect(router.currentPath, '/instances/oas1/overview');
+      expect(find.byType(TaskConfigView), findsNothing);
+      expect(
+        find.descendant(
+          of: secondary,
+          matching: find.byKey(const ValueKey('submenu-row-restart')),
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('调度器'), findsOneWidget);
+      expect(find.text('日志'), findsOneWidget);
+    },
+  );
+
+  testWidgets('task toolbar colors follow the dark theme surface text', (
+    tester,
+  ) async {
+    await openApp(
+      tester,
+      const Size(1440, 900),
+      initialPath: '/instances/oas1/overview',
+    );
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(OasxApp)),
+    );
+    await container
+        .read(settingsProvider.notifier)
+        .setThemeMode(ThemeMode.dark);
+    await tester.pumpAndSettle();
+
+    final search = find.byKey(const ValueKey('task-definition-search'));
+    final searchField = tester.widget<TextField>(search);
+    final theme = Theme.of(tester.element(search));
+    expect(theme.brightness, Brightness.dark);
+    expect(
+      searchField.decoration?.fillColor,
+      theme.colorScheme.onSurface.withValues(alpha: 0.06),
+    );
+    expect(
+      (searchField.decoration?.enabledBorder as OutlineInputBorder)
+          .borderSide
+          .color,
+      theme.colorScheme.onSurface.withValues(alpha: 0.14),
+    );
+
+    final config = find.byKey(const ValueKey('task-config-entry'));
+    final style = tester.widget<IconButton>(config).style!;
+    expect(
+      style.backgroundColor?.resolve(const {}),
+      theme.colorScheme.onSurface.withValues(alpha: 0.06),
+    );
+    final shape = style.shape?.resolve(const {}) as RoundedRectangleBorder?;
+    expect(
+      shape?.side.color,
+      theme.colorScheme.onSurface.withValues(alpha: 0.14),
+    );
+  });
+
+  testWidgets('submenu right edge resizes between 180 and 200 dp', (
+    tester,
+  ) async {
+    await openApp(tester, const Size(1440, 900));
+    final resizer = find.byKey(const ValueKey('submenu-width-resizer'));
+    final sidebar = find
+        .ancestor(of: resizer, matching: find.byType(Stack))
+        .first;
+    final initialWidth = tester.getSize(sidebar).width;
+
+    await tester.drag(resizer, const Offset(20, 0));
+    await tester.pumpAndSettle();
+    expect(tester.getSize(sidebar).width, initialWidth + 20);
+
+    await tester.drag(resizer, const Offset(40, 0));
+    await tester.pumpAndSettle();
+    expect(tester.getSize(sidebar).width, initialWidth + 20);
+
+    await tester.drag(resizer, const Offset(-40, 0));
+    await tester.pumpAndSettle();
+    expect(tester.getSize(sidebar).width, initialWidth);
+  });
+
+  testWidgets('offline task device keeps its icon and omits the online dot', (
+    tester,
+  ) async {
+    await openApp(
+      tester,
+      const Size(1440, 900),
+      initialPath: '/instances/oas2/overview',
+    );
+    final secondary = find.byKey(const ValueKey('secondary-menu'));
+    expect(
+      find.descendant(of: secondary, matching: find.text('Pixel 9')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: secondary, matching: find.text('192.168.1.24:5555')),
+      findsOneWidget,
+    );
+    expect(
+      tester
+          .widget<Semantics>(
+            find.descendant(
+              of: secondary,
+              matching: find.byKey(const ValueKey('task-device-header')),
+            ),
+          )
+          .properties
+          .label,
+      contains('离线'),
+    );
+    expect(
+      find.descendant(
+        of: secondary,
+        matching: find.byIcon(AppIcons.disconnected),
+      ),
+      findsNothing,
+    );
+    expect(
+      find.descendant(
+        of: secondary,
+        matching: find.byKey(const ValueKey('task-device-status')),
+      ),
+      findsNothing,
+    );
+  });
+
+  testWidgets(
+    'disabled selected task rows keep the theme color and selected weight',
+    (tester) async {
+      await openApp(
+        tester,
+        const Size(1440, 900),
+        initialPath: '/instances/oas1/argsview/cat',
+      );
+      final secondary = find.byKey(const ValueKey('secondary-menu'));
+      expect(
+        find.descendant(of: secondary, matching: find.byType(Switch)),
+        findsNothing,
+      );
+      expect(
+        find.descendant(of: secondary, matching: find.text('运行中')),
+        findsNothing,
+      );
+      await tester.enterText(
+        find.byKey(const ValueKey('task-definition-search')),
+        '小猫咪',
+      );
+      await tester.pumpAndSettle();
+      final catRow = find.descendant(
+        of: secondary,
+        matching: find.byKey(const ValueKey('submenu-row-cat')),
+      );
+      final button = tester.widget<TextButton>(catRow);
+      expect(
+        button.style?.foregroundColor?.resolve({}),
+        OasxColors.of(tester.element(secondary)).textDisabled,
+      );
+      final label = tester.widget<Text>(
+        find.descendant(of: catRow, matching: find.text('小猫咪')),
+      );
+      expect(label.style?.fontWeight, FontWeight.w700);
+    },
+  );
+
+  testWidgets('same-template instances open their stable ids', (tester) async {
+    await openApp(
+      tester,
+      const Size(1440, 900),
+      initialPath: '/instances/oas1/overview',
+    );
+    final router = appRouter(tester);
+    final secondary = find.byKey(const ValueKey('secondary-menu'));
+    await tester.tap(
+      find.descendant(
+        of: secondary,
+        matching: find.widgetWithText(TextButton, '御魂'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.descendant(
+        of: secondary,
+        matching: find.byKey(const ValueKey('submenu-row-patrol_xx1')),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(router.currentPath, '/instances/oas1/argsview/patrol_xx1');
+    await tester.tap(
+      find.descendant(
+        of: secondary,
+        matching: find.byKey(const ValueKey('submenu-row-patrol_xx2')),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(router.currentPath, '/instances/oas1/argsview/patrol_xx2');
+  });
+
+  testWidgets('task config dialogs create scheme, group, and instance', (
+    tester,
+  ) async {
+    await openApp(
+      tester,
+      const Size(1440, 900),
+      initialPath: '/instances/oas1/taskconfigview',
+    );
+    final router = appRouter(tester);
+    final page = find.byType(TaskConfigView);
+    final container = ProviderScope.containerOf(tester.element(page));
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('secondary-menu')),
+        matching: find.byKey(const ValueKey('task-device-header')),
+      ),
+      findsOneWidget,
+    );
+    final schemeSelector = find.byKey(const ValueKey('task-scheme-selector'));
+    final tree = find.byKey(const ValueKey('task-config-tree'));
+    expect(find.descendant(of: tree, matching: schemeSelector), findsNothing);
+    expect(
+      tester.getTopLeft(schemeSelector).dy,
+      lessThan(tester.getTopLeft(tree).dy),
+    );
+    expect(find.descendant(of: tree, matching: find.text('常用')), findsNothing);
+    expect(
+      find.descendant(of: tree, matching: find.text('日常')),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.byKey(const ValueKey('task-scheme-add')));
+    await tester.pumpAndSettle();
+    final schemeDialog = find.byType(Dialog);
+    expect(
+      find.descendant(of: schemeDialog, matching: find.text('添加显示方案')),
+      findsOneWidget,
+    );
+    await tester.enterText(
+      find.byKey(const ValueKey('task-scheme-name')),
+      '联动方案',
+    );
+    await tester.pump();
+    await tester.tap(
+      find.descendant(
+        of: schemeDialog,
+        matching: find.widgetWithText(FilledButton, '创建'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    var state = container.read(tasksInstancesProvider('oas1'));
+    expect(state.schemes, hasLength(4));
+    expect(state.currentScheme?.name, '联动方案');
+    expect(state.currentScheme?.groups, isEmpty);
+
+    await tester.tap(find.byKey(const ValueKey('task-add-group')));
+    await tester.pumpAndSettle();
+    final groupDialog = find.byType(Dialog);
+    expect(
+      find.descendant(of: groupDialog, matching: find.text('添加分组')),
+      findsOneWidget,
+    );
+    expect(find.byKey(const ValueKey('task-name-input')), findsOneWidget);
+    await tester.tap(
+      find.descendant(
+        of: groupDialog,
+        matching: find.widgetWithText(FilledButton, '创建'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    state = container.read(tasksInstancesProvider('oas1'));
+    expect(state.currentScheme?.groups, hasLength(1));
+    expect(state.currentScheme!.groups.first.name, '新分组');
+
+    await tester.tap(find.byKey(const ValueKey('task-add-instance')));
+    await tester.pumpAndSettle();
+    final instanceDialog = find.byType(Dialog);
+    expect(
+      find.descendant(of: instanceDialog, matching: find.text('添加任务实例')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const ValueKey('task-instance-name-input')),
+      findsOneWidget,
+    );
+    await tester.tap(
+      find.descendant(
+        of: instanceDialog,
+        matching: find.widgetWithText(FilledButton, '创建'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    state = container.read(tasksInstancesProvider('oas1'));
+    expect(state.instances, hasLength(16));
+    final created = state.instances.firstWhere(
+      (instance) => instance.id.startsWith('task_'),
+    );
+    expect(created.enabled, isFalse);
+    expect(state.groupIdForTask(state.currentScheme!, created.id), isNull);
+    expect(router.currentPath, '/instances/oas1/taskconfigview');
+    expect(find.byType(TaskConfigView), findsOneWidget);
+  });
+
+  testWidgets(
+    'default scheme deletion reaches the backend and reports rejection',
+    (tester) async {
+      await openApp(
+        tester,
+        const Size(1440, 900),
+        initialPath: '/instances/oas1/taskconfigview',
+      );
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(TaskConfigView)),
+      );
+      await tester.tap(find.byKey(const ValueKey('task-scheme-more')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('删除方案'));
+      await tester.pumpAndSettle();
+      expect(find.text('删除显示方案「默认方案」？'), findsOneWidget);
+      await tester.tap(
+        find.descendant(
+          of: find.byType(Dialog),
+          matching: find.widgetWithText(FilledButton, '删除'),
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 350));
+      expect(find.text('默认显示方案不能删除'), findsOneWidget);
+      final state = container.read(tasksInstancesProvider('oas1'));
+      expect(state.schemes, hasLength(3));
+      expect(state.schemeById('default'), isNotNull);
+      expect(state.currentSchemeId, 'default');
+      await tester.pump(const Duration(seconds: 2));
+    },
+  );
+
+  testWidgets(
+    'task config group order and instance row controls update state',
+    (tester) async {
+      await openApp(
+        tester,
+        const Size(1440, 900),
+        initialPath: '/instances/oas1/taskconfigview',
+      );
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(TaskConfigView)),
+      );
+      await tester.tap(
+        find.byKey(const ValueKey('task-group-up-default_realm')),
+      );
+      await tester.pumpAndSettle();
+      var state = container.read(tasksInstancesProvider('oas1'));
+      expect(state.currentScheme!.groups.map((group) => group.id), [
+        'default_daily',
+        'default_realm',
+        'default_soul',
+      ]);
+
+      await tester.tap(
+        find.byKey(const ValueKey('task-instance-switch-daily')),
+      );
+      await tester.pumpAndSettle();
+      state = container.read(tasksInstancesProvider('oas1'));
+      expect(state.instanceById('daily')!.enabled, isFalse);
+
+      await tester.tap(find.byKey(const ValueKey('task-instance-more-daily')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('重命名实例'));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const ValueKey('task-instance-name-daily')),
+        'extra',
+      );
+      await tester.pump();
+      expect(find.text('同一模板下已存在该实例名'), findsOneWidget);
+      await tester.enterText(
+        find.byKey(const ValueKey('task-instance-name-daily')),
+        '改过的日常',
+      );
+      await tester.pump();
+      expect(find.text('同一模板下已存在该实例名'), findsNothing);
+      await tester.tap(find.byKey(const ValueKey('task-instance-save-daily')));
+      await tester.pumpAndSettle();
+      state = container.read(tasksInstancesProvider('oas1'));
+      expect(state.instanceById('daily')!.instanceName, '改过的日常');
+
+      await tester.tap(find.byKey(const ValueKey('task-instance-more-daily')));
+      await tester.pumpAndSettle();
+      final moveToSoul = find.descendant(
+        of: find.byType(PopupMenuItem<String>),
+        matching: find.text('御魂'),
+      );
+      expect(moveToSoul, findsOneWidget);
+      await tester.tap(moveToSoul);
+      await tester.pumpAndSettle();
+      state = container.read(tasksInstancesProvider('oas1'));
+      expect(
+        state.groupIdForTask(state.currentScheme!, 'daily'),
+        'default_soul',
+      );
+    },
+  );
+
+  testWidgets('deleting a running task instance warns before removal', (
+    tester,
+  ) async {
+    await openApp(
+      tester,
+      const Size(1440, 900),
+      initialPath: '/instances/oas1/taskconfigview',
+    );
+    await tester.tap(find.byKey(const ValueKey('task-instance-more-restart')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('删除实例'));
+    await tester.pumpAndSettle();
+    expect(find.text('删除任务实例「重启」？'), findsOneWidget);
+    expect(find.text('该实例正在运行。'), findsOneWidget);
+    await tester.tap(
+      find.descendant(
+        of: find.byType(Dialog),
+        matching: find.widgetWithText(TextButton, '取消'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(Dialog), findsNothing);
+    expect(find.text('删除任务实例「重启」？'), findsNothing);
+  });
+
+  testWidgets('default instance deletion reaches the backend and is rejected', (
+    tester,
+  ) async {
+    await openApp(
+      tester,
+      const Size(1440, 900),
+      initialPath: '/instances/oas1/taskconfigview',
+    );
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(TaskConfigView)),
+    );
+    await tester.tap(find.byKey(const ValueKey('task-instance-more-daily')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('删除实例'));
+    await tester.pumpAndSettle();
+    expect(find.text('删除任务实例「日常任务」？'), findsOneWidget);
+    await tester.tap(
+      find.descendant(
+        of: find.byType(Dialog),
+        matching: find.widgetWithText(FilledButton, '删除'),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 350));
+    expect(find.text('默认任务实例不能删除'), findsOneWidget);
+    final state = container.read(tasksInstancesProvider('oas1'));
+    expect(state.instanceById('daily'), isNotNull);
+    expect(
+      state.currentScheme!.groups
+          .firstWhere((group) => group.id == 'default_daily')
+          .taskIds,
+      contains('daily'),
+    );
+    await tester.pump(const Duration(seconds: 2));
+  });
+
+  testWidgets('task config edit opens the existing instance settings', (
+    tester,
+  ) async {
+    await openApp(
+      tester,
+      const Size(1440, 900),
+      initialPath: '/instances/oas1/taskconfigview',
+    );
+    final router = appRouter(tester);
+    await tester.tap(find.byKey(const ValueKey('task-instance-more-daily')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('编辑调度与参数'));
+    await tester.pumpAndSettle();
+    expect(router.currentPath, '/instances/oas1/argsview/daily');
+    expect(find.text('oas1 · 日常任务'), findsOneWidget);
+  });
+
+  testWidgets('task config page fits the narrow layout', (tester) async {
+    await openApp(
+      tester,
+      const Size(390, 844),
+      initialPath: '/instances/oas1/taskconfigview',
+    );
+    expect(find.byType(TaskConfigView), findsOneWidget);
+    expect(find.byKey(const ValueKey('task-config-return')), findsOneWidget);
+    expect(find.byKey(const ValueKey('task-scheme-selector')), findsOneWidget);
+  });
+
+  test('task config route metadata names the page', () {
+    expect(TaskConfigView.path, 'instances/:instanceId/taskconfigview');
+    final meta = TaskConfigView.routeMeta[MainDestination.metaKey]!;
+    expect(meta.id, 'taskconfig');
+    expect(meta.label, 'taskConfigTitle');
+    expect(meta.title, 'taskConfigTitle');
+  });
 }
 
 String _entryName(EntryScreen entry) => switch (entry) {

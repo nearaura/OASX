@@ -65,9 +65,8 @@ class GlassSurface extends StatelessWidget {
       borderRadius ??
       switch (tier) {
         GlassTier.chrome => AppShape.radiusXl,
-        GlassTier.sheet || GlassTier.card => BorderRadius.all(
-          Radius.circular(themeStyle.cardRadius),
-        ),
+        GlassTier.sheet || GlassTier.card || GlassTier.submenu =>
+          BorderRadius.all(Radius.circular(themeStyle.cardRadius)),
         GlassTier.pill => AppShape.radiusLg,
       };
 
@@ -78,7 +77,8 @@ class GlassSurface extends StatelessWidget {
     if (shape case final customShape?) return customShape;
     if (circle) return const CircleBorder();
     if (_isStadium) return const StadiumBorder();
-    if (tier == GlassTier.card && borderRadius == null) {
+    if ((tier == GlassTier.card || tier == GlassTier.submenu) &&
+        borderRadius == null) {
       return themeStyle.cardShape();
     }
     return RoundedSuperellipseBorder(borderRadius: _radius(themeStyle));

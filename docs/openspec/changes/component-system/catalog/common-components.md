@@ -14,7 +14,7 @@
 | `ui/common/feedback.dart` | `showFeedback`（底部/右上、排队、液态玻璃，已迁 exui 链式写法） | `brief_notice.dart` |
 | `ui/common/star_project_link.dart` | `openStarProject`（求 star 提示的打开入口） | 既有业务入口函数，不属于组件目录 |
 | `ui/common/surfaces/liquid_surface.dart`、`theme_surface.dart`、`theme_background.dart` | `LiquidSurface`、`ThemeSurface`、`ThemeBody`、`ThemeBackground` | 弹层与卡片表面依赖 |
-| `ui/common/layout/`、`ui/common/navigator/` | `AppTitleBar`、独立页/窗口布局；菜单与树形导航 | 不属于通用组件目录，保持现状 |
+| `ui/common/layout/`、`ui/common/navigator/`、`ui/submenu/` | `AppTitleBar`、独立页/窗口布局；`MainDestination` 路由元数据契约；一级菜单与子菜单树形导航 | 不属于通用组件目录；子菜单界面与树组件归 `ui/submenu/`，一级菜单留在 `ui/common/navigator/` |
 | `ui/common/style/style_gap.dart`、`style_animation.dart` | `WidgetGapStyle` / `TextGapStyle` / `ListWidgetGapStyle` / `TextSpanGapStyle`；`StyleAnimation` / `TextStyleAnimation` / `IconStyleAnimation` | `style-system`（exui 版）已合入的 exui 缺口薄适配；属于写法层，不是组件。链式写法主体是 `packages/exui`（`package:exui/exui.dart`），覆盖范围见 `style-system/styled-widget-mapping.md` |
 | `ui/common/component/` | （本次迁入的 31 个通用组件） | 通用组件目录：所有「迁入」组件落这里，不放 `ui/common/` 根层；不含入口、外壳、导航与写法层文件 |
 | `ui/themes/interaction/pressable.dart`、`ui_trace.dart` | `Pressable`；`UiTrace` / `uiTrace` | 复用：主题层已有实现（`glass.dart` 在用），组件与展示页直接 import，不复制第二份 |
