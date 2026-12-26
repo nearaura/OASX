@@ -18,7 +18,7 @@
 
 - [ ] 3.1 路由测试：`/homeview` → `HomeRoute`；`/home/home` → 不命中；`/instances/x/overview` → `OverviewRoute`。
 - [ ] 3.2 widget 测试：无实例时首页可渲染、不空白。
-- [ ] 3.3 `cd app && dart format lib/ui/home test/ui/home && flutter analyze && flutter test`。
+- [ ] 3.3 按 CONTRIBUTING「常用检查」跑相关测试；`flutter analyze` 与格式检查交给 CI。
 - [ ] 3.4 桌面与 Web 各走一遍：菜单进首页、深链 `/homeview`、返回栈；移动端另测返回。未运行的平台写「未运行」并附 `flutter devices` 输出。
 
 ## 4. 文档与菜单

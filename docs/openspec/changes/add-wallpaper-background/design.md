@@ -90,18 +90,16 @@
 
 ## 代码质量管理体系
 
-### 检查命令
+### 测试边界与守卫
 
-从 `app/` 运行：
+| 覆盖面 | 测试位置 | 关注点 |
+| --- | --- | --- |
+| 模型 / JSON / 导入校验 | `test/wallpaper` | 模型、取景、Blob 丢失、烘焙密度 |
+| 渲染与背景挂载 | `test/page_skeleton_test.dart` | 背景挂载 |
+| 设置 UI | `test/page_skeleton_test.dart` | 外观页设置 |
+| 存储路径 | `test/store` | 存储读写 |
 
-| 命令 | 覆盖 |
-| --- | --- |
-| `dart format lib test` | 格式 |
-| `flutter analyze` | 静态分析；新增文件不得引入 error / warning / info |
-| `flutter test test/arch` | 依赖方向、存储边界、l10n 边界、样式守卫 |
-| `flutter test test/wallpaper` | 模型、取景、Blob 丢失、烘焙密度 |
-| `flutter test` | 全量回归 |
-| `dart run tool/check_store_boundary.dart` | 存储门面边界 |
+运行命令见 CONTRIBUTING「常用检查」。
 
 ### lint / 守卫
 
@@ -117,23 +115,9 @@
   这是卡片填充曾每帧写库并重建主题的回归守卫。规则用 analyzer 解析后的元素所在库判断，放行
   `setState` 和 `onChangeEnd`；插件测试覆盖闭包调用、方法引用、Material Slider 与合法写法，
   widget 测试覆盖拖动不写、松手写一次。
-- 架构文档 `docs/architecture.md` 的验证矩阵是提交说明的依据；UI 改动需要附截图或录屏。
+- 提交说明按 `docs/architecture.md` §10；UI 改动需要附截图或录屏。
 
-### CI 挂载
-
-与现有 Flutter 工作流一致：格式检查、`flutter analyze`、`flutter test` 作为必过门；`test/arch`
-在全量测试内执行，不单独配置脚本。存储门面改动时额外跑 `check_store_boundary.dart`；本轮不改
-`store/`，仍执行一次确认没有越界。
-
-### 验证矩阵
-
-| 改动面 | 必跑 |
-| --- | --- |
-| 模型 / JSON / 导入校验 | `flutter test test/wallpaper` |
-| 渲染与背景挂载 | `flutter test test/page_skeleton_test.dart`、`flutter test test/arch` |
-| 设置 UI | `flutter test test/page_skeleton_test.dart`；桌面实际打开外观页 |
-| 存储路径 | `flutter test test/store`、`dart run tool/check_store_boundary.dart` |
-| 全量 | `dart format lib test`、`flutter analyze`、`flutter test` |
+**平台人工验证**：桌面实际打开外观页；换背景、模糊开关、卡片填充等按上面表格逐项看。
 
 平台验证：Windows debug runner 已通过自动化用例打开外观页并确认卡片填充滑杆存在；截图使用
 widget test 的受控渲染，见 [Windows 主题验证记录](../../../testing/windows-theme.md)；未做人工视觉逐项核对，

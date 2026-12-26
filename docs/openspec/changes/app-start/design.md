@@ -230,11 +230,10 @@ python tool/startup_probe.py --samples 5
 
 ## 7. 代码质量管理体系
 
-- **格式与静态检查**：`cd app && dart format --output=none --set-exit-if-changed lib/main.dart lib/ui/skeleton/gate/storage_gate.dart`；`cd app && flutter analyze`。
-- **单测守卫**：首帧依赖清单写成测试——`testWidgets` 断言「外观未加载时首帧可以渲染且无异常」；`StorageGate` 的 loading/error 两分支各有测试，避免把延后项写成永久转圈。
-- **架构守卫**：`app/test/arch` 增加规则：`main.dart` 中每个 `await` 必须在登记清单里，清单外的 `await` 使测试失败。
-- **CI 挂载**：`flutter analyze` + `flutter test` + `python -m unittest discover -s tool/tests -p "test_*.py"`。性能数字不在 CI 重测，但仓库里那份最新启动报告有预算守卫（≤ 700 ms），跑慢了提交不进去。
-- **验证矩阵**：六个平台（Android、iOS、Linux、macOS、Web、Windows）各至少一次；速度用 profile，Web 用浏览器 Performance；鸿蒙同流程后续补。
+- **涉及文件**：`lib/main.dart`、`lib/ui/skeleton/gate/storage_gate.dart`。
+- **测试边界**：`test/ui/skeleton` 与 `test/page_skeleton_test.dart` 断言外观未加载时首帧可渲染且无异常，`StorageGate` 的 loading/error 两分支各有测试。
+- **守卫**：`test/arch` 要求 `main.dart` 的每个 `await` 都在登记清单里；最新启动报告有 ≤ 700 ms 预算守卫（不在 CI 重测）。
+- **平台验证**：六个平台各至少一次；速度用 profile，Web 用浏览器 Performance。
 
 ## 8. 风险
 

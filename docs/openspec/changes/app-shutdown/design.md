@@ -63,12 +63,9 @@
 
 ## 6. 代码质量管理体系
 
-- **格式与静态检查**：`cd app && dart format --output=none --set-exit-if-changed lib/platform/desktop/exit_sequence.dart`；`cd app && flutter analyze`。
-- **单测守卫**：`ExitSequence` 用假的 `DesktopHost` 测四条路径——正常、落盘超时、flush 抛错、close 抛错；断言「失败后 `setPreventClose(true)` 被调用」。
-- **禁止项守卫**：`app/test/arch` 增加规则：`lib/` 下不得出现 `.destroy()`。
-- **并行守卫**：`ExitSequence` 测试用 `Completer` 卡住保存与摘托盘，断言其余阶段已发起、`close()` 尚未调用，三者完成后才 `close()`；并断言默认 `saveTimeout <= 400ms`。退回串行会让测试超时失败。
-- **CI 挂载**：现有 `flutter analyze` + `flutter test`；退出语义的平台行为靠 `docs/testing/` 人工记录。
-- **验证矩阵**：六个平台各一次——桌面（X + 托盘 + 任务管理器）、macOS（Cmd+Q）、Linux（窗口关闭）、Android（返回键）、iOS（上滑）、Web（关闭标签页）；鸿蒙后续补。
+- **测试边界**（`test/platform/desktop_exit_test.dart`）：`ExitSequence` 用假的 `DesktopHost` 测四条路径（正常、落盘超时、flush 抛错、close 抛错），断言失败后 `setPreventClose(true)` 被调用；用 `Completer` 卡住保存与摘托盘，断言其余阶段已发起、三者完成后才 `close()`；默认 `saveTimeout <= 400ms`。
+- **守卫**：`test/arch` 增加规则：`lib/` 下不得出现 `.destroy()`。
+- **平台验证**：六端各一次——桌面（X + 托盘 + 任务管理器）、macOS（Cmd+Q）、Linux（窗口关闭）、Android（返回键）、iOS（上滑）、Web（关闭标签页）。
 
 ## 7. 风险
 

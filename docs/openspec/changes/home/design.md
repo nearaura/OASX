@@ -38,12 +38,9 @@
 
 ## 6. 代码质量管理体系
 
-- **格式与静态检查**：`cd app && dart format --output=none --set-exit-if-changed lib/ui/home`；`flutter analyze`。
-- **路由测试**（`app/test/ui/home/`）：`/homeview` 解析到 `HomeRoute`；`/home/home` 不命中；`/instances/x/overview` 仍解析到 `OverviewRoute`。
-- **widget 测试**：首页在无实例状态下可渲染、不抛异常、不是空白。
-- **架构守卫**：路由表里 `home` 只能有一个路径；出现第二个首页路径即失败。首页不得直接 import `instance_state`（实例数据由区块自取，页面不依赖）。
-- **CI 挂载**：现有 `flutter analyze` + `flutter test`，不新增 job。
-- **验证矩阵**：桌面与 Web 各走一次「菜单进首页」「深链 `/homeview`」「返回栈」；移动端另测返回。
+- **测试边界**（`test/ui/home/`、`test/page_skeleton_test.dart` 首页部分）：`/homeview` 解析到 `HomeRoute`，`/home/home` 不命中，`/instances/x/overview` 仍解析到 `OverviewRoute`；无实例时首页可渲染、不抛异常、不是空白。
+- **守卫**：路由表里 `home` 只能有一个路径；首页不得直接 import `instance_state`。
+- **平台验证**：桌面与 Web 各走一次「菜单进首页」「深链 `/homeview`」「返回栈」；移动端另测返回。
 
 ## 7. 风险
 

@@ -36,9 +36,9 @@
 ## 6. 测试
 
 - [ ] 6.1 三个工具的边界用例齐全（空、单样本、<5 样本、阈值恰好相等）
-- [ ] 6.2 `cd app && flutter test test/dev` 通过
-- [ ] 6.3 `cd app && flutter analyze` 无新增问题
-- [ ] 6.4 `cd app && dart format --output=none --set-exit-if-changed lib/dev test/dev`
+- [ ] 6.2 `test/dev` 的本域测试通过（命令见 CONTRIBUTING「常用检查」）
+- [ ] 6.3 没有新增 analyze 问题（以 CI 的 analyze 结果为准）
+- [ ] 6.4 `本域文件按 CONTRIBUTING 的格式命令处理`
 
 ## 7. 验收
 

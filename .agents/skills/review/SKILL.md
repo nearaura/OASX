@@ -57,7 +57,7 @@ description: "Review or de-slop concrete changes in nearaura/OASX at maintainer 
 **账本**：轴 × 判据 × 结论矩阵、事实反查、各候选分类与严重度来源。
 
 ## 阶段 5｜验证
-- 先用 docs/architecture.md 的验证矩阵选最小充分集：`flutter analyze --no-fatal-infos`、聚焦 `flutter test test/<文件>`、全量 `flutter test`、平台构建；再按证据扩大。
+- 先按 CONTRIBUTING「常用检查」（命令唯一真源）与 docs/architecture.md §10 选最小充分集：聚焦受影响的测试、平台构建；只有改动直接触及对应规则时才本地跑架构守卫。全量 `flutter test`、`flutter analyze --no-fatal-infos` 与格式检查由 CI（`ci.yml` 的 `analyze`/`test` job，`ci-ok` 汇总）执行，审查时核对当前 head 的 CI 结果，不本地重复跑；再按证据扩大。
 - **信任门**：`trusted-local` 的适用、安全且环境具备检查必须实跑；`untrusted-fork` 默认仅静态。
 - 记录命令、退出码、head SHA、输出摘要。运行失败不免静态逐文件对照：路由注册、fixture 字段、分层 import 方向。
 - cleanup 删除证明逐类补齐；任一未知不得自动删除。

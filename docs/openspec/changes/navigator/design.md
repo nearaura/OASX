@@ -86,7 +86,7 @@
 
 ### 代码质量管理体系
 
-navigator 的路由与骨架检查继续由本变更负责。子菜单域的依赖守卫、视觉规则、外观偏好和任务卡片测试见 [submenu 设计](../submenu/design.md) 与 [submenu 任务清单](../submenu/tasks.md)。
+路由与骨架检查归本变更；子菜单域的依赖守卫、视觉规则和任务卡片测试见 [submenu 设计](../submenu/design.md)。
 
 ## Risks / Trade-offs
 

@@ -100,13 +100,10 @@
 
 ### 代码质量管理体系
 
-- 新页面和后续实现归 `ui/tasks/`；依赖守卫允许它引用本域、`ui/common/`、`ui/themes/` 和 `ui/` 外目录，不形成与其他业务 UI 域的导入。数据模型和管理动作放在根级状态 / 跨域契约，`ui/submenu/` 不直接导入 `ui/tasks/`。
-- 修改 `@RoutePage()` 或路由树后，在 `app/` 运行 `dart run build_runner build` 生成类型化入口；不手改路由生成物，输入变更后重新生成并只提交需要的生成结果。
-- 每次改动运行 `cd app && dart format lib test`、`flutter analyze`、`flutter test test/arch` 和完整 `flutter test`；若触及存储门面，再按架构文档运行 `dart run tool/check_store_boundary.dart`。新增或修改的守卫先补正反例测试。
-- 数据模型测试守卫稳定 ID、`default` 显示、同模板重名校验、实例独立配置、分组混合模板、同方案单分组约束、未分组保底、跨方案复用以及删除实例时清理引用。
-- 页面测试覆盖方案栏切换 / 新建 / 复制 / 重命名 / 删除、分组创建 / 复制 / 重命名 / 删除 / 排序 / 上移下移、实例创建 / 改名 / 复制 / 删除 / 启停 / 移动归组、删除风险确认、复制默认停用、`default` 删除交给后端和失败回滚；同时验证左侧卡片仍可见、返回总览恢复调度器和日志。
-- 跨平台验证覆盖 Windows、Web 和 Android；Windows 保存配置页和移动端宽度的平台截图，Web / Android 实际运行或在验收记录中注明缺口。拖拽排序和归组需同时验证触摸替代入口。
-- CI 挂载沿用现有 Flutter analyze + test 工作流；架构守卫、模型测试、页面测试和平台截图记录纳入同一个验收流程。未运行的平台与命令输出在验收记录中注明，不用桌面结果替代其他平台。
+- 新页面和实现归 `ui/tasks/`，只引用本域、`ui/common/`、`ui/themes/` 和 `ui/` 外目录；`ui/submenu/` 不直接导入 `ui/tasks/`。数据模型和管理动作放在根级状态 / 跨域契约。
+- 修改 `@RoutePage()` 或路由树后，在 `app/` 运行 `dart run build_runner build` 生成类型化入口；不手改生成物。
+- **测试边界**（`test/state/tasks_state_test.dart`、`test/page_skeleton_test.dart`，以及 `test/ui/tasks`、`test/state/tasks` 存在时）：数据模型覆盖稳定 ID、`default` 显示、同模板重名校验、实例独立配置、分组混合模板、同方案单分组约束、未分组保底、跨方案复用、删除实例清理引用；页面覆盖方案栏、分组与实例的增删改复制排序启停归组、删除风险确认、复制默认停用、`default` 删除交后端和失败回滚，以及左侧卡片保留与返回总览恢复调度器和日志。新增或修改的守卫先补正反例测试。
+- **平台验证**：Windows、Web、Android；Windows 保存配置页与移动端宽度截图，Web/Android 实际运行或在验收记录中注明缺口；拖拽排序和归组同时验证触摸替代入口。
 
 ## Risks / Trade-offs
 

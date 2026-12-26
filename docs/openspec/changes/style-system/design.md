@@ -61,25 +61,16 @@ styled_widget 必需清单中的每项能力都对应实现与测试。选用的
 
 插件测试覆盖每个启用条目的违规构造、合法链式写法与参数边界。完整性检查对照 styled_widget 必需清单和已选用的 exui 基础方法，确认实现、效果测试和 lint 条件对应。临时 Flutter 工程测试验证真实 SDK 下的插件挂载、诊断文本和退出码。
 
-### CI 挂载
+### 测试覆盖面
 
-复用 `.github/workflows/ci.yml`。应用执行 `flutter analyze --no-fatal-infos`、架构测试和应用测试。插件在 `packages/style_lints/` 执行依赖解析、格式检查、静态分析和测试，由 `ci-ok` 汇总。本地 exui 额外执行 flutter pub get、lib 格式检查及 flutter analyze --no-fatal-infos，其效果由应用样式测试验证。
-
-### 验证矩阵
-
-| 改动面 | 目录 | 验证 |
+| 覆盖面 | 位置 | 关注点 |
 | --- | --- | --- |
-| 应用依赖 | `app/` | `flutter pub get` |
-| 应用格式 | `app/` | `dart format --output=none --set-exit-if-changed lib test` |
-| 应用 lint | `app/` | `flutter analyze --no-fatal-infos` |
-| 链式效果与属性 | `app/` | `flutter test test/ui/common/style` |
-| 架构边界 | `app/` | `flutter test test/arch` |
-| 全量回归 | `app/` | `flutter test` |
-| 插件依赖 | `packages/style_lints/` | `dart pub get` |
-| 插件格式 | `packages/style_lints/` | `dart format --output=none --set-exit-if-changed lib test` |
-| 插件分析与测试 | `packages/style_lints/` | `dart analyze`、`dart test` |
+| 链式效果与属性 | `app/test/ui/common/style` | 链式写法与原生的等价 |
+| 架构边界 | `app/test/arch` | 扩展定义位置与依赖边界 |
+| 插件测试 | `packages/style_lints/test` | lint 规则本身 |
 | 能力覆盖 | 对照表与测试 | styled_widget 全部能力和选定 exui 基础方法对应实现、效果测试及适用的 lint 条件 |
-| 页面效果 | `app/` | Windows、Web、Android 运行迁移页面，按相同配置核对并记录实际结果 |
+
+**平台人工验收**：需要时在 Windows、Web、Android 运行迁移页面，按相同配置核对并记录实际结果。运行命令见 CONTRIBUTING「常用检查」。
 
 ## 四、验收
 

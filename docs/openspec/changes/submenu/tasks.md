@@ -21,8 +21,8 @@
 
 ## 4. 验证
 
-- [ ] 4.1 运行 `cd app && dart format lib test`、`flutter analyze`、`flutter test test/arch test/page_skeleton_test.dart test/ui/submenu`。
-- [ ] 4.2 运行 `cd app && dart run tool/check_store_boundary.dart`，并记录 Windows、Web、Android 验证结果。
+- [ ] 4.1 按 CONTRIBUTING「常用检查」跑 `test/ui/submenu` 与 `test/page_skeleton_test.dart`（触及依赖/架构规则时加 `test/arch`）；全量 test/analyze/格式交给 CI。
+- [ ] 4.2 改动存储门面或其调用方时按 CONTRIBUTING「常用检查」的存储门面行验证，并记录 Windows、Web、Android 验证结果。
 - [ ] 4.3 保存浅色和深色 Windows 截图，逐项对照 Figma 的卡片材质、侧栏几何、设备头部、任务树和底部工具行。
 
 ## 5. 子菜单样式展示页

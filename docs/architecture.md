@@ -174,9 +174,7 @@ main.dart (ProviderScope)
 
 守卫：`app/test/arch/import_direction_test.dart`。它扫描 `lib/` 的相对路径、`package:oasx/` 路径、条件导入和导出，覆盖 ui 分层、`ui/` 不引用 `dart:io`、`state/` 域间不互引，以及禁止纯 `export` 转发文件（统一出口白名单只减不增）。
 
-```bash
-cd app && flutter test test/arch/import_direction_test.dart
-```
+运行命令见 [CONTRIBUTING.md 的「常用检查」](../CONTRIBUTING.md#常用检查) 的架构守卫行。
 
 - 写法守卫由 packages/style_lints 的 prefer_exui_chain 在 flutter analyze 与 IDE 中执行，结合实际元素身份、参数类型和支持范围要求使用链式写法。插件测试验证报告与合法原生输入放行。app/test/arch/style_boundary_test.dart 负责样式扩展定义位置和依赖边界，具体规则见 style-system 设计的「代码质量管理体系」。
 - 生成物（`*.gr.dart`、`*.g.dart`、`*.freezed.dart`）不参与分层判断：`app_router.gr.dart` 需要引用所有页面。
@@ -360,9 +358,11 @@ Dart 侧 `xxx_bridge.dart` 对应原生侧同名类，通道名 `oasx/platform/x
 
 新目录尚未落地，下表「主要文件」列的是目标位置。落地前实际改动只能落在 `lib-bak/` 之外的现有文件上。
 
+表中「检查」列是本域要覆盖的行为与守卫，**不是命令**；运行命令统一见 [CONTRIBUTING.md 的「常用检查」](../CONTRIBUTING.md#常用检查)。写「依赖守卫」的是 CI 的 `analyze` job 跑的 `test/arch` 与静态分析，本地不重复跑。
+
 | 要改什么 | 先读 | 主要文件 | 检查 |
 |---|---|---|---|
-| 新增一个页面 | §2.2、§2.5 | `ui/<域>/<域>_page.dart` | `flutter analyze`；进 CI 的依赖守卫必须过 |
+| 新增一个页面 | §2.2、§2.5 | `ui/<域>/<域>_page.dart` | 本域测试覆盖该页面行为；依赖守卫与静态分析由 CI 的 `analyze` job 跑 |
 | 新增一个界面域 | §2.2、§2.5 | `ui/<域>/`、本节表格 | 一级目录即层，守卫自动纳入；本表格与守卫规则保持一致 |
 | 新增一个订阅 | §5.2 | `ws/event.dart`、`ws/topic.dart` | 主题名与后端注册名逐字一致；单测用后端夹具 |
 | 新增一个动作 | §5.3 | `ws/rpc.dart` | 单测覆盖成功、超时、服务端错误三种结果 |
@@ -371,11 +371,11 @@ Dart 侧 `xxx_bridge.dart` 对应原生侧同名类，通道名 `oasx/platform/x
 | 安装与环境检测 | §2.4、§3.1 | `host/local/detect.dart`、`installer.dart` | 有/无 Python 环境各跑一次 |
 | 进程启动与守护 | §3.1 | `host/local/launcher.dart`、`supervisor.dart` | 端口占用、启动即退出、连续崩溃三种情形 |
 | 新增平台能力 | §3.2 | `platform/*/xxx_bridge.dart`、`platform/channel.dart` | 四端能力表单测；不支持端抛 `CapabilityMissing` |
-| 存储门面 | §2.5 | `tool/check_store_boundary.dart`、`test/arch/store_direction_test.dart` | `cd app && dart run tool/check_store_boundary.dart && flutter test test/arch` |
+| 存储门面 | §2.5 | `tool/check_store_boundary.dart`、`test/arch/store_direction_test.dart` | 存储门面那一行（见 CONTRIBUTING「常用检查」） |
 | 新增资产 | §6 | `docs/assets/`（真源）、`app/assets/`（产物） | `app/tool/check_assets.py`；真源与产物同一个提交 |
-| 依赖方向 | §2.5 | `test/arch/import_direction_test.dart`、`test/arch/update_boundary_test.dart` | `cd app && flutter test test/arch` |
-| 应用内更新 | §10 | `app/lib/update/`、`state/update/`、`platform/update/`、`ui/update/` | `cd app && flutter test test/update test/state/update test/ui/update test/notices`；平台安装写 `docs/testing/` |
-| 发布脚本 | §10 | `app/tool/release.py`、`app/tool/tests/test_release.py` | 仓库根运行 `uv run --locked python -m unittest discover -s app/tool/tests -p "test_*.py"`；真实标签/密钥写「未运行」 |
+| 依赖方向 | §2.5 | `test/arch/import_direction_test.dart`、`test/arch/update_boundary_test.dart` | 架构守卫那一行（见 CONTRIBUTING「常用检查」） |
+| 应用内更新 | §10 | `app/lib/update/`、`state/update/`、`platform/update/`、`ui/update/` | 更新域测试（路径见 CONTRIBUTING「常用检查」的应用代码行）；平台安装写 `docs/testing/` |
+| 发布脚本 | §10 | `app/tool/release.py`、`app/tool/tests/test_release.py` | 应用脚本那一行（见 CONTRIBUTING「常用检查」）；真实标签/密钥写「未运行」 |
 | CI | §10 | `.github/workflows/ci.yml` | 本地无法完整验证，写「交给 CI」 |
 | 发布 | §10 | `.github/workflows/release-*.yml`、`app/tool/release.py` | 本地只跑脚本假服务测试；真实远端发布写「未运行」 |
 
@@ -383,7 +383,7 @@ Dart 侧 `xxx_bridge.dart` 对应原生侧同名类，通道名 `oasx/platform/x
 
 ```text
 docs/
-├─ architecture.md              本文：代码地图、约定、验证矩阵
+├─ architecture.md              本文：代码地图、约定、验证选择（命令见 CONTRIBUTING）
 ├─ changelog.md                 按版本记录改动，发版时取对应版本正文
 ├─ release.md                    发版与应用内更新约定
 ├─ roadmap.md                    空占位，排期前补
@@ -414,23 +414,11 @@ OpenSpec 的进行中变更一般含 `proposal.md`、`specs/<capability>/spec.md
 
 ## 10. 验证与 CI
 
-按 `AGENTS.md` 的验证矩阵选最小充分集。应用检查在 `app/` 运行，只记录真实执行的命令与退出码。
-
-| 改动面 | 命令 |
-|---|---|
-| 应用代码 | `cd app && flutter pub get && dart format --output=none --set-exit-if-changed lib test && flutter test test/arch && flutter analyze --no-fatal-infos && flutter test` |
-| 依赖方向 | `cd app && flutter test test/arch` |
-| 样式等价测试 | `cd app && flutter test test/ui/common/style` |
-| 样式写法守卫 | `cd app && flutter test test/arch`（含 `style_boundary_test.dart`） |
-| 样式插件 | `cd packages/style_lints && dart pub get && dart format --output=none --set-exit-if-changed lib test && dart analyze && dart test` |
-| 存储门面 lint | `cd app && dart run tool/check_store_boundary.dart` |
-| 格式 | `cd app && dart format --output=none --set-exit-if-changed lib test` |
-| lint | `cd app && flutter analyze --no-fatal-infos`（`analysis_options.yaml` 中提升为 warning / error 的规则会阻断） |
-| 桌面构建 | `cd app && flutter build windows`（另 macos / linux） |
-| 移动构建 | `cd app && flutter build apk --release`（iOS 需 macOS） |
-| Web 构建 | `cd app && dart run tool/prepare_web_storage.dart && flutter build web --base-href="/OASX/"` |
+**测试、lint、格式和构建命令的唯一真源是 [CONTRIBUTING.md 的「常用检查」](../CONTRIBUTING.md#常用检查)**，本节不再列命令清单，只说明按改动面怎么选和 CI 做什么。按改动面选最小充分集，应用检查在 `app/` 运行，只记录真实执行的命令与退出码。**本地只跑最小充分集**：先聚焦受影响文件/目录并改完已知问题再验证；**批量验证**——一次测试失败列出的多个错误先全部读完、一起改完再重跑，不按“改一行 → 跑一次”逐条收敛（见 `AGENTS.md`「测试规范」）。**提 PR 的最低要求是相关 `flutter test` 通过**；`flutter analyze`、全量 `flutter test`、全量格式检查、`check_store_boundary.dart` 和 `test/arch` 由 CI 的 `analyze`、`test` job 执行，平时写代码和提 PR 都不需要手动跑，除非改动直接触及对应规则。CI 结果以 `ci-ok` 为准。
 
 **CI 门禁**：`.github/workflows/ci.yml` 的 `ci-ok` job 汇总 `changes`、`analyze`、`test`。应用改动要求格式、结构守卫、lint 与静态分析、测试全部成功；触及 `packages/style_lints/` 时 analyze job 还会执行插件依赖、格式、静态分析与测试。纯文档改动要求这些 job 正确跳过；范围判定失败或必跑检查异常则汇总失败。`CI OK` 需由维护者在 GitHub 登记为 `solana` 的 PR 必需检查，登记前 CI 只是报告。
+
+**本机限制**：这台开发机跑不动全量，默认不跑全量测试/编译，把重活推给 CI。
 
 引用基线时必须说明口径，不能把「其余通过」写成「测试通过」。
 
