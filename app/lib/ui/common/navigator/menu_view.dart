@@ -4,8 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:oasx/state/navigation_state.dart';
 import 'package:oasx/ui/common/navigator/menu_data.dart';
-import 'package:oasx/ui/common/navigator/tree_node.dart';
-import 'package:oasx/ui/common/navigator/tree_view.dart';
 
 @RoutePage()
 class MenuPage extends ConsumerWidget {
@@ -19,25 +17,6 @@ class MenuPage extends ConsumerWidget {
     onSelect: (id) =>
         context.router.replacePath('menu/${Uri.encodeComponent(id)}'),
   );
-}
-
-@RoutePage()
-class SubmenuPage extends ConsumerWidget {
-  const SubmenuPage({super.key, @PathParam('section') required this.section});
-
-  static const path = 'menu/:section';
-  final String section;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    if (!ref.watch(primaryMenuProvider).any((item) => item.id == section)) {
-      return const MenuPage();
-    }
-    return SecondaryMenu(
-      primaryMenuId: section,
-      onSelect: (path) => context.router.replacePath(path.substring(1)),
-    );
-  }
 }
 
 class PrimaryMenu extends ConsumerWidget {
@@ -122,52 +101,6 @@ class PrimaryMenu extends ConsumerWidget {
         for (final item in items)
           if (item.pinned) tile(item),
       ].column(),
-    );
-  }
-}
-
-class SecondaryMenu extends ConsumerWidget {
-  const SecondaryMenu({
-    super.key,
-    required this.primaryMenuId,
-    required this.onSelect,
-  });
-
-  final String primaryMenuId;
-  final ValueChanged<String> onSelect;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final branches = ref.watch(secondaryMenuProvider(primaryMenuId));
-    final active = ref.watch(navigationProvider).active;
-    final selected = active?.primaryMenuId == primaryMenuId
-        ? active?.secondaryMenuId
-        : null;
-    return KeyedSubtree(
-      key: const ValueKey('secondary-menu'),
-      child: TreeView(
-        key: ValueKey(primaryMenuId),
-        selectedId: selected,
-        onTap: onSelect,
-        nodes: [
-          for (final branch in branches)
-            if (branch.label.isEmpty)
-              for (final item in branch.items)
-                TreeNodeData(label: item.label, path: item.path, id: item.id)
-            else
-              TreeNodeData(
-                label: branch.label,
-                children: [
-                  for (final item in branch.items)
-                    TreeNodeData(
-                      label: item.label,
-                      path: item.path,
-                      id: item.id,
-                    ),
-                ],
-              ),
-        ],
-      ),
     );
   }
 }

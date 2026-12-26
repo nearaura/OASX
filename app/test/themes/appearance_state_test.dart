@@ -7,6 +7,7 @@ import 'package:oasx/state/settings_state.dart';
 import 'package:oasx/store/store.dart';
 import 'package:oasx/themes/accent.dart';
 import 'package:oasx/themes/appearance_preferences.dart';
+import 'package:oasx/themes/submenu_icon_style.dart';
 import 'package:oasx/themes/theme_pack.dart';
 
 import '../store/support/storage_test_support.dart';
@@ -96,6 +97,38 @@ void main() {
   });
 
   test(
+    'submenu fill persists separately from card fill per brightness',
+    () async {
+      final c = container();
+      final actions = c.read(appearanceProvider.notifier);
+
+      await actions.setCardFill(Brightness.light, 0.3);
+      await actions.setSubmenuFill(Brightness.light, 0.44);
+      await actions.setSubmenuFill(Brightness.dark, 0.12);
+      expect(c.read(appearanceProvider).cardFillFor(Brightness.light), 0.3);
+      expect(c.read(appearanceProvider).submenuFillFor(Brightness.light), 0.44);
+      expect(c.read(appearanceProvider).submenuFillFor(Brightness.dark), 0.12);
+
+      await pumpEventQueue();
+      final restored = container();
+      restored.read(appearanceProvider);
+      await pumpEventQueue();
+      expect(
+        restored.read(appearanceProvider).cardFillFor(Brightness.light),
+        0.3,
+      );
+      expect(
+        restored.read(appearanceProvider).submenuFillFor(Brightness.light),
+        0.44,
+      );
+      expect(
+        restored.read(appearanceProvider).submenuFillFor(Brightness.dark),
+        0.12,
+      );
+    },
+  );
+
+  test(
     'card fill clamps out-of-range values and ignores non-numeric records',
     () async {
       expect(
@@ -114,6 +147,105 @@ void main() {
       );
     },
   );
+
+  test(
+    'icon style defaults to SemiBold and persists across restarts',
+    () async {
+      final c = container();
+      expect(
+        c.read(appearanceProvider).submenuIconStyle,
+        SubmenuIconStyle.semiBold,
+      );
+      expect(c.read(appearanceProvider).presetId, 'dusk');
+
+      await c
+          .read(appearanceProvider.notifier)
+          .selectSubmenuIconStyle(SubmenuIconStyle.filled);
+      expect(
+        c.read(appearanceProvider).submenuIconStyle,
+        SubmenuIconStyle.filled,
+      );
+      expect(c.read(appearanceProvider).presetId, 'dusk');
+
+      await pumpEventQueue();
+      final second = container();
+      second.read(appearanceProvider);
+      await pumpEventQueue();
+      expect(
+        second.read(appearanceProvider).submenuIconStyle,
+        SubmenuIconStyle.filled,
+      );
+      expect(second.read(appearanceProvider).loaded, isTrue);
+    },
+  );
+
+  test('theme pack changes do not reset the icon style', () async {
+    final c = container();
+    final a = c.read(appearanceProvider.notifier);
+    await a.selectSubmenuIconStyle(SubmenuIconStyle.outline);
+    await a.selectThemePack('paper');
+    expect(
+      c.read(appearanceProvider).submenuIconStyle,
+      SubmenuIconStyle.outline,
+    );
+    await a.selectPreset('daiqing');
+    expect(
+      c.read(appearanceProvider).submenuIconStyle,
+      SubmenuIconStyle.outline,
+    );
+    await pumpEventQueue();
+  });
+
+  test('submenu icon style can be set to none and persists', () async {
+    final c = container();
+    expect(
+      c.read(appearanceProvider).submenuIconStyle,
+      SubmenuIconStyle.semiBold,
+    );
+    await c
+        .read(appearanceProvider.notifier)
+        .selectSubmenuIconStyle(SubmenuIconStyle.none);
+    expect(c.read(appearanceProvider).submenuIconStyle, SubmenuIconStyle.none);
+
+    await pumpEventQueue();
+    final restored = container();
+    restored.read(appearanceProvider);
+    await pumpEventQueue();
+    expect(
+      restored.read(appearanceProvider).submenuIconStyle,
+      SubmenuIconStyle.none,
+    );
+  });
+
+  test('unknown stored icon style falls back to SemiBold', () {
+    expect(
+      AppearanceSettings.fromJson({'iconStyle': 'unknown'}).submenuIconStyle,
+      SubmenuIconStyle.semiBold,
+    );
+    expect(
+      AppearanceSettings.fromJson({'iconStyle': 'regular'}).submenuIconStyle,
+      SubmenuIconStyle.outline,
+    );
+    expect(
+      AppearanceSettings.fromJson({'iconStyle': 'fill'}).submenuIconStyle,
+      SubmenuIconStyle.filled,
+    );
+    expect(
+      AppearanceSettings.fromJson(null).submenuIconStyle,
+      SubmenuIconStyle.semiBold,
+    );
+    expect(
+      const AppearanceSettings().toJson()['submenuIconStyle'],
+      SubmenuIconStyle.semiBold.name,
+    );
+    expect(
+      AppearanceSettings.fromJson({
+        'showSubmenuIcons': false,
+        'iconStyle': 'regular',
+      }).submenuIconStyle,
+      SubmenuIconStyle.none,
+    );
+  });
 
   test('restores appearance through storage and records the read', () async {
     await database.store.write(

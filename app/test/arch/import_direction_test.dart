@@ -55,6 +55,33 @@ void main() {
     );
   });
 
+  test('子菜单不引用任务配置域，任务配置不反向引用其他业务 UI 域', () {
+    final violations =
+        edges
+            .where((e) {
+              if (e.from.startsWith('ui/submenu/') &&
+                  e.to.startsWith('ui/tasks/')) {
+                return true;
+              }
+              if (!e.from.startsWith('ui/tasks/')) return false;
+              final layer = _layer(e.to);
+              return layer != null &&
+                  layer != 'tasks' &&
+                  layer != 'common' &&
+                  layer != 'themes';
+            })
+            .map((e) => '${e.from} -> ${e.to}')
+            .toSet()
+            .toList()
+          ..sort();
+
+    expect(
+      violations,
+      isEmpty,
+      reason: '子菜单通过 state/tasks 读数据；配置页不依赖其他业务 UI 域。',
+    );
+  });
+
   test('state/ 各域之间不互相引用', () {
     final violations =
         edges

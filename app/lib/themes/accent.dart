@@ -95,6 +95,13 @@ class AppAccent {
   Color seedFor(Brightness brightness) =>
       brightness == Brightness.dark ? seedDark : seed;
 
+  // 子菜单选中前景色:强调色相旋转到互补方向,正文亮度随明暗模式选择。见 docs/openspec/changes/submenu/design.md
+  Color submenuSelectionColor(Brightness brightness) => Oklch(
+    brightness == Brightness.dark ? 0.82 : 0.42,
+    0.14,
+    (tintHue + 150) % 360,
+  ).toColor();
+
   // ══ 预设 ══════════════════════════════════════════════════════════════ 默认:暮紫。雾蓝保留为推导基准。 见 docs/openspec/changes/theme/design.md
   static const mist = AppAccent(
     id: 'mist',

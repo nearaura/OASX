@@ -10,6 +10,7 @@ import 'package:oasx/logs/app_log.dart';
 import 'package:oasx/store/store.dart';
 import 'package:oasx/themes/accent.dart';
 import 'package:oasx/themes/appearance_preferences.dart';
+import 'package:oasx/themes/submenu_icon_style.dart';
 import 'package:oasx/themes/theme_library.dart';
 import 'package:oasx/themes/theme_pack.dart';
 import 'package:riverpod/experimental/persist.dart';
@@ -36,6 +37,9 @@ class AppearanceSettings {
     this.themePackId,
     this.cardFillLight,
     this.cardFillDark,
+    this.submenuFillLight,
+    this.submenuFillDark,
+    this.submenuIconStyle = SubmenuIconStyle.semiBold,
     this.loaded = false,
   });
 
@@ -54,6 +58,13 @@ class AppearanceSettings {
   final double? cardFillLight;
   final double? cardFillDark;
 
+  // 子菜单卡片填充透明度的用户覆盖(0–1),按明暗分别保存;null 跟随当前主题。 见 docs/openspec/changes/submenu/design.md
+  final double? submenuFillLight;
+  final double? submenuFillDark;
+
+  // 子菜单图标选择;全局保存,主题包切换不重置。 见 docs/openspec/changes/submenu/icon-requirements.md
+  final SubmenuIconStyle submenuIconStyle;
+
   // 恢复完成:之前不把配色推给原生通知,免得推一版默认色再改。 见 docs/architecture.md
   final bool loaded;
 
@@ -68,6 +79,9 @@ class AppearanceSettings {
     bool clearThemePack = false,
     double? cardFillLight,
     double? cardFillDark,
+    double? submenuFillLight,
+    double? submenuFillDark,
+    SubmenuIconStyle? submenuIconStyle,
     bool? loaded,
   }) => AppearanceSettings(
     source: source ?? this.source,
@@ -76,12 +90,18 @@ class AppearanceSettings {
     themePackId: clearThemePack ? null : (themePackId ?? this.themePackId),
     cardFillLight: cardFillLight ?? this.cardFillLight,
     cardFillDark: cardFillDark ?? this.cardFillDark,
+    submenuFillLight: submenuFillLight ?? this.submenuFillLight,
+    submenuFillDark: submenuFillDark ?? this.submenuFillDark,
+    submenuIconStyle: submenuIconStyle ?? this.submenuIconStyle,
     loaded: loaded ?? this.loaded,
   );
 
   // 当前明暗的卡片填充覆盖;null 表示跟随主题。 见 docs/openspec/changes/theme/design.md
   double? cardFillFor(Brightness brightness) =>
       brightness == Brightness.dark ? cardFillDark : cardFillLight;
+
+  double? submenuFillFor(Brightness brightness) =>
+      brightness == Brightness.dark ? submenuFillDark : submenuFillLight;
 
   // `kv` 里的形态，缺省字段按默认值补齐。 见 docs/architecture.md
   Map<String, Object?> toJson() => {
@@ -91,6 +111,9 @@ class AppearanceSettings {
     'themePackId': ?themePackId,
     'cardFillLight': ?cardFillLight,
     'cardFillDark': ?cardFillDark,
+    'submenuFillLight': ?submenuFillLight,
+    'submenuFillDark': ?submenuFillDark,
+    'submenuIconStyle': submenuIconStyle.name,
   };
 
   factory AppearanceSettings.fromJson(Object? raw) {
@@ -100,6 +123,11 @@ class AppearanceSettings {
     final themePackId = map['themePackId'];
     final cardFillLight = map['cardFillLight'];
     final cardFillDark = map['cardFillDark'];
+    final submenuFillLight = map['submenuFillLight'];
+    final submenuFillDark = map['submenuFillDark'];
+    final submenuIconStyle = map['submenuIconStyle'];
+    final legacyShowSubmenuIcons = map['showSubmenuIcons'];
+    final legacyIconStyle = map['iconStyle'];
     return AppearanceSettings(
       source:
           AccentSource.values.asNameMap()[map['source']] ?? AccentSource.preset,
@@ -112,6 +140,13 @@ class AppearanceSettings {
           : null,
       cardFillLight: _cardFillOpacity(cardFillLight),
       cardFillDark: _cardFillOpacity(cardFillDark),
+      submenuFillLight: _cardFillOpacity(submenuFillLight),
+      submenuFillDark: _cardFillOpacity(submenuFillDark),
+      submenuIconStyle: _submenuIconStyle(
+        submenuIconStyle,
+        legacyShowSubmenuIcons,
+        legacyIconStyle,
+      ),
       loaded: true,
     );
   }
@@ -120,6 +155,22 @@ class AppearanceSettings {
 double? _cardFillOpacity(Object? raw) {
   if (raw is! num) return null;
   return raw.toDouble().clamp(0.0, 1.0).toDouble();
+}
+
+SubmenuIconStyle _submenuIconStyle(
+  Object? storedStyle,
+  Object? legacyShowIcons,
+  Object? legacyStyle,
+) {
+  final current = SubmenuIconStyle.values.asNameMap()[storedStyle];
+  if (current != null) return current;
+  if (legacyShowIcons == false) return SubmenuIconStyle.none;
+  return switch (legacyStyle) {
+    'regular' => SubmenuIconStyle.outline,
+    'semiBold' => SubmenuIconStyle.semiBold,
+    'fill' => SubmenuIconStyle.filled,
+    _ => SubmenuIconStyle.semiBold,
+  };
 }
 
 // 外观设置。持久化走 Riverpod `persist` + `kv` 表，读是异步的：恢复完成后 `persist` 设置 state，`loaded` 随之为 true。 见 docs/architecture.md
@@ -191,6 +242,12 @@ class AppearanceController extends Notifier<AppearanceSettings> {
     state = state.copyWith(themePackId: id, clearThemePack: id == null);
   }
 
+  // 只切换子菜单图标样式,不改其它外观字段。见 docs/openspec/changes/submenu/icon-requirements.md
+  Future<void> selectSubmenuIconStyle(SubmenuIconStyle style) async {
+    if (state.submenuIconStyle == style) return;
+    state = state.copyWith(submenuIconStyle: style);
+  }
+
   // 关掉跟随壁纸:回到上一次的预设。 见 docs/architecture.md
   Future<void> leaveWallpaper() => selectPreset(state.presetId);
 
@@ -202,6 +259,16 @@ class AppearanceController extends Notifier<AppearanceSettings> {
     state = brightness == Brightness.dark
         ? state.copyWith(cardFillDark: value)
         : state.copyWith(cardFillLight: value);
+  }
+
+  // 只覆盖当前明暗的子菜单卡片填充,另一档保留原值。 见 docs/openspec/changes/submenu/design.md
+  Future<void> setSubmenuFill(Brightness brightness, double opacity) async {
+    final value = opacity.clamp(0.0, 1.0).toDouble();
+    final current = state.submenuFillFor(brightness);
+    if (current == value) return;
+    state = brightness == Brightness.dark
+        ? state.copyWith(submenuFillDark: value)
+        : state.copyWith(submenuFillLight: value);
   }
 }
 

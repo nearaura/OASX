@@ -6,7 +6,7 @@ import 'package:oasx/l10n/l10n.dart';
 import 'package:oasx/ui/common/layout/app_title_bar.dart';
 import 'package:oasx/ui/skeleton/layout/menu_columns.dart';
 
-class WideLayout extends StatelessWidget {
+class WideLayout extends StatefulWidget {
   const WideLayout({
     super.key,
     required this.title,
@@ -25,6 +25,13 @@ class WideLayout extends StatelessWidget {
   final VoidCallback onToggleMenus;
 
   @override
+  State<WideLayout> createState() => _WideLayoutState();
+}
+
+class _WideLayoutState extends State<WideLayout> {
+  double _submenuWidth = MenuColumns.defaultSubmenuWidth;
+
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.transparent,
@@ -32,28 +39,49 @@ class WideLayout extends StatelessWidget {
         transparent: true,
         toolbarHeight: 50,
         titleSpacing: 2,
-        title: title,
+        title: widget.title,
         leading: IconButton(
-          tooltip: menusVisible ? 'menuCollapse'.tr() : 'menuExpand'.tr(),
+          tooltip: widget.menusVisible
+              ? 'menuCollapse'.tr()
+              : 'menuExpand'.tr(),
           icon: const Icon(Icons.menu),
-          onPressed: onToggleMenus,
+          onPressed: widget.onToggleMenus,
         ),
       ),
       body: LayoutBuilder(
         builder: (context, constraints) => [
-          menusVisible
-              ? MenuColumns(
-                  menu: menu,
-                  submenu: submenu,
-                  compact: true,
-                ).sizedBox(
-                  width: math.min(
-                    MenuColumns.compactWidth,
-                    constraints.maxWidth / 2,
+          widget.menusVisible
+              ? [
+                  MenuColumns(
+                    menu: widget.menu,
+                    submenu: widget.submenu,
+                    compact: true,
+                    submenuWidth: _submenuWidth,
+                  ).sizedBox(
+                    width: math.min(
+                      MenuColumns.primaryMenuWidth + _submenuWidth,
+                      constraints.maxWidth / 2,
+                    ),
                   ),
-                )
+                  MouseRegion(
+                    cursor: SystemMouseCursors.resizeLeftRight,
+                    child: const SizedBox.expand().gestureDetector(
+                      key: const ValueKey('submenu-width-resizer'),
+                      behavior: HitTestBehavior.opaque,
+                      onHorizontalDragUpdate: (details) {
+                        setState(() {
+                          _submenuWidth = (_submenuWidth + details.delta.dx)
+                              .clamp(
+                                MenuColumns.defaultSubmenuWidth,
+                                MenuColumns.maximumSubmenuWidth,
+                              );
+                        });
+                      },
+                    ),
+                  ).positioned(top: 0, bottom: 0, right: 0, width: 8),
+                ].stack(clipBehavior: Clip.none)
               : const SizedBox(width: 0),
-          mainArea.expandedFlex(),
+          widget.mainArea.expandedFlex(),
         ].row(crossAxisAlignment: CrossAxisAlignment.stretch),
       ).safeArea(),
     );

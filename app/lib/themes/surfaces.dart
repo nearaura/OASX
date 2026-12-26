@@ -6,7 +6,7 @@ import 'package:oasx/themes/accent.dart';
 import 'package:oasx/themes/palette.dart';
 
 // 玻璃层级。决定填充透明度、是否模糊、描边与阴影。| 层级 | 用在哪 | 模糊 | |---|---|---| | [chrome] | 顶栏胶囊、圆钮、输入条、底栏 —— 浮在滚动内容上的 | 有 | | [sheet] | 底部弹层、菜单、抽屉 | 有 | | [card] | 设置卡、审批卡、工具组 —— 躺在页面背景上的 | 无 | | [pill] | 思考胶囊、模型胶囊、状态 chip —— 滚动列表里的小件 | 无 | 只有 chrome / sheet 真模糊:它们背后是会滚动的内容,模糊才有意义; card / pill 背后只是静态渐变,半透明白(或白光)就已经读作"磨砂", 再上 `BackdropFilter` 只是白白烧 GPU(列表里几十个就是几十次模糊)。 见 docs/openspec/changes/theme/design.md
-enum GlassTier { chrome, sheet, card, pill }
+enum GlassTier { chrome, sheet, card, submenu, pill }
 
 // 一种玻璃材质的全部参数。 见 docs/openspec/changes/theme/design.md
 @immutable
@@ -95,6 +95,7 @@ class OasxSurfaces extends ThemeExtension<OasxSurfaces> {
     required this.chrome,
     required this.sheet,
     required this.card,
+    required this.submenu,
     required this.pill,
     this.accent = AppAccent.mist,
     this.blurEnabled = true,
@@ -120,6 +121,7 @@ class OasxSurfaces extends ThemeExtension<OasxSurfaces> {
   final GlassStyle chrome;
   final GlassStyle sheet;
   final GlassStyle card;
+  final GlassStyle submenu;
   final GlassStyle pill;
 
   // 这套材质出自哪套配色。主题之外另起主题的地方(分享卡、终端页) 用它照着当前配色重建,而不是退回默认。 见 docs/openspec/changes/theme/design.md
@@ -135,6 +137,7 @@ class OasxSurfaces extends ThemeExtension<OasxSurfaces> {
     GlassTier.chrome => chrome,
     GlassTier.sheet => sheet,
     GlassTier.card => card,
+    GlassTier.submenu => submenu,
     GlassTier.pill => pill,
   };
 
@@ -144,6 +147,18 @@ class OasxSurfaces extends ThemeExtension<OasxSurfaces> {
     return copyWith(
       card: card.copyWith(
         fill: card.fill.withValues(alpha: opacity.clamp(0.0, 1.0).toDouble()),
+      ),
+    );
+  }
+
+  // 用户覆盖子菜单卡片填充透明度;null 跟随主题。 见 docs/openspec/changes/submenu/design.md
+  OasxSurfaces withSubmenuFill(double? opacity) {
+    if (opacity == null) return this;
+    return copyWith(
+      submenu: submenu.copyWith(
+        fill: submenu.fill.withValues(
+          alpha: opacity.clamp(0.0, 1.0).toDouble(),
+        ),
       ),
     );
   }
@@ -203,6 +218,12 @@ class OasxSurfaces extends ThemeExtension<OasxSurfaces> {
         fallbackFill: white.withValues(alpha: 0.72),
         hairline: ink.withValues(alpha: 0.06),
         rim: white.withValues(alpha: 0.70),
+      ),
+      submenu: GlassStyle(
+        fill: white.withValues(alpha: 0.35),
+        fallbackFill: white.withValues(alpha: 0.72),
+        hairline: white.withValues(alpha: 0.36),
+        rim: white.withValues(alpha: 0.45),
       ),
       pill: GlassStyle(
         fill: white.withValues(alpha: 0.55),
@@ -271,6 +292,12 @@ class OasxSurfaces extends ThemeExtension<OasxSurfaces> {
         hairline: white.withValues(alpha: 0.07),
         rim: white.withValues(alpha: 0.06),
       ),
+      submenu: GlassStyle(
+        fill: const Color(0xff312b40).withValues(alpha: 0.35),
+        fallbackFill: const Color(0xff312b40).withValues(alpha: 0.72),
+        hairline: const Color(0xff9489ab).withValues(alpha: 0.36),
+        rim: const Color(0xff9489ab).withValues(alpha: 0.16),
+      ),
       pill: GlassStyle(
         fill: white.withValues(alpha: 0.06),
         fallbackFill: white.withValues(alpha: 0.07),
@@ -292,6 +319,7 @@ class OasxSurfaces extends ThemeExtension<OasxSurfaces> {
     GlassStyle? chrome,
     GlassStyle? sheet,
     GlassStyle? card,
+    GlassStyle? submenu,
     GlassStyle? pill,
     AppAccent? accent,
     bool? blurEnabled,
@@ -307,6 +335,7 @@ class OasxSurfaces extends ThemeExtension<OasxSurfaces> {
       chrome: chrome ?? this.chrome,
       sheet: sheet ?? this.sheet,
       card: card ?? this.card,
+      submenu: submenu ?? this.submenu,
       pill: pill ?? this.pill,
       accent: accent ?? this.accent,
       blurEnabled: blurEnabled ?? this.blurEnabled,
@@ -328,6 +357,7 @@ class OasxSurfaces extends ThemeExtension<OasxSurfaces> {
       chrome: GlassStyle.lerp(chrome, other.chrome, t),
       sheet: GlassStyle.lerp(sheet, other.sheet, t),
       card: GlassStyle.lerp(card, other.card, t),
+      submenu: GlassStyle.lerp(submenu, other.submenu, t),
       pill: GlassStyle.lerp(pill, other.pill, t),
       accent: t < 0.5 ? accent : other.accent,
       blurEnabled: t < 0.5 ? blurEnabled : other.blurEnabled,

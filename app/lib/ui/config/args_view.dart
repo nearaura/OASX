@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:oasx/l10n/l10n.dart';
 import 'package:oasx/state/instance_state.dart';
+import 'package:oasx/state/tasks/tasks_state.dart';
 import 'package:oasx/ui/common/navigator/menu_destination.dart';
 
 @RoutePage(name: 'ArgsRoute')
@@ -22,7 +23,16 @@ class ArgsView extends ConsumerWidget {
       instanceId: params.getString('instanceId'),
       taskId: params.getString('taskId'),
     );
-    final title = instanceTasks[task.instanceId]?[task.taskId];
+    ref.watch(l10nRevisionProvider);
+    final tasksState = ref.watch(tasksInstancesProvider(task.instanceId));
+    final instance = tasksState.instanceById(task.taskId);
+    final template = instance == null
+        ? null
+        : tasksState.templateById(instance.templateId);
+    final taskLabel = instanceTasks[task.instanceId]?[task.taskId];
+    final title = instance == null || template == null
+        ? taskLabel
+        : instance.displayName(template.labelKey.tr());
     if (title == null) return Text('argsTaskNotFound'.tr()).center();
     final draft = taskArgsProvider(task);
     return ListView(

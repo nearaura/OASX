@@ -2,11 +2,15 @@
 
 ## Context
 
-一级菜单选择分组。二级菜单列出该分组的业务目的地。比如「设置」是一级菜单分组，「外观」是可以在主视区打开的业务目的地。
+一级菜单选择分组。二级菜单列出该分组的业务目的地。每个 OAS 实例的二级菜单还承载该实例的任务定义卡片。比如「设置」是一级菜单分组，「外观」是可以在主视区打开的业务目的地。
 
 旧版 [`NavCtrl`](../../../../app/lib-bak/controller/ctrl_nav.dart) 共享记录所选的脚本配置和菜单项。沿用这对选择，由 Riverpod 提供给菜单、总览和参数页。
 
 ## Goals / Non-Goals
+
+本变更只调整一级菜单、业务路由、窄屏菜单路由和骨架装配。子菜单的树形交互、任务定义卡片、设备图状态、子菜单图标样式设置、颜色、尺寸和样式展示页归独立的 [submenu 变更域](../submenu/design.md)。一级菜单继续保持现有图标、颜色和点击行为。
+
+任务实例维度仍不进入总览主视图和设置页。任务实例、显示方案和分组管理归 [tasks-instances](../tasks-instances/design.md)；子菜单入口和任务配置页面级跳转由 [submenu 变更域](../submenu/design.md) 与 tasks-instances 共同约束。
 
 定义两级菜单在各骨架下的路由、选择和返回。骨架如何排布、业务页显示什么以及独立页流程见 [skeleton](../skeleton/design.md)。
 
@@ -14,23 +18,31 @@
 
 ### 菜单内容
 
-| 一级菜单 | 二级菜单 | 旧版图标 |
-|---|---|---|
-| 主页 | 主页、更新器、工具 | `Icons.home_rounded` |
-| 每个 OAS 实例 | 总览、任务分组与任务项 | `Icons.play_circle` |
-| 设置（一级菜单底部） | 沿用现有设置项 | `Icons.settings` |
+一级菜单继续显示主页、OAS 实例和设置。二级菜单由独立的 [submenu 变更域](../submenu/design.md) 提供，navigator 只负责把当前一级分组、业务路径和子菜单入口交给骨架。
 
-先用 `oas1`、`oas2` 两条实例 fixture。两台实例各有自己的任务树，至少有一个同名任务，用于验证菜单和主视图能按实例区分。实例 ID 和任务 ID 用作选择值，显示名称可重复。
+一级菜单继续使用现有 Material 圆角图标，保持原有颜色和尺寸；OAS 实例项恢复为 `Icons.play_circle`，不接 `iconAsset`。任务定义卡片的设备图、在线状态点和未设置占位图由 [submenu 变更域](../submenu/design.md) 统一定义。任务定义子菜单的树节点图标、颜色、宽度、缩进、搜索和任务配置入口不在本文重复定义。
+
+### 子菜单域
+
+子菜单的树、任务定义卡片、子菜单图标样式设置、颜色、宽度、缩进、设备图状态和样式展示页由独立的 [submenu 变更域](../submenu/design.md) 定义。本文只描述一级菜单如何装配 `SecondaryMenu`、业务路径如何保留，以及窄屏菜单路由如何与骨架协作。
 
 ### 骨架与路由
 
-| 骨架 | 菜单呈现 | 业务目的地 |
-|---|---|---|
-| 宽屏 | 两级菜单并排，左上角一起展开或收起 | 浏览两级菜单时保留当前路由，选中具体目的地后切换 |
-| 中屏 | 两级菜单共用抽屉，选中目的地后关闭抽屉 | 浏览抽屉时保留当前路由 |
-| 窄屏 | 一级菜单为 `/menu`，二级菜单为 `/menu/<分组>` | 浏览期间保留最近的业务目的地，选中后回主视图 |
+| 骨架 | 菜单呈现 | 一级菜单 | 二级菜单 |
+|---|---|---|---|
+| 宽屏 | 两级菜单并排，左上角一起展开或收起 | 点击分组只切换所展示的二级菜单，保留当前业务目的地 | 点击叶结点切换目的地；点击分支行只切换展开/收起，分支没有进入动作；叶结点不显示 `>` |
+| 中屏 | 两级菜单共用抽屉 | 点击分组只切换所展示的二级菜单，抽屉保持打开 | 点击叶结点切换目的地并关闭抽屉；点击分支行只切换展开/收起，抽屉保持打开；叶结点不显示 `>` |
+| 窄屏 | 一级菜单为 `/menu`，二级菜单为 `/menu/<分组>` | 只进入二级菜单路由并保留最近的业务目的地，不自动进入该组首个目的地 | 点击分支行只切换展开/收起并保留当前路由；无子结点的叶结点行带 `>`，点击整行或 `>` 进入并回主视图 |
 
-窄屏从 `/instances/oas1/overview` 打开 `/menu`，点 `oas2` 进入 `/menu/oas2`。此时仍可从底栏左侧回到 `oas1` 的总览。选「总览」后进入 `/instances/oas2/overview`，选任务 `daily` 后进入 `/instances/oas2/argsview/daily`。设置同理，从 `/menu/settings` 选择「外观」后进入 `/settings/appearanceview`。
+分支行没有“进入”动作。宽、中、窄屏点击有子结点的分支行都只切换展开/收起，不解析或导航到首个叶结点；点击无子结点的叶结点行才导航。宽屏点击分支行保持当前路由；中屏点击分支行保持抽屉打开，点击叶结点后关闭抽屉；窄屏点击分支行保留当前路由。叶结点导航不自动展开任何分支，分支展开状态只在用户点击或按到分支行时更新。
+
+宽屏在 `/homeview` 点击「组件」分支行，只展开并留在 `/homeview`；点击「基础组件」叶结点进入 `/componentbasicsview`。中屏在抽屉里点击「组件」分支行，只展开且抽屉保持打开；点击「基础组件」叶结点进入 `/componentbasicsview` 并关闭抽屉。窄屏在 `/menu` 里点「组件」分支行只展开，路由不变，且分支行不显示 `>`；只有「基础组件」这样的叶结点行带 `>`，点击整行或 `>` 进入 `/componentbasicsview`。
+
+二级菜单分支的展开/收起状态按一级菜单分组保存在子菜单域中。用户在主页展开「组件」后，切到设置或其他 OAS 实例再切回主页，「组件」仍保持展开；用户手动收起后，切走再切回则保持收起，即使该分支内仍有选中的叶结点，也不会在返回时自动展开。该状态在同一 App 会话内有效，刷新或重启后不要求恢复；窄屏离开并重新进入同一分组的二级菜单页时也读取同一份状态。只有用户点击或按到有子结点的分支行时才更新它；点击叶结点、普通业务页跳转和一级菜单切换都不改变它。
+
+一级菜单在任何骨架下都保持原来的浏览行为：宽屏和中屏点击分组只调用 `browse`，展示该组二级菜单并保留最近业务目的地；窄屏只导航到 `/menu/<分组>`。
+
+窄屏从 `/instances/oas1/overview` 打开 `/menu`，点 `oas2` 进入 `/menu/oas2`。此时仍可从底栏左侧回到 `oas1` 的总览。选「总览」后进入 `/instances/oas2/overview`，选任务实例 `daily` 后进入 `/instances/oas2/argsview/daily`。设置同理，从 `/menu/settings` 选择「外观」后进入 `/settings/appearanceview`。
 
 窄屏一级菜单左上角没有返回按钮。二级菜单左上角回到 `/menu`，底栏右侧也回到 `/menu`。底栏左侧直接回到最近的业务目的地。离开窄屏骨架时退出菜单路由。
 
@@ -42,41 +54,47 @@
 
 | 路径 | 含义 | 参数 |
 |---|---|---|
-| `/instances/:instanceId/overview` | 实例总览 | `instanceId` |
-| `/instances/:instanceId/argsview/:taskId` | 实例的任务参数 | `instanceId`、`taskId` |
+| `/instances/:instanceId/overview` | OAS 实例总览 | `instanceId` |
+| `/instances/:instanceId/argsview/:taskId` | OAS 实例的任务实例参数 | `instanceId`、`taskId`（任务实例稳定 ID） |
 | `/menu` | 窄屏一级菜单 | 无 |
 | `/menu/:section` | 窄屏二级菜单 | `section`，稳定的菜单分组 ID |
 
-每种主视图只注册一次路径模板。菜单项传完整路径，例如 `router.navigatePath('/instances/oas2/argsview/daily')`，AutoRoute 匹配到同一个 `ArgsView` 并解析两个 ID。路径段按段编码，使用稳定 ID。显示名可重命名，菜单分组 ID 在一级菜单内唯一。新增实例、任务或指向已注册页面的菜单项只更新菜单数据。新增主视图类型才登记路由，各主视图继续在自己的文件中声明路由元数据。
+每种主视图只注册一次路径模板。菜单项传完整路径，例如 `router.navigatePath('/instances/oas2/argsview/daily')`，AutoRoute 匹配到同一个 `ArgsView` 并解析两个 ID。路径段按段编码，使用稳定 ID。显示名可重命名，菜单分组 ID 在一级菜单内唯一。OAS 实例 ID 和任务实例 ID 用作选择值，任务实例的显示名可重复。新增 OAS 实例、任务实例、任务分组或指向已注册页面的菜单项只更新菜单数据；新增主视图类型才登记路由，各主视图继续在自己的文件中声明路由元数据。任务配置主视图的路由、页面结构和配置数据由 [tasks-instances](../tasks-instances/design.md) 定义，本设计只约束入口和页面级跳转边界。
 
 ### 状态 API
 
 | API | 职责 |
 |---|---|
-| `navigationProvider` | 提供 `active` 和 `browsingGroupId`。`active` 包含业务路径、一级和二级菜单 ID，以及适用的 `instanceId`、`taskId` |
-| `primaryMenuProvider` | 提供一级菜单分组，实例先用 fixture |
-| `secondaryMenuProvider(primaryMenuId)` | 提供该组的二级菜单树。可打开的菜单项提供稳定 `id`、`label` 和完整 `path` |
-| `instanceOverviewProvider(instanceId)` | 按实例 ID 提供总览数据和该实例需要恢复的总览状态 |
-| `taskArgsProvider((instanceId, taskId))` | 按实例和任务提供参数数据，需保留的编辑草稿也按相同组合区分 |
+| `navigationProvider` | 提供 `active` 和 `browsingGroupId`。`active` 包含业务路径、一级和二级菜单 ID，以及适用的 `instanceId`、`taskId`（任务实例稳定 ID） |
+| `primaryMenuProvider` | 提供一级菜单分组，OAS 实例先用 fixture |
+| `secondaryMenuProvider(primaryMenuId)` | 提供该组的二级菜单。OAS 实例组提供任务定义子菜单的设备图、设备名、ADB、在线状态点、固定「总览」、任务分组与任务实例，以及底部搜索和唯一齿轮「任务配置」入口的元数据；其他组提供二级菜单树。叶结点提供稳定 `id`、`label`、完整 `path`、图标和可选尾部文本；分支结点提供稳定 `id`、`label`、图标、可选尾部文本和子结点；有子结点即为分支，没有子结点即为叶结点 |
+| `submenuExpansionProvider(primaryMenuId)` | 按一级菜单分组保存二级菜单分支的展开/收起状态；展开和收起都记录，切换分组或跨页面返回时继续使用；仅在同一 App 会话内有效 |
+| `instanceOverviewProvider(instanceId)` | 按 OAS 实例 ID 提供总览数据和该实例需要恢复的总览状态 |
+| `taskArgsProvider((instanceId, taskId))` | 按 OAS 实例和任务实例提供参数数据，需保留的编辑草稿也按相同组合区分 |
 
-组件点击时只发起路径跳转。路由层在业务路径匹配后一次更新 `active`，应用内跳转、深链和浏览器前进后退走同一入口。Riverpod 持有业务数据与供组件订阅的选择快照。宽屏和中屏浏览一级菜单时只更新 `browsingGroupId`。窄屏菜单地址也只改变浏览分组，保留上一条 `active.path` 供底栏返回。
+组件点击时只发起路径跳转。路由层在业务路径匹配后一次更新 `active`，应用内跳转、深链和浏览器前进后退走同一入口。Riverpod 持有业务数据与供组件订阅的选择快照。一级菜单点击只改变 `browsingGroupId`，保留 `active.path`。宽屏、中屏和窄屏点击无子结点的叶结点行时请求该叶结点自身的路径；点击有子结点的分支行只更新分支展开状态，不产生路径跳转，也不查找首个叶结点。窄屏菜单地址只改变浏览分组，保留上一条 `active.path` 供底栏返回。分支展开状态由子菜单域的 `submenuExpansionProvider` 持有，不写入 `navigationProvider`；切换一级菜单分组或离开页面再回来时读取同一状态，不重置。中屏抽屉的开关仍由骨架管理；分支行切换不关闭抽屉，叶结点导航时关闭。
 
 ### 主视图状态保留
 
-骨架只挂载当前路由的主视图。返回某个主视图时，从对应的 Riverpod provider 恢复需要保留的数据和交互状态，例如总览的筛选项和参数草稿。展开、抽屉等离开后可重置的交互状态留在组件内。
+骨架只挂载当前路由的主视图。返回某个主视图时，从对应的 Riverpod provider 恢复需要保留的数据和交互状态，例如总览的筛选项和参数草稿。业务页内的展开、抽屉等离开后可重置的交互状态留在组件内；二级菜单分支的展开状态例外，按子菜单域状态保留，见下文。
 
-`instanceOverviewProvider` 使用 `family` 按实例键隔离状态。同一 App 会话中，切到 `oas2` 后可保留已加载的 `oas1` 状态，再切回时复用。需要跨页面保留的状态按需 `keepAlive`，普通临时数据采用自动释放。实例删除或登录会话结束时清理对应缓存。刷新后 URL 可恢复实例和任务，内存缓存随 App 会话重新建立。
+`instanceOverviewProvider` 使用 `family` 按 OAS 实例键隔离状态。同一 App 会话中，切到 `oas2` 后可保留已加载的 `oas1` 状态，再切回时复用。需要跨页面保留的状态按需 `keepAlive`，普通临时数据采用自动释放。OAS 实例删除或登录会话结束时清理对应缓存。刷新后 URL 可恢复 OAS 实例和任务实例，内存缓存随 App 会话重新建立。
 
-### 本地树组件
+### 子菜单域与树组件
 
-在 [`app/lib/ui/common/navigator/`](../../../../app/lib/ui/common/navigator/) 直接迁入 `treemenu2 0.0.2` 的树与节点源码（上游 [`owlfour/treemenu2`](https://github.com/owlfour/treemenu2)，[GPL-3.0](../../../../LICENSE)）。树组件上报点击，菜单选择交给 Riverpod。后续自研树组件放在同一目录替换。
+`ui/submenu/` 和 `state/submenu/` 的职责、依赖边界与质量门由 [submenu 变更域](../submenu/design.md) 和 [submenu 规范](../submenu/specs/submenu-navigation/spec.md) 定义。navigator 只引用其公开入口，不复制树行、任务卡片或子菜单外观规则。
 
-本地修改（2026-12-06）保留原来的树形渲染和折叠行为，移除发布版资源探测、进程退出和 GetX 翻译调用。节点使用 Flutter 自带的布局组件，调用方传入显示文字。
+### 代码质量管理体系
+
+navigator 的路由与骨架检查继续由本变更负责。子菜单域的依赖守卫、视觉规则、外观偏好和任务卡片测试见 [submenu 设计](../submenu/design.md) 与 [submenu 任务清单](../submenu/tasks.md)。
 
 ## Risks / Trade-offs
 
-窄屏 Web 可以通过刷新、链接或历史记录恢复菜单地址。业务地址可以恢复对应的实例和任务。浏览器是否保留上一业务位置取决于本次跳转使用新增还是替换历史记录。
+一级菜单只切换所展示的子菜单并保留业务路径，因此骨架必须始终有可恢复的业务目的地。窄屏菜单路由只承载浏览分组，叶结点进入业务页后由子菜单域发起实际路径跳转。
+
+子菜单的树行、任务卡片和外观规则不在本变更重复定义，跨域接口变化时需要同时更新 [submenu 规范](../submenu/specs/submenu-navigation/spec.md)。
 
 ## Open Questions
 
 - 一级菜单的系统返回行为待定。
+- 一级菜单图标样式保持现状。子菜单图标样式、类型和任务映射由 [submenu 图标要求](../submenu/icon-requirements.md) 负责。

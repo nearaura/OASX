@@ -13,6 +13,7 @@ import 'package:oasx/ui/skeleton/app_update_host.dart';
 import 'package:oasx/ui/skeleton/layout/layout.dart';
 import 'package:oasx/ui/skeleton/layout/narrow.dart';
 import 'package:oasx/ui/skeleton/router/app_router.gr.dart';
+import 'package:oasx/ui/submenu/menu_view.dart';
 
 @RoutePage(name: 'SkeletonRoute')
 class Skeleton extends StatelessWidget {
@@ -62,6 +63,10 @@ class _MainFrame extends ConsumerWidget {
       }
     }
 
+    final navigationNotifier = ref.read(navigationProvider.notifier);
+
+    void selectPrimary(String id) => navigationNotifier.browse(id);
+
     if (page != NarrowPage.main &&
         WindowLayout.forSize(MediaQuery.sizeOf(context)) !=
             WindowLayout.narrow) {
@@ -84,17 +89,15 @@ class _MainFrame extends ConsumerWidget {
       menu: PrimaryMenu(
         selected: groupId,
         compact: layout == WindowLayout.wide,
-        onSelect: ref.read(navigationProvider.notifier).browse,
+        onSelect: selectPrimary,
       ),
       submenu: (afterSelect) => SecondaryMenu(
         primaryMenuId: groupId,
-        onSelect: (path) {
+        onLeafTap: (node) {
+          final path = node.path;
+          if (path == null) return;
           afterSelect?.call();
-          if (router.currentPath == path) {
-            ref.read(navigationProvider.notifier).browse(null);
-          } else {
-            open(path);
-          }
+          if (router.currentPath != path) open(path);
         },
       ),
       mainArea: AppUpdateHost(

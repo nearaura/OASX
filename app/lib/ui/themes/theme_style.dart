@@ -395,6 +395,7 @@ OasxSurfaces applyThemePackSurfaces(
   var chrome = base.chrome;
   var sheet = base.sheet;
   var card = base.card;
+  var submenu = base.submenu;
   var pill = base.pill;
 
   switch (s.preset) {
@@ -421,6 +422,12 @@ OasxSurfaces applyThemePackSurfaces(
         rim: Colors.transparent,
       );
       card = card.copyWith(
+        hairline: rule,
+        hairlineWidth: s.hairlineWidth ?? 1.0,
+        rim: Colors.transparent,
+        shadows: const [],
+      );
+      submenu = submenu.copyWith(
         hairline: rule,
         hairlineWidth: s.hairlineWidth ?? 1.0,
         rim: Colors.transparent,
@@ -457,6 +464,13 @@ OasxSurfaces applyThemePackSurfaces(
         hairlineWidth: s.hairlineWidth ?? 0.5,
         rim: Colors.transparent,
       );
+      submenu = GlassStyle(
+        fill: cardFill,
+        fallbackFill: cardFill,
+        hairline: rule.withValues(alpha: 0.4),
+        hairlineWidth: s.hairlineWidth ?? 0.5,
+        rim: Colors.transparent,
+      );
       pill = GlassStyle(
         fill: cardFill,
         fallbackFill: cardFill,
@@ -485,6 +499,13 @@ OasxSurfaces applyThemePackSurfaces(
         rim: Colors.transparent,
       );
       card = GlassStyle(
+        fill: baseFill.withValues(alpha: 0.4),
+        fallbackFill: baseFill,
+        hairline: rule,
+        hairlineWidth: hw,
+        rim: Colors.transparent,
+      );
+      submenu = GlassStyle(
         fill: baseFill.withValues(alpha: 0.4),
         fallbackFill: baseFill,
         hairline: rule,
@@ -590,6 +611,7 @@ OasxSurfaces applyThemePackSurfaces(
     chrome: chrome,
     sheet: sheet,
     card: card,
+    submenu: submenu,
     pill: pill,
     blurEnabled: blurEnabled,
   );

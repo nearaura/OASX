@@ -28,6 +28,9 @@ import 'package:oasx/ui/skeleton/gate/gate_page.dart';
 import 'package:oasx/ui/skeleton/gate/storage_error_page.dart';
 import 'package:oasx/ui/skeleton/router/app_router.gr.dart';
 import 'package:oasx/ui/skeleton/skeleton.dart';
+import 'package:oasx/ui/submenu/component_submenu_view.dart';
+import 'package:oasx/ui/submenu/menu_view.dart';
+import 'package:oasx/ui/tasks/task_config_view.dart';
 import 'package:oasx/ui/update/oas_update_view.dart';
 
 final appRouterProvider = Provider.autoDispose<AppRouter>((ref) {
@@ -107,6 +110,12 @@ class AppRouter extends RootStackRouter {
           usesPathAsKey: true,
         ),
         AutoRoute(
+          path: TaskConfigView.path,
+          page: TaskConfigRoute.page,
+          meta: TaskConfigView.routeMeta,
+          usesPathAsKey: true,
+        ),
+        AutoRoute(
           path: HomeView.path,
           page: HomeRoute.page,
           meta: HomeView.routeMeta,
@@ -140,6 +149,11 @@ class AppRouter extends RootStackRouter {
           path: ComponentRiskView.path,
           page: ComponentGalleryRiskRoute.page,
           meta: ComponentRiskView.routeMeta,
+        ),
+        AutoRoute(
+          path: ComponentSubmenuView.path,
+          page: ComponentSubmenuViewRoute.page,
+          meta: ComponentSubmenuView.routeMeta,
         ),
         AutoRoute(
           path: NotificationTestView.path,

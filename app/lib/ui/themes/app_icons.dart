@@ -1,3 +1,5 @@
+import 'package:flutter/widgets.dart';
+import 'package:oasx/themes/submenu_icon_style.dart';
 import 'package:oasx/ui/themes/oasx_glyphs.dart';
 
 // 图标词汇:**Phosphor Regular**(1.5 描边、圆端、几何),选中 / 点亮 / 开启态用同一 骨架的 **Fill**。规范。- 按**角色**命名,不按图形命名:同一个图形可以担几个角色(`regenerate` 和 `refresh` 都是顺时针箭头),一个角色只有一个图形。业务代码只写 `AppIcons.xxx`,不写 `Icons.*`,也不写 `OasxGlyphs.*`。换图形改这里一行;换整套只重生成 [OasxGlyphs]。- 字形来自自建子集字体 `assets/fonts/OasxIcons.ttf`。Phosphor 在网格里留白比 Material 多,字体里已统一放大 10%,所以同一个 `size:` 和 Material 图标占同样 的格子、同样的视觉大小。颜色和尺寸走 `IconTheme` / `OasxColors`。- 新增角色:在下面加一行 `static const foo = OasxGlyphs.barBaz;`(Phosphor 名的 驼峰,`…Fill` 取 Fill),然后在 `app/` 下运行 `python3 tool/make_icon_font.py`。 见 docs/openspec/changes/theme/design.md
@@ -506,4 +508,118 @@ abstract final class AppIcons {
   static const qq = OasxGlyphs.usersThreeFill;
   static const telegram = OasxGlyphs.paperPlaneRight;
   static const discord = OasxGlyphs.headset;
+
+  // 子菜单行图标的线框 / 半饱满 / 实心三档；其余调用方继续用上面的单档角色。 见 docs/openspec/changes/navigator/design.md
+  static final Map<
+    IconData,
+    ({IconData regular, IconData semiBold, IconData fill})
+  >
+  _styleVariants = {
+    home: (
+      regular: OasxGlyphs.house,
+      semiBold: OasxGlyphs.houseSemiBold,
+      fill: OasxGlyphs.houseFill,
+    ),
+    refresh: (
+      regular: OasxGlyphs.arrowClockwise,
+      semiBold: OasxGlyphs.arrowClockwiseSemiBold,
+      fill: OasxGlyphs.arrowClockwiseFill,
+    ),
+    tool: (
+      regular: OasxGlyphs.wrench,
+      semiBold: OasxGlyphs.wrenchSemiBold,
+      fill: OasxGlyphs.wrenchFill,
+    ),
+    notificationsOn: (
+      regular: OasxGlyphs.bellRinging,
+      semiBold: OasxGlyphs.bellRingingSemiBold,
+      fill: OasxGlyphs.bellRingingFill,
+    ),
+    notifications: (
+      regular: OasxGlyphs.bell,
+      semiBold: OasxGlyphs.bellSemiBold,
+      fill: OasxGlyphs.bellFill,
+    ),
+    panel: (
+      regular: OasxGlyphs.squaresFour,
+      semiBold: OasxGlyphs.squaresFourSemiBold,
+      fill: OasxGlyphs.squaresFourFill,
+    ),
+    plugin: (
+      regular: OasxGlyphs.puzzlePiece,
+      semiBold: OasxGlyphs.puzzlePieceSemiBold,
+      fill: OasxGlyphs.puzzlePieceFill,
+    ),
+    pluginInventory: (
+      regular: OasxGlyphs.listBullets,
+      semiBold: OasxGlyphs.listBulletsSemiBold,
+      fill: OasxGlyphs.listBulletsFill,
+    ),
+    feedback: (
+      regular: OasxGlyphs.chatCenteredDots,
+      semiBold: OasxGlyphs.chatCenteredDotsSemiBold,
+      fill: OasxGlyphs.chatCenteredDotsFill,
+    ),
+    sidebar: (
+      regular: OasxGlyphs.sidebarSimpleRight,
+      semiBold: OasxGlyphs.sidebarSimpleRightSemiBold,
+      fill: OasxGlyphs.sidebarSimpleRightFill,
+    ),
+    replay: (
+      regular: OasxGlyphs.arrowCounterClockwise,
+      semiBold: OasxGlyphs.arrowCounterClockwiseSemiBold,
+      fill: OasxGlyphs.arrowCounterClockwiseFill,
+    ),
+    riskWarning: (
+      regular: OasxGlyphs.shieldWarning,
+      semiBold: OasxGlyphs.shieldWarningSemiBold,
+      fill: OasxGlyphs.shieldWarningFill,
+    ),
+    configure: (
+      regular: OasxGlyphs.slidersHorizontal,
+      semiBold: OasxGlyphs.slidersHorizontalSemiBold,
+      fill: OasxGlyphs.slidersHorizontalFill,
+    ),
+    theme: (
+      regular: OasxGlyphs.palette,
+      semiBold: OasxGlyphs.paletteSemiBold,
+      fill: OasxGlyphs.paletteFill,
+    ),
+    link: (
+      regular: OasxGlyphs.link,
+      semiBold: OasxGlyphs.linkSemiBold,
+      fill: OasxGlyphs.linkFill,
+    ),
+    info: (
+      regular: OasxGlyphs.info,
+      semiBold: OasxGlyphs.infoSemiBold,
+      fill: OasxGlyphs.infoFill,
+    ),
+    menu: (
+      regular: OasxGlyphs.list,
+      semiBold: OasxGlyphs.listSemiBold,
+      fill: OasxGlyphs.listFill,
+    ),
+    play: (
+      regular: OasxGlyphs.play,
+      semiBold: OasxGlyphs.playSemiBold,
+      fill: OasxGlyphs.playFill,
+    ),
+    jobs: (
+      regular: OasxGlyphs.clipboardText,
+      semiBold: OasxGlyphs.clipboardTextSemiBold,
+      fill: OasxGlyphs.clipboardTextFill,
+    ),
+  };
+
+  static IconData resolve(IconData icon, SubmenuIconStyle style) {
+    final variants = _styleVariants[icon];
+    if (variants == null) return icon;
+    return switch (style) {
+      SubmenuIconStyle.none || SubmenuIconStyle.native => icon,
+      SubmenuIconStyle.outline => variants.regular,
+      SubmenuIconStyle.semiBold => variants.semiBold,
+      SubmenuIconStyle.filled => variants.fill,
+    };
+  }
 }

@@ -76,6 +76,7 @@
 | 设置 | `SettingsView` | `settings_view.dart` | `/settingsview` |
 | 首页 | `HomeView` | `home_view.dart` | `/homeview` |
 | 单实例总览 | `OverviewView` | `overview_view.dart` | `/overview` |
+| 任务配置 | `TaskConfigView` | `task_config_view.dart` | `/instances/:instanceId/taskconfigview` |
 | 实例管理 | `InstancesView` | `instances_view.dart` | `/instancesview` |
 
 表中的路径用于说明命名规则。

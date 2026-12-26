@@ -12,11 +12,14 @@ import 'package:oasx/l10n/l10n.dart';
 import 'package:oasx/state/appearance_state.dart';
 import 'package:oasx/state/settings_state.dart';
 import 'package:oasx/themes/accent.dart';
+import 'package:oasx/themes/submenu_icon_style.dart';
+import 'package:oasx/themes/surfaces.dart';
 import 'package:oasx/themes/theme_library.dart';
 import 'package:oasx/themes/theme_pack.dart';
 import 'package:oasx/ui/common/app_overlay.dart';
 import 'package:oasx/ui/common/feedback.dart';
 import 'package:oasx/ui/common/navigator/menu_destination.dart';
+import 'package:oasx/ui/common/style/style_gap.dart';
 import 'package:oasx/ui/settings/settings_widgets.dart';
 import 'package:oasx/ui/settings/wallpaper_section.dart';
 import 'package:oasx/ui/themes/app_icons.dart';
@@ -139,6 +142,18 @@ class AppearancePage extends ConsumerWidget {
                 }
               }),
             ),
+          ],
+        ),
+        SettingsSection(
+          title: 'appearanceSubmenuIconStyle'.tr(),
+          footer: Text('appearanceSubmenuIconStyleSubtitle'.tr()),
+          children: [
+            _SubmenuIconStylePicker(
+              selected: appearance.submenuIconStyle,
+              onSelected: (style) =>
+                  unawaited(actions.selectSubmenuIconStyle(style)),
+            ),
+            const _SubmenuFillSection(),
           ],
         ),
         SettingsSection(
@@ -324,6 +339,160 @@ class AppearancePage extends ConsumerWidget {
 }
 
 // 自定义色相滑杆：拖动只改本地草稿，松手后才写外观设置。 见 docs/openspec/changes/theme/design.md
+class _SubmenuIconStylePicker extends StatelessWidget {
+  const _SubmenuIconStylePicker({
+    required this.selected,
+    required this.onSelected,
+  });
+
+  final SubmenuIconStyle selected;
+  final ValueChanged<SubmenuIconStyle> onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return [
+      for (final style in SubmenuIconStyle.values)
+        _styleCard(style, theme, scheme),
+    ].toWrap(spacing: 8, runSpacing: 8).padding(const EdgeInsets.all(12));
+  }
+
+  Widget _styleCard(
+    SubmenuIconStyle style,
+    ThemeData theme,
+    ColorScheme scheme,
+  ) {
+    final selectedStyle = style == selected;
+    final borderRadius = BorderRadius.circular(12);
+    return Semantics(
+      button: true,
+      selected: selectedStyle,
+      label: _label(style),
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: borderRadius,
+        clipBehavior: Clip.antiAlias,
+        child: Ink(
+          decoration: BoxDecoration(
+            color: selectedStyle
+                ? scheme.primaryContainer.withValues(alpha: 0.55)
+                : scheme.surfaceContainerLow.withValues(alpha: 0.55),
+            borderRadius: borderRadius,
+            border: Border.all(
+              color: selectedStyle ? scheme.primary : scheme.outlineVariant,
+            ),
+          ),
+          child: InkWell(
+            key: ValueKey('submenu-icon-style-${style.name}'),
+            borderRadius: borderRadius,
+            onTap: () => onSelected(style),
+            overlayColor: WidgetStateProperty.resolveWith((states) {
+              if (states.contains(WidgetState.pressed)) {
+                return scheme.onSurface.withValues(alpha: 0.12);
+              }
+              if (states.contains(WidgetState.hovered)) {
+                return scheme.onSurface.withValues(alpha: 0.07);
+              }
+              return null;
+            }),
+            child:
+                [
+                      _stylePreview(style, theme, scheme),
+                      6.0.gapVertical,
+                      Text(
+                        _label(style),
+                        style: theme.textTheme.labelMedium?.copyWith(
+                          color: scheme.onSurface,
+                          fontWeight: selectedStyle
+                              ? FontWeight.w700
+                              : FontWeight.w400,
+                        ),
+                      ),
+                    ]
+                    .column(mainAxisAlignment: MainAxisAlignment.center)
+                    .sizedBox(width: 104, height: 76),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _stylePreview(
+    SubmenuIconStyle style,
+    ThemeData theme,
+    ColorScheme scheme,
+  ) {
+    if (style == SubmenuIconStyle.none) {
+      return Text('A', style: theme.textTheme.titleMedium);
+    }
+    if (style == SubmenuIconStyle.native) {
+      return [
+        for (final asset in const [
+          'AreaBoss.png',
+          'SixRealms.png',
+          'Delegation.png',
+        ])
+          Image.asset(
+            'assets/icons/submenu/native/$asset',
+            width: 20,
+            height: 20,
+          ),
+      ].toWrap(spacing: 3, alignment: WrapAlignment.center);
+    }
+    return [
+      for (final icon in const [AppIcons.folder, AppIcons.play, AppIcons.jobs])
+        Icon(AppIcons.resolve(icon, style), size: 18, color: scheme.onSurface),
+    ].toWrap(spacing: 4, alignment: WrapAlignment.center);
+  }
+
+  String _label(SubmenuIconStyle style) => switch (style) {
+    SubmenuIconStyle.none => 'appearanceSubmenuIconNone'.tr(),
+    SubmenuIconStyle.native => 'appearanceSubmenuIconNative'.tr(),
+    SubmenuIconStyle.outline => 'appearanceSubmenuIconOutline'.tr(),
+    SubmenuIconStyle.semiBold => 'appearanceSubmenuIconSemiBold'.tr(),
+    SubmenuIconStyle.filled => 'appearanceSubmenuIconFilled'.tr(),
+  };
+}
+
+class _SubmenuFillSection extends ConsumerStatefulWidget {
+  const _SubmenuFillSection();
+
+  @override
+  ConsumerState<_SubmenuFillSection> createState() =>
+      _SubmenuFillSectionState();
+}
+
+class _SubmenuFillSectionState extends ConsumerState<_SubmenuFillSection> {
+  double? _draft;
+
+  @override
+  Widget build(BuildContext context) {
+    final brightness = Theme.of(context).brightness;
+    final stored = ref.watch(
+      appearanceProvider.select(
+        (settings) => settings.submenuFillFor(brightness),
+      ),
+    );
+    final value = _draft ?? stored ?? OasxSurfaces.of(context).submenu.fill.a;
+    return SettingsSliderTile(
+      key: const ValueKey('submenu-fill'),
+      title: 'appearanceSubmenuFill'.tr(),
+      subtitle: 'appearanceSubmenuFillSubtitle'.tr(),
+      value: value,
+      onChanged: (next) => setState(() => _draft = next),
+      onChangeEnd: (next) {
+        setState(() => _draft = null);
+        unawaited(
+          ref
+              .read(appearanceProvider.notifier)
+              .setSubmenuFill(brightness, next),
+        );
+      },
+    );
+  }
+}
+
 class _HueSlider extends StatefulWidget {
   const _HueSlider({required this.color, required this.onCommit});
 

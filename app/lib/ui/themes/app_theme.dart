@@ -31,6 +31,7 @@ ThemeData buildLightTheme({
   ThemePack? themePack,
   Map<String, String> loadedFonts = const {},
   double? cardFill,
+  double? submenuFill,
 }) => _build(
   applyThemePackScheme(OasxPalette.lightScheme(accent), themePack),
   applyThemePackColors(
@@ -43,7 +44,7 @@ ThemeData buildLightTheme({
     themePack,
     Brightness.light,
     blurEnabled: glassBlur,
-  ).withCardFill(cardFill),
+  ).withCardFill(cardFill).withSubmenuFill(submenuFill),
   accent,
   glyphLocale,
   instantPages,
@@ -62,6 +63,7 @@ ThemeData buildDarkTheme({
   ThemePack? themePack,
   Map<String, String> loadedFonts = const {},
   double? cardFill,
+  double? submenuFill,
 }) => _build(
   applyThemePackScheme(OasxPalette.darkScheme(accent), themePack),
   applyThemePackColors(
@@ -74,7 +76,7 @@ ThemeData buildDarkTheme({
     themePack,
     Brightness.dark,
     blurEnabled: glassBlur,
-  ).withCardFill(cardFill),
+  ).withCardFill(cardFill).withSubmenuFill(submenuFill),
   accent,
   glyphLocale,
   instantPages,

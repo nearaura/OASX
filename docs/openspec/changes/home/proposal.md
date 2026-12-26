@@ -29,5 +29,5 @@ OASX 没有“首页”。空路径被 `RedirectRoute` 重定向到 `instances/o
 
 - `app/lib/ui/home/home_view.dart`：从占位改为首页骨架。
 - `root-gate`：`home:ready` 的落点指向 `/homeview`。
-- `app/lib/ui/common/navigator/menu_data.dart`：不变，确认保持 `/homeview`。
+- `app/lib/ui/submenu/submenu_data.dart`：子菜单域的数据入口，确认保持 `/homeview`。
 - 与 `skeleton` 的「页面段以 view 结尾」规则一致，无需登记例外。

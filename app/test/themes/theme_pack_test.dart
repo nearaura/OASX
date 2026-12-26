@@ -41,6 +41,87 @@ void main() {
     expect(light.cardTheme.color, lightSurfaces.card.fill);
   });
 
+  test('submenu fill override stays separate from normal card fill', () {
+    final base = buildLightTheme().extension<OasxSurfaces>()!;
+    final themed = buildLightTheme(cardFill: 0.25, submenuFill: 0.4);
+    final surfaces = themed.extension<OasxSurfaces>()!;
+
+    expect(surfaces.card.fill.a, closeTo(0.25, 1e-9));
+    expect(surfaces.submenu.fill.a, closeTo(0.4, 1e-9));
+    expect(surfaces.submenu.fill.r, base.submenu.fill.r);
+    expect(surfaces.submenu.fill.g, base.submenu.fill.g);
+    expect(surfaces.submenu.fill.b, base.submenu.fill.b);
+  });
+
+  test('submenu fill defaults to 35 percent in light and dark themes', () {
+    final light = buildLightTheme().extension<OasxSurfaces>()!;
+    final dark = buildDarkTheme().extension<OasxSurfaces>()!;
+
+    expect(light.submenu.fill.a, closeTo(0.35, 1e-9));
+    expect(dark.submenu.fill.a, closeTo(0.35, 1e-9));
+  });
+
+  test(
+    'submenu selected foreground is distinct and readable by brightness',
+    () {
+      for (final theme in [buildLightTheme(), buildDarkTheme()]) {
+        final selected = theme
+            .extension<OasxSurfaces>()!
+            .accent
+            .submenuSelectionColor(theme.brightness);
+        expect(selected, isNot(theme.colorScheme.primary));
+        expect(
+          contrastRatio(selected, theme.colorScheme.surface),
+          greaterThan(4.5),
+        );
+      }
+    },
+  );
+
+  test('theme pack card opacity does not change submenu fill', () {
+    const basePack = ThemePack(
+      id: 'submenu-paper-base',
+      name: 'Submenu paper base',
+      surfaces: ThemeSurfaceSpec(preset: ThemeSurfacePreset.paper),
+    );
+    const tunedPack = ThemePack(
+      id: 'submenu-paper-tuned',
+      name: 'Submenu paper tuned',
+      surfaces: ThemeSurfaceSpec(
+        preset: ThemeSurfacePreset.paper,
+        cardOpacity: 0.38,
+        hairlineWidth: 1,
+      ),
+    );
+    final base = buildLightTheme(themePack: basePack)
+        .extension<OasxSurfaces>()!;
+    final surfaces = buildLightTheme(themePack: tunedPack)
+        .extension<OasxSurfaces>()!;
+
+    expect(surfaces.card.fill.a, closeTo(0.38, 1e-9));
+    expect(surfaces.submenu.fill.a, closeTo(base.submenu.fill.a, 1e-9));
+    expect(surfaces.submenu.hairline, surfaces.card.hairline);
+    expect(surfaces.submenu.hairlineWidth, 1);
+    expect(surfaces.submenu.rim, Colors.transparent);
+    expect(surfaces.submenu.shadows, isEmpty);
+  });
+
+  test('submenu override is independent in both brightness modes', () {
+    final light = buildLightTheme(
+      cardFill: 0.2,
+      submenuFill: 0.44,
+    ).extension<OasxSurfaces>()!;
+    final dark = buildDarkTheme(
+      cardFill: 0.7,
+      submenuFill: 0.18,
+    ).extension<OasxSurfaces>()!;
+
+    expect(light.card.fill.a, closeTo(0.2, 1e-9));
+    expect(light.submenu.fill.a, closeTo(0.44, 1e-9));
+    expect(dark.card.fill.a, closeTo(0.7, 1e-9));
+    expect(dark.submenu.fill.a, closeTo(0.18, 1e-9));
+  });
+
   test('cards default to the 12 radius baseline', () {
     for (final theme in [buildLightTheme(), buildDarkTheme()]) {
       final shape = theme.cardTheme.shape as RoundedSuperellipseBorder;

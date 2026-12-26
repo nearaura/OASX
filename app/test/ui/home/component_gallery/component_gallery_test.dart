@@ -1,8 +1,7 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oasx/state/settings_state.dart';
-import 'package:oasx/ui/common/navigator/menu_data.dart';
 import 'package:oasx/ui/common/navigator/menu_destination.dart';
 import 'package:oasx/ui/home/component_gallery/component_basics_view.dart';
 import 'package:oasx/ui/home/component_gallery/component_feedback_view.dart';
@@ -11,11 +10,13 @@ import 'package:oasx/ui/home/component_gallery/component_motion_view.dart';
 import 'package:oasx/ui/home/component_gallery/component_risk_view.dart';
 import 'package:oasx/ui/home/component_gallery/component_rows_view.dart';
 import 'package:oasx/ui/home/component_gallery/component_theme_bar.dart';
+import 'package:oasx/ui/submenu/component_submenu_view.dart';
+import 'package:oasx/ui/submenu/menu_data.dart';
 import 'package:oasx/ui/themes/app_theme.dart';
 
 import '../../../store/support/storage_test_support.dart';
 
-// 展示页是组件系统的验收面：六个分类页各占 home 二级菜单的一个条目， 外观切换走真实设置而不是页面自己的主题状态。 见 docs/openspec/changes/component-system/design.md
+// 展示页是组件系统的验收面：分类页各占 home 二级菜单的一个条目， 外观切换走真实设置而不是页面自己的主题状态。 见 docs/openspec/changes/component-system/design.md
 void main() {
   Future<ProviderContainer> pumpPage(WidgetTester tester, Widget page) async {
     tester.view.devicePixelRatio = 1;
@@ -41,7 +42,7 @@ void main() {
     return container;
   }
 
-  test('home 二级菜单的「组件」分支直接列出六个分类页', () {
+  test('home 二级菜单的「组件」分支直接列出七个分类页', () {
     final container = ProviderContainer();
     addTearDown(container.dispose);
     final branches = container.read(secondaryMenuProvider('home'));
@@ -76,6 +77,11 @@ void main() {
         view: ComponentRiskView.path,
         label: '风险与系统',
         meta: ComponentRiskView.routeMeta,
+      ),
+      (
+        view: ComponentSubmenuView.path,
+        label: '子菜单',
+        meta: ComponentSubmenuView.routeMeta,
       ),
     ];
     expect(group.items.length, pages.length);
