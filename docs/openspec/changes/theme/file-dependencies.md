@@ -2,6 +2,8 @@
 
 范围包括本次迁移中的主题模型、状态、存储、渲染代码，以及这些代码在应用内的主要入口。路径以 `app/lib/` 为起点。表中列出文件对外声明的类、枚举、类型别名、扩展，以及部分关键函数；只含内部实现的文件会列出其内部类型。直接依赖按源码的 `import` 与 `export` 提取，条件导出的两个目标均列出。外部依赖按 Dart 或 Flutter 包名汇总。
 
+`ui/themes/page_transitions.dart` 是 OASX 自研的无、翻转、淡入淡出与共享轴转场；dsh-go 的横向推入、边缘跟手与卡片展开不复制。规则见 [骨架的页面切换转场](../skeleton/design.md#5-动效与反馈)。
+
 ## 与 dsh-go 的目录对照
 
 | 原目录 | 归位后 | 原因 |
@@ -40,18 +42,19 @@ flowchart LR
 | 文件 | 主要类型或入口 | 直接仓库依赖 | 外部库 |
 | --- | --- | --- | --- |
 | `main.dart` | 初始化并运行应用 | `app.dart` | `flutter`、`flutter_riverpod`、`liquid_glass_widgets` |
-| `app.dart` | `OasxApp` | `logs/app_log.dart`、`platform/desktop/desktop_shell.dart`、`platform/desktop/window_chrome.dart`、`state/appearance_state.dart`、`state/common/modal_overlay_state.dart`、`state/community/star_prompt_state.dart`、`state/navigation_state.dart`、`state/notifications/notifications_state.dart`、`state/settings_state.dart`、`state/tray/tray_blink.dart`、`state/tray/tray_state.dart`、`ui/common/surfaces/theme_background.dart`、`ui/notifications/notice_host.dart`、`ui/skeleton/gate/gate.dart`、`ui/skeleton/gate/gate_page.dart`、`ui/skeleton/router/app_router.dart`、`ui/themes/app_theme.dart`、`ui/themes/legacy_theme.dart`、`ui/themes/motion.dart`、`ui/themes/theme_reveal.dart` | `flutter`、`flutter_riverpod`、`oas_platform` |
+| `app.dart` | `OasxApp` | `logs/app_log.dart`、`platform/desktop/desktop_shell.dart`、`platform/desktop/window_chrome.dart`、`state/appearance_state.dart`、`state/common/modal_overlay_state.dart`、`state/community/star_prompt_state.dart`、`state/navigation_state.dart`、`state/notifications/notifications_state.dart`、`state/settings_state.dart`、`state/tray/tray_blink.dart`、`state/tray/tray_state.dart`、`store/store.dart`、`ui/common/layout/window_layout.dart`、`ui/common/surfaces/theme_background.dart`、`ui/notifications/notice_host.dart`、`ui/skeleton/gate/gate.dart`、`ui/skeleton/gate/gate_page.dart`、`ui/skeleton/router/app_router.dart`、`ui/themes/app_theme.dart`、`ui/themes/legacy_theme.dart`、`ui/themes/motion.dart`、`ui/themes/page_transition_direction.dart`、`ui/themes/page_transitions.dart`、`ui/themes/theme_reveal.dart` | `dart:async`、`flutter`、`flutter_riverpod`、`oas_platform` |
 | `state/appearance_state.dart` | `AccentSource`、`AppearanceSettings`、`AppearanceController`、`DynamicColorChannel`；含 accentProvider、activeThemePackProvider、wallpaperAccentProvider | `state/settings_state.dart`（导出）、`l10n/l10n.dart`、`themes/theme_library.dart`、`themes/theme_pack.dart`、`themes/accent.dart` | `dart:async`、`dynamic_color`、`flutter`、`flutter_riverpod`、`shared_preferences` |
-| `state/settings_state.dart` | `AppSettings`、`SettingsController`、`ShowStatusTag` | — | `flutter`、`flutter_riverpod`、`shared_preferences` |
-| `ui/settings/appearance_page.dart` | `AppearancePage` | `ui/common/app_overlay.dart`、`ui/common/navigator/menu_destination.dart`、`state/appearance_state.dart`、`themes/theme_pack.dart`、`themes/theme_library.dart`、`themes/accent.dart`、`ui/themes/theme_reveal.dart`、`state/settings_state.dart`、`ui/settings/settings_widgets.dart`、`ui/settings/wallpaper_section.dart`、`ui/themes/app_icons.dart` | `auto_route`、`exui`、`flutter`、`flutter_riverpod`、`dart:convert`、`dart:typed_data`、`archive`、`file_picker` |
+| `state/settings_state.dart` | `GlassRenderMode`、`AppSettings`、`SettingsController` | `store/store.dart`、`themes/appearance_preferences.dart`、`themes/page_transition_style.dart` | `flutter`、`flutter_riverpod`、`riverpod` |
+| `ui/settings/appearance_page.dart` | `AppearancePage` | `ui/common/app_overlay.dart`、`ui/common/navigator/menu_destination.dart`、`state/appearance_state.dart`、`themes/page_transition_style.dart`、`themes/theme_pack.dart`、`themes/theme_library.dart`、`themes/accent.dart`、`ui/themes/theme_reveal.dart`、`state/settings_state.dart`、`ui/settings/settings_widgets.dart`、`ui/settings/wallpaper_section.dart`、`ui/themes/app_icons.dart` | `auto_route`、`exui`、`flutter`、`flutter_riverpod`、`dart:convert`、`dart:typed_data`、`archive`、`file_picker` |
 | `ui/settings/settings_widgets.dart` | `SettingsMetrics`、`SettingsSection`、`SettingsTile`、`SettingsSwitchTile`、`SettingsSliderTile`；含 settingsTitleStyle、groupTitleStyle | `themes/surfaces.dart`、`ui/themes/app_icons.dart`、`ui/themes/glass.dart`、`ui/themes/motion.dart`、`ui/themes/semantic_colors.dart`、`ui/themes/shapes.dart` | `exui`、`flutter` |
 | `ui/settings/settings_view.dart` | `SettingsView` | `l10n/l10n.dart`、`logs/app_log.dart`、`notices/notice_preferences.dart`、`state/locale_mode_state.dart`、`state/notifications/notifications_state.dart`、`state/tray/tray_state.dart`、`ui/common/app_overlay.dart`、`ui/common/navigator/menu_destination.dart`、`ui/common/star_project_link.dart`、`ui/settings/autostart_state.dart`、`ui/settings/settings_widgets.dart` | `auto_route`、`flutter`、`flutter_riverpod`、`oas_platform` |
 | `ui/settings/connection_settings_page.dart` | `ConnectionSettingsPage` | `ui/common/navigator/menu_destination.dart`、`ui/settings/settings_widgets.dart`、`ui/skeleton/router/app_router.gr.dart` | `auto_route`、`flutter` |
 | `ui/settings/wallpaper_section.dart` | `WallpaperSection`、`WallpaperPicker`、`WallpaperPhone` | `state/wallpaper/wallpaper_state.dart`、`themes/surfaces.dart`、`ui/common/component/expand_reveal.dart`、`ui/common/feedback.dart`、`ui/common/wallpaper/wallpaper_backdrop.dart`、`ui/common/wallpaper/wallpaper_editor_page.dart`、`ui/common/wallpaper/wallpaper_providers.dart`、`ui/settings/settings_widgets.dart`、`ui/themes/app_icons.dart`、`ui/themes/backdrop.dart`、`ui/themes/interaction/pressable.dart`、`ui/themes/motion.dart`、`ui/themes/semantic_colors.dart`、`ui/themes/wallpaper/wallpaper_render.dart`、`wallpaper/custom_wallpaper.dart`、`wallpaper/wallpaper_import.dart` | `exui`、`flutter`、`flutter_riverpod` |
 | `ui/common/layout/app_title_bar.dart` | `AppTitleBar` | `platform/desktop/desktop_host.dart`、`platform/desktop/window_chrome.dart` | `exui`、`flutter` |
 | `ui/common/layout/independent_layout.dart` | `IndependentLayout` | `platform/desktop/desktop_host.dart`、`ui/common/layout/app_title_bar.dart`、`ui/common/wallpaper/wallpaper_backdrop.dart` | `exui`、`flutter` |
+| `ui/common/navigator/page_navigation.dart` | `replacePathWithPageTransition` | `themes/page_transition_style.dart`、`ui/themes/motion.dart`、`ui/themes/page_transition_direction.dart`、`ui/themes/page_transitions.dart` | `dart:async`、`auto_route`、`flutter` |
 | `ui/overview/overview_log_panel.dart` | `OverviewLogPanel` | `ui/themes/semantic_colors.dart`、`ui/common/surfaces/theme_surface.dart`、`state/instance_state.dart` | `flutter` |
-| `ui/overview/overview_task_panel.dart` | `OverviewTaskPanel` | `ui/common/surfaces/theme_surface.dart`、`state/instance_state.dart` | `auto_route`、`flutter` |
+| `ui/overview/overview_task_panel.dart` | `OverviewTaskPanel` | `ui/common/surfaces/theme_surface.dart`、`state/instance_state.dart`、`ui/common/navigator/page_navigation.dart` | `auto_route`、`flutter` |
 | `ui/overview/overview_view.dart` | `OverviewView` | `ui/common/surfaces/theme_surface.dart`、`state/instance_state.dart`、`ui/common/layout/window_layout.dart`、`ui/common/navigator/menu_destination.dart`、`ui/overview/overview_log_panel.dart`、`ui/overview/overview_task_panel.dart` | `dart:math`、`auto_route`、`flutter`、`flutter_riverpod` |
 | `ui/skeleton/layout/layout.dart` | `Layout` | `ui/common/layout/window_layout.dart`、`ui/common/surfaces/theme_background.dart`、`ui/skeleton/layout/medium.dart`、`ui/skeleton/layout/menu_columns.dart`、`ui/skeleton/layout/narrow.dart`、`ui/skeleton/layout/wide.dart` | `exui`、`flutter`、`liquid_glass_widgets` |
 | `ui/skeleton/layout/narrow.dart` | `NarrowPage`、`NarrowLayout` | `ui/common/layout/app_title_bar.dart`、`ui/common/surfaces/liquid_surface.dart` | `exui`、`flutter` |
@@ -72,6 +75,7 @@ flowchart LR
 | `pets/theme_archive.dart` | `PetValidationException` | `pets/pet_name_alias.dart`、`pets/pet_pack_rules.g.dart`、`pets/pet_pack_rules.g.dart`（导出） | `dart:convert`、`dart:typed_data`、`archive`、`image` |
 | `themes/oklch.dart` | `Oklch` | — | `dart:math`、`flutter` |
 | `themes/palette.dart` | `OasxPalette`、`NeutralTones` | `themes/accent.dart`、`themes/oklch.dart`、`themes/surfaces.dart` | `flutter` |
+| `themes/page_transition_style.dart` | `PageTransitionStyle`、`PageTransitionDirection` | — | — |
 | `themes/surfaces.dart` | `GlassTier`、`GlassStyle`、`OasxSurfaces` | `themes/accent.dart`、`themes/palette.dart` | `dart:ui`、`flutter` |
 | `themes/theme_assets.dart` | 条件导出素材读取方法 | `themes/theme_assets_native.dart`（导出）、`themes/theme_assets_web.dart`（导出） | — |
 | `themes/theme_assets_native.dart` | 读取文件并检查文件是否存在 | — | `dart:io`、`dart:typed_data` |
@@ -104,7 +108,8 @@ flowchart LR
 | `ui/themes/legacy_theme.dart` | legacyPageTheme | `ui/themes/theme_style.dart` | `flutter` |
 | `ui/themes/motion.dart` | `AppMotion`、`AppMotionScope`、`SpringCurve` | — | `dart:math`、`flutter` |
 | `ui/themes/oasx_glyphs.dart` | `OasxGlyphs` | — | `flutter` |
-| `ui/themes/page_transitions.dart` | `AppPageTransitionsBuilder`、`CardOrigin` | `ui/themes/motion.dart`、`ui/themes/shapes.dart`、`ui/themes/sheet_recede.dart` | `flutter` |
+| `ui/themes/page_transition_direction.dart` | `PageTransitionDirections`、`PageTransitionScope` | `themes/page_transition_style.dart` | `flutter` |
+| `ui/themes/page_transitions.dart` | `AppPageTransitionsBuilder`、`AppPageTransitionsTheme` | `themes/page_transition_style.dart`、`ui/themes/motion.dart`、`ui/themes/page_transition_direction.dart`、`ui/themes/sheet_recede.dart` | `dart:math`、`flutter`、`material_ui` |
 | `ui/themes/semantic_colors.dart` | `ToolTone`、`OasxColors` | `themes/accent.dart`、`themes/palette.dart` | `flutter` |
 | `ui/themes/shapes.dart` | `AppShape`、`AppSpace` | `ui/themes/squircle.dart` | `flutter` |
 | `ui/themes/sheet_recede.dart` | `SheetRecede`、`SheetRecedePage`、`SheetRecedeSheet` | `ui/themes/motion.dart`、`ui/themes/shapes.dart` | `dart:async`、`dart:math`、`flutter` |

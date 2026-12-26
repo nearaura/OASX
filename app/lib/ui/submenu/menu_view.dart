@@ -7,7 +7,8 @@ import 'package:oasx/state/appearance_state.dart';
 import 'package:oasx/state/instance_state.dart';
 import 'package:oasx/state/navigation_state.dart';
 import 'package:oasx/state/submenu/submenu_state.dart';
-import 'package:oasx/ui/common/navigator/menu_data.dart';
+import 'package:oasx/ui/common/navigator/menu_data.dart'
+    show primaryMenuProvider;
 import 'package:oasx/ui/common/navigator/menu_view.dart';
 import 'package:oasx/ui/common/task_icons.dart';
 import 'package:oasx/ui/submenu/menu_data.dart';

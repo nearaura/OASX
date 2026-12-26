@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:oasx/store/store.dart';
 import 'package:oasx/themes/appearance_preferences.dart';
+import 'package:oasx/themes/page_transition_style.dart';
 import 'package:riverpod/experimental/persist.dart';
 
 // 液态玻璃渲染档位。 见 docs/openspec/changes/theme/code-structure.md
@@ -22,10 +23,12 @@ class AppSettings {
   const AppSettings({
     this.themeMode = ThemeMode.system,
     this.glassRenderMode = GlassRenderMode.auto,
+    this.pageTransitionStyle = PageTransitionStyle.fadeThrough,
   });
 
   final ThemeMode themeMode;
   final GlassRenderMode glassRenderMode;
+  final PageTransitionStyle pageTransitionStyle;
 }
 
 // 明暗模式与玻璃渲染档位。持久化走 Riverpod `persist` + `kv` 表，读是异步的：首帧用默认值，恢复完成后由 `persist` 设置 state。 见 docs/openspec/changes/storage-architecture/design.md
@@ -38,6 +41,7 @@ class SettingsController extends Notifier<AppSettings> {
       encode: (settings) => jsonEncode({
         'themeMode': settings.themeMode.name,
         'glassRenderMode': settings.glassRenderMode.name,
+        'pageTransitionStyle': settings.pageTransitionStyle.name,
       }),
       decode: _decodeSettings,
       options: const StorageOptions(destroyKey: AppearancePreferences.version),
@@ -49,11 +53,24 @@ class SettingsController extends Notifier<AppSettings> {
     state = AppSettings(
       themeMode: mode,
       glassRenderMode: state.glassRenderMode,
+      pageTransitionStyle: state.pageTransitionStyle,
     );
   }
 
   Future<void> setGlassRenderMode(GlassRenderMode mode) async {
-    state = AppSettings(themeMode: state.themeMode, glassRenderMode: mode);
+    state = AppSettings(
+      themeMode: state.themeMode,
+      glassRenderMode: mode,
+      pageTransitionStyle: state.pageTransitionStyle,
+    );
+  }
+
+  Future<void> setPageTransitionStyle(PageTransitionStyle style) async {
+    state = AppSettings(
+      themeMode: state.themeMode,
+      glassRenderMode: state.glassRenderMode,
+      pageTransitionStyle: style,
+    );
   }
 }
 
@@ -73,6 +90,10 @@ AppSettings _decodeSettings(String encoded) {
         glassRenderMode:
             GlassRenderMode.values.asNameMap()[raw['glassRenderMode']] ??
             GlassRenderMode.auto,
+        pageTransitionStyle:
+            PageTransitionStyle.values
+                .asNameMap()[raw['pageTransitionStyle']] ??
+            PageTransitionStyle.fadeThrough,
       );
     }
   } on FormatException {

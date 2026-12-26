@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:oasx/l10n/l10n.dart';
 import 'package:oasx/ui/common/feedback.dart';
 import 'package:oasx/ui/common/layout/independent_layout.dart';
+import 'package:oasx/ui/common/navigator/page_navigation.dart';
 
 @RoutePage()
 class LoginPage extends StatefulWidget {
@@ -54,7 +55,11 @@ class _LoginPageState extends State<LoginPage> {
     action: [
       FilledButton(onPressed: _submit, child: Text('loginSubmit'.tr())),
       TextButton(
-        onPressed: () => context.router.replacePath('/onboarding'),
+        onPressed: () => replacePathWithPageTransition(
+          context,
+          context.router,
+          '/onboarding',
+        ),
         child: Text('onboardingTitle'.tr()),
       ),
     ].column(crossAxisAlignment: CrossAxisAlignment.stretch),

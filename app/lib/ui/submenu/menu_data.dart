@@ -165,3 +165,23 @@ final secondaryMenuProvider = Provider.autoDispose
       }
       return const [];
     });
+
+int? secondaryMenuIndexOf(List<SubmenuBranch> branches, String? id) {
+  var offset = 0;
+  for (final branch in branches) {
+    final index = branch.items.indexWhere((item) => item.id == id);
+    if (index >= 0) return offset + index;
+    offset += branch.items.length;
+  }
+  return null;
+}
+
+String? secondaryMenuIdForPath(List<SubmenuBranch> branches, String path) {
+  final target = path.startsWith('/') ? path : '/$path';
+  for (final branch in branches) {
+    for (final item in branch.items) {
+      if (item.path == target) return item.id;
+    }
+  }
+  return null;
+}

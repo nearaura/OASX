@@ -29,3 +29,8 @@ final primaryMenuProvider = Provider<List<PrimaryMenuItem>>((ref) {
     ),
   ];
 });
+
+int? primaryMenuIndexOf(List<PrimaryMenuItem> items, String? id) {
+  final index = items.indexWhere((item) => item.id == id);
+  return index < 0 ? null : index;
+}
