@@ -1,0 +1,31 @@
+﻿name: testrun
+description: Incremental test runner that skips test files whose inputs already passed and runs the rest with hottest in warm workers.
+version: 0.1.0
+publish_to: none
+environment:
+  sdk: ^3.12.0
+
+executables:
+  testrun:
+
+dependencies:
+  crypto: ^3.0.0
+  path: ^1.8.0
+  # hottest 0.4.0 sources are vendored under lib/src/hottest (Apache-2.0,
+  # see LICENSE-hottest). Its dependencies are listed here so the vendored
+  # library resolves without a pub dependency on hottest itself.
+  boolean_selector: ^2.1.0
+  code_assets: ^2.2.0
+  coverage: ^1.15.1
+  file: ^7.0.1
+  hooks_runner: ^2.0.0
+  logging: ^1.3.0
+  package_config: ^3.0.0
+  stream_channel: ^2.1.0
+  test_api: ^0.7.6
+  vm_service: ^15.0.0
+  yaml: ^3.1.0
+
+dev_dependencies:
+  lints: ^6.1.0
+  test: ^1.26.0

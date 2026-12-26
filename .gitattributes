@@ -1,0 +1,4 @@
+# 平台插件注册文件由 Flutter 在各平台重新生成：Windows 生成器写 CRLF，Linux/macOS 写 LF。
+# 固定为 LF，避免 Windows 工作区上 flutter pub get / flutter test 后显示为已修改。
+app/*/flutter/generated_plugin_registrant.* text eol=lf
+app/*/flutter/generated_plugins.cmake text eol=lf
