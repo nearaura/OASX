@@ -183,7 +183,7 @@ main.dart (ProviderScope)
 
 运行命令见 [CONTRIBUTING.md 的「常用检查」](../CONTRIBUTING.md#常用检查) 的架构守卫行。
 
-- 写法守卫由 packages/style_lints 的 prefer_exui_chain 在 `dart run style_lints` 与 IDE 中执行（`flutter analyze` 一律带 `--no-plugins`），结合实际元素身份、参数类型和支持范围要求使用链式写法。插件测试验证报告与合法原生输入放行。app/test/arch/style_boundary_test.dart 负责样式扩展定义位置和依赖边界，具体规则见 style-system 设计的「代码质量管理体系」。
+- 写法守卫由 packages/style_lints 的 prefer_exui_chain 在 `dart run style_lints`、CI 的 `flutter analyze` 与 IDE 中执行（本地 `flutter analyze` 一律带 `--no-plugins`），结合实际元素身份、参数类型和支持范围要求使用链式写法。插件测试验证报告与合法原生输入放行。app/test/arch/style_boundary_test.dart 负责样式扩展定义位置和依赖边界，具体规则见 style-system 设计的「代码质量管理体系」。
 - 生成物（`*.gr.dart`、`*.g.dart`、`*.freezed.dart`）不参与分层判断：`app_router.gr.dart` 需要引用所有页面。
 - `ui/` 的一级目录就是层。新增业务域自动纳入规则，不用登记清单；`ui/` 根下的散文件不参与分层。
 - `_allowedExternal` 只记录已经存在的反向边，只减不增。import 消失后要同步删掉，否则测试会报"这条边已经不存在"。
@@ -278,7 +278,7 @@ Future<void> pumpPage(WidgetTester tester, Widget page, {List<Override> override
 
 **以后新增或修改 widget 测试一律不用 `openApp()`**，存量 `page_skeleton*_widget_test.dart` 中的 `openApp()` 逐步按上面的方式迁移。若测试目标确实需要整 App 装配（例如启动流程、全局路由或跨页状态），允许暂留 `openApp()`，但它必须提供 `freezeAnimations` 开关并默认冻动画；只有验证过渡动画、窗口尺寸切换等依赖动画过程的用例才显式传 `freezeAnimations: false`。
 
-**测试文件命名**：内容含 `testWidgets(...)` 调用的 widget 测试文件必须以 `_widget_test.dart` 结尾；只含 `test(...)` 的单元测试文件以 `_test.dart` 结尾且不得以 `_widget_test.dart` 结尾；同一文件混用两种调用时把 `test(...)` 拆到独立的 `*_test.dart`。由 `packages/style_lints` 的 `test_file_naming`（WARNING）在 `dart run style_lints` 与 IDE 中按 AST 检查，正反例见 `packages/style_lints/test/test_file_naming_test.dart`；文件命名也服务于 `testrun`/hottest 的文件级并行调度。
+**测试文件命名**：内容含 `testWidgets(...)` 调用的 widget 测试文件必须以 `_widget_test.dart` 结尾；只含 `test(...)` 的单元测试文件以 `_test.dart` 结尾且不得以 `_widget_test.dart` 结尾；同一文件混用两种调用时把 `test(...)` 拆到独立的 `*_test.dart`。由 `packages/style_lints` 的 `test_file_naming`（WARNING）在 `dart run style_lints`、CI 与 IDE 中按 AST 检查，正反例见 `packages/style_lints/test/test_file_naming_test.dart`；文件命名也服务于 `testrun`/hottest 的文件级并行调度。
 
 ## 3. 原生层
 
@@ -477,9 +477,9 @@ OpenSpec 的进行中变更一般含 `proposal.md`、`specs/<capability>/spec.md
 
 **测试、lint、格式和构建命令的唯一真源是 [CONTRIBUTING.md 的「常用检查」](../CONTRIBUTING.md#常用检查)**，本节不再列命令清单，只说明按改动面怎么选和 CI 做什么。按改动面选最小充分集，应用检查在 `app/` 运行，只记录真实执行的命令与退出码。**本地只跑最小充分集**：先聚焦受影响文件/目录并改完已知问题再验证；**批量验证**——一次测试失败列出的多个错误先全部读完、一起改完再重跑，不按“改一行 → 跑一次”逐条收敛（见 `AGENTS.md`「测试规范」）。**提 PR 的最低要求是相关测试通过**（本地应用测试默认用 `cd app && dart run testrun`，见 `.agents/skills/testrun`）；`flutter analyze`、全量 `flutter test`、全量格式检查、`check_store_boundary.dart` 和 `test/arch` 由 CI 的 `analyze`、`test` job 执行，平时写代码和提 PR 都不需要手动跑，除非改动直接触及对应规则。CI 结果以 `ci-ok` 为准。
 
-**CI 门禁**：`.github/workflows/ci.yml` 的 `ci-ok` job 汇总 `changes`、`analyze`、`test`。应用改动要求格式、结构守卫、lint 与静态分析（`analyze` job 跑 `flutter analyze --no-fatal-infos --no-plugins` 和 `dart run style_lints`）、测试全部成功；触及 `packages/style_lints/` 时 analyze job 还会执行插件依赖、格式、静态分析与测试。纯文档改动要求这些 job 正确跳过；范围判定失败或必跑检查异常则汇总失败。`CI OK` 需由维护者在 GitHub 登记为 `solana` 的 PR 必需检查，登记前 CI 只是报告。
+**CI 门禁**：`.github/workflows/ci.yml` 的 `ci-ok` job 汇总 `changes`、`analyze`、`test`。应用改动要求格式、结构守卫、lint 与静态分析（CI `analyze` job 跑默认的 `flutter analyze --no-fatal-infos`，带 `style_lints` 插件）、测试全部成功；触及 `packages/style_lints/` 时 analyze job 还会执行插件依赖、格式、静态分析与测试。纯文档改动要求这些 job 正确跳过；范围判定失败或必跑检查异常则汇总失败。`CI OK` 需由维护者在 GitHub 登记为 `solana` 的 PR 必需检查，登记前 CI 只是报告。
 
-**本机限制**：这台开发机跑不动全量，默认不跑全量测试/编译，把重活推给 CI；**本地不跑 `flutter analyze` / `dart analyze`**（CI 的 `analyze` job 跑），测试统一走 `dart run testrun`。任何运行的 `flutter analyze` 必须带 `--no-plugins`；`style_lints` 的 8 条规则用 `cd app && dart run style_lints` 执行。
+**本机限制**：这台开发机跑不动全量，默认不跑全量测试/编译，把重活推给 CI；**本地不跑 `flutter analyze` / `dart analyze`**（CI 的 `analyze` job 跑），测试统一走 `dart run testrun`。本地运行的 `flutter analyze` 必须带 `--no-plugins`；本地 `style_lints` 的 8 条规则用 `cd app && dart run style_lints` 执行（CI 保持默认带插件检查）。
 
 引用基线时必须说明口径，不能把「其余通过」写成「测试通过」。
 

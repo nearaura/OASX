@@ -74,7 +74,7 @@ testrun 按**文件**选：只要 import 闭包里有文件变了，整个测试
 - **不要在测试里依赖执行顺序**：顺序由文件内声明和调度决定（长文件先、失败先）。
 - **`page_skeleton_test.dart` 那类大文件**是已知慢点（49 用例，30 秒）；按上面的拆分建议处理，不要指望 testrun 让它变快。
 
-- **widget 测试文件命名**：含 `testWidgets(...)` 调用的文件必须以 `_widget_test.dart` 结尾；只含 `test(...)` 的单元测试文件以 `_test.dart` 结尾且不能用 `_widget_test.dart`；混合文件把 `test()` 拆到独立的 `*_test.dart`。`test_file_naming` lint（WARNING）在 `dart run style_lints`/IDE 中检查，见 `docs/architecture.md` §2.6。
+- **widget 测试文件命名**：含 `testWidgets(...)` 调用的文件必须以 `_widget_test.dart` 结尾；只含 `test(...)` 的单元测试文件以 `_test.dart` 结尾且不能用 `_widget_test.dart`；混合文件把 `test()` 拆到独立的 `*_test.dart`。`test_file_naming` lint（WARNING）在 `dart run style_lints`、CI 与 IDE 中检查，见 `docs/architecture.md` §2.6。
 
 ## 什么时候不用 testrun
 

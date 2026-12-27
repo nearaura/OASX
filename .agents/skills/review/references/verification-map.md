@@ -5,7 +5,7 @@
 只记实跑命令、退出码、SHA 与关键输出；不将应通过写成已通过。缺设备/依赖/平台时写「未运行」及原因。
 
 ## 改动面 → 验证类别
-本地只跑最小充分集，命令按 CONTRIBUTING「常用检查」选；本地应用测试默认用 `cd app && dart run testrun`（见 `.agents/skills/testrun`）。全量 `flutter test`、`flutter analyze --no-fatal-infos --no-plugins`、`dart run style_lints` 与全量格式检查由 CI 执行（`.github/workflows/ci.yml` 的 `analyze` / `test` job，`ci-ok` 汇总）。审查时核对当前 head 的 CI 结果，不把 CI 已跑的检查在本地重跑一遍。
+本地只跑最小充分集，命令按 CONTRIBUTING「常用检查」选；本地应用测试默认用 `cd app && dart run testrun`（见 `.agents/skills/testrun`）。全量 `flutter test`、`flutter analyze --no-fatal-infos` 与全量格式检查由 CI 执行（`.github/workflows/ci.yml` 的 `analyze` / `test` job，`ci-ok` 汇总）。审查时核对当前 head 的 CI 结果，不把 CI 已跑的检查在本地重跑一遍。
 
 | 改动面 | 至少核对 |
 |---|---|
