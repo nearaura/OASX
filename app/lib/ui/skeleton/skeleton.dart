@@ -127,11 +127,13 @@ class _MainFrame extends ConsumerWidget {
       ),
       submenu: (afterSelect) => SecondaryMenu(
         primaryMenuId: groupId,
-        onLeafTap: (node) {
-          final path = node.path;
-          if (path == null) return;
+        onLeafTap: (path) {
           afterSelect?.call();
-          if (router.currentPath != path) open(path);
+          if (router.currentPath == path) {
+            navigationNotifier.browse(null);
+          } else {
+            open(path);
+          }
         },
       ),
       mainArea: AppUpdateHost(

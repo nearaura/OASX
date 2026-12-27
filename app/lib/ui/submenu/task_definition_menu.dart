@@ -23,7 +23,7 @@ class TaskDefinitionMenu extends ConsumerStatefulWidget {
   });
 
   final String primaryMenuId;
-  final ValueChanged<TreeNodeData> onLeafTap;
+  final ValueChanged<String> onLeafTap;
   final String? selectedId;
   final bool showLeafDisclosure;
 
@@ -39,6 +39,11 @@ class _TaskDefinitionMenuState extends ConsumerState<TaskDefinitionMenu> {
   void dispose() {
     _search.dispose();
     super.dispose();
+  }
+
+  void _onLeafTap(TreeNodeData node) {
+    final path = node.path;
+    if (path != null) widget.onLeafTap(path);
   }
 
   @override
@@ -156,7 +161,7 @@ class _TaskDefinitionMenuState extends ConsumerState<TaskDefinitionMenu> {
         selectedId: widget.selectedId,
         expandedIds: expandedIds,
         iconStyle: iconStyle,
-        onLeafTap: widget.onLeafTap,
+        onLeafTap: _onLeafTap,
         onBranchTap: (node) {
           final id = node.id;
           if (id == null) return;
@@ -179,7 +184,7 @@ class _TaskDefinitionMenuState extends ConsumerState<TaskDefinitionMenu> {
           selectedId: widget.selectedId,
           expandedIds: const {},
           iconStyle: iconStyle,
-          onLeafTap: widget.onLeafTap,
+          onLeafTap: _onLeafTap,
           onBranchTap: (_) {},
           showLeafDisclosure: widget.showLeafDisclosure,
         ),
@@ -192,14 +197,7 @@ class _TaskDefinitionMenuState extends ConsumerState<TaskDefinitionMenu> {
             _search.clear();
             setState(() => _query = '');
           },
-          onConfig: () => widget.onLeafTap(
-            TreeNodeData(
-              id: 'taskconfig',
-              label: 'taskConfigTitle'.tr(),
-              path: '$base/taskconfigview',
-              icon: AppIcons.configure,
-            ),
-          ),
+          onConfig: () => widget.onLeafTap('$base/taskconfigview'),
         ),
       ].column(crossAxisAlignment: CrossAxisAlignment.stretch),
     );
