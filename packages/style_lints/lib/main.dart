@@ -8,6 +8,7 @@ import 'src/no_hardcoded_chinese.dart';
 import 'src/no_hardcoded_submenu_colors.dart';
 import 'src/prefer_exui_chain.dart';
 import 'src/prefer_slider_draft.dart';
+import 'src/test_file_naming.dart';
 
 class StyleLintsPlugin extends Plugin {
   @override
@@ -22,6 +23,7 @@ class StyleLintsPlugin extends Plugin {
     registry.registerLintRule(NoCachedTranslationRule());
     registry.registerLintRule(PreferSliderDraftRule());
     registry.registerLintRule(AvoidLongPumpRule());
+    registry.registerLintRule(TestFileNamingRule());
   }
 }
 

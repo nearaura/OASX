@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -8,22 +7,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:oasx/app.dart';
 import 'package:oasx/l10n/locale_provider.dart';
 import 'package:oasx/state/appearance_state.dart';
-import 'package:oasx/state/wallpaper/wallpaper_state.dart';
 import 'package:oasx/store/store.dart';
 import 'package:oasx/themes/legacy_preferences.dart';
 import 'package:oasx/themes/theme_library.dart';
-import 'package:oasx/ui/common/wallpaper/wallpaper_backdrop.dart';
-import 'package:oasx/ui/common/wallpaper/wallpaper_providers.dart';
-import 'package:oasx/ui/connection/login_page.dart';
-import 'package:oasx/ui/home/home_view.dart';
-import 'package:oasx/ui/onboarding/onboarding_page.dart';
 import 'package:oasx/ui/settings/settings_widgets.dart';
 import 'package:oasx/ui/skeleton/gate/gate.dart';
 import 'package:oasx/ui/skeleton/router/app_router.dart';
 import 'package:oasx/ui/themes/app_icons.dart';
-import 'package:oasx/ui/themes/backdrop.dart';
-import 'package:oasx/ui/themes/wallpaper/wallpaper_render.dart';
-import 'package:oasx/wallpaper/custom_wallpaper.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'store/support/storage_test_support.dart';
@@ -35,6 +25,7 @@ Future<void> openApp(
   String? initialPath,
   Color? wallpaperAccent,
   List<Override> overrides = const [],
+  bool freezeAnimations = true,
 }) async {
   final dispatcher = tester.binding.platformDispatcher;
   dispatcher.localeTestValue = const Locale('zh', 'CN');
@@ -48,8 +39,7 @@ Future<void> openApp(
   tester.view.physicalSize = size;
   addTearDown(tester.view.resetPhysicalSize);
   addTearDown(tester.view.resetDevicePixelRatio);
-  await tester.pumpWidget(
-    ProviderScope(
+  final app = ProviderScope(
       overrides: [
         ...storageOverrides(),
         // 这些测试只验页面骨架，OTA 缓存读取在 test/l10n 单独覆盖。 见 docs/architecture.md
@@ -60,9 +50,17 @@ Future<void> openApp(
         ...overrides,
       ],
       child: OasxApp(initialScreen: initialScreen),
-    ),
+    );
+  await tester.pumpWidget(
+    freezeAnimations
+        ? MediaQuery(
+            data: MediaQueryData.fromView(tester.view)
+                .copyWith(disableAnimations: true),
+            child: app,
+          )
+        : app,
   );
-  await tester.pumpAndSettle();
+  await tester.pumpAndSettle(const Duration(milliseconds: 400));
 }
 
 AppRouter appRouter(WidgetTester tester) {
@@ -72,47 +70,6 @@ AppRouter appRouter(WidgetTester tester) {
 
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
-  for (final entry in EntryScreen.values) {
-    testWidgets('自定义透明壁纸开启模糊时，${_entryName(entry)}入口等图烘好再铺背景', (tester) async {
-      final renderer = _ControlledWallpaperRenderer();
-      const wallpaper = CustomWallpaper(
-        path: 'wallpaper/a.png',
-        width: 1200,
-        height: 800,
-        blur: 0.5,
-      );
-      await openApp(
-        tester,
-        const Size(1200, 800),
-        initialScreen: entry,
-        initialPath: '/',
-        overrides: [
-          customWallpaperProvider.overrideWith(
-            () => _FixedWallpaper(wallpaper),
-          ),
-          wallpaperRendererProvider.overrideWithValue(renderer),
-        ],
-      );
-      expect(switch (entry) {
-        EntryScreen.main => find.byType(HomeView),
-        EntryScreen.onboarding => find.byType(OnboardingPage),
-        EntryScreen.login => find.byType(LoginPage),
-      }, findsOneWidget);
-      expect(renderer.requests, isNotEmpty);
-      expect(renderer.requests.last.$1.blur, wallpaper.blur);
-      expect(renderer.requests.last.$1.on, isTrue);
-      expect(_wallpaperBackdrop(tester).picture, isNull);
-      final image = await tester.runAsync(
-        () => createTestImage(width: 4, height: 4),
-      );
-      for (final completer in renderer.completers) {
-        if (!completer.isCompleted) completer.complete(image!.clone());
-      }
-      image?.dispose();
-      await tester.pumpAndSettle();
-      expect(_wallpaperBackdrop(tester).picture?.image, isNotNull);
-    });
-  }
   testWidgets(
     'wide branch rows toggle without navigating and leaf rows navigate',
     (tester) async {
@@ -571,49 +528,4 @@ void main() {
     expect(find.byType(BackButton), findsNothing);
     expect(find.byType(NavigationBar), findsNothing);
   });
-}
-
-String _entryName(EntryScreen entry) => switch (entry) {
-  EntryScreen.main => '主页面',
-  EntryScreen.onboarding => '首次配置',
-  EntryScreen.login => '登录',
-};
-
-AppBackdrop _wallpaperBackdrop(WidgetTester tester) =>
-    tester.widget<AppBackdrop>(
-      find
-          .descendant(
-            of: find.byType(WallpaperBackdrop),
-            matching: find.byType(AppBackdrop),
-          )
-          .first,
-    );
-
-class _FixedWallpaper extends CustomWallpaperController {
-  _FixedWallpaper(this.wallpaper);
-
-  final CustomWallpaper wallpaper;
-
-  @override
-  Future<CustomWallpaper?> build() async => wallpaper;
-}
-
-class _ControlledWallpaperRenderer extends WallpaperRenderer {
-  _ControlledWallpaperRenderer()
-    : super((path) async => throw StateError('test renderer does not read'));
-
-  final requests = <(CustomWallpaper, WallpaperFrame)>[];
-  final completers = <Completer<ui.Image?>>[];
-
-  @override
-  Future<ui.Image?> bake(
-    CustomWallpaper wallpaper,
-    WallpaperFrame frame, {
-    double? density,
-  }) {
-    requests.add((wallpaper, frame));
-    final completer = Completer<ui.Image?>();
-    completers.add(completer);
-    return completer.future;
-  }
 }

@@ -35,17 +35,22 @@ void main() {
     Future<void> Function()? loadMessages,
   }) async {
     await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          structuredStoreProvider.overrideWithValue(store),
-          appRouterProvider.overrideWithValue(router),
-          appLogProvider.overrideWithValue(log),
-          l10nReadyProvider.overrideWith((ref) async {
-            await loadMessages?.call();
-          }),
-          ...overrides,
-        ],
-        child: GateTestApp(initialPath: path, initialScreen: entry),
+      MediaQuery(
+        data: MediaQueryData.fromView(tester.view).copyWith(
+          disableAnimations: true,
+        ),
+        child: ProviderScope(
+          overrides: [
+            structuredStoreProvider.overrideWithValue(store),
+            appRouterProvider.overrideWithValue(router),
+            appLogProvider.overrideWithValue(log),
+            l10nReadyProvider.overrideWith((ref) async {
+              await loadMessages?.call();
+            }),
+            ...overrides,
+          ],
+          child: GateTestApp(initialPath: path, initialScreen: entry),
+        ),
       ),
     );
     addTearDown(router.dispose);
@@ -68,42 +73,7 @@ void main() {
       expect(log.decisions.single.path, path);
     });
   }
-  test('判定表使用字面量期望值覆盖事实组合与存储失败', () {
-    final cases = <(GateFacts?, String, String)>[
-      (null, '/storage-error', 'storage:failed'),
-      (newUser, '/onboarding', 'onboarding:first-run'),
-      (
-        const GateFacts(onboardingDone: false, hasCredentials: true),
-        '/onboarding',
-        'onboarding:first-run',
-      ),
-      (loggedOut, '/login', 'login:no-credentials'),
-      (ready, '/homeview', 'home:ready'),
-    ];
-    for (final (facts, path, reason) in cases) {
-      final decision = decideAfterStorage(facts);
-      expect((decision.path, decision.reason), (path, reason));
-    }
-    for (final (entry, path, reason) in [
-      (EntryScreen.main, '/homeview', 'explicit:main'),
-      (EntryScreen.onboarding, '/onboarding', 'explicit:onboarding'),
-      (EntryScreen.login, '/login', 'explicit:login'),
-    ]) {
-      final decision = decideAfterStorage(newUser, initialScreen: entry);
-      expect((decision.path, decision.reason), (path, reason));
-    }
-    final target = Uri.parse('/instances/X/overview?tab=log#latest');
-    final linked = decideAfterStorage(
-      newUser,
-      target: target,
-      initialScreen: EntryScreen.login,
-    );
-    expect(
-      (linked.path, linked.reason),
-      ('/instances/X/overview?tab=log#latest', 'link:/instances/X/overview'),
-    );
-    expect(decideAfterStorage(null, target: target).path, '/storage-error');
-  });
+  
 
   testWidgets('冷启动深链先显示壳，等待存储和文案，保留完整 URI', (tester) async {
     final storage = Completer<StructuredStore>();

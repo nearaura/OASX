@@ -225,12 +225,51 @@ main.dart (ProviderScope)
 
 写 `testWidgets` 时按下面的顺序选推进方式，从省到贵：
 
-1. **先缩小被测范围**：只测某个控件或某段交互时，直接 pump 那棵子树，不要启动整个 `OasxApp`。只有测试目标本身就是启动流程、路由或全局装配时，才 pump 整个 App。
+1. **先缩小被测范围，不要用 `openApp()`**：只测某个控件或某段交互时，直接 pump 被测子树，包装成 `ProviderScope + MaterialApp(home: 被测页)`，只 override 它真正依赖的 provider。`app/test/page_skeleton*_test.dart` 里的 `openApp()` 会拉起整个 `OasxApp`（路由、全局 provider、启动流程、壁纸和通知宿主），再靠 settle 等它稳定，页面骨架测试的大部分耗时都花在这里；只有测试目标本身就是启动流程、路由或全局装配时，才允许启动整个 App，也不要在每个测试文件里再复制一份 `openApp()`。
 2. **`pump()`**：只走一帧。点一下按钮、同步改了状态、不需要等动画或异步加载时用。
 3. **`pump(Duration(...))`**：把假时钟一次跳到目标时刻，期间到期的定时器会触发，但只算一帧。只用于毫秒级推进；一次推进 1 秒及以上由 `avoid_long_pump`（WARNING）禁止。为了绕开 Toast、提示等 UI 遮挡而被动等它消失时，改成 `ensureVisible` / `scrollUntilVisible` 主动把目标滚进视口，或把提示展示时长做成可注入配置。
 4. **`pumpAndSettle()`**：反复推进直到没有待跑的帧和定时器。只在确实需要等动画或异步加载自然收尾时才用，不要当默认收尾动作。
 
-`pump` 和 `pumpAndSettle` 用的都是假时钟，不会真的等待真实时间；慢在每帧都要把整棵 widget 树重算、重新布局，以及区间内到期的定时器/动画回调都会跑一遍。`pumpAndSettle()` 的 100ms 步长每推一步都要重算整树，测试里启动整个 App 再多次 settle 会把单个文件拖到几十秒。反过来也不能把 `pumpAndSettle()` 盲目换成 `pump()`：动画或异步 provider 还没结束时，断言会失败。
+`pump` 和 `pumpAndSettle` 用的都是假时钟，不会真的等待真实时间；慢在每帧都要把整棵 widget 树重算、重新布局，以及区间内到期的定时器/动画回调都会跑一遍。`pumpAndSettle()` 的 100ms 步长每推一步都要重算整树，测试里用 `openApp()` 启动整个 App 再多次 settle 会把单个文件拖到几十秒。反过来也不能把 `pumpAndSettle()` 盲目换成 `pump()`：动画或异步 provider 还没结束时，断言会失败。
+
+**冻动画**指在测试的 `MaterialApp.builder` 里给子树套一层 `disableAnimations`，让过渡动画直接跳到终态、不再持续产出帧：
+
+```dart
+MaterialApp(
+  home: child,
+  builder: (context, child) => MediaQuery(
+    data: MediaQuery.of(context).copyWith(disableAnimations: true),
+    child: child!,
+  ),
+)
+```
+
+这样 `pump()` 一帧就能拿到稳定布局，不用靠 `pumpAndSettle()` 反复拨帧等动画播完；`app/lib/ui/common/component/keyboard_motion.dart:56` 已读取 `MediaQuery.disableAnimationsOf(context)`，会直接生效。注意这个标志只对遵循它的 Material / 隐式动画起作用，自建 `AnimationController` 不会自动停，遇到这类控件仍需显式推进或单独处理。
+
+替代 `openApp()` 的最小测试入口就是「局部子树 + 冻动画」两件事合在一起：
+
+```dart
+Future<void> pumpPage(WidgetTester tester, Widget page, {List<Override> overrides = const []}) async {
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: overrides,
+      child: MaterialApp(
+        theme: buildLightTheme(),
+        home: page,
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context).copyWith(disableAnimations: true),
+          child: child!,
+        ),
+      ),
+    ),
+  );
+  await tester.pump();
+}
+```
+
+只传被测页真正需要的 `overrides`，不给整个 App 配路由和全局 host；这样加载、主题和动画都不会把单条测试拖慢。
+
+**测试文件命名**：内容含 `testWidgets(...)` 调用的 widget 测试文件必须以 `_widget_test.dart` 结尾；只含 `test(...)` 的单元测试文件以 `_test.dart` 结尾且不得以 `_widget_test.dart` 结尾；同一文件混用两种调用时把 `test(...)` 拆到独立的 `*_test.dart`。由 `packages/style_lints` 的 `test_file_naming`（WARNING）在 `flutter analyze` 与 IDE 中按 AST 检查，正反例见 `packages/style_lints/test/test_file_naming_test.dart`；文件命名也服务于 `testrun`/hottest 的文件级并行调度。
 
 ## 3. 原生层
 
@@ -364,7 +403,7 @@ Dart 侧 `xxx_bridge.dart` 对应原生侧同名类，通道名 `oasx/platform/x
 6. **平台能力**。在装配入口选择实现，缺失能力抛 `CapabilityMissing`。见 §3。
 7. **验证边界**。进程、窗口、权限和后台行为在受影响平台实跑，记录实际验证范围。见 §10。
 8. **注释**。确需解释时写单行 `// <说明> 见 docs/<原文档>.md$<编号>`，来源必须是已有设计文档。
-9. **Widget 测试推进方式**。先缩小被测范围，再依次选 `pump()`、`pump(Duration)`，最后才用 `pumpAndSettle()`。见 §2.6。
+9. **Widget 测试推进方式**。不要用 `openApp()`，先缩小被测范围并冻动画，再依次选 `pump()`、`pump(Duration)`，最后才用 `pumpAndSettle()`。见 §2.6。
 
 ## 8. 改哪儿：任务导航
 
@@ -430,7 +469,7 @@ OpenSpec 的进行中变更一般含 `proposal.md`、`specs/<capability>/spec.md
 
 **CI 门禁**：`.github/workflows/ci.yml` 的 `ci-ok` job 汇总 `changes`、`analyze`、`test`。应用改动要求格式、结构守卫、lint 与静态分析、测试全部成功；触及 `packages/style_lints/` 时 analyze job 还会执行插件依赖、格式、静态分析与测试。纯文档改动要求这些 job 正确跳过；范围判定失败或必跑检查异常则汇总失败。`CI OK` 需由维护者在 GitHub 登记为 `solana` 的 PR 必需检查，登记前 CI 只是报告。
 
-**本机限制**：这台开发机跑不动全量，默认不跑全量测试/编译，把重活推给 CI。
+**本机限制**：这台开发机跑不动全量，默认不跑全量测试/编译，把重活推给 CI；**本地不跑 `flutter analyze` / `dart analyze`**（CI 的 `analyze` job 跑），测试统一走 `dart run testrun`。
 
 引用基线时必须说明口径，不能把「其余通过」写成「测试通过」。
 

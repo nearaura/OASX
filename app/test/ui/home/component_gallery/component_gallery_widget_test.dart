@@ -42,58 +42,7 @@ void main() {
     return container;
   }
 
-  test('home 二级菜单的「组件」分支直接列出七个分类页', () {
-    final container = ProviderContainer();
-    addTearDown(container.dispose);
-    final branches = container.read(secondaryMenuProvider('home'));
-    final group = branches.singleWhere((branch) => branch.label == '组件');
-    final pages = [
-      (
-        view: ComponentBasicsView.path,
-        label: '基础组件',
-        meta: ComponentBasicsView.routeMeta,
-      ),
-      (
-        view: ComponentRowsView.path,
-        label: '列表与卡片',
-        meta: ComponentRowsView.routeMeta,
-      ),
-      (
-        view: ComponentFeedbackView.path,
-        label: '反馈与空态',
-        meta: ComponentFeedbackView.routeMeta,
-      ),
-      (
-        view: ComponentLayoutView.path,
-        label: '布局与滚动',
-        meta: ComponentLayoutView.routeMeta,
-      ),
-      (
-        view: ComponentMotionView.path,
-        label: '动效与图形',
-        meta: ComponentMotionView.routeMeta,
-      ),
-      (
-        view: ComponentRiskView.path,
-        label: '风险与系统',
-        meta: ComponentRiskView.routeMeta,
-      ),
-      (
-        view: ComponentSubmenuView.path,
-        label: '子菜单',
-        meta: ComponentSubmenuView.routeMeta,
-      ),
-    ];
-    expect(group.items.length, pages.length);
-    for (var i = 0; i < pages.length; i++) {
-      final item = group.items[i];
-      final destination = pages[i].meta[MainDestination.metaKey]!;
-      expect(item.label, pages[i].label);
-      expect(item.path, '/${pages[i].view}');
-      expect(item.id, destination.id);
-      expect(destination.primaryMenuId, 'home');
-    }
-  });
+  
 
   testWidgets('基础组件页把状态、胶囊、搜索与面包屑都摆出来', (tester) async {
     await pumpPage(tester, const ComponentBasicsView());

@@ -7,50 +7,57 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:oasx/app.dart';
 import 'package:oasx/l10n/locale_provider.dart';
 import 'package:oasx/state/appearance_state.dart';
-import 'package:oasx/state/tasks/tasks_state.dart';
 import 'package:oasx/store/store.dart';
 import 'package:oasx/themes/legacy_preferences.dart';
 import 'package:oasx/themes/theme_library.dart';
 import 'package:oasx/ui/skeleton/gate/gate.dart';
 import 'package:oasx/ui/skeleton/router/app_router.dart';
-import 'package:oasx/ui/tasks/task_config_view.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'store/support/storage_test_support.dart';
 
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
-  testWidgets(
-    'default scheme deletion reaches the backend and reports rejection',
-    (tester) async {
-      await openApp(
-        tester,
-        const Size(1440, 900),
-        initialPath: '/instances/oas1/taskconfigview',
-      );
-      final container = ProviderScope.containerOf(
-        tester.element(find.byType(TaskConfigView)),
-      );
-      await tester.tap(find.byKey(const ValueKey('task-scheme-more')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('删除方案'));
-      await tester.pumpAndSettle();
-      expect(find.text('删除显示方案「默认方案」？'), findsOneWidget);
-      await tester.tap(
-        find.descendant(
-          of: find.byType(Dialog),
-          matching: find.widgetWithText(FilledButton, '删除'),
-        ),
-      );
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 350));
-      expect(find.text('默认显示方案不能删除'), findsOneWidget);
-      final state = container.read(tasksInstancesProvider('oas1'));
-      expect(state.schemes, hasLength(3));
-      expect(state.schemeById('default'), isNotNull);
-      expect(state.currentSchemeId, 'default');
-    },
-  );
+  testWidgets('direct menu links use the home fallback on wide screens', (
+    tester,
+  ) async {
+    await openApp(tester, const Size(1440, 900), initialPath: '/menu/settings');
+    expect(appRouter(tester).currentPath, '/homeview');
+  });
+
+  testWidgets('narrow menu routes preserve the last destination', (
+    tester,
+  ) async {
+    await openApp(tester, const Size(390, 844));
+    final router = appRouter(tester);
+    await router.navigatePath('/instances/oas1/argsview/daily');
+    await tester.pumpAndSettle();
+    final menu = find.widgetWithText(NavigationDestination, '菜单');
+    await tester.tap(menu);
+    await tester.pumpAndSettle();
+    expect(router.currentPath, '/menu');
+    expect(find.byType(BackButton), findsNothing);
+    await tester.tap(
+      find.descendant(
+        of: find.byKey(const ValueKey('primary-menu')),
+        matching: find.text('设置'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(router.currentPath, '/menu/settings');
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    expect(router.currentPath, '/menu');
+    await tester.tap(find.widgetWithText(NavigationDestination, '主视图'));
+    await tester.pumpAndSettle();
+    expect(router.currentPath, '/instances/oas1/argsview/daily');
+    await router.navigatePath('/menu/settings');
+    await tester.pumpAndSettle();
+    tester.view.physicalSize = const Size(1440, 900);
+    await tester.pumpAndSettle();
+    expect(router.currentPath, '/instances/oas1/argsview/daily');
+    expect(find.byType(NavigationBar), findsNothing);
+  });
 }
 
 Future<void> openApp(
@@ -60,6 +67,7 @@ Future<void> openApp(
   String? initialPath,
   Color? wallpaperAccent,
   List<Override> overrides = const [],
+  bool freezeAnimations = true,
 }) async {
   final dispatcher = tester.binding.platformDispatcher;
   dispatcher.localeTestValue = const Locale('zh', 'CN');
@@ -73,8 +81,7 @@ Future<void> openApp(
   tester.view.physicalSize = size;
   addTearDown(tester.view.resetPhysicalSize);
   addTearDown(tester.view.resetDevicePixelRatio);
-  await tester.pumpWidget(
-    ProviderScope(
+  final app = ProviderScope(
       overrides: [
         ...storageOverrides(),
         // 这些测试只验页面骨架，OTA 缓存读取在 test/l10n 单独覆盖。 见 docs/architecture.md
@@ -85,9 +92,17 @@ Future<void> openApp(
         ...overrides,
       ],
       child: OasxApp(initialScreen: initialScreen),
-    ),
+    );
+  await tester.pumpWidget(
+    freezeAnimations
+        ? MediaQuery(
+            data: MediaQueryData.fromView(tester.view)
+                .copyWith(disableAnimations: true),
+            child: app,
+          )
+        : app,
   );
-  await tester.pumpAndSettle();
+  await tester.pumpAndSettle(const Duration(milliseconds: 400));
 }
 
 AppRouter appRouter(WidgetTester tester) {

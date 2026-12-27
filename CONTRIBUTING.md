@@ -17,7 +17,7 @@ cd app
 flutter pub get
 ```
 
-日常按「常用检查」只跑受影响的测试；提 PR 前确保相关测试通过即可（本地应用测试默认用 `dart run testrun`，说明见下）。`flutter analyze`、全量 `flutter test` 和格式检查由 CI 执行，不需要本地重复跑。
+日常按「常用检查」只跑受影响的测试；提 PR 前确保相关测试通过即可（本地应用测试默认用 `dart run testrun`，说明见下）。`flutter analyze`、全量 `flutter test` 和格式检查由 CI 执行，不需要本地重复跑；**本地不跑 `flutter analyze` / `dart analyze`**。
 
 桌面运行用 `flutter run -d windows`（或 `-d linux` / `-d macos`），Web 先用 `dart run tool/prepare_web_storage.dart` 准备存储资源，再运行 `flutter run -d chrome`。
 
@@ -42,7 +42,7 @@ flutter pub get
 
 **本仓库所有测试、lint、格式和构建命令以本表为唯一真源**；`AGENTS.md`、`docs/architecture.md`、各设计文档、review 映射和 CI 说明只引用这里，不再另写一份命令。
 
-按改动面选最小充分集，并在 PR 里写实际执行的命令和结果。**本地只跑受影响的测试文件/目录，提 PR 前确保相关测试通过**；一次测试失败列出的多个错误先全部读完、一起改完再重跑，不要改一行就跑一次；`flutter analyze`、全量 `flutter test` 和格式检查由 CI 执行，不需要本地跑。本地应用测试默认用仓库自己的 `testrun`（增量缓存 + hottest 常驻 worker，用法与写测试注意事项见 `.agents/skills/testrun/SKILL.md`）：
+按改动面选最小充分集，并在 PR 里写实际执行的命令和结果。**本地只跑受影响的测试文件/目录，提 PR 前确保相关测试通过**；一次测试失败列出的多个错误先全部读完、一起改完再重跑，不要改一行就跑一次；`flutter analyze`、全量 `flutter test` 和格式检查由 CI 执行，不需要本地跑（**本地不跑 `flutter analyze` / `dart analyze`**）。本地应用测试默认用仓库自己的 `testrun`（增量缓存 + hottest 常驻 worker，用法与写测试注意事项见 `.agents/skills/testrun/SKILL.md`）：
 
 | 改动面 | 本地命令 |
 |---|---|

@@ -79,7 +79,7 @@ testrun 按**文件**选：只要 import 闭包里有文件变了，整个测试
 - 需要 `flutter test` 原生行为：`-p chrome` 平台、golden 更新等——这些走 `CONTRIBUTING.md`「常用检查」或 CI 命令。
 - `--dart-define` 可以使用：`cd app && dart run testrun --no-cache --dart-define=OASX_STAR_PROMPT=true`。**必须配 `--no-cache`**——testrun 的绿色缓存 hash 不含 dart-define，带 define 跑绿的文件会被当成普通绿色标记，下次不带 define 时被误跳过（hottest 自己的编译缓存已按 define 区分，问题只在 testrun 的文件级绿色标记）。`--dart-define` 放 `--` 之前（hottest 选项）。
 - 只跑 `app/test/arch` 的守卫：`cd app && flutter test test/arch` 仍可用（少见，一般随改动自动被 testrun 选中）。
-- 需要 `flutter analyze` / `dart format`：testrun 不提供；日常不跑（CI 跑）。
+- 需要 `flutter analyze` / `dart format`：testrun 不提供；**本地不跑 `flutter analyze` / `dart analyze`**，由 CI 跑；格式按 CONTRIBUTING 在提交前跑 `dart format`。
 - 包自身的测试：`cd packages/testrun && dart test`。
 
 ## 许可与来源

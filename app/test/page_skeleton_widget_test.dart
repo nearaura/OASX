@@ -42,6 +42,7 @@ Future<void> openApp(
   String? initialPath,
   Color? wallpaperAccent,
   List<Override> overrides = const [],
+  bool freezeAnimations = true,
 }) async {
   final dispatcher = tester.binding.platformDispatcher;
   dispatcher.localeTestValue = const Locale('zh', 'CN');
@@ -55,21 +56,28 @@ Future<void> openApp(
   tester.view.physicalSize = size;
   addTearDown(tester.view.resetPhysicalSize);
   addTearDown(tester.view.resetDevicePixelRatio);
-  await tester.pumpWidget(
-    ProviderScope(
-      overrides: [
-        ...storageOverrides(),
-        // 这些测试只验页面骨架，OTA 缓存读取在 test/l10n 单独覆盖。 见 docs/architecture.md
-        l10nReadyProvider.overrideWith((ref) async {}),
-        storageMigrationProvider.overrideWithValue(migrateLegacyPreferences),
-        userThemesProvider.overrideWith((ref) async => []),
-        wallpaperAccentProvider.overrideWith((ref) async => wallpaperAccent),
-        ...overrides,
-      ],
-      child: OasxApp(initialScreen: initialScreen),
-    ),
+  final app = ProviderScope(
+    overrides: [
+      ...storageOverrides(),
+      // 这些测试只验页面骨架，OTA 缓存读取在 test/l10n 单独覆盖。 见 docs/architecture.md
+      l10nReadyProvider.overrideWith((ref) async {}),
+      storageMigrationProvider.overrideWithValue(migrateLegacyPreferences),
+      userThemesProvider.overrideWith((ref) async => []),
+      wallpaperAccentProvider.overrideWith((ref) async => wallpaperAccent),
+      ...overrides,
+    ],
+    child: OasxApp(initialScreen: initialScreen),
   );
-  await tester.pumpAndSettle();
+  await tester.pumpWidget(
+    freezeAnimations
+        ? MediaQuery(
+            data: MediaQueryData.fromView(tester.view)
+                .copyWith(disableAnimations: true),
+            child: app,
+          )
+        : app,
+  );
+  await tester.pumpAndSettle(const Duration(milliseconds: 400));
 }
 
 AppRouter appRouter(WidgetTester tester) {

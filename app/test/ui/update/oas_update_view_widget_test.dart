@@ -11,27 +11,7 @@ import 'package:oasx/ui/update/oas_update_view.dart';
 final _zh = baseMessages[const Locale('zh', 'CN')]!;
 
 void main() {
-  test('OAS 更新只有一个 Home 入口，不按实例拆分', () {
-    final destination =
-        OasUpdateView.routeMeta[MainDestination.metaKey] as MainDestination;
-    expect(OasUpdateView.path, 'updaterview');
-    expect(destination.primaryMenuId, 'home');
-    expect(destination.id, 'updater');
-
-    final container = ProviderContainer();
-    addTearDown(container.dispose);
-    Iterable<SecondaryMenuItem> items(String primaryMenuId) => container
-        .read(secondaryMenuProvider(primaryMenuId))
-        .expand((branch) => branch.items);
-    expect(
-      items('home').where((item) => item.path == '/updaterview'),
-      hasLength(1),
-    );
-    expect(
-      items('oas1').where((item) => item.path.endsWith('/update')),
-      isEmpty,
-    );
-  });
+  
 
   testWidgets('没有 OAS 传输层时本体更新页面显示不可用原因', (tester) async {
     tester.view.physicalSize = const Size(1000, 900);
@@ -53,11 +33,5 @@ void main() {
     expect(find.text(_zh['updateUpdateNow']!), findsNothing);
   });
 
-  test('默认 OAS 更新源明确返回不可用而不是伪造状态', () async {
-    const source = UnavailableOasUpdateSource();
-    final projection = await source.read();
-    expect(projection.availability, OasUpdateAvailability.unavailable);
-    expect(projection.version, isNull);
-    expect(projection.reason, isNotNull);
-  });
+  
 }

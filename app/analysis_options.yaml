@@ -1,4 +1,4 @@
-# This file configures the analyzer, which statically analyzes Dart code to
+﻿# This file configures the analyzer, which statically analyzes Dart code to
 # check for errors, warnings, and lints.
 #
 # The issues identified by the analyzer are surfaced in the UI of Dart-enabled
@@ -89,4 +89,6 @@ plugins:
       no_cached_translation: true
       # 禁止用秒级 pump 被动等 UI 遮挡消失（WARNING）；规则见 docs/architecture.md §2.6。
       avoid_long_pump: true
+      # widget 测试文件以 _widget_test.dart 结尾，单元测试不能；内容按 testWidgets/test 调用判定（WARNING）。
+      test_file_naming: true
 
