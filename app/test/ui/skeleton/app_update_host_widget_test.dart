@@ -19,7 +19,6 @@ import '../../support/update_ui_test_support.dart';
 final _zh = baseMessages[const Locale('zh', 'CN')]!;
 final _currentVersion = AppVersion.tryParse('1.1.0+1')!;
 
-// 与 AppUpdateHost.initState 的自动检查延迟保持一致。
 const _autoCheckDelay = Duration(seconds: 2);
 
 class _FakeNotifications extends NotificationsController {

@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oasx/state/settings_state.dart';
-import 'package:oasx/ui/common/navigator/menu_destination.dart';
 import 'package:oasx/ui/home/component_gallery/component_basics_view.dart';
 import 'package:oasx/ui/home/component_gallery/component_feedback_view.dart';
 import 'package:oasx/ui/home/component_gallery/component_layout_view.dart';
@@ -10,8 +9,6 @@ import 'package:oasx/ui/home/component_gallery/component_motion_view.dart';
 import 'package:oasx/ui/home/component_gallery/component_risk_view.dart';
 import 'package:oasx/ui/home/component_gallery/component_rows_view.dart';
 import 'package:oasx/ui/home/component_gallery/component_theme_bar.dart';
-import 'package:oasx/ui/submenu/component_submenu_view.dart';
-import 'package:oasx/ui/submenu/menu_data.dart';
 import 'package:oasx/ui/themes/app_theme.dart';
 
 import '../../../store/support/storage_test_support.dart';

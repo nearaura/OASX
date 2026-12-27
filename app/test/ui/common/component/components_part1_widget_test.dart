@@ -1,4 +1,4 @@
-﻿import 'package:exui/exui.dart';
+import 'package:exui/exui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -6,7 +6,6 @@ import 'package:oasx/state/settings_state.dart';
 import 'package:oasx/ui/common/component/list_page_row.dart';
 import 'package:oasx/ui/common/component/page_hero.dart';
 import 'package:oasx/ui/common/component/risk_notice.dart';
-import 'package:oasx/ui/common/feedback.dart';
 import 'package:oasx/ui/themes/theme.dart';
 
 import '../../../support/settings_test_support.dart';

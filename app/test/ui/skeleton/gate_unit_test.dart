@@ -1,7 +1,5 @@
-﻿import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oasx/ui/skeleton/gate/gate.dart';
-import 'package:oasx/ui/skeleton/gate/gate_facts.dart';
 
 void main() {
   const newUser = GateFacts(onboardingDone: false, hasCredentials: false);

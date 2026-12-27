@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oasx/l10n/base_messages.dart';
@@ -9,7 +8,6 @@ import 'package:oasx/state/common/modal_overlay_state.dart';
 import 'package:oasx/state/community/star_prompt_state.dart';
 import 'package:oasx/state/notifications/notifications_state.dart';
 import 'package:oasx/state/settings_state.dart';
-import 'package:oasx/ui/community/star_prompt_dialog.dart';
 import 'package:oasx/ui/community/star_prompt_host.dart';
 import 'package:oasx/ui/themes/app_theme.dart';
 

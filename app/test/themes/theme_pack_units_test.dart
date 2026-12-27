@@ -6,7 +6,6 @@ import 'package:image/image.dart' as image;
 import 'package:oasx/ui/themes/legacy_theme.dart';
 import 'package:oasx/ui/themes/platform_fonts.dart';
 import 'package:oasx/ui/themes/theme.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 Uint8List workshopPng(int width, int height) => Uint8List.fromList(image.encodePng(image.Image(width: width, height: height)));
 

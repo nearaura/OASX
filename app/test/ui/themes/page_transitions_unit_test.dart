@@ -3,25 +3,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:oasx/themes/page_transition_style.dart';
 import 'package:oasx/ui/common/layout/window_layout.dart';
 import 'package:oasx/ui/themes/app_theme.dart';
-import 'package:oasx/ui/themes/motion.dart';
-import 'package:oasx/ui/themes/page_transition_direction.dart';
 import 'package:oasx/ui/themes/page_transitions.dart';
 
 bool _isNarrowWindow(Size size) => WindowLayout.forSize(size) == WindowLayout.narrow;
-
-Future<void> _pumpFirstPage(WidgetTester tester, PageTransitionStyle style, {PageTransitionDirections? directions, VoidCallback? beforePush}) {return tester.pumpWidget(MaterialApp(theme: buildLightTheme(pageTransitionStyle: style, pageTransitionDirections: directions, pageTransitionNarrowResolver: _isNarrowWindow), home: _FirstPage(beforePush: beforePush)));}
-
-Future<void> _tapGo(WidgetTester tester) async {await tester.tap(find.text('go')); await tester.pump(); await tester.pump(AppMotion.page * 0.5);}
-
-Iterable<double> _opacities(WidgetTester tester, String text) sync* {for (final fade in tester.widgetList<FadeTransition>(find.ancestor(of: find.text(text), matching: find.byType(FadeTransition)))) {yield fade.opacity.value;}}
-
-Iterable<double> _scales(WidgetTester tester, String text) sync* {for (final scale in tester.widgetList<ScaleTransition>(find.ancestor(of: find.text(text), matching: find.byType(ScaleTransition)))) {yield scale.scale.value;}}
-
-Offset? _transitionOffset(WidgetTester tester, String text) {for (final transform in tester.widgetList<Transform>(find.ancestor(of: find.text(text), matching: find.byType(Transform)))) {final matrix = transform.transform; final offset = Offset(matrix.entry(0, 3), matrix.entry(1, 3)); if (offset.distance > 0.01) return offset;} return null;}
-
-class _FirstPage extends StatelessWidget {const _FirstPage({this.beforePush}); final VoidCallback? beforePush; @override Widget build(BuildContext context) {return Scaffold(body: Center(child: Column(mainAxisSize: MainAxisSize.min, children: [const Text('first'), FilledButton(onPressed: () {beforePush?.call(); Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const _SecondPage()));}, child: const Text('go'))])));}}
-
-class _SecondPage extends StatelessWidget {const _SecondPage(); @override Widget build(BuildContext context) {return Scaffold(body: Center(child: Column(mainAxisSize: MainAxisSize.min, children: [const Text('second'), FilledButton(onPressed: () => Navigator.of(context).pop(), child: const Text('back'))])));}}
 
 void main() {
   test('flip swaps the visible page at the midpoint', () {bool visible({required bool incoming, required double progress}) => pageTransitionFlipPose(incoming: incoming, direction: PageTransitionDirection.down, progress: progress).visible; expect(visible(incoming: true, progress: 0.49), isFalse); expect(visible(incoming: true, progress: 0.51), isTrue); expect(visible(incoming: false, progress: 0.49), isTrue); expect(visible(incoming: false, progress: 0.51), isFalse);});

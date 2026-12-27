@@ -6,7 +6,6 @@ import 'package:oasx/state/settings_state.dart';
 import 'package:oasx/ui/common/component/capsule_chip.dart';
 import 'package:oasx/ui/common/component/empty_view.dart';
 import 'package:oasx/ui/common/component/progress_halo.dart';
-import 'package:oasx/ui/common/component/read_list_status.dart';
 import 'package:oasx/ui/common/component/row_marks.dart';
 import 'package:oasx/ui/common/component/search_capsule.dart';
 import 'package:oasx/ui/common/component/segmented_pill.dart';
