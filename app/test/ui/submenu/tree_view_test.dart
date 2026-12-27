@@ -111,7 +111,6 @@ void main() {
         expandedIds: const {'components'},
         showLeafDisclosure: true,
       );
-
       final homeRow = _row('home');
       final toolsRow = _row('tools');
       final branchRow = _row('components');
@@ -132,7 +131,6 @@ void main() {
         find.descendant(of: branchRow, matching: find.byType(IconButton)),
         findsNothing,
       );
-
       expect(
         find.descendant(
           of: homeRow,
@@ -173,12 +171,10 @@ void main() {
         ),
         findsOneWidget,
       );
-
       final content = tester.widget<Padding>(
         find.byKey(const ValueKey('submenu-content-basics')),
       );
       expect(content.padding, const EdgeInsets.only(left: 20, right: 4));
-
       expect(_labelText(tester, homeRow), '主页');
       expect(_labelStyle(tester, homeRow)?.fontSize, 14);
       expect(_labelStyle(tester, homeRow)?.fontWeight, FontWeight.w700);
@@ -199,7 +195,6 @@ void main() {
         _labelStyle(tester, homeRow)?.color,
         isNot(_labelStyle(tester, toolsRow)?.color),
       );
-
       final selectedSemantics = tester
           .widgetList<Semantics>(
             find.ancestor(of: homeRow, matching: find.byType(Semantics)),
@@ -212,7 +207,6 @@ void main() {
           )
           .where((widget) => widget.properties.expanded == true);
       expect(expandedSemantics, hasLength(1));
-
       final homeButton = tester.widget<TextButton>(homeRow);
       expect(homeButton.style?.backgroundColor, isNull);
       expect(homeButton.style?.overlayColor, isNotNull);
@@ -237,7 +231,6 @@ void main() {
     tester,
   ) async {
     await _pumpTree(tester, nodes: const [_home], showLeafDisclosure: true);
-
     final indicator = find.byKey(const ValueKey('submenu-indicator-home'));
     final icon = tester.widget<Icon>(indicator);
     final expected = OasxColors.of(tester.element(_row('home'))).textDisabled;
@@ -252,7 +245,6 @@ void main() {
     expect(collapsed.quarterTurns, 0);
     expect(tester.widget<Icon>(find.byIcon(AppIcons.expand)).size, 14);
     expect(find.byIcon(AppIcons.disclosure), findsNothing);
-
     await _pumpTree(
       tester,
       nodes: const [_branch],
@@ -297,23 +289,19 @@ void main() {
       onLeafTap: (node) => events.add('leaf:${node.id}'),
       onBranchTap: (node) => events.add('branch:${node.id}'),
     );
-
     await tester.tap(_row('components'));
     await tester.pump();
     expect(events, ['branch:components']);
-
     events.clear();
     await tester.tap(
       find.byKey(const ValueKey('submenu-indicator-components')),
     );
     await tester.pump();
     expect(events, ['branch:components']);
-
     events.clear();
     await tester.tap(_row('home'));
     await tester.pump();
     expect(events, ['leaf:home']);
-
     events.clear();
     await tester.tap(find.byKey(const ValueKey('submenu-indicator-home')));
     await tester.pump();
@@ -324,7 +312,6 @@ void main() {
     tester,
   ) async {
     await _pumpTree(tester, nodes: const [_home, _branch]);
-
     expect(find.byKey(const ValueKey('submenu-indicator-home')), findsNothing);
     expect(
       find.byKey(const ValueKey('submenu-indicator-components')),
@@ -372,7 +359,6 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-
       final contentRect = tester.getRect(
         find.byKey(const ValueKey('submenu-content-tail')),
       );
@@ -400,11 +386,9 @@ void main() {
         tester.getRect(tailFinder).right,
         closeTo(contentRect.right - 4, 0.1),
       );
-
       setTitle(() => tail = '更新后的尾部');
       await tester.pump();
       expect(tester.widget<Text>(tailFinder).data, '更新后的尾部');
-
       setTitle(() => tail = null);
       await tester.pump();
       expect(tailFinder, findsNothing);
@@ -434,7 +418,6 @@ void main() {
         ),
       ],
     );
-
     final label = tester.widget<Text>(
       find.byKey(const ValueKey('submenu-label-branch_tail')),
     );
@@ -470,7 +453,6 @@ void main() {
         ),
       ],
     );
-
     final labelFinder = find.byKey(const ValueKey('submenu-label-long'));
     final tailFinder = find.byKey(const ValueKey('submenu-tail-long'));
     final labelText = tester.widget<Text>(labelFinder);
@@ -517,7 +499,6 @@ void main() {
         ),
       ],
     );
-
     final labelFinder = find.byKey(
       const ValueKey('submenu-label-overflow_label'),
     );
@@ -533,276 +514,5 @@ void main() {
       find.descendant(of: labelFinder, matching: find.byType(RichText)),
     );
     expect(paragraph.didExceedMaxLines, isTrue);
-  });
-
-  testWidgets(
-    'disabled rows use the theme disabled foreground and stay clickable',
-    (tester) async {
-      final events = <String>[];
-      await _pumpTree(
-        tester,
-        nodes: const [
-          TreeNodeData(
-            id: 'disabled',
-            label: '停用',
-            path: '/disabled',
-            icon: AppIcons.home,
-            disabled: true,
-          ),
-        ],
-        selectedId: 'disabled',
-        onLeafTap: (node) => events.add('leaf:${node.id}'),
-      );
-
-      final row = _row('disabled');
-      final disabledColor = OasxColors.of(tester.element(find.byType(TreeView)))
-          .textDisabled;
-      expect(_labelStyle(tester, row)?.color, disabledColor);
-      expect(_labelStyle(tester, row)?.fontWeight, FontWeight.w700);
-      final iconElement = tester.element(
-        find.descendant(
-          of: row,
-          matching: find.byIcon(
-            AppIcons.resolve(AppIcons.home, SubmenuIconStyle.semiBold),
-          ),
-        ),
-      );
-      expect(IconTheme.of(iconElement).color, disabledColor);
-
-      await tester.tap(row);
-      await tester.pump();
-      expect(events, ['leaf:disabled']);
-    },
-  );
-
-  testWidgets('press feedback uses theme Pressable without local scale', (
-    tester,
-  ) async {
-    await _pumpTree(
-      tester,
-      nodes: const [_home, _branch],
-      selectedId: 'home',
-      showLeafDisclosure: true,
-    );
-    final row = _row('home');
-    final rowPressable = find.ancestor(
-      of: row,
-      matching: find.byType(Pressable),
-    );
-    final rowScale = find.descendant(
-      of: rowPressable,
-      matching: find.byType(ScaleTransition),
-    );
-    expect(tester.widget<Pressable>(rowPressable).scale, AppMotion.pressScale);
-    expect(tester.widget<Pressable>(rowPressable).onTap, isNull);
-    final branchRow = _row('components');
-    expect(
-      find.descendant(of: branchRow, matching: find.byType(Pressable)),
-      findsNothing,
-    );
-    expect(
-      find.descendant(of: row, matching: find.byType(IconButton)),
-      findsNothing,
-    );
-    expect(tester.widget<TextButton>(row).style?.overlayColor, isNotNull);
-    expect(tester.widget<TextButton>(row).style?.splashFactory, isNull);
-
-    final rowGesture = await tester.startGesture(tester.getCenter(row));
-    await tester.pump(AppMotion.press + const Duration(milliseconds: 1));
-    await tester.pumpAndSettle();
-    expect(
-      tester.widget<ScaleTransition>(rowScale).scale.value,
-      closeTo(AppMotion.pressScale, 0.002),
-    );
-    await rowGesture.up();
-    await tester.pumpAndSettle();
-    expect(
-      tester.widget<ScaleTransition>(rowScale).scale.value,
-      closeTo(1, 0.002),
-    );
-
-    final branchPressable = find.ancestor(
-      of: branchRow,
-      matching: find.byType(Pressable),
-    );
-    final branchScale = find.descendant(
-      of: branchPressable,
-      matching: find.byType(ScaleTransition),
-    );
-    final indicator = find.byKey(
-      const ValueKey('submenu-indicator-components'),
-    );
-    final indicatorGesture = await tester.startGesture(
-      tester.getCenter(indicator),
-    );
-    await tester.pump(AppMotion.press + const Duration(milliseconds: 1));
-    await tester.pumpAndSettle();
-    expect(
-      tester.widget<ScaleTransition>(branchScale).scale.value,
-      closeTo(AppMotion.pressScale, 0.002),
-    );
-    await indicatorGesture.up();
-    await tester.pumpAndSettle();
-  });
-
-  testWidgets('scrolling cancels the row press', (tester) async {
-    final events = <String>[];
-    await _pumpTree(
-      tester,
-      nodes: [
-        _home,
-        for (var i = 0; i < 20; i++)
-          TreeNodeData(
-            id: 'leaf-$i',
-            label: '叶子 $i',
-            path: '/leaf-$i',
-            icon: AppIcons.home,
-          ),
-      ],
-      selectedId: 'home',
-      height: 200,
-      onLeafTap: (node) => events.add('leaf:${node.id}'),
-    );
-    final row = _row('home');
-    final rowPressable = find.ancestor(
-      of: row,
-      matching: find.byType(Pressable),
-    );
-    final rowScale = find.descendant(
-      of: rowPressable,
-      matching: find.byType(ScaleTransition),
-    );
-
-    final gesture = await tester.startGesture(tester.getCenter(row));
-    await tester.pump(AppMotion.press + const Duration(milliseconds: 1));
-    await tester.pumpAndSettle();
-    expect(
-      tester.widget<ScaleTransition>(rowScale).scale.value,
-      closeTo(AppMotion.pressScale, 0.002),
-    );
-
-    await gesture.moveBy(const Offset(0, 100));
-    await tester.pumpAndSettle();
-    expect(
-      tester.widget<ScaleTransition>(rowScale).scale.value,
-      closeTo(1, 0.002),
-    );
-    await gesture.up();
-    await tester.pumpAndSettle();
-    expect(events, isEmpty);
-  });
-
-  testWidgets('reduced motion keeps the row at its resting scale', (
-    tester,
-  ) async {
-    await _pumpTree(
-      tester,
-      nodes: const [_home],
-      selectedId: 'home',
-      disableAnimations: true,
-    );
-    final row = _row('home');
-    final rowPressable = find.ancestor(
-      of: row,
-      matching: find.byType(Pressable),
-    );
-    final rowScale = find.descendant(
-      of: rowPressable,
-      matching: find.byType(ScaleTransition),
-    );
-
-    final gesture = await tester.startGesture(tester.getCenter(row));
-    await tester.pump(AppMotion.press + const Duration(milliseconds: 1));
-    await tester.pumpAndSettle();
-    expect(tester.widget<ScaleTransition>(rowScale).scale.value, 1);
-    await gesture.up();
-    await tester.pumpAndSettle();
-  });
-
-  test(
-    'SubmenuIconStyle resolves submenu roles without changing role constants',
-    () {
-      expect(AppIcons.home, OasxGlyphs.house);
-      expect(
-        AppIcons.resolve(AppIcons.home, SubmenuIconStyle.outline),
-        OasxGlyphs.house,
-      );
-      expect(
-        AppIcons.resolve(AppIcons.home, SubmenuIconStyle.semiBold),
-        OasxGlyphs.houseSemiBold,
-      );
-      expect(
-        AppIcons.resolve(AppIcons.home, SubmenuIconStyle.filled),
-        OasxGlyphs.houseFill,
-      );
-      expect(AppIcons.regenerate, OasxGlyphs.arrowClockwise);
-      expect(
-        AppIcons.resolve(AppIcons.back, SubmenuIconStyle.filled),
-        AppIcons.back,
-      );
-    },
-  );
-
-  testWidgets('native style uses the game scroll asset for branch nodes', (
-    tester,
-  ) async {
-    await _pumpTree(
-      tester,
-      nodes: const [_branch],
-      iconStyle: SubmenuIconStyle.native,
-    );
-    final branchRow = _row('components');
-    final branchImage = find.descendant(
-      of: branchRow,
-      matching: find.byType(Image),
-    );
-    expect(branchImage, findsOneWidget);
-    expect(
-      (tester.widget<Image>(branchImage).image as AssetImage).assetName,
-      'assets/icons/submenu/native/Group.png',
-    );
-    expect(
-      find.descendant(
-        of: branchRow,
-        matching: find.byIcon(
-          AppIcons.resolve(AppIcons.folder, SubmenuIconStyle.semiBold),
-        ),
-      ),
-      findsNothing,
-    );
-  });
-
-  test('native group scroll asset exists in the bundle directory', () {
-    expect(File('assets/icons/submenu/native/Group.png').existsSync(), isTrue);
-  });
-
-  test('native icon assets are at most 100x100', () {
-    final files = Directory('assets/icons/submenu/native')
-        .listSync()
-        .whereType<File>()
-        .where((file) => file.path.toLowerCase().endsWith('.png'));
-    expect(files, isNotEmpty);
-    for (final file in files) {
-      final bytes = file.readAsBytesSync();
-      expect(
-        bytes.length,
-        greaterThanOrEqualTo(24),
-        reason: '${file.path} is too short to be a PNG',
-      );
-      expect(bytes.sublist(1, 4), [0x50, 0x4E, 0x47], reason: file.path);
-      final data = ByteData.sublistView(bytes);
-      final width = data.getUint32(16);
-      final height = data.getUint32(20);
-      expect(
-        width,
-        lessThanOrEqualTo(100),
-        reason: '${file.path} width=$width',
-      );
-      expect(
-        height,
-        lessThanOrEqualTo(100),
-        reason: '${file.path} height=$height',
-      );
-    }
   });
 }

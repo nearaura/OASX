@@ -13,19 +13,16 @@ import 'package:oasx/store/store.dart';
 void main() {
   late _MemoryStructuredStore store;
   late _TestNoticeSink sink;
-
   ProviderContainer createContainer() => ProviderContainer(
     overrides: [
       storageReadyProvider.overrideWith((ref) async => store),
       noticeSinkProvider.overrideWithValue(sink),
     ],
   );
-
   setUp(() {
     store = _MemoryStructuredStore();
     sink = _TestNoticeSink();
   });
-
   test('更新与公告跨启动保留，已读状态落盘且没有删除入口', () async {
     Notice notice(String id, NoticeKind kind) => Notice(
       id: id,
@@ -41,7 +38,6 @@ void main() {
     final update = notice('update-1', NoticeKind.update);
     final announcement = notice('announcement-1', NoticeKind.announcement);
     final complete = notice('done-1', NoticeKind.complete);
-
     final first = createContainer();
     addTearDown(first.dispose);
     final controller = first.read(notificationsProvider.notifier);
@@ -49,8 +45,6 @@ void main() {
     await controller.receive(update);
     await controller.receive(announcement);
     await controller.receive(complete);
-
-    // 重启：只恢复更新和公告，别的提醒退出即丢弃。 见 docs/openspec/changes/add-notification-system/specs/notifications/spec.md
     final second = createContainer();
     addTearDown(second.dispose);
     final restored = await second.read(notificationsProvider.future);
@@ -60,8 +54,6 @@ void main() {
     ]);
     expect(restored.unreadCount, 2);
     expect(restored.banners, isEmpty);
-
-    // 已读状态也跨启动。 见 docs/openspec/changes/add-notification-system/specs/notifications/spec.md
     second.read(notificationsProvider.notifier).acknowledge(update.identity);
     await Future<void>.delayed(Duration.zero);
     final third = createContainer();
@@ -74,8 +66,6 @@ void main() {
           .unread,
       isFalse,
     );
-
-    // 没有用户删除入口，常驻记录在到期前一直保留。 见 docs/openspec/changes/add-notification-system/specs/notifications/spec.md
     third.read(notificationsProvider.notifier).acknowledge(update.identity);
     await Future<void>.delayed(Duration.zero);
     final fourth = createContainer();
@@ -102,7 +92,6 @@ void main() {
     await first
         .read(notificationsProvider.notifier)
         .updatePreferences((_) => preferences);
-
     final second = createContainer();
     addTearDown(second.dispose);
     expect(
@@ -127,12 +116,10 @@ void main() {
       sessionId: 'session-1',
       route: const NoticeRoute(hostId: 'oas1', sessionId: 'session-1'),
     );
-
     final delivery = await controller.receive(notice);
     expect(delivery.target, NoticeTarget.system);
     expect(sink.shown, [notice.identity]);
     expect((await controller.receive(notice)).target, NoticeTarget.none);
-
     sink.tap(notice.identity);
     await Future<void>.delayed(Duration.zero);
     final state = container.read(notificationsProvider).requireValue;
@@ -145,7 +132,6 @@ void main() {
     addTearDown(container.dispose);
     final controller = container.read(notificationsProvider.notifier);
     await container.read(notificationsProvider.future);
-
     Notice notice(String id) => Notice(
       id: id,
       kind: NoticeKind.complete,
@@ -155,7 +141,6 @@ void main() {
       hostId: 'oas1',
       sessionId: 'session-1',
     );
-
     expect(
       (await controller.receive(notice('in-app'))).target,
       NoticeTarget.inApp,
@@ -164,7 +149,6 @@ void main() {
     await Future<void>.delayed(Duration.zero);
     expect(sink.cancelled, isEmpty);
     expect(container.read(notificationsProvider).requireValue.unreadCount, 0);
-
     expect(
       (await controller.receive(notice('in-app-2'))).target,
       NoticeTarget.inApp,
@@ -191,13 +175,11 @@ void main() {
     );
     final showCompleter = Completer<void>();
     sink.showCompleter = showCompleter;
-
     final delivery = controller.receive(notice);
     expect(container.read(notificationsProvider).requireValue.unreadCount, 1);
     sink.tap(notice.identity);
     await Future<void>.delayed(Duration.zero);
     showCompleter.complete();
-
     expect((await delivery).target, NoticeTarget.system);
     expect(sink.cancelled, [notice.identity, notice.identity]);
     final state = container.read(notificationsProvider).requireValue;
@@ -222,11 +204,9 @@ void main() {
     );
     final showCompleter = Completer<void>();
     sink.showCompleter = showCompleter;
-
     final delivery = controller.receive(notice);
     await controller.resolve(notice.identity);
     showCompleter.complete();
-
     expect((await delivery).target, NoticeTarget.none);
     expect(sink.cancelled, [notice.identity, notice.identity]);
     final entry = container
@@ -253,9 +233,7 @@ void main() {
       body: '内容',
       createdAt: DateTime.utc(2026),
     );
-
     final delivery = await controller.receive(notice);
-
     expect(delivery.target, NoticeTarget.inApp);
     expect(delivery.degradedReason, '系统通知权限不可用');
     expect(sink.shown, isEmpty);
@@ -345,58 +323,6 @@ void main() {
     expect(restored.closeToTray, isTrue);
     expect(restored.unreadIndicator, isFalse);
     expect(restored.available, isFalse);
-  });
-
-  test('连续修改托盘偏好不会互相覆盖', () async {
-    final container = createContainer();
-    addTearDown(container.dispose);
-    await container.read(traySettingsProvider.future);
-    final notifier = container.read(traySettingsProvider.notifier);
-    await Future.wait([
-      notifier.setCloseToTray(true),
-      notifier.setUnreadIndicator(false),
-    ]);
-    final settings = container.read(traySettingsProvider).requireValue;
-    expect(settings.closeToTray, isTrue);
-    expect(settings.unreadIndicator, isFalse);
-  });
-
-  test('连续修改通知偏好时后一步基于前一步结果', () async {
-    final container = createContainer();
-    addTearDown(container.dispose);
-    await container.read(notificationsProvider.future);
-    final notifier = container.read(notificationsProvider.notifier);
-    final enabled = notifier.updatePreferences(
-      (prefs) => prefs.copyWith(enabled: false),
-    );
-    final complete = notifier.updatePreferences(
-      (prefs) => prefs.copyWith(complete: prefs.enabled),
-    );
-    await Future.wait([enabled, complete]);
-    final preferences = container
-        .read(notificationsProvider)
-        .requireValue
-        .preferences;
-    expect(preferences.enabled, isFalse);
-    expect(preferences.complete, isFalse);
-  });
-
-  test('偏好写入失败时保留原状态', () async {
-    final container = createContainer();
-    addTearDown(container.dispose);
-    await container.read(notificationsProvider.future);
-    store.failWrites = true;
-
-    await expectLater(
-      container
-          .read(notificationsProvider.notifier)
-          .updatePreferences((_) => const NoticePreferences(enabled: false)),
-      throwsStateError,
-    );
-    expect(
-      container.read(notificationsProvider).requireValue.preferences.enabled,
-      isTrue,
-    );
   });
 }
 

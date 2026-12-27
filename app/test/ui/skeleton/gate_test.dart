@@ -25,61 +25,20 @@ void main() {
   const newUser = GateFacts(onboardingDone: false, hasCredentials: false);
   const loggedOut = GateFacts(onboardingDone: true, hasCredentials: false);
   const ready = GateFacts(onboardingDone: true, hasCredentials: true);
-
-  test('判定表使用字面量期望值覆盖事实组合与存储失败', () {
-    final cases = <(GateFacts?, String, String)>[
-      (null, '/storage-error', 'storage:failed'),
-      (newUser, '/onboarding', 'onboarding:first-run'),
-      (
-        const GateFacts(onboardingDone: false, hasCredentials: true),
-        '/onboarding',
-        'onboarding:first-run',
-      ),
-      (loggedOut, '/login', 'login:no-credentials'),
-      (ready, '/homeview', 'home:ready'),
-    ];
-    for (final (facts, path, reason) in cases) {
-      final decision = decideAfterStorage(facts);
-      expect((decision.path, decision.reason), (path, reason));
-    }
-    for (final (entry, path, reason) in [
-      (EntryScreen.main, '/homeview', 'explicit:main'),
-      (EntryScreen.onboarding, '/onboarding', 'explicit:onboarding'),
-      (EntryScreen.login, '/login', 'explicit:login'),
-    ]) {
-      final decision = decideAfterStorage(newUser, initialScreen: entry);
-      expect((decision.path, decision.reason), (path, reason));
-    }
-    final target = Uri.parse('/instances/X/overview?tab=log#latest');
-    final linked = decideAfterStorage(
-      newUser,
-      target: target,
-      initialScreen: EntryScreen.login,
-    );
-    expect(
-      (linked.path, linked.reason),
-      ('/instances/X/overview?tab=log#latest', 'link:/instances/X/overview'),
-    );
-    expect(decideAfterStorage(null, target: target).path, '/storage-error');
-  });
-
   late GateTestStore store;
   late GateTestRouter router;
   late GateTestLog log;
-
   setUp(() {
     store = GateTestStore();
     router = GateTestRouter();
     log = GateTestLog();
   });
-
   Future<void> setGlassMode(GlassRenderMode mode) => store.write(
     AppearancePreferences.themeMode,
     jsonEncode({'themeMode': 'system', 'glassRenderMode': mode.name}),
     domain: 'riverpod',
     destroyKey: AppearancePreferences.version,
   );
-
   Future<void> open(
     WidgetTester tester, {
     String path = '/',
@@ -121,6 +80,42 @@ void main() {
       expect(log.decisions.single.path, path);
     });
   }
+  test('判定表使用字面量期望值覆盖事实组合与存储失败', () {
+    final cases = <(GateFacts?, String, String)>[
+      (null, '/storage-error', 'storage:failed'),
+      (newUser, '/onboarding', 'onboarding:first-run'),
+      (
+        const GateFacts(onboardingDone: false, hasCredentials: true),
+        '/onboarding',
+        'onboarding:first-run',
+      ),
+      (loggedOut, '/login', 'login:no-credentials'),
+      (ready, '/homeview', 'home:ready'),
+    ];
+    for (final (facts, path, reason) in cases) {
+      final decision = decideAfterStorage(facts);
+      expect((decision.path, decision.reason), (path, reason));
+    }
+    for (final (entry, path, reason) in [
+      (EntryScreen.main, '/homeview', 'explicit:main'),
+      (EntryScreen.onboarding, '/onboarding', 'explicit:onboarding'),
+      (EntryScreen.login, '/login', 'explicit:login'),
+    ]) {
+      final decision = decideAfterStorage(newUser, initialScreen: entry);
+      expect((decision.path, decision.reason), (path, reason));
+    }
+    final target = Uri.parse('/instances/X/overview?tab=log#latest');
+    final linked = decideAfterStorage(
+      newUser,
+      target: target,
+      initialScreen: EntryScreen.login,
+    );
+    expect(
+      (linked.path, linked.reason),
+      ('/instances/X/overview?tab=log#latest', 'link:/instances/X/overview'),
+    );
+    expect(decideAfterStorage(null, target: target).path, '/storage-error');
+  });
 
   testWidgets('冷启动深链先显示壳，等待存储和文案，保留完整 URI', (tester) async {
     final storage = Completer<StructuredStore>();
@@ -260,99 +255,5 @@ void main() {
     await tester.pumpAndSettle();
     expect(router.urlState.uri.toString(), '/instances/Y/overview?tab=new');
     expect(log.decisions, hasLength(1));
-  });
-
-  group('最高档位预热', () {
-    testWidgets('Windows premium 在根门等待并提示编译', (tester) async {
-      final previous = debugDefaultTargetPlatformOverride;
-      debugDefaultTargetPlatformOverride = TargetPlatform.windows;
-      addTearDown(() => debugDefaultTargetPlatformOverride = previous);
-      await setGlassMode(GlassRenderMode.premium);
-      final warm = Completer<void>();
-      var calls = 0;
-      await open(
-        tester,
-        overrides: [
-          gateFactsProvider.overrideWith((ref) async => ready),
-          glassShaderFilterSupportedProvider.overrideWithValue(true),
-          gateGlassWarmUpProvider.overrideWithValue((_) {
-            calls++;
-            return warm.future;
-          }),
-        ],
-      );
-      await tester.pumpAndSettle();
-      expect(router.currentPath, '/gate');
-      expect(find.text('正在编译液态玻璃…'), findsOneWidget);
-      expect(calls, 1);
-      warm.complete();
-      await tester.pumpAndSettle();
-      expect(router.currentPath, '/homeview');
-      expect(log.decisions.single.reason, 'home:ready');
-    });
-
-    testWidgets('standard 不预热', (tester) async {
-      final previous = debugDefaultTargetPlatformOverride;
-      debugDefaultTargetPlatformOverride = TargetPlatform.windows;
-      addTearDown(() => debugDefaultTargetPlatformOverride = previous);
-      await setGlassMode(GlassRenderMode.standard);
-      var calls = 0;
-      await open(
-        tester,
-        overrides: [
-          gateFactsProvider.overrideWith((ref) async => ready),
-          gateGlassWarmUpProvider.overrideWithValue((_) {
-            calls++;
-            return Future.value();
-          }),
-        ],
-      );
-      await tester.pumpAndSettle();
-      expect(router.currentPath, '/homeview');
-      expect(find.text('正在编译液态玻璃…'), findsNothing);
-      expect(calls, 0);
-    });
-
-    testWidgets('非桌面 premium 不预热', (tester) async {
-      final previous = debugDefaultTargetPlatformOverride;
-      debugDefaultTargetPlatformOverride = TargetPlatform.android;
-      addTearDown(() => debugDefaultTargetPlatformOverride = previous);
-      await setGlassMode(GlassRenderMode.premium);
-      var calls = 0;
-      await open(
-        tester,
-        overrides: [
-          gateFactsProvider.overrideWith((ref) async => ready),
-          gateGlassWarmUpProvider.overrideWithValue((_) {
-            calls++;
-            return Future.value();
-          }),
-        ],
-      );
-      await tester.pumpAndSettle();
-      expect(router.currentPath, '/homeview');
-      expect(find.text('正在编译液态玻璃…'), findsNothing);
-      expect(calls, 0);
-    });
-
-    testWidgets('预热失败仍导航', (tester) async {
-      final previous = debugDefaultTargetPlatformOverride;
-      debugDefaultTargetPlatformOverride = TargetPlatform.windows;
-      addTearDown(() => debugDefaultTargetPlatformOverride = previous);
-      await setGlassMode(GlassRenderMode.premium);
-      await open(
-        tester,
-        overrides: [
-          gateFactsProvider.overrideWith((ref) async => ready),
-          glassShaderFilterSupportedProvider.overrideWithValue(true),
-          gateGlassWarmUpProvider.overrideWithValue(
-            (_) async => throw StateError('shader failed'),
-          ),
-        ],
-      );
-      await tester.pumpAndSettle();
-      expect(router.currentPath, '/homeview');
-      expect(log.decisions.single.reason, 'home:ready');
-    });
   });
 }

@@ -5,7 +5,7 @@ description: Run and write tests for nearaura/OASX with the repo's testrun tool 
 
 # testrun
 
-`testrun` 是仓库自己的增量测试运行器（`packages/testrun`）：用 hash 缓存跳过上次已通过的文件，剩下的交给 hottest 的常驻 worker 跑。**本地测试默认用它，不要用 `flutter test`**；CI 仍用 `flutter test`（命令见 `CONTRIBUTING.md`「常用检查」）。
+`testrun` 是仓库自己的增量测试运行器（`packages/testrun`）：用 hash 缓存跳过上次已通过的文件，剩下的交给 hottest 的常驻 worker 跑。**本地测试默认用它，不要用 `flutter test`**——本地逐文件 `flutter test` 每次冷启动 30 秒左右，拆/写测试后也一样，一律 `cd app && dart run testrun`（全量加 `--no-cache`）；CI 仍用 `flutter test`（命令见 `CONTRIBUTING.md`「常用检查」）。
 
 命令唯一真源仍是 `CONTRIBUTING.md`「常用检查」；本 skill 只补 testrun 的用法和写测试的注意事项。
 
@@ -76,7 +76,8 @@ testrun 按**文件**选：只要 import 闭包里有文件变了，整个测试
 
 ## 什么时候不用 testrun
 
-- 需要 `flutter test` 原生行为：带 `--dart-define` 的特殊 CI 命令（如 `OASX_STAR_PROMPT=true`）、`-p chrome` 平台、golden 更新等——这些走 `CONTRIBUTING.md`「常用检查」或 CI 命令。
+- 需要 `flutter test` 原生行为：`-p chrome` 平台、golden 更新等——这些走 `CONTRIBUTING.md`「常用检查」或 CI 命令。
+- `--dart-define` 可以使用：`cd app && dart run testrun --no-cache --dart-define=OASX_STAR_PROMPT=true`。**必须配 `--no-cache`**——testrun 的绿色缓存 hash 不含 dart-define，带 define 跑绿的文件会被当成普通绿色标记，下次不带 define 时被误跳过（hottest 自己的编译缓存已按 define 区分，问题只在 testrun 的文件级绿色标记）。`--dart-define` 放 `--` 之前（hottest 选项）。
 - 只跑 `app/test/arch` 的守卫：`cd app && flutter test test/arch` 仍可用（少见，一般随改动自动被 testrun 选中）。
 - 需要 `flutter analyze` / `dart format`：testrun 不提供；日常不跑（CI 跑）。
 - 包自身的测试：`cd packages/testrun && dart test`。

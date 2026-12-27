@@ -8,10 +8,8 @@ import 'package:oasx/store/store.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-
   late _MemoryStore store;
   late _TestClock clock;
-
   ProviderContainer create({bool enabled = true}) => ProviderContainer(
     overrides: [
       storageReadyProvider.overrideWith((ref) async => store),
@@ -19,7 +17,6 @@ void main() {
       starPromptGateProvider.overrideWithValue(enabled),
     ],
   );
-
   Future<ProviderContainer> started({bool enabled = true}) async {
     final container = create(enabled: enabled);
     container.read(starPromptProvider);
@@ -35,18 +32,14 @@ void main() {
     store = _MemoryStore();
     clock = _TestClock();
   });
-
   tearDown(() => clock.dispose());
-
   test('29 分钟不弹、30 分钟弹，第一档写「半个小时」', () async {
     final container = await started();
     addTearDown(container.dispose);
-
     clock.elapsed = const Duration(minutes: 29);
     clock.tick();
     await pumpEventQueue();
     expect(container.read(starPromptProvider).due, isFalse);
-
     clock.elapsed = const Duration(minutes: 30);
     clock.tick();
     await pumpEventQueue();
@@ -59,7 +52,6 @@ void main() {
     final container = await started();
     addTearDown(container.dispose);
     final controller = container.read(starPromptProvider.notifier);
-
     clock.elapsed = const Duration(minutes: 10);
     clock.tick();
     await pumpEventQueue();
@@ -69,7 +61,6 @@ void main() {
       container.read(starPromptProvider).used,
       const Duration(minutes: 10),
     );
-
     clock.elapsed = const Duration(minutes: 40);
     clock.tick();
     await pumpEventQueue();
@@ -77,7 +68,6 @@ void main() {
       container.read(starPromptProvider).used,
       const Duration(minutes: 10),
     );
-
     controller.didChangeAppLifecycleState(AppLifecycleState.resumed);
     clock.elapsed = const Duration(minutes: 55);
     clock.tick();
@@ -95,11 +85,9 @@ void main() {
     await pumpEventQueue();
     expect(containerUsed(first), const Duration(minutes: 20));
     first.dispose();
-
     final second = await started();
     addTearDown(second.dispose);
     expect(containerUsed(second), const Duration(minutes: 20));
-
     clock.elapsed = const Duration(minutes: 31);
     clock.tick();
     await pumpEventQueue();
@@ -108,7 +96,6 @@ void main() {
   });
 
   test('下次再说后按档位再问，拖晚的下一档至少隔一小时', () async {
-    // 第一次拖到第 3 小时才弹：第二次不能紧跟着弹，最早第 4 小时。 见 docs/architecture.md
     const delayed = StarPromptRecord(
       used: Duration(hours: 3),
       shows: 1,
@@ -120,16 +107,12 @@ void main() {
       isFalse,
     );
     expect(delayed.copyWith(used: const Duration(hours: 4)).due, isTrue);
-
-    // 第一次按时在第 2 小时弹（shows=1 表示已问过一次，下一档是 2 小时档）。 见 docs/architecture.md
     const onTime = StarPromptRecord(
       used: Duration(hours: 2),
       shows: 1,
       askedAt: Duration(hours: 2),
     );
     expect(onTime.nextAt, const Duration(hours: 3));
-
-    // 五档的最后一次。 见 docs/architecture.md
     const last = StarPromptRecord(
       used: Duration(hours: 19, minutes: 59),
       shows: 4,
@@ -152,12 +135,10 @@ void main() {
     addTearDown(container.dispose);
     final controller = container.read(starPromptProvider.notifier);
     expect(container.read(starPromptProvider).due, isTrue);
-
     controller.shown();
     await pumpEventQueue();
     expect(container.read(starPromptProvider).shows, 5);
     expect(container.read(starPromptProvider).over, isTrue);
-
     clock.elapsed = const Duration(hours: 21);
     clock.tick();
     await pumpEventQueue();
@@ -168,11 +149,9 @@ void main() {
     final container = await started();
     addTearDown(container.dispose);
     final controller = container.read(starPromptProvider.notifier);
-
     await controller.finish();
     await pumpEventQueue();
     expect(store.readRecord()?.finished, isTrue);
-
     store = _MemoryStore();
     final second = await started();
     addTearDown(second.dispose);
@@ -181,7 +160,6 @@ void main() {
     await pumpEventQueue();
     second.read(starPromptProvider.notifier).shown();
     await pumpEventQueue();
-
     final stored = store.readRecord();
     expect(stored, isNotNull);
     expect(stored!.shows, 1);
@@ -197,7 +175,6 @@ void main() {
     expect(first.read(starPromptProvider).finished, isTrue);
     expect(first.read(starPromptProvider).due, isFalse);
     first.dispose();
-
     final second = await started();
     addTearDown(second.dispose);
     expect(second.read(starPromptProvider).finished, isTrue);
@@ -207,18 +184,15 @@ void main() {
   test('开关关闭时不计时、不读写；设置入口仍保存结束状态', () async {
     final container = await started(enabled: false);
     addTearDown(container.dispose);
-
     clock.elapsed = const Duration(hours: 1);
     clock.tick();
     await pumpEventQueue();
     expect(container.read(starPromptProvider).used, Duration.zero);
     expect(store.records, isEmpty);
-
     await container.read(starPromptProvider.notifier).finish();
     await pumpEventQueue();
     expect(container.read(starPromptProvider).finished, isTrue);
     expect(store.readRecord()?.finished, isTrue);
-
     final enabledLater = await started();
     addTearDown(enabledLater.dispose);
     expect(enabledLater.read(starPromptProvider).finished, isTrue);
@@ -228,7 +202,6 @@ void main() {
     store.putRaw('{"version":1,"usedMs":-1}');
     final container = await started();
     addTearDown(container.dispose);
-
     clock.elapsed = const Duration(minutes: 31);
     clock.tick();
     await pumpEventQueue();
@@ -237,7 +210,6 @@ void main() {
       const Duration(minutes: 31),
     );
     expect(container.read(starPromptProvider).due, isTrue);
-
     container.read(starPromptProvider.notifier).shown();
     await pumpEventQueue();
     expect(store.readRaw(), '{"version":1,"usedMs":-1}');
@@ -247,7 +219,6 @@ void main() {
     store.failReads = true;
     final container = await started();
     addTearDown(container.dispose);
-
     clock.elapsed = const Duration(minutes: 30);
     clock.tick();
     await pumpEventQueue();
@@ -257,31 +228,6 @@ void main() {
       const Duration(minutes: 30),
     );
     expect(store.records, isEmpty);
-  });
-
-  test('记录 JSON 版本与非法值', () {
-    const record = StarPromptRecord(
-      used: Duration(minutes: 30),
-      shows: 2,
-      askedAt: Duration(minutes: 30),
-    );
-    expect(StarPromptRecord.fromJson('{"version":2}'), isNull);
-    expect(StarPromptRecord.fromJson('不是 JSON'), isNull);
-    expect(StarPromptRecord.fromJson('[]'), isNull);
-    expect(
-      StarPromptRecord.fromJson(
-        '{"version":1,"usedMs":1,"shows":0,"askedAtMs":2,"finished":false}',
-      ),
-      isNull,
-    );
-    final restored = StarPromptRecord.fromJson(
-      '{"version":1,"usedMs":1800000,"shows":2,"askedAtMs":1800000,'
-      '"finished":false}',
-    );
-    expect(restored!.used, record.used);
-    expect(restored.shows, record.shows);
-    expect(restored.askedAt, record.askedAt);
-    expect(restored.finished, isFalse);
   });
 }
 
