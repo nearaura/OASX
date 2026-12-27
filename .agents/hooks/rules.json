@@ -11,8 +11,14 @@
       "pattern": "\\bdart\\s+analyze\\b",
       "flags": "i",
       "reason": "本地不跑 dart analyze（分析交 CI）。"
+    },
+    {
+      "name": "flutter analyze without --no-plugins",
+      "pattern": "^(?![\\s\\S]*--no-plugins\\b)[\\s\\S]*\\bflutter\\s+(?:--?[\\w-]+\\s+)*analyze\\b",
+      "flags": "i",
+      "reason": "flutter analyze 必须带 --no-plugins；style_lints 的 8 条规则改用 cd app && dart run style_lints。"
     }
   ],
-  "advice": "测试用：cd app && dart run testrun（增量，缓存命中即 2s；全量加 --no-cache）。",
+  "advice": "测试用：cd app && dart run testrun（增量，缓存命中即 2s；全量加 --no-cache）；样式守卫用 cd app && dart run style_lints [路径...]。",
   "toolNames": ["pwsh", "Bash", "bash", "shell", "exec_command", "run_command", "bash_command"]
 }
