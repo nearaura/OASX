@@ -1,0 +1,10 @@
+{
+  "name": "oasx_dev",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Local DSH dev guard: block flutter test locally and point at testrun",
+  "exports": { ".": "./index.js" },
+  "dsh": { "bundle": { "patch": "./cordis.patch.yml" } },
+  "files": ["index.js", "cordis.patch.yml"]
+}
