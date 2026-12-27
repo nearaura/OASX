@@ -105,7 +105,7 @@ flutter_launcher_icons:
     image_path: "assets/images/Icon-app.png"
 
 dev_dependencies:
-  analyzer: ^13.3.0
+  analyzer: 14.7.0
   flutter_driver:
     sdk: flutter
   flutter_test:
@@ -126,6 +126,8 @@ dev_dependencies:
   drift_dev: 2.36.0
   testrun:
     path: ../packages/testrun
+  style_lints:
+    path: ../packages/style_lints
 flutter:
   # The following line ensures that the Material Icons font is
   # included with your application, so that you can use the icons in
