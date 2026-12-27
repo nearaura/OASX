@@ -33,6 +33,12 @@ String _pageTransitionLabel(PageTransitionStyle style) => switch (style) {
   PageTransitionStyle.sharedAxis => 'appearancePageTransitionSharedAxis'.tr(),
 };
 
+String _wideMenuPlacementLabel(WideMenuPlacement placement) =>
+    switch (placement) {
+      WideMenuPlacement.left => 'appearanceWideMenuLeft'.tr(),
+      WideMenuPlacement.top => 'appearanceWideMenuTop'.tr(),
+    };
+
 @RoutePage(name: 'AppearanceRoute')
 class AppearanceView extends ConsumerWidget {
   const AppearanceView({super.key});
@@ -70,6 +76,7 @@ class AppearanceView extends ConsumerWidget {
     final mode = settings.themeMode;
     final glassMode = settings.glassRenderMode;
     final pageTransition = settings.pageTransitionStyle;
+    final wideMenuPlacement = settings.wideMenuPlacement;
     final installed = ref.watch(userThemesProvider);
     final wallpaperAvailable = ref.watch(wallpaperAccentProvider).value != null;
     final selectedId = appearance.themePackId;
@@ -167,6 +174,24 @@ class AppearanceView extends ConsumerWidget {
                   await ref
                       .read(settingsProvider.notifier)
                       .setPageTransitionStyle(selected);
+                }
+              }),
+            ),
+            SettingsTile(
+              title: 'appearanceWideMenuLayout'.tr(),
+              subtitle: _wideMenuPlacementLabel(wideMenuPlacement),
+              onTap: () => _run(context, () async {
+                final selected = await showAppMenu<WideMenuPlacement>(
+                  context: context,
+                  items: [
+                    for (final placement in WideMenuPlacement.values)
+                      (_wideMenuPlacementLabel(placement), placement),
+                  ],
+                );
+                if (selected != null) {
+                  await ref
+                      .read(settingsProvider.notifier)
+                      .setWideMenuPlacement(selected);
                 }
               }),
             ),

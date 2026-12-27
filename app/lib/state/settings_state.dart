@@ -19,16 +19,20 @@ enum GlassRenderMode {
   standard,
 }
 
+enum WideMenuPlacement { left, top }
+
 class AppSettings {
   const AppSettings({
     this.themeMode = ThemeMode.system,
     this.glassRenderMode = GlassRenderMode.auto,
     this.pageTransitionStyle = PageTransitionStyle.fadeThrough,
+    this.wideMenuPlacement = WideMenuPlacement.left,
   });
 
   final ThemeMode themeMode;
   final GlassRenderMode glassRenderMode;
   final PageTransitionStyle pageTransitionStyle;
+  final WideMenuPlacement wideMenuPlacement;
 }
 
 // 明暗模式与玻璃渲染档位。持久化走 Riverpod `persist` + `kv` 表，读是异步的：首帧用默认值，恢复完成后由 `persist` 设置 state。 见 docs/openspec/changes/storage-architecture/design.md
@@ -42,6 +46,7 @@ class SettingsController extends Notifier<AppSettings> {
         'themeMode': settings.themeMode.name,
         'glassRenderMode': settings.glassRenderMode.name,
         'pageTransitionStyle': settings.pageTransitionStyle.name,
+        'wideMenuPlacement': settings.wideMenuPlacement.name,
       }),
       decode: _decodeSettings,
       options: const StorageOptions(destroyKey: AppearancePreferences.version),
@@ -54,6 +59,7 @@ class SettingsController extends Notifier<AppSettings> {
       themeMode: mode,
       glassRenderMode: state.glassRenderMode,
       pageTransitionStyle: state.pageTransitionStyle,
+      wideMenuPlacement: state.wideMenuPlacement,
     );
   }
 
@@ -62,6 +68,7 @@ class SettingsController extends Notifier<AppSettings> {
       themeMode: state.themeMode,
       glassRenderMode: mode,
       pageTransitionStyle: state.pageTransitionStyle,
+      wideMenuPlacement: state.wideMenuPlacement,
     );
   }
 
@@ -70,6 +77,16 @@ class SettingsController extends Notifier<AppSettings> {
       themeMode: state.themeMode,
       glassRenderMode: state.glassRenderMode,
       pageTransitionStyle: style,
+      wideMenuPlacement: state.wideMenuPlacement,
+    );
+  }
+
+  Future<void> setWideMenuPlacement(WideMenuPlacement placement) async {
+    state = AppSettings(
+      themeMode: state.themeMode,
+      glassRenderMode: state.glassRenderMode,
+      pageTransitionStyle: state.pageTransitionStyle,
+      wideMenuPlacement: placement,
     );
   }
 }
@@ -94,6 +111,9 @@ AppSettings _decodeSettings(String encoded) {
             PageTransitionStyle.values
                 .asNameMap()[raw['pageTransitionStyle']] ??
             PageTransitionStyle.fadeThrough,
+        wideMenuPlacement:
+            WideMenuPlacement.values.asNameMap()[raw['wideMenuPlacement']] ??
+            WideMenuPlacement.left,
       );
     }
   } on FormatException {
