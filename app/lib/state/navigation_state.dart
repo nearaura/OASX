@@ -12,6 +12,8 @@ typedef ActiveDestination = ({
 typedef NavigationState = ({
   ActiveDestination? active,
   String? browsingGroupId,
+  bool isMenuRoute,
+  String? menuSection,
 });
 
 final navigationProvider = NotifierProvider<Navigation, NavigationState>(
@@ -20,15 +22,49 @@ final navigationProvider = NotifierProvider<Navigation, NavigationState>(
 
 class Navigation extends Notifier<NavigationState> {
   @override
-  NavigationState build() => (active: null, browsingGroupId: null);
+  NavigationState build() => (
+    active: null,
+    browsingGroupId: null,
+    isMenuRoute: false,
+    menuSection: null,
+  );
 
   void showDestination(ActiveDestination destination) {
-    if (state.active == destination && state.browsingGroupId == null) return;
-    state = (active: destination, browsingGroupId: null);
+    if (state.active == destination &&
+        state.browsingGroupId == null &&
+        !state.isMenuRoute &&
+        state.menuSection == null) {
+      return;
+    }
+    state = (
+      active: destination,
+      browsingGroupId: null,
+      isMenuRoute: false,
+      menuSection: null,
+    );
   }
 
   void browse(String? groupId) {
     if (state.browsingGroupId == groupId) return;
-    state = (active: state.active, browsingGroupId: groupId);
+    state = (
+      active: state.active,
+      browsingGroupId: groupId,
+      isMenuRoute: state.isMenuRoute,
+      menuSection: state.menuSection,
+    );
+  }
+
+  void openMenuRoute(String? section) {
+    if (state.isMenuRoute &&
+        state.menuSection == section &&
+        state.browsingGroupId == section) {
+      return;
+    }
+    state = (
+      active: state.active,
+      browsingGroupId: section,
+      isMenuRoute: true,
+      menuSection: section,
+    );
   }
 }
