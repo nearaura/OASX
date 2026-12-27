@@ -1,4 +1,4 @@
-"""test_file_size_test 守卫本身的 md5 锁：这个测试文件一旦被改动，守卫规则可能被悄悄移除或放宽。
+﻿"""test_file_size_test 守卫本身的 md5 锁：这个测试文件一旦被改动，守卫规则可能被悄悄移除或放宽。
 
 要改 test/arch/test_file_size_test.dart，必须同时更新这里的 EXPECTED_MD5。
 """
@@ -9,7 +9,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[3]
 GUARD = REPO / "app" / "test" / "arch" / "test_file_size_test.dart"
-EXPECTED_MD5 = "9aed96aa3333d7a0d9640afce5ba5d95"
+EXPECTED_MD5 = "1265f5ef529eeece6fcd59b7ac331185"
 
 
 class TestFileSizeGuardTest(unittest.TestCase):

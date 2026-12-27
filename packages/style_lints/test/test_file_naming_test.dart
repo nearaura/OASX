@@ -1,4 +1,4 @@
-﻿@TestOn('vm')
+@TestOn('vm')
 library;
 
 import 'package:analyzer_testing/analysis_rule/analysis_rule.dart';
@@ -51,11 +51,7 @@ void main() {
   Future<void> _expectNamingLint(String fileName, String source) async {
     _filePath = fileName;
     await assertDiagnostics(source, [
-      lint(
-        0,
-        source.length,
-        messageContainsAll: const ['测试文件命名与内容不符'],
-      ),
+      lint(0, source.length, messageContainsAll: const ['测试文件命名与内容不符']),
     ]);
   }
 
