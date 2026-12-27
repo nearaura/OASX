@@ -32,7 +32,7 @@ app/lib/
 │   └── web_log_files.dart
 ├── state/appearance_state.dart
 └── ui/settings/
-    ├── appearance_page.dart
+    ├── appearance_view.dart
     └── settings_view.dart
 ```
 
@@ -40,7 +40,7 @@ app/lib/
 - `app_log.dart` 中的 `AppLog` 和 `AppEvent` 管理事件采集、内存记录与导出。它调用 `log_redaction.dart` 的纯 Dart 脱敏入口，通过条件导入选择文件适配器，并将导出字节交给 `file_picker` 保存或下载。
 - `native_log_files.dart` 中的 `AppLogFiles` 用 `dart:io` 和 `path_provider` 写入、清理和读取文件，并向 `AppLog` 报告写入结果。进程中断造成末尾只有半条记录时，导出保留文件中所有完整记录。
 - `web_log_files.dart` 提供与原生端相同的文件适配器类型，使 Web 构建避开 `dart:io`。Web 导出的字节来自 `AppLog` 的内存快照。
-- `appearance_state.dart` 中的 `AppearanceController` 在设置读取失败时向 `AppLog` 传递安全字段。`settings_view.dart` 中的 `SettingsView` 调用 `AppLog.export()` 并显示结果。主题页 `appearance_page.dart` 直接调用升级后的 `file_picker` API。
+- `appearance_state.dart` 中的 `AppearanceController` 在设置读取失败时向 `AppLog` 传递安全字段。`settings_view.dart` 中的 `SettingsView` 调用 `AppLog.export()` 并显示结果。主题页 `appearance_view.dart` 直接调用升级后的 `file_picker` API。
 
 ## Risks / Trade-offs
 

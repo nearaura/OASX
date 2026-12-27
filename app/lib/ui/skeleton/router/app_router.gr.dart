@@ -33,8 +33,8 @@ import 'package:oasx/ui/notifications/notifications_view.dart' as _i17;
 import 'package:oasx/ui/onboarding/onboarding_page.dart' as _i19;
 import 'package:oasx/ui/overview/overview_view.dart' as _i20;
 import 'package:oasx/ui/settings/about_view.dart' as _i1;
-import 'package:oasx/ui/settings/appearance_page.dart' as _i2;
-import 'package:oasx/ui/settings/connection_settings_page.dart' as _i11;
+import 'package:oasx/ui/settings/appearance_view.dart' as _i2;
+import 'package:oasx/ui/settings/connection_settings_view.dart' as _i11;
 import 'package:oasx/ui/settings/settings_view.dart' as _i21;
 import 'package:oasx/ui/skeleton/gate/gate.dart' as _i29;
 import 'package:oasx/ui/skeleton/gate/gate_page.dart' as _i12;
@@ -62,7 +62,7 @@ class AboutRoute extends _i27.PageRouteInfo<void> {
 }
 
 /// generated route for
-/// [_i2.AppearancePage]
+/// [_i2.AppearanceView]
 class AppearanceRoute extends _i27.PageRouteInfo<void> {
   const AppearanceRoute({List<_i27.PageRouteInfo>? children})
     : super(AppearanceRoute.name, initialChildren: children);
@@ -72,7 +72,7 @@ class AppearanceRoute extends _i27.PageRouteInfo<void> {
   static _i27.PageInfo page = _i27.PageInfo(
     name,
     builder: (data) {
-      return const _i2.AppearancePage();
+      return const _i2.AppearanceView();
     },
   );
 }
@@ -206,7 +206,7 @@ class ComponentSubmenuViewRoute extends _i27.PageRouteInfo<void> {
 }
 
 /// generated route for
-/// [_i11.ConnectionSettingsPage]
+/// [_i11.ConnectionSettingsView]
 class ConnectionSettingsRoute extends _i27.PageRouteInfo<void> {
   const ConnectionSettingsRoute({List<_i27.PageRouteInfo>? children})
     : super(ConnectionSettingsRoute.name, initialChildren: children);
@@ -216,7 +216,7 @@ class ConnectionSettingsRoute extends _i27.PageRouteInfo<void> {
   static _i27.PageInfo page = _i27.PageInfo(
     name,
     builder: (data) {
-      return const _i11.ConnectionSettingsPage();
+      return const _i11.ConnectionSettingsView();
     },
   );
 }

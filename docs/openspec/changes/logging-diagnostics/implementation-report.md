@@ -16,4 +16,4 @@
 
 ## 文件选择器
 
-`file_picker 13.6.1` 用于原生日志保存、Web 下载及主题 ZIP 导入和导出。Windows 文件选择器依赖 `win32 ^6.3.0`，因此 `package_info_plus` 同步升级至支持 `win32 6.x` 的 10.2.2。macOS 调试和发布配置添加了用户所选文件的写权限。[依赖配置](../../../../app/pubspec.yaml) · [主题入口](../../../../app/lib/ui/settings/appearance_page.dart)
+`file_picker 13.6.1` 用于原生日志保存、Web 下载及主题 ZIP 导入和导出。Windows 文件选择器依赖 `win32 ^6.3.0`，因此 `package_info_plus` 同步升级至支持 `win32 6.x` 的 10.2.2。macOS 调试和发布配置添加了用户所选文件的写权限。[依赖配置](../../../../app/pubspec.yaml) · [主题入口](../../../../app/lib/ui/settings/appearance_view.dart)

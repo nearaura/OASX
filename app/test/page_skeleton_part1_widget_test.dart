@@ -184,7 +184,7 @@ void main() {
     });
     expect(reverse, isNotEmpty);
     await tester.pumpAndSettle();
-    expect(appRouter(tester).currentPath, '/settingsview');
+    expect(appRouter(tester).currentPath, '/settings/generalview');
     expect(find.text('语言'), findsOneWidget);
   });
 

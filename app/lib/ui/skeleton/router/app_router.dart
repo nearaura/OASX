@@ -21,8 +21,8 @@ import 'package:oasx/ui/notifications/notifications_view.dart';
 import 'package:oasx/ui/onboarding/onboarding_page.dart';
 import 'package:oasx/ui/overview/overview_view.dart';
 import 'package:oasx/ui/settings/about_view.dart';
-import 'package:oasx/ui/settings/appearance_page.dart';
-import 'package:oasx/ui/settings/connection_settings_page.dart';
+import 'package:oasx/ui/settings/appearance_view.dart';
+import 'package:oasx/ui/settings/connection_settings_view.dart';
 import 'package:oasx/ui/settings/settings_view.dart';
 import 'package:oasx/ui/skeleton/gate/gate_page.dart';
 import 'package:oasx/ui/skeleton/gate/storage_error_page.dart';
@@ -181,14 +181,14 @@ class AppRouter extends RootStackRouter {
           meta: AboutView.routeMeta,
         ),
         AutoRoute(
-          path: AppearancePage.path,
+          path: AppearanceView.path,
           page: AppearanceRoute.page,
-          meta: AppearancePage.routeMeta,
+          meta: AppearanceView.routeMeta,
         ),
         AutoRoute(
-          path: ConnectionSettingsPage.path,
+          path: ConnectionSettingsView.path,
           page: ConnectionSettingsRoute.page,
-          meta: ConnectionSettingsPage.routeMeta,
+          meta: ConnectionSettingsView.routeMeta,
         ),
         AutoRoute(path: MenuPage.path, page: MenuRoute.page),
         AutoRoute(

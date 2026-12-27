@@ -34,8 +34,8 @@ String _pageTransitionLabel(PageTransitionStyle style) => switch (style) {
 };
 
 @RoutePage(name: 'AppearanceRoute')
-class AppearancePage extends ConsumerWidget {
-  const AppearancePage({super.key});
+class AppearanceView extends ConsumerWidget {
+  const AppearanceView({super.key});
 
   static const path = 'settings/appearanceview';
   static const routeMeta = {

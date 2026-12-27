@@ -138,7 +138,7 @@ final secondaryMenuProvider = Provider.autoDispose
                 SecondaryMenuItem(
                   id: 'general',
                   label: 'menuSettingsGeneral'.tr(),
-                  path: '/settingsview',
+                  path: '/settings/generalview',
                   icon: AppIcons.configure,
                 ),
                 SecondaryMenuItem(

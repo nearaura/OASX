@@ -275,7 +275,7 @@ void main() {
       container.read(notificationsProvider).requireValue.viewedSessionId,
       'session-1',
     );
-    await appRouter(tester).navigatePath('/settingsview');
+    await appRouter(tester).navigatePath('/settings/generalview');
     await tester.pumpAndSettle();
     expect(
       container.read(notificationsProvider).requireValue.viewedHostId,

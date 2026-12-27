@@ -21,7 +21,7 @@ import 'package:oasx/ui/themes/app_icons.dart';
 class SettingsView extends ConsumerStatefulWidget {
   const SettingsView({super.key});
 
-  static const path = 'settingsview';
+  static const path = 'settings/generalview';
   static const routeMeta = {
     MainDestination.metaKey: MainDestination(
       primaryMenuId: 'settings',
