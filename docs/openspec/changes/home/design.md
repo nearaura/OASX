@@ -14,7 +14,7 @@
 
 - **路径已经存在**：占位 `HomeView.path` 就是 `homeview`，菜单也指向 `/homeview`；不存在“改名”的必要。
 - **一段就是一段**：首页是一个一级目的地，不承载参数，也不带子页。`/instances/:instanceId/overview` 的第二段承载 `instanceId`；首页没有参数，第二段只能是复读。
-- **和同级一致**：`/settingsview`、`/updaterview`、`/toolview`、`/notificationsview` 都是平铺的一段，首页没有理由特殊。
+- **和同级一致**：`/updaterview`、`/toolview`、`/notificationsview` 都是平铺的一段；设置组单独带 `settings/` 前缀（`/settings/generalview` 等），首页没有参数，没有理由特殊。
 - **符合既有命名规则**：`skeleton` 要求主视图页面段以 `view` 结尾，`/homeview` 天然满足，不需要登记例外。
 - **不靠路径切菜单**：`syncNavigation()` 从 `match.meta[MainDestination]` 取 `primaryMenuId`，不从路径切段。所以多造一段不会带来任何机制，只会让深链变长、让人以为 `home` 下面还有东西。
 

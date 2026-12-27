@@ -47,7 +47,7 @@
 #### Scenario: 中屏点击一级菜单只切换子菜单
 
 - **WHEN** 用户打开中屏抽屉并点击一级菜单「设置」
-- **THEN** 二级菜单切换到设置，抽屉保持打开，主视图 SHALL 保持原业务目的地，SHALL NOT 自动进入 `/settingsview`
+- **THEN** 二级菜单切换到设置，抽屉保持打开，主视图 SHALL 保持原业务目的地，SHALL NOT 自动进入 `/settings/generalview`
 
 #### Scenario: 中屏从抽屉选择目的地
 
@@ -82,7 +82,7 @@
 #### Scenario: 窄屏打开一级菜单与二级菜单
 
 - **WHEN** 用户在窄屏总览 `/instances/oas1/overview` 点底栏右侧，再点设置
-- **THEN** 应用先进入 `/menu`，一级菜单左上角不显示返回按钮，然后进入 `/menu/settings`，已选业务目的地保持为总览，且不自动进入 `/settingsview`
+- **THEN** 应用先进入 `/menu`，一级菜单左上角不显示返回按钮，然后进入 `/menu/settings`，已选业务目的地保持为总览，且不自动进入 `/settings/generalview`
 
 #### Scenario: 窄屏点击子菜单分支不跳转
 

@@ -67,13 +67,13 @@
 
 **主视图命名**
 
-挂载到 `main_area` 的业务主视图，组件类名以 `View` 结尾，文件名以 `_view.dart` 结尾，路由路径末段直接拼接 `view`，无需连字符。业务名已以 `view` 结尾时沿用原名，例如 `/instances/:instanceId/overview`。任务参数的 `view` 后缀放在页面段，例如 `/instances/:instanceId/argsview/:taskId`。菜单页、独立页、骨架和面板沿用各自的命名。窄屏菜单路由使用 `/menu` 和 `/menu/<分组>`。
+挂载到 `main_area` 的业务主视图，组件类名以 `View` 结尾，文件名以 `_view.dart` 结尾，路由路径末段直接拼接 `view`，无需连字符；设置组统一带 `settings/` 前缀，例如 `/settings/generalview`。业务名已以 `view` 结尾时沿用原名，例如 `/instances/:instanceId/overview`。任务参数的 `view` 后缀放在页面段，例如 `/instances/:instanceId/argsview/:taskId`。菜单页、独立页、骨架和面板沿用各自的命名。窄屏菜单路由使用 `/menu` 和 `/menu/<分组>`。
 
 登录使用独立路由 `/login`，替换原有 `/disconnected` 入口。`/onboarding` 继续用于首次配置。登录沿用旧版居中表单的布局，以服务器地址、用户名、密码和登录按钮为参照，使用现有独立页骨架，无主菜单、底栏或左上角返回按钮。连接与登录凭据由表单处理，URL 只记录页面位置。[旧版登录页](../../../../app/lib-bak/views/login/login_view.dart)
 
 | 主视图 | Dart 类名 | 文件名 | 路由示例 |
 |---|---|---|---|
-| 设置 | `SettingsView` | `settings_view.dart` | `/settingsview` |
+| 设置 | `SettingsView` | `settings_view.dart` | `/settings/generalview` |
 | 首页 | `HomeView` | `home_view.dart` | `/homeview` |
 | 单实例总览 | `OverviewView` | `overview_view.dart` | `/overview` |
 | 任务配置 | `TaskConfigView` | `task_config_view.dart` | `/instances/:instanceId/taskconfigview` |

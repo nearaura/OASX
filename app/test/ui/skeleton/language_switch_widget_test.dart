@@ -19,7 +19,7 @@ Future<ProviderContainer> _pumpApp(WidgetTester tester) async {
   final dispatcher = tester.binding.platformDispatcher;
   dispatcher.localeTestValue = const Locale('zh', 'CN');
   addTearDown(dispatcher.clearLocaleTestValue);
-  dispatcher.defaultRouteNameTestValue = '/settingsview';
+  dispatcher.defaultRouteNameTestValue = '/settings/generalview';
   addTearDown(dispatcher.clearDefaultRouteNameTestValue);
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = const Size(1200, 800);

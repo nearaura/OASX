@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:oasx/state/appearance_state.dart';
 import 'package:oasx/themes/submenu_icon_style.dart';
 import 'package:oasx/themes/theme_library.dart';
-import 'package:oasx/ui/settings/appearance_page.dart';
+import 'package:oasx/ui/settings/appearance_view.dart';
 import 'package:oasx/ui/themes/app_theme.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -30,7 +30,7 @@ void main() {
         ],
         child: MaterialApp(
           theme: buildLightTheme(),
-          home: const Scaffold(body: AppearancePage()),
+          home: const Scaffold(body: AppearanceView()),
         ),
       ),
     );
@@ -42,7 +42,7 @@ void main() {
     }
 
     final container = ProviderScope.containerOf(
-      tester.element(find.byType(AppearancePage)),
+      tester.element(find.byType(AppearanceView)),
     );
     expect(
       container.read(appearanceProvider).submenuIconStyle,
@@ -84,7 +84,7 @@ void main() {
         ],
         child: MaterialApp(
           theme: buildLightTheme(),
-          home: const Scaffold(body: AppearancePage()),
+          home: const Scaffold(body: AppearanceView()),
         ),
       ),
     );
@@ -121,7 +121,7 @@ void main() {
         ],
         child: MaterialApp(
           theme: buildLightTheme(),
-          home: const Scaffold(body: AppearancePage()),
+          home: const Scaffold(body: AppearanceView()),
         ),
       ),
     );
@@ -142,7 +142,7 @@ void main() {
     expect(slider.value, closeTo(0.35, 1e-6));
 
     final container = ProviderScope.containerOf(
-      tester.element(find.byType(AppearancePage)),
+      tester.element(find.byType(AppearanceView)),
     );
     final gesture = await tester.startGesture(
       tester.getCenter(find.byType(Slider).last),

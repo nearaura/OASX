@@ -8,8 +8,8 @@ import 'package:oasx/ui/skeleton/router/app_router.gr.dart';
 import 'package:oasx/ui/themes/app_icons.dart';
 
 @RoutePage(name: 'ConnectionSettingsRoute')
-class ConnectionSettingsPage extends StatelessWidget {
-  const ConnectionSettingsPage({super.key});
+class ConnectionSettingsView extends StatelessWidget {
+  const ConnectionSettingsView({super.key});
 
   static const path = 'settings/connectionview';
   static const routeMeta = {
