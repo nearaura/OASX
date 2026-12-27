@@ -56,13 +56,7 @@ python tool/close_latency.py --exe build/windows/x64/runner/Debug/oasx.exe --sam
 
 ## 通知中心改版与常驻通知落盘（2026-12-20）
 
-用临时预览入口（`flutter run -d windows`，1280×860）逐项目视检查列表形态，三张截图取自该实例：
-
-| 形态 | 截图 |
-|---|---|
-| 深色 · 折叠 | [notifications-center-dark.png](notifications-center-dark.png) |
-| 浅色 · 折叠 | [notifications-center-light.png](notifications-center-light.png) |
-| 浅色 · 展开 | [notifications-center-light-expanded.png](notifications-center-light-expanded.png) |
+用临时预览入口（`flutter run -d windows`，1280×860）逐项目视检查深色折叠、浅色折叠与浅色展开三种列表形态。
 
 - 卡片左侧图标改成主题色：截取图标所在列，饱和像素全部落在同一蓝色系（`75,103,180` 及其抗锯齿过渡色），没有再出现按类型区分的绿/红/黄。
 - 折叠时正文两行省略，点卡片展开全文并标已读；同一行右侧依次是 `打开` 和 `删除`（扫描同一行 y 上蓝色「打开」在 x≈884–906、红色「删除」在 x≈923–944）。

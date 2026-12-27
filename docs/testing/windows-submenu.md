@@ -61,19 +61,6 @@
 | `flutter test` | 733 项通过 |
 | `dart run tool/check_store_boundary.dart` | 本轮未运行；未改动 `store/` |
 
-截图（Windows debug、1600×900，除非注明）：
-
-- [二级子菜单：组件分组展开](windows-submenu.png)
-- [外观：图标样式预览卡](windows-appearance-icon-style.png)
-- [子菜单样式展示页：五档图标样式与五类场景，含右对齐尾部与启用/停用](windows-submenu-showcase.png)
-- [任务定义卡片：雷电设备抬头、独立总览、分组与实例、底部搜索与配置齿轮](windows-submenu-task-card.png)
-- [任务定义卡片：420×850 窄屏顺序](windows-submenu-task-card-narrow.png)
-- [任务配置页](windows-task-config.png)
-- [任务配置页：实例更多操作](windows-task-config-instance-menu.png)
-- [任务配置页：默认显示方案删除被后端拒绝](windows-task-config-default-rejected.png)
-- [任务配置页：420×850 窄屏](windows-task-config-narrow.png)
-- [任务配置页返回总览](windows-task-overview-return.png)
-
 ## 没覆盖
 
 - 本轮重新验证只做 Windows debug 实际运行。Web 和 Android 未实际启动验证；设备探测命令和输出、以及本轮缺口记录在 [windows-task-config.md](windows-task-config.md)。

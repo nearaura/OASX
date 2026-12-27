@@ -15,8 +15,6 @@
 
 The APK build, app launch, and hot restart passed. The latest hot restart reported no Dart runtime errors. Android displayed the public system notification. Tapping it returned the running app to the event's OASX overview route, marked the event read, and removed the notification.
 
-![OASX notification test view on the Android 17 emulator](notifications-android.png)
-
 ## Not covered
 
 The test view simulates background dispatch while its Activity remains visible. Actual Activity background delivery, deny/re-enable, and cold-start identity behavior were not manually exercised. iOS was not available on this Windows host.
