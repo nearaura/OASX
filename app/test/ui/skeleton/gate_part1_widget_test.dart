@@ -46,17 +46,21 @@ void main() {
     Future<void> Function()? loadMessages,
   }) async {
     await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          structuredStoreProvider.overrideWithValue(store),
-          appRouterProvider.overrideWithValue(router),
-          appLogProvider.overrideWithValue(log),
-          l10nReadyProvider.overrideWith((ref) async {
-            await loadMessages?.call();
-          }),
-          ...overrides,
-        ],
-        child: GateTestApp(initialPath: path, initialScreen: entry),
+      MediaQuery(
+        data: MediaQueryData.fromView(tester.view)
+            .copyWith(disableAnimations: true),
+        child: ProviderScope(
+          overrides: [
+            structuredStoreProvider.overrideWithValue(store),
+            appRouterProvider.overrideWithValue(router),
+            appLogProvider.overrideWithValue(log),
+            l10nReadyProvider.overrideWith((ref) async {
+              await loadMessages?.call();
+            }),
+            ...overrides,
+          ],
+          child: GateTestApp(initialPath: path, initialScreen: entry),
+        ),
       ),
     );
     addTearDown(router.dispose);

@@ -36,9 +36,8 @@ void main() {
   }) async {
     await tester.pumpWidget(
       MediaQuery(
-        data: MediaQueryData.fromView(tester.view).copyWith(
-          disableAnimations: true,
-        ),
+        data: MediaQueryData.fromView(tester.view)
+            .copyWith(disableAnimations: true),
         child: ProviderScope(
           overrides: [
             structuredStoreProvider.overrideWithValue(store),
@@ -73,7 +72,6 @@ void main() {
       expect(log.decisions.single.path, path);
     });
   }
-  
 
   testWidgets('冷启动深链先显示壳，等待存储和文案，保留完整 URI', (tester) async {
     final storage = Completer<StructuredStore>();

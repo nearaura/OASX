@@ -269,6 +269,8 @@ Future<void> pumpPage(WidgetTester tester, Widget page, {List<Override> override
 
 只传被测页真正需要的 `overrides`，不给整个 App 配路由和全局 host；这样加载、主题和动画都不会把单条测试拖慢。
 
+**以后新增或修改 widget 测试一律不用 `openApp()`**，存量 `page_skeleton*_widget_test.dart` 中的 `openApp()` 逐步按上面的方式迁移。若测试目标确实需要整 App 装配（例如启动流程、全局路由或跨页状态），允许暂留 `openApp()`，但它必须提供 `freezeAnimations` 开关并默认冻动画；只有验证过渡动画、窗口尺寸切换等依赖动画过程的用例才显式传 `freezeAnimations: false`。
+
 **测试文件命名**：内容含 `testWidgets(...)` 调用的 widget 测试文件必须以 `_widget_test.dart` 结尾；只含 `test(...)` 的单元测试文件以 `_test.dart` 结尾且不得以 `_widget_test.dart` 结尾；同一文件混用两种调用时把 `test(...)` 拆到独立的 `*_test.dart`。由 `packages/style_lints` 的 `test_file_naming`（WARNING）在 `flutter analyze` 与 IDE 中按 AST 检查，正反例见 `packages/style_lints/test/test_file_naming_test.dart`；文件命名也服务于 `testrun`/hottest 的文件级并行调度。
 
 ## 3. 原生层

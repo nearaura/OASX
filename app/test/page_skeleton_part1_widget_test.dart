@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -44,17 +42,17 @@ Future<void> openApp(
   addTearDown(tester.view.resetPhysicalSize);
   addTearDown(tester.view.resetDevicePixelRatio);
   final app = ProviderScope(
-      overrides: [
-        ...storageOverrides(),
-        // 这些测试只验页面骨架，OTA 缓存读取在 test/l10n 单独覆盖。 见 docs/architecture.md
-        l10nReadyProvider.overrideWith((ref) async {}),
-        storageMigrationProvider.overrideWithValue(migrateLegacyPreferences),
-        userThemesProvider.overrideWith((ref) async => []),
-        wallpaperAccentProvider.overrideWith((ref) async => wallpaperAccent),
-        ...overrides,
-      ],
-      child: OasxApp(initialScreen: initialScreen),
-    );
+    overrides: [
+      ...storageOverrides(),
+      // 这些测试只验页面骨架，OTA 缓存读取在 test/l10n 单独覆盖。 见 docs/architecture.md
+      l10nReadyProvider.overrideWith((ref) async {}),
+      storageMigrationProvider.overrideWithValue(migrateLegacyPreferences),
+      userThemesProvider.overrideWith((ref) async => []),
+      wallpaperAccentProvider.overrideWith((ref) async => wallpaperAccent),
+      ...overrides,
+    ],
+    child: OasxApp(initialScreen: initialScreen),
+  );
   await tester.pumpWidget(
     freezeAnimations
         ? MediaQuery(
@@ -191,7 +189,7 @@ void main() {
   });
 
   testWidgets('layout selection depends on aspect ratio alone', (tester) async {
-    await openApp(tester, const Size(1440, 900));
+    await openApp(tester, const Size(1440, 900), freezeAnimations: false);
     expect(find.byTooltip('收起菜单'), findsOneWidget);
     tester.view.physicalSize = const Size(720, 450);
     await tester.pumpAndSettle();

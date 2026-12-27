@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -28,7 +26,7 @@ void main() {
   testWidgets('narrow menu routes preserve the last destination', (
     tester,
   ) async {
-    await openApp(tester, const Size(390, 844));
+    await openApp(tester, const Size(390, 844), freezeAnimations: false);
     final router = appRouter(tester);
     await router.navigatePath('/instances/oas1/argsview/daily');
     await tester.pumpAndSettle();
@@ -82,17 +80,17 @@ Future<void> openApp(
   addTearDown(tester.view.resetPhysicalSize);
   addTearDown(tester.view.resetDevicePixelRatio);
   final app = ProviderScope(
-      overrides: [
-        ...storageOverrides(),
-        // 这些测试只验页面骨架，OTA 缓存读取在 test/l10n 单独覆盖。 见 docs/architecture.md
-        l10nReadyProvider.overrideWith((ref) async {}),
-        storageMigrationProvider.overrideWithValue(migrateLegacyPreferences),
-        userThemesProvider.overrideWith((ref) async => []),
-        wallpaperAccentProvider.overrideWith((ref) async => wallpaperAccent),
-        ...overrides,
-      ],
-      child: OasxApp(initialScreen: initialScreen),
-    );
+    overrides: [
+      ...storageOverrides(),
+      // 这些测试只验页面骨架，OTA 缓存读取在 test/l10n 单独覆盖。 见 docs/architecture.md
+      l10nReadyProvider.overrideWith((ref) async {}),
+      storageMigrationProvider.overrideWithValue(migrateLegacyPreferences),
+      userThemesProvider.overrideWith((ref) async => []),
+      wallpaperAccentProvider.overrideWith((ref) async => wallpaperAccent),
+      ...overrides,
+    ],
+    child: OasxApp(initialScreen: initialScreen),
+  );
   await tester.pumpWidget(
     freezeAnimations
         ? MediaQuery(

@@ -18,15 +18,19 @@ Future<BuildContext> _pumpHost(WidgetTester tester, {ThemeData? theme}) async {
   addTearDown(tester.view.reset);
   late BuildContext context;
   await tester.pumpWidget(
-    ProviderScope(
-      overrides: [settingsProvider.overrideWith(TestSettingsController.new)],
-      child: MaterialApp(
-        theme: theme ?? buildLightTheme(),
-        home: Builder(
-          builder: (c) {
-            context = c;
-            return const Scaffold();
-          },
+    MediaQuery(
+      data: MediaQueryData.fromView(tester.view)
+          .copyWith(disableAnimations: true),
+      child: ProviderScope(
+        overrides: [settingsProvider.overrideWith(TestSettingsController.new)],
+        child: MaterialApp(
+          theme: theme ?? buildLightTheme(),
+          home: Builder(
+            builder: (c) {
+              context = c;
+              return const Scaffold();
+            },
+          ),
         ),
       ),
     ),
@@ -141,19 +145,25 @@ void main() {
     addTearDown(listenable.dispose);
     late BuildContext context;
     await tester.pumpWidget(
-      ProviderScope(
-        overrides: [settingsProvider.overrideWith(TestSettingsController.new)],
-        child: MaterialApp(
-          theme: buildLightTheme(),
-          home: Builder(
-            builder: (c) {
-              context = c;
-              return DiscardGuard(
-                listenable: listenable,
-                isDirty: () => true,
-                child: const Scaffold(body: Text('编辑内容')),
-              );
-            },
+      MediaQuery(
+        data: MediaQueryData.fromView(tester.view)
+            .copyWith(disableAnimations: true),
+        child: ProviderScope(
+          overrides: [
+            settingsProvider.overrideWith(TestSettingsController.new),
+          ],
+          child: MaterialApp(
+            theme: buildLightTheme(),
+            home: Builder(
+              builder: (c) {
+                context = c;
+                return DiscardGuard(
+                  listenable: listenable,
+                  isDirty: () => true,
+                  child: const Scaffold(body: Text('编辑内容')),
+                );
+              },
+            ),
           ),
         ),
       ),

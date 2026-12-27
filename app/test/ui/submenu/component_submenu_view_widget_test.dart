@@ -3,7 +3,6 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oasx/l10n/l10n.dart';
 import 'package:oasx/themes/submenu_icon_style.dart';
-import 'package:oasx/ui/common/navigator/menu_destination.dart';
 import 'package:oasx/ui/common/task_icons.dart';
 import 'package:oasx/ui/submenu/component_submenu_view.dart';
 import 'package:oasx/ui/themes/app_icons.dart';
@@ -36,9 +35,13 @@ Future<void> _pumpShowcase(WidgetTester tester) async {
   addTearDown(tester.view.resetPhysicalSize);
   addTearDown(tester.view.resetDevicePixelRatio);
   await tester.pumpWidget(
-    MaterialApp(
-      theme: buildLightTheme(),
-      home: const Scaffold(body: ComponentSubmenuView()),
+    MediaQuery(
+      data: MediaQueryData.fromView(tester.view)
+          .copyWith(disableAnimations: true),
+      child: MaterialApp(
+        theme: buildLightTheme(),
+        home: const Scaffold(body: ComponentSubmenuView()),
+      ),
     ),
   );
   await tester.pumpAndSettle();
@@ -417,6 +420,4 @@ void main() {
       expect(find.text('componentSubmenuTitle'.tr()), findsOneWidget);
     },
   );
-
-  
 }
