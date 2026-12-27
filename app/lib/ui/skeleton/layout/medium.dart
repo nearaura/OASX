@@ -1,39 +1,21 @@
 import 'package:exui/exui.dart';
 import 'package:flutter/material.dart';
-import 'package:oasx/l10n/l10n.dart';
-import 'package:oasx/ui/common/layout/app_title_bar.dart';
 import 'package:oasx/ui/common/surfaces/liquid_surface.dart';
+import 'package:oasx/ui/skeleton/layout/appbar/appbar.dart';
+import 'package:oasx/ui/skeleton/layout/menu/menu.dart';
 import 'package:oasx/ui/skeleton/layout/menu_columns.dart';
+import 'package:oasx/ui/skeleton/layout/submenu/submenu.dart';
 
 class MediumLayout extends StatelessWidget {
-  const MediumLayout({
-    super.key,
-    required this.title,
-    required this.menu,
-    required this.submenu,
-    required this.mainArea,
-  });
+  const MediumLayout({super.key, required this.mainArea});
 
-  final String title;
-  final Widget menu;
-  final MenuBuilder submenu;
   final Widget mainArea;
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.transparent,
-      appBar: AppTitleBar(
-        transparent: true,
-        title: title,
-        leading: Builder(
-          builder: (context) => IconButton(
-            tooltip: 'layoutOpenMenuDrawer'.tr(),
-            icon: const Icon(Icons.menu),
-            onPressed: () => Scaffold.of(context).openDrawer(),
-          ),
-        ),
-      ),
+      appBar: const SkeletonAppBar(),
       drawer: Drawer(
         width: MenuColumns.preferredWidth,
         backgroundColor: Colors.transparent,
@@ -41,10 +23,10 @@ class MediumLayout extends StatelessWidget {
         child: LiquidSurface.overlay(
           child: Builder(
             builder: (context) => MenuColumns(
-              menu: menu,
-              submenu: submenu(Scaffold.of(context).closeDrawer),
-            ),
-          ).safeArea(),
+              menu: const SkeletonMenu(),
+              submenu: const SkeletonSubmenu(),
+            ).safeArea(),
+          ),
         ),
       ),
       body: mainArea.safeArea(),

@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:oasx/l10n/l10n.dart';
 import 'package:oasx/logs/app_log.dart';
-import 'package:oasx/platform/desktop/desktop_host.dart';
+import 'package:oasx/state/skeleton/platform/platform_state_provider.dart';
 import 'package:oasx/store/store.dart';
 import 'package:oasx/ui/common/layout/app_title_bar.dart';
 import 'package:oasx/ui/skeleton/gate/gate.dart';
@@ -57,29 +57,39 @@ class _StorageErrorPageState extends ConsumerState<StorageErrorPage> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    // Windows 隐藏了原生标题栏，独立页面要自带自绘标题栏，否则窗口无法拖动或关闭。 见 docs/openspec/changes/root-gate/design.md
-    appBar: usesCustomWindowChrome
-        ? AppTitleBar(title: 'storageErrorTitleBar'.tr())
-        : null,
-    body: [
-      const Icon(Icons.storage_outlined, size: 40),
-      const SizedBox(height: 16),
-      Text(
-        'storageErrorTitle'.tr(),
-        style: Theme.of(context).textTheme.titleLarge,
+  Widget build(BuildContext context) {
+    final customChrome = ref.watch(
+      platformShellStateProvider.select(
+        (state) => state.usesCustomWindowChrome,
       ),
-      const SizedBox(height: 8),
-      Text(_failure ?? 'storageErrorBody'.tr()),
-      const SizedBox(height: 20),
-      FilledButton(
-        onPressed: _busy ? null : _retry,
-        child: Text('commonRetry'.tr()),
-      ),
-      TextButton(
-        onPressed: _busy ? null : () => _retry(cleanExpired: true),
-        child: Text('storageErrorClearAndRetry'.tr()),
-      ),
-    ].column(mainAxisSize: MainAxisSize.min).paddingAll(24).center(),
-  );
+    );
+    return Scaffold(
+      // Windows 隐藏了原生标题栏，独立页面要自带自绘标题栏，否则窗口无法拖动或关闭。 见 docs/openspec/changes/root-gate/design.md
+      appBar: customChrome
+          ? AppTitleBar(
+              title: 'storageErrorTitleBar'.tr(),
+              customWindowChrome: customChrome,
+            )
+          : null,
+      body: [
+        const Icon(Icons.storage_outlined, size: 40),
+        const SizedBox(height: 16),
+        Text(
+          'storageErrorTitle'.tr(),
+          style: Theme.of(context).textTheme.titleLarge,
+        ),
+        const SizedBox(height: 8),
+        Text(_failure ?? 'storageErrorBody'.tr()),
+        const SizedBox(height: 20),
+        FilledButton(
+          onPressed: _busy ? null : _retry,
+          child: Text('commonRetry'.tr()),
+        ),
+        TextButton(
+          onPressed: _busy ? null : () => _retry(cleanExpired: true),
+          child: Text('storageErrorClearAndRetry'.tr()),
+        ),
+      ].column(mainAxisSize: MainAxisSize.min).paddingAll(24).center(),
+    );
+  }
 }

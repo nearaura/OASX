@@ -41,9 +41,11 @@ class PrimaryMenu extends ConsumerWidget {
 
     if (compact) {
       final destinations = items.where((item) => !item.pinned).toList();
+      final pinned = items.where((item) => item.pinned).toList();
       final selectedIndex = destinations.indexWhere(
         (item) => item.id == selected,
       );
+      final pinnedSelected = pinned.indexWhere((item) => item.id == selected);
       return NavigationRail(
         key: const ValueKey('primary-menu'),
         minWidth: 72,
@@ -65,16 +67,34 @@ class PrimaryMenu extends ConsumerWidget {
               ),
             ),
         ],
-        trailing: [
-          for (final item in items)
-            if (item.pinned)
-              IconButton(
-                tooltip: item.label,
-                isSelected: item.id == selected,
-                icon: Icon(item.icon),
-                onPressed: () => onSelect(item.id),
-              ),
-        ].column(mainAxisSize: MainAxisSize.min).paddingOnly(bottom: 8),
+        trailing: pinned.isEmpty
+            ? const SizedBox.shrink()
+            : [
+                for (var index = 0; index < pinned.length; index++)
+                  [
+                        Icon(
+                          pinned[index].icon,
+                          color: index == pinnedSelected
+                              ? Theme.of(context).colorScheme.primary
+                              : null,
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          pinned[index].label,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ]
+                      .column(mainAxisSize: MainAxisSize.min)
+                      .gestureDetector(
+                        key: ValueKey('primary-menu-${pinned[index].id}'),
+                        behavior: HitTestBehavior.opaque,
+                        onTap: () => onSelect(pinned[index].id),
+                      )
+                      .padding(
+                        const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                      ),
+              ].column(mainAxisSize: MainAxisSize.min),
       );
     }
 
@@ -104,7 +124,7 @@ class PrimaryMenu extends ConsumerWidget {
         ).expandedFlex(),
         for (final item in items)
           if (item.pinned) tile(item),
-      ].column(),
+      ].column(crossAxisAlignment: CrossAxisAlignment.stretch),
     );
   }
 }

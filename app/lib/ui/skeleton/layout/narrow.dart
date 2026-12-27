@@ -1,66 +1,93 @@
 import 'package:exui/exui.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:oasx/l10n/l10n.dart';
-import 'package:oasx/ui/common/layout/app_title_bar.dart';
-import 'package:oasx/ui/common/surfaces/liquid_surface.dart';
+import 'package:oasx/state/skeleton/screen/narrow_screen_state.dart';
+import 'package:oasx/state/skeleton/share_state.dart';
+import 'package:oasx/ui/skeleton/layout/appbar/appbar.dart';
+import 'package:oasx/ui/skeleton/layout/glass_capsule.dart';
+import 'package:oasx/ui/skeleton/shell_navigation.dart';
 
-enum NarrowPage { main, menu, submenu }
+class NarrowLayout extends ConsumerWidget {
+  const NarrowLayout({super.key, required this.mainArea});
 
-class NarrowLayout extends StatelessWidget {
-  const NarrowLayout({
-    super.key,
-    required this.title,
-    required this.submenuTitle,
-    required this.mainArea,
-    required this.page,
-    required this.openMenu,
-    required this.returnToMain,
-  });
-
-  final String title;
-  final String submenuTitle;
   final Widget mainArea;
-  final NarrowPage page;
-  final VoidCallback openMenu;
-  final VoidCallback returnToMain;
 
   @override
-  Widget build(BuildContext context) {
-    final showMain = page == NarrowPage.main;
-    final pageTitle = switch (page) {
-      NarrowPage.main => title,
-      NarrowPage.menu => 'menuLabel'.tr(),
-      NarrowPage.submenu => submenuTitle,
-    };
+  Widget build(BuildContext context, WidgetRef ref) {
+    ref.listen(
+      shareStateProvider.select(
+        (state) => (state.isMenuRoute, state.menuSection),
+      ),
+      (previous, next) {
+        if (previous == next) return;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (context.mounted) {
+            ref.read(narrowScreenStateProvider.notifier).clearEmptyTab();
+          }
+        });
+      },
+    );
+    final emptyTab = ref.watch(
+      narrowScreenStateProvider.select((state) => state.emptyTab),
+    );
+    final isMenuRoute = ref.watch(
+      shareStateProvider.select((state) => state.isMenuRoute),
+    );
+    final selectedIndex = emptyTab != null
+        ? (emptyTab == NarrowEmptyTab.first ? 1 : 2)
+        : (isMenuRoute ? 3 : 0);
     return Scaffold(
       backgroundColor: Colors.transparent,
       extendBody: true,
-      appBar: AppTitleBar(
-        transparent: true,
-        title: pageTitle,
-        leading: page == NarrowPage.submenu
-            ? BackButton(onPressed: openMenu)
-            : null,
-      ),
+      appBar: const SkeletonAppBar(),
       body: mainArea.safeArea(),
-      bottomNavigationBar: LiquidSurface.bottomBar(
-        child: NavigationBar(
-          backgroundColor: Colors.transparent,
-          elevation: 0,
-          selectedIndex: showMain ? 0 : 1,
-          onDestinationSelected: (index) =>
-              index == 0 ? returnToMain() : openMenu(),
-          destinations: [
-            NavigationDestination(
-              icon: const Icon(Icons.dashboard_outlined),
-              label: 'navMainView'.tr(),
-            ),
-            NavigationDestination(
-              icon: const Icon(Icons.menu),
-              label: 'menuLabel'.tr(),
-            ),
-          ],
-        ),
+      bottomNavigationBar: GlassTabBar.bottom(
+        key: const ValueKey('narrow-navigation'),
+        selectedIndex: selectedIndex,
+        onTabSelected: (index) {
+          final notifier = ref.read(narrowScreenStateProvider.notifier);
+          final navigation = ref.read(shellNavigationProvider);
+          if (index == 0) {
+            notifier.clearEmptyTab();
+            navigation.returnToMain(context);
+          } else if (index == 1 || index == 2) {
+            notifier.selectEmptyTab(
+              index == 1 ? NarrowEmptyTab.first : NarrowEmptyTab.second,
+            );
+          } else {
+            notifier.clearEmptyTab();
+            navigation.openMenu(context);
+          }
+        },
+        interactionBehavior: OasxGlassCapsule.interactionBehavior,
+        iconSize: OasxGlassCapsule.iconSize,
+        labelFontSize: OasxGlassCapsule.labelFontSize,
+        iconLabelSpacing: OasxGlassCapsule.iconLabelSpacing,
+        settings: OasxGlassCapsule.settings,
+        tabs: [
+          GlassTab(
+            icon: const Icon(Icons.dashboard_outlined),
+            label: 'navMainView'.tr(),
+            semanticLabel: 'navMainView'.tr(),
+            semanticsIdentifier: 'narrow-tab-main',
+          ),
+          const GlassTab(
+            icon: SizedBox.shrink(),
+            semanticsIdentifier: 'narrow-tab-empty-1',
+          ),
+          const GlassTab(
+            icon: SizedBox.shrink(),
+            semanticsIdentifier: 'narrow-tab-empty-2',
+          ),
+          GlassTab(
+            icon: const Icon(Icons.menu),
+            label: 'menuLabel'.tr(),
+            semanticLabel: 'menuLabel'.tr(),
+            semanticsIdentifier: 'narrow-tab-menu',
+          ),
+        ],
       ).padding(const EdgeInsets.fromLTRB(8, 0, 8, 8)),
     );
   }

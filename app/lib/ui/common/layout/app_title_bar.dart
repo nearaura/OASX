@@ -6,7 +6,40 @@ import 'package:oasx/l10n/l10n.dart';
 import 'package:oasx/platform/desktop/desktop_host.dart';
 import 'package:oasx/platform/desktop/window_chrome.dart';
 
-const double _desktopTitleBarHeight = 50;
+const double kAppTitleBarDesktopHeight = 50;
+
+// 宽屏顶部横排与 AppTitleBar 共用同一套 Windows 窗口拖拽和窗口控制。 见 docs/openspec/changes/style-sidebar-appbar/design.md
+class WindowDragArea extends StatelessWidget {
+  const WindowDragArea({super.key, required this.child, this.dragKey});
+
+  final Widget child;
+  final Key? dragKey;
+
+  @override
+  Widget build(BuildContext context) {
+    final chrome = DesktopWindowChromeScope.maybeOf(context);
+    return child
+        .sizedBox(height: double.infinity)
+        .gestureDetector(
+          key: dragKey ?? const ValueKey('window-drag-area'),
+          behavior: HitTestBehavior.translucent,
+          onPanStart: (_) {
+            if (chrome != null) unawaited(chrome.startDragging());
+          },
+          onDoubleTap: () {
+            if (chrome != null) unawaited(chrome.toggleMaximize());
+          },
+        );
+  }
+}
+
+class WindowControls extends StatelessWidget {
+  const WindowControls({super.key});
+
+  @override
+  Widget build(BuildContext context) =>
+      _WindowControls(chrome: DesktopWindowChromeScope.maybeOf(context));
+}
 
 // 页面顶栏。Windows 桌面渲染为可拖拽的自绘标题栏并带窗口按钮，其余平台沿用原来的 AppBar。 见 docs/openspec/changes/skeleton/design.md
 class AppTitleBar extends StatelessWidget implements PreferredSizeWidget {
@@ -14,28 +47,35 @@ class AppTitleBar extends StatelessWidget implements PreferredSizeWidget {
     super.key,
     required this.title,
     this.leading,
+    this.content,
     this.actions,
     this.toolbarHeight = kToolbarHeight,
     this.titleSpacing,
     this.transparent = false,
+    this.customWindowChrome,
   });
 
   final String title;
   final Widget? leading;
+  final Widget? content;
   final Widget? actions;
   final double toolbarHeight;
   final double? titleSpacing;
   final bool transparent;
+  final bool? customWindowChrome;
 
   @override
   Size get preferredSize => Size.fromHeight(
-    usesCustomWindowChrome ? _desktopTitleBarHeight : toolbarHeight,
+    (customWindowChrome ?? usesCustomWindowChrome)
+        ? kAppTitleBarDesktopHeight
+        : toolbarHeight,
   );
 
   @override
   Widget build(BuildContext context) {
+    final customChrome = customWindowChrome ?? usesCustomWindowChrome;
     final titleStyle = Theme.of(context).textTheme.titleMedium;
-    if (!usesCustomWindowChrome) {
+    if (!customChrome) {
       return AppBar(
         backgroundColor: transparent ? Colors.transparent : null,
         surfaceTintColor: transparent ? Colors.transparent : null,
@@ -43,60 +83,58 @@ class AppTitleBar extends StatelessWidget implements PreferredSizeWidget {
         scrolledUnderElevation: transparent ? 0 : null,
         toolbarHeight: toolbarHeight,
         titleSpacing: titleSpacing,
-        title: Text(title, style: titleStyle),
+        title: content ?? Text(title, style: titleStyle),
         automaticallyImplyLeading: false,
         leading: leading,
         actions: actions == null ? null : [actions!],
       );
     }
-    final chrome = DesktopWindowChromeScope.maybeOf(context);
     return Material(
       color: Colors.transparent,
       child: [
         if (leading != null) leading!,
-        _WindowDragArea(
-          chrome: chrome,
-          child: [
-            const SizedBox(width: 12),
-            Image.asset('assets/images/Icon-app.png', width: 30, height: 30),
-            const SizedBox(width: 8),
-            Text(
-              title,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: titleStyle,
-            ).expandedFlex(),
-          ].row(),
-        ).expandedFlex(),
+        if (content != null)
+          Expanded(
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                const WindowDragArea(
+                  dragKey: ValueKey('window-drag-area'),
+                  child: SizedBox.expand(),
+                ),
+                [
+                      const SizedBox(width: 12),
+                      Image.asset(
+                        'assets/images/Icon-app.png',
+                        width: 30,
+                        height: 30,
+                      ),
+                      const SizedBox(width: 8),
+                      Flexible(child: content!),
+                    ]
+                    .row(mainAxisSize: MainAxisSize.min)
+                    .align(alignment: Alignment.centerLeft),
+              ],
+            ),
+          )
+        else
+          WindowDragArea(
+            child: [
+              const SizedBox(width: 12),
+              Image.asset('assets/images/Icon-app.png', width: 30, height: 30),
+              const SizedBox(width: 8),
+              Text(
+                title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: titleStyle,
+              ).expandedFlex(),
+            ].row(),
+          ).expandedFlex(),
         if (actions != null) actions!,
-        _WindowControls(chrome: chrome),
-      ].row().sizedBox(height: _desktopTitleBarHeight),
+        const WindowControls(),
+      ].row().sizedBox(height: kAppTitleBarDesktopHeight),
     );
-  }
-}
-
-class _WindowDragArea extends StatelessWidget {
-  const _WindowDragArea({required this.chrome, required this.child});
-
-  final DesktopWindowChrome? chrome;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    return child
-        .sizedBox(height: double.infinity)
-        .gestureDetector(
-          key: const ValueKey('window-drag-area'),
-          behavior: HitTestBehavior.translucent,
-          onPanStart: (_) {
-            final chrome = this.chrome;
-            if (chrome != null) unawaited(chrome.startDragging());
-          },
-          onDoubleTap: () {
-            final chrome = this.chrome;
-            if (chrome != null) unawaited(chrome.toggleMaximize());
-          },
-        );
   }
 }
 
