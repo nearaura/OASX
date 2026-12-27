@@ -1,24 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:oasx/l10n/l10n.dart';
+import 'package:oasx/state/common/task_enums.dart';
 
-enum TaskDeviceType { emulator, phone }
-
-enum TaskDeviceBrand { mumu, onmyoji, ldplayer, unset }
+export 'package:oasx/state/common/task_enums.dart';
 
 enum TaskRunState { idle, running, queued, goalReferenced }
-
-enum TaskTemplateIcon {
-  play,
-  replay,
-  jobs,
-  riskWarning,
-  configure,
-  plugin,
-  pluginInventory,
-  sidebar,
-  menu,
-  refresh,
-}
 
 class TaskTemplate {
   const TaskTemplate({

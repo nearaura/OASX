@@ -59,16 +59,6 @@
 - 6.x 边界：`import_direction_test.dart` 新增子菜单不导入任务配置域、任务配置不反向依赖其他业务 UI 域的守卫；窄屏和弹层边界由页面测试覆盖。
 - 7.x 验证：本条记录即 Windows debug 验收和跨平台缺口说明。
 
-## 截图（Windows debug）
-
-- [任务配置页：方案栏、分组树和实例行](windows-task-config.png)
-- [任务配置页：实例更多操作](windows-task-config-instance-menu.png)
-- [任务配置页：默认显示方案删除被后端拒绝](windows-task-config-default-rejected.png)
-- [任务配置页：420×850 窄屏](windows-task-config-narrow.png)
-- [任务配置页返回总览](windows-task-overview-return.png)
-- [任务定义卡片：雷电设备抬头、独立总览、分组与实例、底部搜索与配置齿轮](windows-submenu-task-card.png)
-- [任务定义卡片：420×850 窄屏顺序](windows-submenu-task-card-narrow.png)
-
 ## 平台缺口
 
 本轮没有在 Web 或 Android 上实际启动应用。设备探测命令和当轮输出如下：

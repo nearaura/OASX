@@ -1,5 +1,5 @@
 import 'package:flutter/widgets.dart';
-import 'package:oasx/state/tasks/tasks_state.dart';
+import 'package:oasx/state/common/task_enums.dart';
 import 'package:oasx/ui/themes/app_icons.dart';
 
 class SubmenuTaskIconSpec {

@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:oasx/app.dart';
 import 'package:oasx/l10n/locale_provider.dart';
 import 'package:oasx/state/appearance_state.dart';
+import 'package:oasx/state/navigation_state.dart';
 import 'package:oasx/state/tasks/tasks_state.dart';
 import 'package:oasx/store/store.dart';
 import 'package:oasx/themes/legacy_preferences.dart';
@@ -233,4 +234,30 @@ void main() {
     expect(find.byKey(const ValueKey('task-config-return')), findsOneWidget);
     expect(find.byKey(const ValueKey('task-scheme-selector')), findsOneWidget);
   });
+
+  testWidgets(
+    're-tapping the current destination leaf clears the browsing group',
+    (tester) async {
+      await openApp(
+        tester,
+        const Size(1440, 900),
+        initialPath: '/instances/oas1/overview',
+      );
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(OasxApp)),
+      );
+      await tester.tap(
+        find.descendant(
+          of: find.byKey(const ValueKey('primary-menu')),
+          matching: find.text('oas1'),
+        ),
+      );
+      await tester.pump();
+      expect(container.read(navigationProvider).browsingGroupId, 'oas1');
+
+      await tester.tap(find.byKey(const ValueKey('task-definition-overview')));
+      await tester.pump();
+      expect(container.read(navigationProvider).browsingGroupId, isNull);
+    },
+  );
 }

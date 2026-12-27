@@ -38,10 +38,7 @@ class SubmenuPage extends ConsumerWidget {
     return SecondaryMenu(
       primaryMenuId: section,
       showLeafDisclosure: true,
-      onLeafTap: (node) {
-        final path = node.path;
-        if (path != null) open(path);
-      },
+      onLeafTap: open,
     );
   }
 }
@@ -55,7 +52,7 @@ class SecondaryMenu extends ConsumerWidget {
   });
 
   final String primaryMenuId;
-  final ValueChanged<TreeNodeData> onLeafTap;
+  final ValueChanged<String> onLeafTap;
   final bool showLeafDisclosure;
 
   @override
@@ -89,7 +86,10 @@ class SecondaryMenu extends ConsumerWidget {
         expandedIds: expanded,
         iconStyle: iconStyle,
         showLeafDisclosure: showLeafDisclosure,
-        onLeafTap: onLeafTap,
+        onLeafTap: (node) {
+          final path = node.path;
+          if (path != null) onLeafTap(path);
+        },
         onBranchTap: (node) {
           final id = node.id;
           if (id != null) {

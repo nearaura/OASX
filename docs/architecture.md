@@ -174,6 +174,13 @@ main.dart (ProviderScope)
 
 守卫：`app/test/arch/import_direction_test.dart`。它扫描 `lib/` 的相对路径、`package:oasx/` 路径、条件导入和导出，覆盖 ui 分层、`ui/` 不引用 `dart:io`、`state/` 域间不互引，以及禁止纯 `export` 转发文件（统一出口白名单只减不增）。
 
+仓库资产守卫：`app/test/arch/repo_assets_guard_test.dart`。两条规则：
+
+- `docs/` 不收 `.png/.jpg/.jpeg/.gif/.webp/.bmp` 等位图；UI 截图作为 PR 附件上传，不进 git 历史，人工验证记录只写文字。
+- 被 git 跟踪的单文件不超过 512 KB；超限文件须显式登记在 `_allowedLargeFiles`，该清单只减不增，体积降下来或删除后同步删掉。
+
+守卫用 `git ls-files -z` 取跟踪文件，因此未跟踪的临时文件不会误报，一旦 `git add` 了违规文件就会在本地和 CI 报红并列出路径。
+
 运行命令见 [CONTRIBUTING.md 的「常用检查」](../CONTRIBUTING.md#常用检查) 的架构守卫行。
 
 - 写法守卫由 packages/style_lints 的 prefer_exui_chain 在 flutter analyze 与 IDE 中执行，结合实际元素身份、参数类型和支持范围要求使用链式写法。插件测试验证报告与合法原生输入放行。app/test/arch/style_boundary_test.dart 负责样式扩展定义位置和依赖边界，具体规则见 style-system 设计的「代码质量管理体系」。
@@ -427,6 +434,7 @@ Dart 侧 `xxx_bridge.dart` 对应原生侧同名类，通道名 `oasx/platform/x
 | 存储门面 | §2.5 | `tool/check_store_boundary.dart`、`test/arch/store_direction_test.dart` | 存储门面那一行（见 CONTRIBUTING「常用检查」） |
 | 新增资产 | §6 | `docs/assets/`（真源）、`app/assets/`（产物） | `app/tool/check_assets.py`；真源与产物同一个提交 |
 | 依赖方向 | §2.5 | `test/arch/import_direction_test.dart`、`test/arch/update_boundary_test.dart` | 架构守卫那一行（见 CONTRIBUTING「常用检查」） |
+| 仓库资产 | §2.5 | `test/arch/repo_assets_guard_test.dart` | 架构守卫那一行（见 CONTRIBUTING「常用检查」） |
 | 应用内更新 | §10 | `app/lib/update/`、`state/update/`、`platform/update/`、`ui/update/` | 更新域测试（路径见 CONTRIBUTING「常用检查」的应用代码行）；平台安装写 `docs/testing/` |
 | 发布脚本 | §10 | `app/tool/release.py`、`app/tool/tests/test_release.py` | 应用脚本那一行（见 CONTRIBUTING「常用检查」）；真实标签/密钥写「未运行」 |
 | CI | §10 | `.github/workflows/ci.yml` | 本地无法完整验证，写「交给 CI」 |
