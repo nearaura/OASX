@@ -7,6 +7,13 @@ import 'package:path/path.dart' as p;
 // 已存在的反向边。只减不增；import 消失后要同步删掉这里。 见 docs/architecture.md
 const _allowedExternal = <String>{};
 
+// ui/common/ 已存在的对业务 state 域的反向边。只减不增；import 消失后要同步删掉这里。 见 docs/architecture.md
+const _allowedCommonStateEdges = <String>{
+  'ui/common/star_project_link.dart -> state/community/star_prompt_state.dart',
+  'ui/common/wallpaper/wallpaper_backdrop.dart -> state/wallpaper/wallpaper_state.dart',
+  'ui/common/wallpaper/wallpaper_editor_page.dart -> state/wallpaper/wallpaper_state.dart',
+};
+
 // 允许只写 export 的统一出口。只减不增。 见 docs/architecture.md
 const _exportOnlyAllowed = <String>{'ui/themes/theme.dart'};
 
@@ -79,6 +86,31 @@ void main() {
       violations,
       isEmpty,
       reason: '子菜单通过 state/tasks 读数据；配置页不依赖其他业务 UI 域。',
+    );
+  });
+
+  test('ui/common/ 不引用具体业务 state 域', () {
+    final actual = edges
+        .where((e) {
+          if (!e.from.startsWith('ui/common/')) return false;
+          final parts = e.to.split('/');
+          return parts.length >= 3 &&
+              parts.first == 'state' &&
+              parts[1] != 'common';
+        })
+        .map((e) => '${e.from} -> ${e.to}')
+        .toSet();
+
+    expect(
+      actual.difference(_allowedCommonStateEdges).toList()..sort(),
+      isEmpty,
+      reason:
+          'ui/common/ 是底层，不引用业务 state 域；共享状态放 state/common/，业务状态由对应 UI 域读取。',
+    );
+    expect(
+      _allowedCommonStateEdges.difference(actual).toList()..sort(),
+      isEmpty,
+      reason: '这些 import 已经没了，从 _allowedCommonStateEdges 里删掉。',
     );
   });
 
