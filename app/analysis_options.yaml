@@ -87,4 +87,6 @@ plugins:
       no_hardcoded_submenu_colors: true
       # 禁止把 .tr() / AppLocale.text() 固化进 static/顶层字段（WARNING）；规则见 docs/openspec/changes/dynamic-l10n/design.md。
       no_cached_translation: true
+      # 禁止用秒级 pump 被动等 UI 遮挡消失（WARNING）；规则见 docs/architecture.md §2.6。
+      avoid_long_pump: true
 

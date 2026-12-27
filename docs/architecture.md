@@ -221,6 +221,17 @@ main.dart (ProviderScope)
 
 `app/test/arch/platform_dependency_test.dart` 检查平台包 `lib/`、`test/`、`tool/`、`example/` 的 import、export、part、URI 型 part of 和条件分支，拒绝引用 `package:oasx/` 或解析到 `app/` 的文件路径；同时检查 pubspec 的依赖、开发依赖和覆盖声明，拒绝应用包名与指向应用的 path。实际扫描 packages/oas_platform，并用临时目录正反例验证扫描器。运行 `cd app && flutter test test/arch`。
 
+### 2.6 Widget 测试的 pump 使用优先级
+
+写 `testWidgets` 时按下面的顺序选推进方式，从省到贵：
+
+1. **先缩小被测范围**：只测某个控件或某段交互时，直接 pump 那棵子树，不要启动整个 `OasxApp`。只有测试目标本身就是启动流程、路由或全局装配时，才 pump 整个 App。
+2. **`pump()`**：只走一帧。点一下按钮、同步改了状态、不需要等动画或异步加载时用。
+3. **`pump(Duration(...))`**：把假时钟一次跳到目标时刻，期间到期的定时器会触发，但只算一帧。只用于毫秒级推进；一次推进 1 秒及以上由 `avoid_long_pump`（WARNING）禁止。为了绕开 Toast、提示等 UI 遮挡而被动等它消失时，改成 `ensureVisible` / `scrollUntilVisible` 主动把目标滚进视口，或把提示展示时长做成可注入配置。
+4. **`pumpAndSettle()`**：反复推进直到没有待跑的帧和定时器。只在确实需要等动画或异步加载自然收尾时才用，不要当默认收尾动作。
+
+`pump` 和 `pumpAndSettle` 用的都是假时钟，不会真的等待真实时间；慢在每帧都要把整棵 widget 树重算、重新布局，以及区间内到期的定时器/动画回调都会跑一遍。`pumpAndSettle()` 的 100ms 步长每推一步都要重算整树，测试里启动整个 App 再多次 settle 会把单个文件拖到几十秒。反过来也不能把 `pumpAndSettle()` 盲目换成 `pump()`：动画或异步 provider 还没结束时，断言会失败。
+
 ## 3. 原生层
 
 ### 3.1 现状
@@ -353,6 +364,7 @@ Dart 侧 `xxx_bridge.dart` 对应原生侧同名类，通道名 `oasx/platform/x
 6. **平台能力**。在装配入口选择实现，缺失能力抛 `CapabilityMissing`。见 §3。
 7. **验证边界**。进程、窗口、权限和后台行为在受影响平台实跑，记录实际验证范围。见 §10。
 8. **注释**。确需解释时写单行 `// <说明> 见 docs/<原文档>.md$<编号>`，来源必须是已有设计文档。
+9. **Widget 测试推进方式**。先缩小被测范围，再依次选 `pump()`、`pump(Duration)`，最后才用 `pumpAndSettle()`。见 §2.6。
 
 ## 8. 改哪儿：任务导航
 

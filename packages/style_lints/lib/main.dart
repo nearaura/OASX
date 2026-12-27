@@ -1,6 +1,7 @@
 import 'package:analysis_server_plugin/plugin.dart';
 import 'package:analysis_server_plugin/registry.dart';
 
+import 'src/avoid_long_pump.dart';
 import 'src/comment_doc_pointer.dart';
 import 'src/no_cached_translation.dart';
 import 'src/no_hardcoded_chinese.dart';
@@ -20,6 +21,7 @@ class StyleLintsPlugin extends Plugin {
     registry.registerLintRule(NoHardcodedSubmenuColorsRule());
     registry.registerLintRule(NoCachedTranslationRule());
     registry.registerLintRule(PreferSliderDraftRule());
+    registry.registerLintRule(AvoidLongPumpRule());
   }
 }
 
