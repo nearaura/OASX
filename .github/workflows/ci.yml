@@ -90,10 +90,7 @@ jobs:
       - name: Check architecture guard
         run: flutter test test/arch
       # 旧 vendored code_editor 已迁到 packages/，不再进入 app 包的分析范围；error/warning 仍然阻塞。
-      # 插件规则改用 dart run style_lints，flutter analyze 一律带 --no-plugins。
-      - run: flutter analyze --no-fatal-infos --no-plugins
-      - name: style_lints CLI
-        run: dart run style_lints --verbose
+      - run: flutter analyze --no-fatal-infos
       - name: exui pub get
         working-directory: packages/exui
         run: flutter pub get
