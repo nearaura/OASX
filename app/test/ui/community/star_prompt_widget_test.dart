@@ -152,8 +152,6 @@ Future<void> _closeHost(WidgetTester tester) =>
 Finder _dialog() => find.text(_zh['starPromptLater']!);
 
 void main() {
-  
-
   testWidgets('累计到期且安静满 3 秒才弹，同一次运行不重复弹', (tester) async {
     final harness = await _pumpHost(tester);
     await tester.pump(_beforeSettle);

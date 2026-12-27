@@ -36,12 +36,4 @@ void main() {
     expect(style.fontFamilyFallback, textTheme!.bodyMedium!.fontFamilyFallback);
     expect(style.fontSize, textTheme!.labelLarge!.fontSize);
   });
-
-  
-
-  
-
-  
-
-  
 }

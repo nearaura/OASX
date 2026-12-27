@@ -8,14 +8,6 @@ import 'package:oasx/ui/themes/page_transition_direction.dart';
 import 'package:oasx/ui/themes/page_transitions.dart';
 
 void main() {
-  
-
-  
-
-  
-
-  
-
   testWidgets('theme installs the selected page transition builder', (
     tester,
   ) async {
@@ -35,8 +27,6 @@ void main() {
       );
     }
   });
-
-  
 
   testWidgets('flip animates a new page around the horizontal axis', (
     tester,

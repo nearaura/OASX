@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oasx/themes/submenu_icon_style.dart';
@@ -260,8 +259,6 @@ void main() {
     await tester.pumpAndSettle();
   });
 
-  
-
   testWidgets('native style uses the game scroll asset for branch nodes', (
     tester,
   ) async {
@@ -290,8 +287,4 @@ void main() {
       findsNothing,
     );
   });
-
-  
-
-  
 }

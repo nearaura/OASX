@@ -8,8 +8,6 @@ import 'package:oasx/ui/update/oas_update_view.dart';
 final _zh = baseMessages[const Locale('zh', 'CN')]!;
 
 void main() {
-  
-
   testWidgets('没有 OAS 传输层时本体更新页面显示不可用原因', (tester) async {
     tester.view.physicalSize = const Size(1000, 900);
     tester.view.devicePixelRatio = 1;
@@ -29,6 +27,4 @@ void main() {
     expect(find.text(_zh['oasUpdateScope']!), findsOneWidget);
     expect(find.text(_zh['updateUpdateNow']!), findsNothing);
   });
-
-  
 }

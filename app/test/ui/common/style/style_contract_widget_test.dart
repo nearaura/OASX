@@ -1,22 +1,9 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oasx/ui/common/style/style_animation.dart';
 import 'package:oasx/ui/common/style/style_gap.dart';
 
 void main() {
-  
-
-  
-
-  
-
-  
-
-  
-
-  
-
   testWidgets('onTapChange 与原回调在点击和取消时按顺序触发', (tester) async {
     final events = <String>[];
     final target = const SizedBox(width: 100, height: 100).gestures(
@@ -131,4 +118,3 @@ void main() {
     expect(find.text('child'), findsOneWidget);
   });
 }
-

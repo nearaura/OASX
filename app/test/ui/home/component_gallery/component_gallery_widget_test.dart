@@ -39,8 +39,6 @@ void main() {
     return container;
   }
 
-  
-
   testWidgets('基础组件页把状态、胶囊、搜索与面包屑都摆出来', (tester) async {
     await pumpPage(tester, const ComponentBasicsView());
     expect(find.text('StatusDot / StatusChip'), findsOneWidget);

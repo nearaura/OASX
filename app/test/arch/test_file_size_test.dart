@@ -94,10 +94,7 @@ void main() {
 int _testCount(File file) => _countSource(file.readAsStringSync());
 
 int _countSource(String source) {
-  final unit = parseString(
-    content: source,
-    throwIfDiagnostics: false,
-  ).unit;
+  final unit = parseString(content: source, throwIfDiagnostics: false).unit;
   final visitor = _TestCallVisitor();
   unit.accept(visitor);
   return visitor.count;
