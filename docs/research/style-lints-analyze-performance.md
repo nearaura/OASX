@@ -1,11 +1,11 @@
 # style_lints 静态检查性能调研与 CLI 方案
 
-调研日期：2026-12-27。本文记录 `style_lints` 分析慢的根因、各方案实测数据，以及已落地的 `dart run style_lints` CLI 设计。正式检查命令以 [CONTRIBUTING.md「常用检查」](../../CONTRIBUTING.md#常用检查) 为准；本文命令用于调研和说明实现。2026-12-27 补充：ByteStore 磁盘缓存实测（§2.4）、社区方法（§4.1），CLI 已接入 `EvictingFileByteStore`。
+调研日期：2026-12-27。本文记录 `style_lints` 分析慢的根因、各方案实测数据，以及已落地的 `dart run style_lints` CLI 设计。正式检查命令以 [CONTRIBUTING.md「常用检查」](../../CONTRIBUTING.md#常用检查) 为准；本文命令用于调研和说明实现。执行约定：`flutter analyze` 一律带 `--no-plugins`，8 条自定义规则由 `dart run style_lints` 执行。2026-12-27 补充：ByteStore 磁盘缓存实测（§2.4）、社区方法（§4.1），CLI 已接入 `EvictingFileByteStore`。
 
 ## 1. 结论
 
 - `flutter analyze` 慢的主因不是依赖包数量，而是 `app/analysis_options.yaml` 挂载的 `style_lints` analyzer 插件：每次运行都要起独立插件进程、重建一份分析上下文，并跨进程回传诊断。关掉插件后 `flutter analyze --no-pub --no-plugins` 只要 12.8~15.3s。
-- 保留插件（`flutter analyze` 与 IDE 仍带 8 条规则），另加一个同规则、不启插件进程的 CLI：`cd app && dart run style_lints`。
+- `flutter analyze` 一律带 `--no-plugins`；`style_lints` 的 8 条规则改由同规则、不启插件进程的 CLI `cd app && dart run style_lints` 执行。`app/analysis_options.yaml` 的 `plugins.style_lints.diagnostics` 保留为规则开关与严重度配置（CLI 读取），IDE 仍可按配置加载插件。
 - 常驻分析服务器方案（`dart_analysis_daemon`，简称 dana）热态 1.5~2s，但实测**未加载 `style_lints` 插件**，且常驻 1.5~2GB，16GB 机器上暂不采用。
 - 磁盘缓存：`dart analyze` 内部有 `ByteStore` 解析缓存（`~/.dartServer/.analysis-driver`），公开的 `AnalysisContextCollection` 默认用内存版；CLI 改用 `AnalysisContextCollectionImpl(byteStore: EvictingFileByteStore)` 并已接入（缓存目录 `.dart_tool/style_lints/analysis_driver`，上限 512MB）。实测热单查 9.5~9.8s、热全量 23.8s、冷首次 53.1s（建 106.6MB 缓存），见 §2.4。**需要自定义命令 `dart run style_lints`，`flutter analyze` 用不上这个入口**。
 - 诊断结果级缓存（按文件 hash 跳过）收益有限：只要有 1 个业务文件改动，仍需 20~30s 解析其依赖闭包。暂不实现。
@@ -126,10 +126,10 @@
 
 | 方案 | 速度 | 内存 | 含 8 条规则 | 结论 |
 |---|---|---|---|---|
-| `flutter analyze`（插件） | 78.5~125.7s（波动） | 峰值数 GB，跑完释放 | 是 | 保留作 CI / IDE 完整检查 |
-| `flutter analyze --no-plugins` | 12.8~15.3s | 峰值数 GB，跑完释放 | 否 | 只覆盖原生 lint |
+| `flutter analyze`（插件） | 78.5~125.7s（波动） | 峰值数 GB，跑完释放 | 是 | 不采用：CI/本地统一带 `--no-plugins` |
+| `flutter analyze --no-plugins` | 12.8~15.3s | 峰值数 GB，跑完释放 | 否 | CI/本地原生 lint 入口 |
 | 自写 CLI `dart run style_lints`（无缓存） | 全量 35~48s；单查真实文件 20~31s | 峰值 1.9GB，跑完释放 | 是 | 已落地；现默认启用 ByteStore（见下一行） |
-| 自写 CLI + ByteStore 磁盘缓存 | 热全量 23.8s；热单查 9.5~9.8s；冷首次 53.1s（建 106.6MB 缓存） | 峰值 1.9GB，跑完释放；磁盘 107MB/项目 | 是 | **已落地**：默认启用 `EvictingFileByteStore`（上限 512MB） |
+| 自写 CLI + ByteStore 磁盘缓存 | 热全量 23.8s；热单查 9.5~9.8s；冷首次 53.1s（建 106.6MB 缓存） | 峰值 1.9GB，跑完释放；磁盘 107MB/项目 | 是 | **已落地**：默认启用 `EvictingFileByteStore`（上限 512MB）；8 条规则入口，CI analyze job 执行 |
 | `flutter analyze --watch` | 首次 3.26s，增量秒级 | 单 worktree 约 635MB，常驻 | 是 | 仅适合单 worktree 常驻；多 worktree 内存叠加，AI 每次调用都是新进程，不适用 |
 | dana（常驻 analysis server） | 冷 13.5~20.3s；热 1.5~2s | 常驻 1.5~2GB | **实测未加载插件** | 暂不采用；等插件加载问题解决后再评估 |
 | 诊断结果级缓存（按文件 hash） | 全命中 2~4s（推算）；有改动仍 20~30s | 峰值同 CLI | 是 | 暂不实现 |
@@ -156,7 +156,7 @@
 
 ## 5. 已落地的 CLI 实现
 
-分支 `feat/style-lints-cli`，worktree `D:/Project/OASX-worktrees/feat/style-lints-cli`。插件入口 `packages/style_lints/lib/main.dart` 与 `app/analysis_options.yaml` 的 `plugins:` 段保持不变。
+分支 `feat/style-lints-cli`，worktree `D:/Project/OASX-worktrees/feat/style-lints-cli`。决策：`flutter analyze` 一律带 `--no-plugins`；插件入口 `packages/style_lints/lib/main.dart` 与 `app/analysis_options.yaml` 的 `plugins:` 段保留（后者作为 CLI 读取的规则开关与严重度配置，IDE 仍可加载插件）。
 
 ### 5.1 文件结构
 
@@ -249,11 +249,11 @@ dart run style_lints --help
 
 ## 6. 后续建议
 
-1. **日常本地检查**：`cd app && dart run style_lints <改动文件>`；已默认启用 ByteStore 缓存，热单查约 9.5s、热全量约 24s（首次/删缓存后约 53s）。全量检查与 `flutter analyze` 交给 CI。
+1. **日常本地检查**：`cd app && dart run style_lints <改动文件>`；已默认启用 ByteStore 缓存，热单查约 9.5s、热全量约 24s（首次/删缓存后约 53s）。`flutter analyze` 一律带 `--no-plugins`，与 `dart run style_lints` 一起在 CI analyze job 执行；本地不跑 `flutter analyze` / `dart analyze`。
 2. **16GB 机器**：关掉不用的 Zed / VS Code 窗口（调研时 3 个 Zed 窗口 + 1 个 VS Code 的 analyzer 合计 Private 8GB+），再跑批量检查。
 3. **dana**：先解决 `style_lints` 插件未加载的问题（查 `server.pluginError` / `plugin.error` 或提 issue）；常驻 1.5~2GB，多根池在内存紧张时会直接拒绝加入（exit 75）。
 4. **ByteStore 磁盘缓存**：已接入 `runner.dart`（`EvictingFileByteStore`，上限 512MB，目录 `.dart_tool/style_lints/analysis_driver`，退出前轮询 `pendingWriteCount` 归零）。可选后续：全局共享缓存（跨 worktree 命中需实测）。`flutter analyze` 不暴露这个入口，用不上此缓存；诊断结果级缓存（按文件 hash 跳过）仍不做。
-5. **待同步**：本文的 CLI 尚未写入 CONTRIBUTING「常用检查」和 CI；`packages/style_lints` 的 `mount_test` 全量测试未跑完；worktree 改动未提交。
+5. **已同步**：CONTRIBUTING「常用检查」已加入 `dart run style_lints` 并规定 `flutter analyze` 必须带 `--no-plugins`；CI analyze job 改为 `flutter analyze --no-fatal-infos --no-plugins` + `dart run style_lints`；本地守卫（`.agents/hooks/rules.json`）拦截不带 `--no-plugins` 的 `flutter analyze`。`packages/style_lints` 的 `mount_test` 全量测试本地未跑完，由 CI 执行。
 
 ## 7. 参考资料
 

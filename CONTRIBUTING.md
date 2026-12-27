@@ -17,7 +17,7 @@ cd app
 flutter pub get
 ```
 
-日常按「常用检查」只跑受影响的测试；提 PR 前确保相关测试通过即可（本地应用测试默认用 `dart run testrun`，说明见下）。`flutter analyze`、全量 `flutter test` 和格式检查由 CI 执行，不需要本地重复跑；**本地不跑 `flutter analyze` / `dart analyze`**。
+日常按「常用检查」只跑受影响的测试；提 PR 前确保相关测试通过即可（本地应用测试默认用 `dart run testrun`，说明见下）。`flutter analyze`、全量 `flutter test` 和格式检查由 CI 执行，不需要本地重复跑；**本地不跑 `flutter analyze` / `dart analyze`**。任何运行的 `flutter analyze` 必须带 `--no-plugins`，`style_lints` 的 8 条规则改由 `dart run style_lints` 执行。
 
 桌面运行用 `flutter run -d windows`（或 `-d linux` / `-d macos`），Web 先用 `dart run tool/prepare_web_storage.dart` 准备存储资源，再运行 `flutter run -d chrome`。
 
@@ -50,6 +50,7 @@ flutter pub get
 | 改动 `ui/`/`state/` 目录或 import 规则 | 同上；需要单独确认守卫时用 `cd app && dart run testrun`（testrun 按改动文件选中守卫；它不按路径过滤） |
 | 改动存储门面 | `cd app && dart run tool/check_store_boundary.dart && dart run testrun` |
 | 样式插件 | `cd packages/style_lints && dart pub get && dart run ../testrun/bin/testrun.dart` |
+| 样式守卫（8 条自定义 lint） | `cd app && dart run style_lints [路径...]`（默认扫 `lib` 和 `test`；热单查约 9.5s、热全量约 24s，首次约 53s） |
 | 只改文档 / 截图 | 不需要跑测试，说明即可 |
 | 应用脚本（`app/tool/`） | 改动涉及的命令直接跑一次 |
 | 桌面构建 | `cd app && flutter build windows`（另 macos / linux） |
@@ -58,9 +59,12 @@ flutter pub get
 
 跳过、中止、未运行都写清楚原因，不能记成“通过”。
 
+`flutter analyze` 一律带 `--no-plugins`（只跑原生 lint 与类型检查）；`style_lints` 的 8 条规则不走 analyzer 插件，统一用 `dart run style_lints` 执行。`app/analysis_options.yaml` 的 `plugins.style_lints.diagnostics` 保留为规则开关与严重度配置（CLI 会读取），不要让 `flutter analyze` 加载插件。
+
 ## CI 说明
 
 - PR 的 CI 只跑 `app/**`、`packages/**` 和 CI 配置改动涉及的部分；纯文档 PR 跳过 Flutter 检查，合并进 `solana` 后跑全量。
+- `analyze` job 里 `flutter analyze --no-fatal-infos --no-plugins` 查原生 lint，`dart run style_lints` 查 8 条自定义规则；任一失败 `CI OK` 不通过。
 - **首次贡献者的 CI 需要维护者批准才开始**（GitHub 对 fork 的默认行为），请耐心等待。
 - `CI OK` 汇总改动范围判定、格式、结构守卫、lint、静态分析和测试；只有它成功才说明本次检查通过。
 

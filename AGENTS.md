@@ -17,6 +17,7 @@ CI 会在 `v*` 标签上构建 Windows、MSIX 和 Android，并从 `master` 构�
 - 一次改动一个主题，提交直接进 `solana`。需要独立审查的大改动，从 `solana` 开 `feat/…`、`fix/…` 分支，完成后合回；merge commit 或 squash 都行，squash 时标题末尾带 `(#编号)`。
 - 提交信息用简短前缀（`feat:`、`fix:`、`perf:` 等），一次只做一件事，通常不超过 5 个文件；超了先拆。
 - 验证按改动面选最小充分集：先跑受影响文件/目录并确保通过，失败或风险扩大再扩。本地应用测试默认用 `cd app && dart run testrun`（增量缓存 + hottest；见 `.agents/skills/testrun`）；提 PR 前只要求相关测试通过；`flutter analyze`、全量 `flutter test`、全量格式和架构守卫由 CI 执行，平时写代码和提 PR 都不用手动跑。提交说明或 PR 正文写实际执行的命令与结果；没跑的写“未运行”及原因，允许写“交给 CI”。
+- `flutter analyze` 必须带 `--no-plugins`；`style_lints` 的 8 条自定义规则不走 analyzer 插件，改用 `cd app && dart run style_lints [路径...]` 跑（命令见 CONTRIBUTING「常用检查」）。
 - 这台开发机跑不动全量，默认不跑全量测试/编译，把重活推给 CI。
 - 重构期间不动与主题无关的写死值、路径和默认文案；要改就单独开一条。
 - 文档写在 `docs/`。website 只单向镜像它，**本仓库不写 `website/` 子模块**，也不提交它的指针变更。
