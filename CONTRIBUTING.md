@@ -47,9 +47,9 @@ flutter pub get
 | 改动面 | 本地命令 |
 |---|---|
 | Flutter 应用代码 | `cd app && dart run testrun`（只跑改动的、缓存未绿的测试文件；`--dry-run` 可先看会跑哪些；全量用 `dart run testrun --no-cache`） |
-| 改动 `ui/`/`state/` 目录或 import 规则 | 同上；需要单独确认守卫时 `cd app && flutter test test/arch` |
+| 改动 `ui/`/`state/` 目录或 import 规则 | 同上；需要单独确认守卫时用 `cd app && dart run testrun`（testrun 按改动文件选中守卫；它不按路径过滤） |
 | 改动存储门面 | `cd app && dart run tool/check_store_boundary.dart && dart run testrun` |
-| 样式插件 | `cd packages/style_lints && dart pub get && dart test` |
+| 样式插件 | `cd packages/style_lints && dart pub get && dart run ../testrun/bin/testrun.dart` |
 | 只改文档 / 截图 | 不需要跑测试，说明即可 |
 | 应用脚本（`app/tool/`） | 改动涉及的命令直接跑一次 |
 | 桌面构建 | `cd app && flutter build windows`（另 macos / linux） |

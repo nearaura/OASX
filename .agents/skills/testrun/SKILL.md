@@ -74,16 +74,18 @@ testrun 按**文件**选：只要 import 闭包里有文件变了，整个测试
 - **不要在测试里依赖执行顺序**：顺序由文件内声明和调度决定（长文件先、失败先）。
 - **`page_skeleton_test.dart` 那类大文件**是已知慢点（49 用例，30 秒）；按上面的拆分建议处理，不要指望 testrun 让它变快。
 
+- **widget 测试文件命名**：含 `testWidgets(...)` 调用的文件必须以 `_widget_test.dart` 结尾；只含 `test(...)` 的单元测试文件以 `_test.dart` 结尾且不能用 `_widget_test.dart`；混合文件把 `test()` 拆到独立的 `*_test.dart`。`test_file_naming` lint（WARNING）在 `flutter analyze`/IDE 中检查，见 `docs/architecture.md` §2.6。
+
 ## 什么时候不用 testrun
 
-- 需要 `flutter test` 原生行为：`-p chrome` 平台、golden 更新等——这些走 `CONTRIBUTING.md`「常用检查」或 CI 命令。
+- 需要 `flutter test` 原生行为：`-p chrome` 平台、golden 更新等——这些走 `CONTRIBUTING.md`「常用检查」或 CI 命令；本地其余测试一律 `dart run testrun`，不要用 `flutter test`（本地 `flutter test` 被开发机 profile 拦截，且慢）。
 - `--dart-define` 可以使用：`cd app && dart run testrun --no-cache --dart-define=OASX_STAR_PROMPT=true`。**必须配 `--no-cache`**——testrun 的绿色缓存 hash 不含 dart-define，带 define 跑绿的文件会被当成普通绿色标记，下次不带 define 时被误跳过（hottest 自己的编译缓存已按 define 区分，问题只在 testrun 的文件级绿色标记）。`--dart-define` 放 `--` 之前（hottest 选项）。
-- 只跑 `app/test/arch` 的守卫：`cd app && flutter test test/arch` 仍可用（少见，一般随改动自动被 testrun 选中）。
+- 守卫测试（`app/test/arch`）：没有按路径过滤的参数，改动 `lib/` 后 testrun 会按 import 闭包自动选中相关守卫。
 - 需要 `flutter analyze` / `dart format`：testrun 不提供；**本地不跑 `flutter analyze` / `dart analyze`**，由 CI 跑；格式按 CONTRIBUTING 在提交前跑 `dart format`。
-- 包自身的测试：`cd packages/testrun && dart test`。
+- 包自身的测试：`cd packages/testrun && dart run bin/testrun.dart`（`packages/testrun` 的 dev 依赖里没有自己；其它包走 `cd packages/<pkg> && dart run ../testrun/bin/testrun.dart`）。
 
 ## 许可与来源
 
 - 缓存/选择层改自 [Erengun/elek](https://github.com/Erengun/elek) 0.1.1（MIT）。
 - 运行层是 vendored 的 [passsy/hottest](https://github.com/passsy/hottest) 0.4.0（Apache-2.0）。
-- 详见 `packages/testrun/README.md`；改动 testrun 后跑 `cd packages/testrun && dart test`。
+- 详见 `packages/testrun/README.md`；改动 testrun 后跑 `cd packages/testrun && dart run bin/testrun.dart`。

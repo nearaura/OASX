@@ -48,7 +48,7 @@ CI 会在 `v*` 标签上构建 Windows、MSIX 和 Android，并从 `master` 构�
 
 ## 测试规范
 
-使用 `flutter_test`，Widget 测试放 `app/test/`，用清晰的描述性名称。修改行为时补充或更新测试，只跑受影响的测试文件或目录（`cd app && dart run testrun`）；**本地禁止用 `flutter test` 逐文件跑（每次冷启动 30s）**，`flutter test` 只在 CI 用；**本地不跑 `flutter analyze` / `dart analyze`**，由 CI 执行，平时和提 PR 都不用跑。**批量验证**：一次测试失败列出的多个错误，先读完根因、一起改完再跑一次，不“改一行跑一次”（互斥、需逐个确认的除外）。写测试与优化慢测试的要点见 `.agents/skills/testrun`。优先覆盖用户可见流程和控制器/模型解析逻辑，项目不设覆盖率阈值。
+使用 `flutter_test`，Widget 测试放 `app/test/`，用清晰的描述性名称。修改行为时补充或更新测试，只跑受影响的测试文件或目录（`cd app && dart run testrun`；别的包用 `cd packages/<包> && dart run ../testrun/bin/testrun.dart`，见 CONTRIBUTING「常用检查」）。**本地禁止用 `flutter test` 逐文件跑（每次冷启动 30s）**，`flutter test` 只在 CI 用；**本地不跑 `flutter analyze` / `dart analyze`**，由 CI 执行，平时和提 PR 都不用跑。**批量验证**：一次测试失败列出的多个错误，先读完根因、一起改完再跑一次，不“改一行跑一次”（互斥、需逐个确认的除外）。写测试与优化慢测试的要点见 `.agents/skills/testrun`；测试文件命名（widget 用 `_widget_test.dart`、单元用 `_test.dart`、混合要拆）由 `test_file_naming` lint 检查（见 `docs/architecture.md` §2.6）。优先覆盖用户可见流程和控制器/模型解析逻辑，项目不设覆盖率阈值。
 
 ## 存储门面
 

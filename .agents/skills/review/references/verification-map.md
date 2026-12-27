@@ -11,7 +11,7 @@
 |---|---|
 | `app/lib` 页面/状态/服务 | 聚焦受影响测试；`flutter analyze` 交给 CI |
 | `app/lib/state` 持久化/解析与 fixture | 聚焦测试 + 手算一组输入/输出对照 fixture 字段 |
-| 路由/Skeleton 装配（`ui/skeleton/router/`、`app.dart`） | 聚焦 `test/page_skeleton_test.dart` 与 `test/arch`；路由装配无单测时至少手工启动一次 |
+| 路由/Skeleton 装配（`ui/skeleton/router/`、`app.dart`） | 聚焦 `test/page_skeleton*_widget_test.dart` 与 `test/arch`；路由装配无单测时至少手工启动一次 |
 | `app/lib/themes/`、`ui/themes/`、`l10n/`、`platform/` | 聚焦测试 + 对应平台运行一次 |
 | `app/pubspec.yaml`、`packages/` | 依赖解析 + 至少一个平台构建（analyze 交给 CI） |
 | 平台目录 `app/android`/`ios`/`windows`/`web` | 对应平台构建；真机结论不能由桌面替代 |
