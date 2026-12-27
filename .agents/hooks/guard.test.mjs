@@ -3,12 +3,10 @@ import assert from 'node:assert/strict'
 
 import { check, checkPayload, extractCommand, extractTool } from './guard.mjs'
 
-test('blocks flutter test, flutter analyze, dart analyze', () => {
+test('blocks flutter test and dart analyze', () => {
   for (const command of [
     'cd app && flutter test test/arch',
-    'flutter analyze',
     'dart analyze',
-    'from app: flutter --no-color analyze',
   ]) {
     const decision = check(command, 'pwsh')
     assert.ok(decision?.block, `expected block for: ${command}`)
@@ -16,8 +14,10 @@ test('blocks flutter test, flutter analyze, dart analyze', () => {
   }
 })
 
-test('allows testrun, flutter --version, git and other commands', () => {
+test('allows flutter analyze and testrun', () => {
   for (const command of [
+    'flutter analyze',
+    'cd app && flutter --no-color analyze',
     'cd app && dart run testrun',
     'dart run testrun --no-cache',
     'flutter --version',

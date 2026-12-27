@@ -2,15 +2,15 @@
   "blocked": [
     {
       "name": "flutter test",
-      "pattern": "\\bflutter\\s+(?:--?[\\w-]+\\s+)*(test|analyze)\\b",
+      "pattern": "\\bflutter\\s+(?:--?[\\w-]+\\s+)*test\\b",
       "flags": "i",
-      "reason": "本地不要跑 flutter test / flutter analyze（每次冷启动 30s，分析交 CI）。"
+      "reason": "本地不要跑 flutter test（每次冷启动 30s，分析交 CI）。"
     },
     {
       "name": "dart analyze",
       "pattern": "\\bdart\\s+analyze\\b",
       "flags": "i",
-      "reason": "本地不要跑 dart analyze（分析交 CI）。"
+      "reason": "本地不跑 dart analyze（分析交 CI）。"
     }
   ],
   "advice": "测试用：cd app && dart run testrun（增量，缓存命中即 2s；全量加 --no-cache）。",
