@@ -57,17 +57,12 @@ dsh-go 的实现可直接对照：`BrandMark`、`BrandLockup`、`brand_glyph.g.d
 
 ## 7. 代码质量管理体系
 
-按仓库要求单列。本域没有生成物之外的运行时代码，所以守卫集中在几何与依赖方向：
+本域没有生成物之外的运行时代码，守卫集中在几何、依赖方向和生成物：
 
-- **格式与静态检查**：`cd app && dart format --output=none --set-exit-if-changed lib/ui/brand test/ui/brand`；`cd app && flutter analyze`。
-- **单元测试**（`app/test/ui/brand/`）：
-  - `aspect`、`visualCentre` 与生成物一致（从生成文件读，不写死第二份）；
-  - 四个变体都能构造并绘制，不抛异常；
-  - `opticalShift` 的方向和量级正确（构图中心对称性）。
-- **架构守卫**（`app/test/arch/`）：`ui/brand/**` 不得 import `store/`、`state/`、`ui/settings`、`ui/home` 等业务目录；一条正则规则的测试即可。
-- **生成物守卫**：采用方案 A 时，`dart run tool/make_brand_mark.dart --check` 进 CI 汇总门；方案 B 时用 `dart run tool/check_brand_icons.dart` 比对图标清单。
-- **CI 挂载**：`flutter analyze` + `flutter test` + 上面的 `--check`，在现有汇总门里加一行。
-- **验证矩阵**：六端各看一次（Windows、macOS、Linux、Android、iOS、Web），检查清晰度、光学居中、深色底表现。拿不到设备的平台写「未运行」并附 `flutter devices` 输出。
+- **测试边界**（`test/ui/brand/`）：`aspect`、`visualCentre` 与生成物一致（从生成文件读，不写死第二份）；四个变体都能构造并绘制、不抛异常；`opticalShift` 的方向和量级正确。
+- **架构守卫**（`test/arch/`）：`ui/brand/**` 不得 import `store/`、`state/`、`ui/settings`、`ui/home` 等业务目录。
+- **生成物守卫**：采用方案 A 时，`dart run tool/make_brand_mark.dart --check`；方案 B 时，用 `dart run tool/check_brand_icons.dart` 比对图标清单。
+- **平台验证**：六端各看一次（Windows、macOS、Linux、Android、iOS、Web），检查清晰度、光学居中、深色底表现。
 
 ## 8. 开放问题
 

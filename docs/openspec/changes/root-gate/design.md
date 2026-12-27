@@ -177,18 +177,9 @@ final gateGlassWarmUpProvider = Provider<GlassWarmUp>(...);
 
 ## 8. 代码质量管理体系
 
-- **格式与静态检查**：`cd app && dart format --output=none --set-exit-if-changed lib/ui/skeleton/gate`；`flutter analyze`。
-- **表驱动单测**：§3 每条判定分支各一条，输入是字面量，断言 `(落点, reason)`。
-- **管线测试**：存储失败 → `/storage-error`；重试成功 → 回 `/gate` 重判；文案缺失 → 内置表，不停留。
-- **预热测试**：Windows + premium → 壳保留、提示卡出现、导航等待预热完成；standard / 非桌面 → 不调用预热；预热抛错 → 仍导航。
-- **行为测试**：`testWidgets` 四条——壳先出现；引导未完成 → `/onboarding`；无凭据 → `/login`；有凭据 → `/homeview`。
-- **架构守卫**（`app/test/arch`）：
-  - `app_router.dart` 不得出现 `redirectTo: 'instances/`；
-  - `app.dart` 不得出现 `RootGate.resolve` 或入口 `switch`；
-  - `gate/` 之外引用 `StorageGate` / `L10nGate` 为 0（搬迁完成）；
-  - `gate.dart` 不得 import `store/`（只接收两项值）。
-- **CI 挂载**：现有 `flutter analyze` + `flutter test`，不新增 job。
-- **验证矩阵**：桌面 / 移动端 / Web 各走一次：全新安装、老用户、深链、存储失败重试；Web 另看 `#/`。
+- **测试边界**：§3 每条判定分支一条（字面量输入，断言 `(落点, reason)`）；管线（存储失败 → `/storage-error`、重试成功 → 回 `/gate`、文案缺失 → 内置表）；预热（Windows + premium 等待、standard/非桌面不调用、抛错仍导航）；四条 `testWidgets`（壳先出现、引导未完成 → `/onboarding`、无凭据 → `/login`、有凭据 → `/homeview`）。测试位置：`test/ui/skeleton`、`test/page_skeleton_test.dart`。
+- **守卫**（`test/arch`）：`app_router.dart` 不得出现 `redirectTo: 'instances/`；`app.dart` 不得出现 `RootGate.resolve` 或入口 `switch`；`gate/` 之外引用 `StorageGate`/`L10nGate` 为 0；`gate.dart` 不得 import `store/`。
+- **平台验证**：桌面 / 移动端 / Web 各走一次全新安装、老用户、深链、存储失败重试；Web 另看 `#/`。
 
 ## 9. 和上一版（v1）的区别
 

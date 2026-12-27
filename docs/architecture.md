@@ -174,9 +174,7 @@ main.dart (ProviderScope)
 
 守卫：`app/test/arch/import_direction_test.dart`。它扫描 `lib/` 的相对路径、`package:oasx/` 路径、条件导入和导出，覆盖 ui 分层、`ui/` 不引用 `dart:io`、`state/` 域间不互引，以及禁止纯 `export` 转发文件（统一出口白名单只减不增）。
 
-```bash
-cd app && flutter test test/arch/import_direction_test.dart
-```
+运行命令见 [CONTRIBUTING.md 的「常用检查」](../CONTRIBUTING.md#常用检查) 的架构守卫行。
 
 - 写法守卫由 packages/style_lints 的 prefer_exui_chain 在 flutter analyze 与 IDE 中执行，结合实际元素身份、参数类型和支持范围要求使用链式写法。插件测试验证报告与合法原生输入放行。app/test/arch/style_boundary_test.dart 负责样式扩展定义位置和依赖边界，具体规则见 style-system 设计的「代码质量管理体系」。
 - 生成物（`*.gr.dart`、`*.g.dart`、`*.freezed.dart`）不参与分层判断：`app_router.gr.dart` 需要引用所有页面。
@@ -222,6 +220,58 @@ cd app && flutter test test/arch/import_direction_test.dart
 `oas_platform` 不依赖 OASX 应用：通用通知请求、能力和平台点击事件归平台包；业务 `Notice`、`NoticeSink`、主机/会话目标及路由归 App。App 的平台适配器实现 `NoticeSink` 并转换通用请求，平台包不反向实现 App 接口。通道常量只在平台包定义。
 
 `app/test/arch/platform_dependency_test.dart` 检查平台包 `lib/`、`test/`、`tool/`、`example/` 的 import、export、part、URI 型 part of 和条件分支，拒绝引用 `package:oasx/` 或解析到 `app/` 的文件路径；同时检查 pubspec 的依赖、开发依赖和覆盖声明，拒绝应用包名与指向应用的 path。实际扫描 packages/oas_platform，并用临时目录正反例验证扫描器。运行 `cd app && flutter test test/arch`。
+
+### 2.6 Widget 测试的 pump 使用优先级
+
+写 `testWidgets` 时按下面的顺序选推进方式，从省到贵：
+
+1. **先缩小被测范围，不要用 `openApp()`**：只测某个控件或某段交互时，直接 pump 被测子树，包装成 `ProviderScope + MaterialApp(home: 被测页)`，只 override 它真正依赖的 provider。`app/test/page_skeleton*_test.dart` 里的 `openApp()` 会拉起整个 `OasxApp`（路由、全局 provider、启动流程、壁纸和通知宿主），再靠 settle 等它稳定，页面骨架测试的大部分耗时都花在这里；只有测试目标本身就是启动流程、路由或全局装配时，才允许启动整个 App，也不要在每个测试文件里再复制一份 `openApp()`。
+2. **`pump()`**：只走一帧。点一下按钮、同步改了状态、不需要等动画或异步加载时用。
+3. **`pump(Duration(...))`**：把假时钟一次跳到目标时刻，期间到期的定时器会触发，但只算一帧。只用于毫秒级推进；一次推进 1 秒及以上由 `avoid_long_pump`（WARNING）禁止。为了绕开 Toast、提示等 UI 遮挡而被动等它消失时，改成 `ensureVisible` / `scrollUntilVisible` 主动把目标滚进视口，或把提示展示时长做成可注入配置。
+4. **`pumpAndSettle()`**：反复推进直到没有待跑的帧和定时器。只在确实需要等动画或异步加载自然收尾时才用，不要当默认收尾动作。
+
+`pump` 和 `pumpAndSettle` 用的都是假时钟，不会真的等待真实时间；慢在每帧都要把整棵 widget 树重算、重新布局，以及区间内到期的定时器/动画回调都会跑一遍。`pumpAndSettle()` 的 100ms 步长每推一步都要重算整树，测试里用 `openApp()` 启动整个 App 再多次 settle 会把单个文件拖到几十秒。反过来也不能把 `pumpAndSettle()` 盲目换成 `pump()`：动画或异步 provider 还没结束时，断言会失败。
+
+**冻动画**指在测试的 `MaterialApp.builder` 里给子树套一层 `disableAnimations`，让过渡动画直接跳到终态、不再持续产出帧：
+
+```dart
+MaterialApp(
+  home: child,
+  builder: (context, child) => MediaQuery(
+    data: MediaQuery.of(context).copyWith(disableAnimations: true),
+    child: child!,
+  ),
+)
+```
+
+这样 `pump()` 一帧就能拿到稳定布局，不用靠 `pumpAndSettle()` 反复拨帧等动画播完；`app/lib/ui/common/component/keyboard_motion.dart:56` 已读取 `MediaQuery.disableAnimationsOf(context)`，会直接生效。注意这个标志只对遵循它的 Material / 隐式动画起作用，自建 `AnimationController` 不会自动停，遇到这类控件仍需显式推进或单独处理。
+
+替代 `openApp()` 的最小测试入口就是「局部子树 + 冻动画」两件事合在一起：
+
+```dart
+Future<void> pumpPage(WidgetTester tester, Widget page, {List<Override> overrides = const []}) async {
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: overrides,
+      child: MaterialApp(
+        theme: buildLightTheme(),
+        home: page,
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context).copyWith(disableAnimations: true),
+          child: child!,
+        ),
+      ),
+    ),
+  );
+  await tester.pump();
+}
+```
+
+只传被测页真正需要的 `overrides`，不给整个 App 配路由和全局 host；这样加载、主题和动画都不会把单条测试拖慢。
+
+**以后新增或修改 widget 测试一律不用 `openApp()`**，存量 `page_skeleton*_widget_test.dart` 中的 `openApp()` 逐步按上面的方式迁移。若测试目标确实需要整 App 装配（例如启动流程、全局路由或跨页状态），允许暂留 `openApp()`，但它必须提供 `freezeAnimations` 开关并默认冻动画；只有验证过渡动画、窗口尺寸切换等依赖动画过程的用例才显式传 `freezeAnimations: false`。
+
+**测试文件命名**：内容含 `testWidgets(...)` 调用的 widget 测试文件必须以 `_widget_test.dart` 结尾；只含 `test(...)` 的单元测试文件以 `_test.dart` 结尾且不得以 `_widget_test.dart` 结尾；同一文件混用两种调用时把 `test(...)` 拆到独立的 `*_test.dart`。由 `packages/style_lints` 的 `test_file_naming`（WARNING）在 `flutter analyze` 与 IDE 中按 AST 检查，正反例见 `packages/style_lints/test/test_file_naming_test.dart`；文件命名也服务于 `testrun`/hottest 的文件级并行调度。
 
 ## 3. 原生层
 
@@ -355,14 +405,17 @@ Dart 侧 `xxx_bridge.dart` 对应原生侧同名类，通道名 `oasx/platform/x
 6. **平台能力**。在装配入口选择实现，缺失能力抛 `CapabilityMissing`。见 §3。
 7. **验证边界**。进程、窗口、权限和后台行为在受影响平台实跑，记录实际验证范围。见 §10。
 8. **注释**。确需解释时写单行 `// <说明> 见 docs/<原文档>.md$<编号>`，来源必须是已有设计文档。
+9. **Widget 测试推进方式**。不要用 `openApp()`，先缩小被测范围并冻动画，再依次选 `pump()`、`pump(Duration)`，最后才用 `pumpAndSettle()`。见 §2.6。
 
 ## 8. 改哪儿：任务导航
 
 新目录尚未落地，下表「主要文件」列的是目标位置。落地前实际改动只能落在 `lib-bak/` 之外的现有文件上。
 
+表中「检查」列是本域要覆盖的行为与守卫，**不是命令**；运行命令统一见 [CONTRIBUTING.md 的「常用检查」](../CONTRIBUTING.md#常用检查)。写「依赖守卫」的是 CI 的 `analyze` job 跑的 `test/arch` 与静态分析，本地不重复跑。
+
 | 要改什么 | 先读 | 主要文件 | 检查 |
 |---|---|---|---|
-| 新增一个页面 | §2.2、§2.5 | `ui/<域>/<域>_page.dart` | `flutter analyze`；进 CI 的依赖守卫必须过 |
+| 新增一个页面 | §2.2、§2.5 | `ui/<域>/<域>_page.dart` | 本域测试覆盖该页面行为；依赖守卫与静态分析由 CI 的 `analyze` job 跑 |
 | 新增一个界面域 | §2.2、§2.5 | `ui/<域>/`、本节表格 | 一级目录即层，守卫自动纳入；本表格与守卫规则保持一致 |
 | 新增一个订阅 | §5.2 | `ws/event.dart`、`ws/topic.dart` | 主题名与后端注册名逐字一致；单测用后端夹具 |
 | 新增一个动作 | §5.3 | `ws/rpc.dart` | 单测覆盖成功、超时、服务端错误三种结果 |
@@ -371,11 +424,11 @@ Dart 侧 `xxx_bridge.dart` 对应原生侧同名类，通道名 `oasx/platform/x
 | 安装与环境检测 | §2.4、§3.1 | `host/local/detect.dart`、`installer.dart` | 有/无 Python 环境各跑一次 |
 | 进程启动与守护 | §3.1 | `host/local/launcher.dart`、`supervisor.dart` | 端口占用、启动即退出、连续崩溃三种情形 |
 | 新增平台能力 | §3.2 | `platform/*/xxx_bridge.dart`、`platform/channel.dart` | 四端能力表单测；不支持端抛 `CapabilityMissing` |
-| 存储门面 | §2.5 | `tool/check_store_boundary.dart`、`test/arch/store_direction_test.dart` | `cd app && dart run tool/check_store_boundary.dart && flutter test test/arch` |
+| 存储门面 | §2.5 | `tool/check_store_boundary.dart`、`test/arch/store_direction_test.dart` | 存储门面那一行（见 CONTRIBUTING「常用检查」） |
 | 新增资产 | §6 | `docs/assets/`（真源）、`app/assets/`（产物） | `app/tool/check_assets.py`；真源与产物同一个提交 |
-| 依赖方向 | §2.5 | `test/arch/import_direction_test.dart`、`test/arch/update_boundary_test.dart` | `cd app && flutter test test/arch` |
-| 应用内更新 | §10 | `app/lib/update/`、`state/update/`、`platform/update/`、`ui/update/` | `cd app && flutter test test/update test/state/update test/ui/update test/notices`；平台安装写 `docs/testing/` |
-| 发布脚本 | §10 | `app/tool/release.py`、`app/tool/tests/test_release.py` | 仓库根运行 `uv run --locked python -m unittest discover -s app/tool/tests -p "test_*.py"`；真实标签/密钥写「未运行」 |
+| 依赖方向 | §2.5 | `test/arch/import_direction_test.dart`、`test/arch/update_boundary_test.dart` | 架构守卫那一行（见 CONTRIBUTING「常用检查」） |
+| 应用内更新 | §10 | `app/lib/update/`、`state/update/`、`platform/update/`、`ui/update/` | 更新域测试（路径见 CONTRIBUTING「常用检查」的应用代码行）；平台安装写 `docs/testing/` |
+| 发布脚本 | §10 | `app/tool/release.py`、`app/tool/tests/test_release.py` | 应用脚本那一行（见 CONTRIBUTING「常用检查」）；真实标签/密钥写「未运行」 |
 | CI | §10 | `.github/workflows/ci.yml` | 本地无法完整验证，写「交给 CI」 |
 | 发布 | §10 | `.github/workflows/release-*.yml`、`app/tool/release.py` | 本地只跑脚本假服务测试；真实远端发布写「未运行」 |
 
@@ -383,7 +436,7 @@ Dart 侧 `xxx_bridge.dart` 对应原生侧同名类，通道名 `oasx/platform/x
 
 ```text
 docs/
-├─ architecture.md              本文：代码地图、约定、验证矩阵
+├─ architecture.md              本文：代码地图、约定、验证选择（命令见 CONTRIBUTING）
 ├─ changelog.md                 按版本记录改动，发版时取对应版本正文
 ├─ release.md                    发版与应用内更新约定
 ├─ roadmap.md                    空占位，排期前补
@@ -414,23 +467,11 @@ OpenSpec 的进行中变更一般含 `proposal.md`、`specs/<capability>/spec.md
 
 ## 10. 验证与 CI
 
-按 `AGENTS.md` 的验证矩阵选最小充分集。应用检查在 `app/` 运行，只记录真实执行的命令与退出码。
-
-| 改动面 | 命令 |
-|---|---|
-| 应用代码 | `cd app && flutter pub get && dart format --output=none --set-exit-if-changed lib test && flutter test test/arch && flutter analyze --no-fatal-infos && flutter test` |
-| 依赖方向 | `cd app && flutter test test/arch` |
-| 样式等价测试 | `cd app && flutter test test/ui/common/style` |
-| 样式写法守卫 | `cd app && flutter test test/arch`（含 `style_boundary_test.dart`） |
-| 样式插件 | `cd packages/style_lints && dart pub get && dart format --output=none --set-exit-if-changed lib test && dart analyze && dart test` |
-| 存储门面 lint | `cd app && dart run tool/check_store_boundary.dart` |
-| 格式 | `cd app && dart format --output=none --set-exit-if-changed lib test` |
-| lint | `cd app && flutter analyze --no-fatal-infos`（`analysis_options.yaml` 中提升为 warning / error 的规则会阻断） |
-| 桌面构建 | `cd app && flutter build windows`（另 macos / linux） |
-| 移动构建 | `cd app && flutter build apk --release`（iOS 需 macOS） |
-| Web 构建 | `cd app && dart run tool/prepare_web_storage.dart && flutter build web --base-href="/OASX/"` |
+**测试、lint、格式和构建命令的唯一真源是 [CONTRIBUTING.md 的「常用检查」](../CONTRIBUTING.md#常用检查)**，本节不再列命令清单，只说明按改动面怎么选和 CI 做什么。按改动面选最小充分集，应用检查在 `app/` 运行，只记录真实执行的命令与退出码。**本地只跑最小充分集**：先聚焦受影响文件/目录并改完已知问题再验证；**批量验证**——一次测试失败列出的多个错误先全部读完、一起改完再重跑，不按“改一行 → 跑一次”逐条收敛（见 `AGENTS.md`「测试规范」）。**提 PR 的最低要求是相关测试通过**（本地应用测试默认用 `cd app && dart run testrun`，见 `.agents/skills/testrun`）；`flutter analyze`、全量 `flutter test`、全量格式检查、`check_store_boundary.dart` 和 `test/arch` 由 CI 的 `analyze`、`test` job 执行，平时写代码和提 PR 都不需要手动跑，除非改动直接触及对应规则。CI 结果以 `ci-ok` 为准。
 
 **CI 门禁**：`.github/workflows/ci.yml` 的 `ci-ok` job 汇总 `changes`、`analyze`、`test`。应用改动要求格式、结构守卫、lint 与静态分析、测试全部成功；触及 `packages/style_lints/` 时 analyze job 还会执行插件依赖、格式、静态分析与测试。纯文档改动要求这些 job 正确跳过；范围判定失败或必跑检查异常则汇总失败。`CI OK` 需由维护者在 GitHub 登记为 `solana` 的 PR 必需检查，登记前 CI 只是报告。
+
+**本机限制**：这台开发机跑不动全量，默认不跑全量测试/编译，把重活推给 CI；**本地不跑 `flutter analyze` / `dart analyze`**（CI 的 `analyze` job 跑），测试统一走 `dart run testrun`。
 
 引用基线时必须说明口径，不能把「其余通过」写成「测试通过」。
 

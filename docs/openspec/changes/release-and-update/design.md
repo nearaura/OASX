@@ -185,17 +185,11 @@ app/lib/update/
 
 ### 11. 代码质量管理体系
 
-- **格式与静态分析**：`cd app && dart format lib test`、`flutter analyze lib test`。
-- **测试**：
-  - `cd app && flutter test test/update test/state/update test/notices test/ui/update test/ui/settings/about_view_test.dart test/arch`
-  - 全量：`cd app && flutter test`
-  - 发布脚本：从仓库根运行 `uv run --locked python -m unittest discover -s app/tool/tests -p "test_*.py"`，覆盖 R1–R3，使用假服务和哨兵令牌，不访问真实远端。
-- **架构守卫**：`app/test/arch/update_boundary_test.dart` 约束更新域隔离、关于页/更新面板不互引、通知无删除入口、更新面板 Star 入口；`import_direction_test.dart` 继续约束状态域和 UI 分层。
-- **存储边界**：`cd app && dart run tool/check_store_boundary.dart`。
-- **发布时机矩阵**：Windows 与 Android 必需产物全部上传并回读 → 生成签名清单 → 草稿转正式 → 镜像；缺产物、回读失败、签名失败阻断正式发布；镜像失败不回滚官方；预发布跳过公开镜像。
-- **Android 构建守卫**：`release-android.yml` 用 `--android-project-arg=force-version-code-ignoring-abi=true` 关闭 Google Play 的 ABI 偏移，并用 `aapt` 校验 universal 与分 ABI APK 的 `versionCode` 等于构建号；避免客户端安装预检和版本显示与清单不一致。
-- **CI**：Flutter 格式/分析/测试和 Python unittest 进入现有 `.github/workflows/ci.yml` 的 `test` job 与 `ci-ok`；不新增必需检查名。发布工作流只调用唯一 Python 入口。
-- **人工平台记录**：Windows 和 Android 的实际检查、下载、校验、安装和重启记录写在 `docs/testing/release-and-update-windows.md` 与 `docs/testing/release-and-update-android.md`；未运行按仓库规则附命令输出。
+- **测试边界**：`test/update`、`test/state/update`、`test/notices`、`test/ui/update`、`test/ui/settings/about_view_test.dart`（触及更新边界时包括 `test/arch`）；发布脚本测试覆盖 R1–R3，使用假服务和哨兵令牌，不访问真实远端。
+- **守卫**：`update_boundary_test.dart` 约束更新域隔离、关于页/更新面板不互引、通知无删除入口、更新面板 Star 入口；`import_direction_test.dart` 约束状态域和 UI 分层。
+- **发布时机矩阵**：Windows 与 Android 必需产物上传并回读 → 生成签名清单 → 草稿转正式 → 镜像；缺产物、回读失败、签名失败阻断正式发布；镜像失败不回滚官方；预发布跳过公开镜像。
+- **Android 构建守卫**：`release-android.yml` 用 `force-version-code-ignoring-abi=true` 关闭 Google Play 的 ABI 偏移，并用 `aapt` 校验 universal 与分 ABI APK 的 `versionCode` 等于构建号。
+- **人工平台记录**：Windows/Android 的检查、下载、校验、安装和重启记录写在 `docs/testing/release-and-update-windows.md` 与 `docs/testing/release-and-update-android.md`。
 
 #### 验证结果（2026-12-23）
 

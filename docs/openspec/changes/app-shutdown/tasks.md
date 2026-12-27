@@ -37,7 +37,7 @@
 - [ ] 5.1 `ExitSequence` 四条路径单测（正常/超时/flush 抛错/close 抛错）
 - [ ] 5.2 断言并行阶段与失败后 `setPreventClose(true)`
 - [ ] 5.3 `app/test/arch` 增加「禁止 destroy()」规则
-- [ ] 5.4 `cd app && flutter analyze`、`cd app && flutter test` 通过
+- [ ] 5.4 按 CONTRIBUTING「常用检查」跑相关测试；`flutter analyze` 与全量检查交给 CI
 
 ## 6. 验收
 

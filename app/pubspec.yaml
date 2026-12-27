@@ -45,7 +45,7 @@ dependencies:
   get_storage: ^2.1.1 # 本地存储
   expansion_tile_group: ^1.2.3 # 多级列表
   treemenu2: ^0.0.2 # 菜单
-  flutter_launcher_icons: ^0.13.1 # 自定义启动图片
+  flutter_launcher_icons: 0.14.4 # 自定义启动图片
   window_manager: ^0.4.2 # 自定义window窗口
   screen_retriever: ^0.2.2 # 显示器工作区
   easy_rich_text: ^2.1.0 # 富文本
@@ -62,8 +62,6 @@ dependencies:
   path: ^1.9.0
   path_provider: ^2.1.1
   file_picker: ^13.6.1 # 选择文件夹
-  shell: ^2.0.0
-  process_run: ^0.13.3 # 执行shell命令
   package_info_plus: ^10.2.2 # 获取版本信息
   code_editor:
     path: ../packages/code_editor # vendored，仓库根 packages/
@@ -126,6 +124,8 @@ dev_dependencies:
   auto_route_generator: ^10.6.0
   build_runner: ^2.16.1
   drift_dev: 2.36.0
+  testrun:
+    path: ../packages/testrun
 flutter:
   # The following line ensures that the Material Icons font is
   # included with your application, so that you can use the icons in

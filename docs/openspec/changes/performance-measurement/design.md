@@ -100,11 +100,8 @@
 
 ## 8. 代码质量管理体系
 
-- **命令**：`cd app && flutter analyze`；`cd app && flutter test test/dev`；`cd app && dart format --output=none --set-exit-if-changed lib/dev test/dev`。
-- **守卫**：统计函数逐值断言（median/p95/jank 边界）；产物字段名由测试锁定，改字段必须先改测试。
-- **不写 flaky 断言**：测试里不出现「真实耗时小于 X」，只用构造样本。
-- **CI 挂载**：随现有 `test` job；不新增 workflow。
-- **验证矩阵**：六个平台（Android、iOS、Linux、macOS、Web、Windows）各至少一次；鸿蒙同口径后续纳入。速度与帧率用 profile，Web 用浏览器 Performance，release 只记 RSS 与体积。
+- **测试边界**（`test/dev`）：统计函数逐值断言（median/p95/jank 边界）；产物字段名由测试锁定，改字段必须先改测试；不写「真实耗时小于 X」，只用构造样本。
+- **平台验证**：六个平台各至少一次；速度与帧率用 profile，Web 用浏览器 Performance，release 只记 RSS 与体积。
 
 ## 9. 边界（测不到什么）
 

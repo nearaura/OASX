@@ -1,0 +1,197 @@
+import 'dart:io';
+import 'dart:math';
+import 'package:testrun/src/hottest/progress.dart';
+import 'package:testrun/src/hottest/run/result.dart';
+import 'package:testrun/src/hottest/run/worker_process.dart';
+import 'package:testrun/src/hottest/test_report.dart';
+
+/// The Flutter settings that differed between a test's run alone and in
+/// order, and how a test puts them back.
+List<String> _settingsLines(List<String> settings) => [
+  if (settings.isNotEmpty) ...[
+    '  Flutter settings at its start:',
+    for (final setting in settings) '    $setting',
+    '  An earlier test changes them without putting them back, as addTearDown(tester.view.reset) would.',
+  ],
+];
+
+/// What happened to a flaky test, only what the run saw: the test it ran
+/// after, and that it passed alone.
+String flakyStatement(List<String> names, TestResult result, {bool flutter = true}) {
+  final unit = flutter ? 'engine' : 'isolate';
+  if (result.infraFailure) {
+    return 'It failed because its worker or $unit hung or exited, and passed on a rerun in a fresh $unit.\n'
+        'It may be flaky.';
+  }
+  if (result.ranAlone) {
+    return 'It failed as the first test of its file, and passed on a rerun in a fresh $unit.\n'
+        'It may be flaky.';
+  }
+  return 'It failed in file order, and passed on an in-order rerun in a fresh $unit.\n'
+      'It may be flaky.';
+}
+
+/// Prints the output and errors of failed and flaky tests, flaky ones as
+/// they failed first.
+void reportFailures(List<String> names, Map<int, TestResult> results, {bool flutter = true}) {
+  final unit = flutter ? 'engine' : 'isolate';
+  for (final MapEntry(key: index, value: result) in results.entries) {
+    final header = switch (result.outcome) {
+      TestOutcome.failed =>
+        result.passedAlone
+            ? '✗ ${testLabel(names[index])}\n'
+                  '  It failed after earlier tests of its file, and passed alone in a fresh $unit.\n'
+                  '  It may depend on state an earlier test of its file left behind, or be flaky itself.'
+                  '${_settingsLines(result.differingSettings).map((line) => '\n$line').join()}'
+            : '✗ ${testLabel(names[index])}',
+      TestOutcome.flaky =>
+        '⚠ flaky: ${testLabel(names[index])}\n'
+            '${flakyStatement(names, result, flutter: flutter).split('\n').map((line) => '  $line').join('\n')}',
+      TestOutcome.passed || TestOutcome.skipped => null,
+    };
+    if (header == null) {
+      continue;
+    }
+    stdout
+      ..writeln('\n$header')
+      ..writeln(result.output ?? '')
+      ..writeln(result.errors.join('\n'));
+  }
+}
+
+/// Prints why the [broken] test files don't compile, or for those of
+/// [undeclarable], why their main threw.
+void reportBroken(Map<String, String> broken, {Set<String> undeclarable = const {}}) {
+  for (final MapEntry(key: file, value: output) in broken.entries) {
+    stdout
+      ..writeln(undeclarable.contains(file) ? '\n✗ $file failed to load: its main threw' : '\n✗ $file does not compile')
+      ..writeln(output.trim());
+  }
+}
+
+/// Prints the errors of the tearDownAlls that threw, by file.
+void reportTearDownFailures(Map<String, List<String>> failures) {
+  for (final MapEntry(key: file, value: errors) in failures.entries) {
+    stdout
+      ..writeln('\n✗ $file "(tearDownAll)"')
+      ..writeln(errors.join('\n').trim());
+  }
+}
+
+/// Prints which files' tearDownAll crashed their worker since the last
+/// call, with what the worker printed. Their tests' results stand: the
+/// tests passed or failed before.
+void reportTearDownCrashes() {
+  // Once per file, with --isolation=test it crashes after every test.
+  final byFile = <String, List<TearDownCrash>>{};
+  for (final crash in tearDownCrashes) {
+    (byFile[crash.file] ??= []).add(crash);
+  }
+  tearDownCrashes.clear();
+  for (final MapEntry(key: file, value: crashes) in byFile.entries) {
+    final crash = crashes.first;
+    final times = crashes.length > 1 ? ', ${crashes.length} times' : '';
+    stdout
+      ..writeln('\n⚠ tearDownAll of $file crashed its worker (exit code ${crash.exitCode}$times)')
+      ..writeln('  The results of its tests stand.');
+    final log = crash.log.trim();
+    if (log.isNotEmpty) {
+      final lines = log.split('\n');
+      // The end of a long log, where the crash shows.
+      final shown = lines.length > 40 ? ['...', ...lines.sublist(lines.length - 40)] : lines;
+      stdout.writeln(shown.map((line) => '  $line').join('\n'));
+    }
+  }
+}
+
+/// The file and the rest of a test's name, which starts with the file.
+/// A test as hottest prints it, its name quoted to tell it from the text
+/// around it: `test/a_test.dart "group test"`.
+String testLabel(String fullName) {
+  final (file, name) = splitTestName(fullName);
+  return '$file "$name"';
+}
+
+(String, String) splitTestName(String name) {
+  final space = name.indexOf(' ');
+  return space < 0 ? (name, '') : (name.substring(0, space), name.substring(space + 1));
+}
+
+/// Returns a warning when a single file dominated a multi-file file-isolation
+/// run while other workers sat idle, suggesting splitting the file (or using
+/// `--isolation=test`) to save execution time. Returns null otherwise.
+String? slowFileWarning({
+  required List<String> names,
+  required Map<int, TestResult> results,
+  required int testsPhaseMs,
+  required int workers,
+}) {
+  if (workers <= 1 || testsPhaseMs < 5000) {
+    return null;
+  }
+  final byFile = <String, ({int tests, int ms})>{};
+  var totalTestMs = 0;
+  for (final MapEntry(key: index, value: result) in results.entries) {
+    if (result.skipped) {
+      continue;
+    }
+    final file = splitTestName(names[index]).$1;
+    final prev = byFile[file];
+    byFile[file] = (tests: (prev?.tests ?? 0) + 1, ms: (prev?.ms ?? 0) + result.ms);
+    totalTestMs += result.ms;
+  }
+  if (byFile.length <= 1 || totalTestMs <= 0) {
+    return null;
+  }
+  final evenShareMs = totalTestMs / workers;
+  final bottlenecks = [
+    for (final MapEntry(key: file, value: stats) in byFile.entries)
+      if (stats.tests >= 2 && stats.ms >= testsPhaseMs * 0.75 && stats.ms > evenShareMs * 1.25)
+        (file: file, tests: stats.tests, ms: stats.ms),
+  ]..sort((a, b) => b.ms.compareTo(a.ms));
+  if (bottlenecks.isEmpty) {
+    return null;
+  }
+  final phaseLabel = formatDuration(Duration(milliseconds: testsPhaseMs));
+  if (bottlenecks.length == 1) {
+    final b = bottlenecks.single;
+    final fileLabel = formatDuration(Duration(milliseconds: min(b.ms, testsPhaseMs)));
+    return '⚠ ${b.file} (${b.tests} tests) took $fileLabel of the $phaseLabel test run on 1 of $workers workers.\n'
+        '  Split it into smaller test files to run it across workers and save time, '
+        'or pass --isolation=test if its tests are independent.';
+  }
+  final shown = bottlenecks.take(3).toList();
+  final more = bottlenecks.length - shown.length;
+  return [
+    '⚠ ${bottlenecks.length} files took most of the $phaseLabel test run on $workers workers:',
+    for (final b in shown)
+      '  ${b.file} (${b.tests} tests, ${formatDuration(Duration(milliseconds: min(b.ms, testsPhaseMs)))})',
+    if (more > 0) '  and $more more',
+    '  Split them into smaller test files to run them across workers and save time, or pass --isolation=test if their tests are independent.',
+  ].join('\n');
+}
+
+/// Returns a tip suggesting `--isolation=file` when a per-test run executed
+/// many tiny tests, or null otherwise.
+String? isolateFilesHint({
+  required int ranTests,
+  required int fileCount,
+  required int testBodyMs,
+  required int testsPhaseMs,
+  required bool flutter,
+}) {
+  if (ranTests < 200 || testsPhaseMs < 2000 || ranTests <= fileCount) {
+    return null;
+  }
+  final avgTestMs = testBodyMs / ranTests;
+  if (avgTestMs > 5) {
+    return null;
+  }
+  final unit = flutter ? 'engine' : 'isolate';
+  final avgLabel = avgTestMs < 1 ? '<1ms' : '${avgTestMs.toStringAsFixed(1)}ms';
+  return 'Tip: $ranTests small tests averaged $avgLabel each '
+      '(${formatDuration(Duration(milliseconds: testBodyMs))} of test work in '
+      '${formatDuration(Duration(milliseconds: testsPhaseMs))}).\n'
+      '  --isolation=file can be faster by reusing one $unit per file, '
+      'at the risk of shared state between tests in the same file.';
+}

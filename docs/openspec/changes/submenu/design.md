@@ -94,10 +94,6 @@ Figma 对照文件为 [light_mode.svg](../../../assets/figma/light_mode.svg) 和
 
 ## 代码质量管理体系
 
-- 格式和静态分析运行 `cd app && dart format lib test`、`cd app && flutter analyze`。`style_lints` 中的 `no_hardcoded_submenu_colors` 守卫 `_TaskToolbar` 不直接创建 `Color(...)` 或读取 `Colors.*`，工具栏颜色必须从当前 `ThemeData` 或主题扩展获取。
-- 行为、迁移和图标覆盖契约运行 `cd app && flutter test test/arch test/page_skeleton_test.dart test/themes/theme_pack_test.dart test/ui/submenu test/ui/settings/appearance_page_test.dart`。其中 `submenu_theme_boundary_test.dart` 锁定工具栏主题取色边界，`theme_pack_test.dart` 锁定普通卡片填充与子菜单填充的隔离。测试守卫应覆盖五个样式的顺序、旧偏好迁移、无样式时槽位移除、分组文件夹图标、统一 `AppIcons.jobs` 兜底、原生资源引用存在性，以及全部 56 个任务在四种有图标模式中有映射并出现在展示页。
-- 存储边界检查运行 `cd app && dart run tool/check_store_boundary.dart`。
-- CI 挂载在 `.github/workflows/ci.yml` 的格式检查、架构守卫、`flutter analyze --no-fatal-infos` 和完整 Flutter 测试步骤中，由汇总门 `ci-ok` 阻塞未通过的检查。本域测试随完整 `flutter test` 执行。
-- 验证矩阵包含 Windows、Web、Android。Windows 和 Web 检查五种样式与各屏宽行指示；Android 检查资源随包加载、设置迁移和窄屏指示。未运行的平台须按仓库平台验证规则记录实际环境输出。
-
-组件测试覆盖四种设备状态映射、五种图标样式、无图标时的标签起点、180–200 dp 宽度边界、14 dp 展开／折叠和进入指示、12 dp 子级缩进、默认文字颜色、停用浅色和选中字重。每个任务的图标语义映射按 [图标要求](icon-requirements.md) 验收。
+- **测试边界**（`test/ui/submenu`，触及公共框架或外观页时加 `test/page_skeleton_test.dart`、`test/themes/theme_pack_test.dart`、`test/ui/settings/appearance_page_test.dart`）：`submenu_theme_boundary_test.dart` 锁定工具栏主题取色边界，`theme_pack_test.dart` 锁定普通卡片与子菜单填充的隔离；覆盖五个样式的顺序、旧偏好迁移、无样式时槽位移除、分组文件夹图标、`AppIcons.jobs` 兜底、原生资源引用存在性，以及全部 56 个任务在四种有图标模式中有映射并出现在展示页。组件测试覆盖四种设备状态映射、五种图标样式、无图标时的标签起点、180–200 dp 宽度边界、14 dp 展开/折叠和进入指示、12 dp 子级缩进、默认文字颜色、停用浅色和选中字重；图标语义映射按 [图标要求](icon-requirements.md) 验收。
+- **守卫**：`style_lints` 的 `no_hardcoded_submenu_colors` 要求 `_TaskToolbar` 不直接创建 `Color(...)` 或读取 `Colors.*`，颜色从当前 `ThemeData` 或主题扩展取。
+- **平台验证**：Windows、Web 检查五种样式与各屏宽行指示；Android 检查资源随包加载、设置迁移和窄屏指示。

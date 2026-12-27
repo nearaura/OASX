@@ -9,13 +9,13 @@ import 'package:oasx/ui/common/navigator/menu_data.dart'
     show primaryMenuIndexOf, primaryMenuProvider;
 import 'package:oasx/ui/common/navigator/menu_view.dart';
 import 'package:oasx/ui/common/navigator/page_navigation.dart';
-import 'package:oasx/ui/submenu/menu_data.dart'
-    show secondaryMenuIndexOf, secondaryMenuIdForPath, secondaryMenuProvider;
 import 'package:oasx/ui/community/star_prompt_host.dart';
 import 'package:oasx/ui/skeleton/app_update_host.dart';
 import 'package:oasx/ui/skeleton/layout/layout.dart';
 import 'package:oasx/ui/skeleton/layout/narrow.dart';
 import 'package:oasx/ui/skeleton/router/app_router.gr.dart';
+import 'package:oasx/ui/submenu/menu_data.dart'
+    show secondaryMenuIndexOf, secondaryMenuIdForPath, secondaryMenuProvider;
 import 'package:oasx/ui/submenu/menu_view.dart';
 
 @RoutePage(name: 'SkeletonRoute')

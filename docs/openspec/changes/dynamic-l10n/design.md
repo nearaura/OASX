@@ -266,19 +266,9 @@ app/lib/ui/settings/
 
 ## 七、代码质量管理体系
 
-按 `AGENTS.md`「工程文档与技能」的约定，本域单列本章，规则以机器可跑的命令和守卫落地，不靠人工记。参照 dsh-Go 的做法：生成物配 `--check`、架构约束写成测试守卫、契约写成 gate 清单、CI 强制汇总。
+### 测试边界
 
-### 检查命令（执行前必跑）
-
-```
-cd app && dart format lib test
-cd app && flutter analyze
-cd app && flutter test
-cd app && dart run tool/check_store_boundary.dart
-cd app && flutter test test/arch
-```
-
-本域没有生成物（`gen-l10n` 已排除），因此**不需要**生成物 `--check` 脚本；夹具 JSON 若日后改成外部真源，再补 `--check` 并挂 CI 的 `git diff --exit-code`。
+本域测试在 `test/l10n`、`test/ui/settings/language_settings_test.dart`、`test/ui/skeleton/language_switch_test.dart`，关注查找语义、全语言 key 对齐、离线缓存、语言偏好切换与刷新。本域没有生成物（`gen-l10n` 已排除），不需要 `--check` 脚本。运行命令见 CONTRIBUTING「常用检查」。
 
 ### lint / 守卫规则
 
@@ -295,26 +285,17 @@ cd app && flutter test test/arch
 - **原子写入 gate**：code review 检查 `syncFromOas()` 的落盘只调用 `BlobStore.writeAtomic` / `writeFolder`，不允许出现裸 `File.writeAsString`；改动 gate 本身时必须证明没放宽约束。
 - **夹具契约**：`FakeOasTranslationSource` 的 payload 必须与真实 WS 契约同形（按语言分组的 `Map<String, Map<String, String>>`），fixture 改动要有测试证明异步链路仍生效。
 
-### CI 挂载方式
+### 测试覆盖面
 
-仓库已有 `.github/workflows/ci.yml`，本域复用它，不新建 workflow：
-
-- 路径过滤已存在：`changes` job 的 `app` 过滤器覆盖 `app/**`（`ci.yml:44-47`），`app/lib/l10n/`、`app/test/` 的改动自动触发 `analyze` 与 `test`，无需新增过滤规则。push 到 `solana` 跑全量。
-- 检查已挂好：`analyze` job 已跑 `dart format --set-exit-if-changed`、`check_store_boundary.dart`、`flutter test test/arch`、`flutter analyze`（`ci.yml:70-93`）；`test` job 跑全量 `flutter test`（`:95-114`）。新增的 l10n 测试随 `flutter test` 自动纳入。
-- 汇总门已存在：`ci-ok` job 用 `needs` 聚合 `changes`/`analyze`/`test`，任一必需 job 失败整体红（`ci.yml:116-136`）。本域不新增 job，只在上述命令里加测试和守卫。
-- PR 正文按 `.github/PULL_REQUEST_TEMPLATE.md` 写实际执行的命令与结果；跳过写「未运行 + 原因」，不许写成通过。平台验证记录写进 `docs/testing/`。
-
-### 验证矩阵
-
-| 改动面 | 命令 | 说明 |
+| 覆盖面 | 测试位置 | 关注点 |
 | --- | --- | --- |
-| 格式与静态分析 | `cd app && dart format lib test`、`flutter analyze` | 全量检查 |
-| 查找语义 | `cd app && flutter test test/l10n` | 复合匹配、裸 key 优先、key 兜底、语言回退、context 合法性、新增/覆盖更新 |
-| 基础表对齐 | `cd app && flutter test test/l10n/base_key_parity_test.dart` | 所有语言 key 集合完全一致，缺一个即失败 |
-| 启动与订阅 | `cd app && flutter test test/l10n` | 夹具异步推送、假连接探针、本地缓存 × 可达性组合、当场生效 |
-| 语言偏好 | `cd app && flutter test test/l10n/locale_mode_test.dart` | 三选一映射、持久化恢复、门闩等恢复再定语言不闪切、运行时切换立即生效、非法值回退 |
-| 语言名与切换刷新 | `cd app && flutter test test/ui/settings/language_settings_test.dart test/ui/skeleton/language_switch_test.dart` | 语言名按自身语言显示；切语言后菜单、子菜单、标题栏同步更新 |
-| 译文快照 lint | `cd packages/style_lints && dart test test/no_cached_translation_test.dart`；`cd app && flutter analyze --no-fatal-infos` | static/顶层字段不缓存译文，Provider 订阅刷新信号 |
-| 存储边界 | `cd app && dart run tool/check_store_boundary.dart && flutter test test/arch` | 只走 store 门面，业务键不混入 store，门面 import 与依赖守卫 |
-| 硬编码中文 lint | `cd packages/style_lints && dart format --output=none --set-exit-if-changed lib test && dart analyze && dart test` | 新规则单测、路径豁免；`app` 侧命中即 WARNING，存量未清零前 analyze 会阻断 |
-| 平台 | Windows / Web / Android 各跑一次启动与语言切换 | OTA 同步涉及网络与文件系统，桌面跑通不等于移动端跑通；无设备时注明「未运行」及原因 |
+| 查找语义 | `test/l10n` | 复合匹配、裸 key 优先、key 兜底、语言回退、context 合法性、新增/覆盖更新 |
+| 基础表对齐 | `test/l10n/base_key_parity_test.dart` | 所有语言 key 集合完全一致，缺一个即失败 |
+| 启动与订阅 | `test/l10n` | 夹具异步推送、假连接探针、本地缓存 × 可达性组合、当场生效 |
+| 语言偏好 | `test/l10n/locale_mode_test.dart` | 三选一映射、持久化恢复、门闩等恢复再定语言不闪切、运行时切换立即生效、非法值回退 |
+| 语言名与切换刷新 | `test/ui/settings/language_settings_test.dart`、`test/ui/skeleton/language_switch_test.dart` | 语言名按自身语言显示；切语言后菜单、子菜单、标题栏同步更新 |
+| 译文快照 lint | `packages/style_lints/test/no_cached_translation_test.dart` | static/顶层字段不缓存译文，Provider 订阅刷新信号 |
+| 存储边界 | `test/arch` | 只走 store 门面，业务键不混入 store，门面 import 与依赖守卫 |
+| 硬编码中文 lint | `packages/style_lints/test/no_hardcoded_chinese_test.dart` | 新规则单测、路径豁免；`app` 侧命中即 WARNING |
+
+**平台人工验证**：Windows / Web / Android 各跑一次启动与语言切换；OTA 同步涉及网络与文件系统，桌面跑通不等于移动端跑通；无设备时注明「未运行」及原因。运行命令见 CONTRIBUTING「常用检查」。

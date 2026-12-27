@@ -27,7 +27,7 @@
 ## 4. 验证与收尾
 
 - [ ] 4.1 检查页面 → 部件 → 样式 → 令牌的依赖方向，核对复制范围没有因暂未调用而被裁剪。
-- [ ] 4.2 在 app/ 运行 dart format lib test、flutter analyze、flutter test，并完成运行界面的热重载或重启验证；更新架构文档。
+- [ ] 4.2 按 CONTRIBUTING「常用检查」跑受影响的主题测试；全量 test/analyze/格式交给 CI；完成运行界面的热重载或重启验证；更新架构文档。
 - [ ] 4.3 按 polish-guide.md 核对颜色、材质与交互；相同窗口和缩放下对比旧页截图。
 - [ ] 4.4 在 Windows、macOS、Linux、Android、iOS、Web 验证；在 docs/testing/ 记录实际结果，不可用环境标注未运行及原因。
 - [ ] 4.5 主题开发完成后删除临时 legacy-baseline.md 并清理引用，保留已经落实的视觉约束；此项不授权删除复制来的暂未使用能力。

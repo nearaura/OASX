@@ -35,9 +35,9 @@ Utilize `package:test` as the standard testing library for Dart applications.
 ## Executing Tests
 Select the appropriate test runner based on the project type and test location.
 
-* If working on a pure Dart project, execute tests using the `dart test` command.
-* If working on a Flutter project, execute tests using the `flutter test` command.
-* If running integration tests, explicitly specify the directory path, as the default runner ignores it: `dart test integration_test` or `flutter test integration_test`.
+* In this repository, tests go through `cd app && dart run testrun` (incremental cache + hottest; see `.agents/skills/testrun`). Local `flutter test` is forbidden; CI uses `flutter test`.
+* Local `flutter analyze` / `dart analyze` is not run; CI does it.
+* If running integration tests, explicitly specify the directory path (testrun passes test args after `--`), e.g. `dart run testrun -- integration_test`.
 
 ## Test Implementation Workflow
 

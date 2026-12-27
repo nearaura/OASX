@@ -1,6 +1,6 @@
 import 'package:integration_test/integration_test.dart';
 
-import 'gate_test.dart' as gate_tests;
+import 'gate_widget_test.dart' as gate_tests;
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();

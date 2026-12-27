@@ -1,0 +1,4 @@
+- insert:
+    - id: oasx_dev
+      name: oasx_dev
+      config: {}

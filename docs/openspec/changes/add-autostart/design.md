@@ -134,32 +134,6 @@ AutostartClient createAutostartClient();
 
 ## 代码质量管理体系
 
-**检查命令（提交前从 `app/` 与 `packages/oas_platform/` 分别跑）**
-
-| 面 | 命令 |
-| --- | --- |
-| 格式 | `cd app && dart format --output=none --set-exit-if-changed lib test` |
-| 结构守卫 | `cd app && flutter test test/arch` |
-| 静态分析 | `cd app && flutter analyze --no-fatal-infos` |
-| 应用测试 | `cd app && flutter test` |
-| 平台包测试 | `cd packages/oas_platform && flutter pub get && flutter test` |
-| 桌面构建 | `cd app && flutter build windows` |
-
-**守卫规则**
-
-- `app/test/arch/platform_dependency_test.dart`：`oas_platform` 不得引用 App 包或 App 文件；新增的 `win32`、`ffi` 依赖属于 SDK/第三方，允许，但实现里不得出现 `package:oasx/`。
-- `app/test/arch/import_direction_test.dart`：`ui/` 不得引 `dart:io`；`window_manager`、`tray_manager`、`flutter_local_notifications` 仍只在 `platform/` 下引用。`oas_platform` 的契约不导出 `win32` 类型，界面只接触 `AutostartStatus`。
-- 平台包单测与真实注册表隔离：测试只跑纯函数与假客户端，测试里不出现 `HKCU` 写入。
-
-**CI 挂载**
-
-平台包测试目前不在 CI 里（`ci.yml` 的 test job 只在 `app/` 跑）。本变更在 test job 增加 `working-directory: packages/oas_platform` 的 `flutter pub get && flutter test`，并沿用现有 `ci-ok` 汇总门，不新增必需检查名。范围判定已覆盖 `packages/**`。
-
-**验证矩阵**
-
-| 改动面 | 需要的证据 |
-| --- | --- |
-| 平台能力 | 平台包单测通过；Windows 实机核对注册表值与任务管理器状态 |
-| 设置页 | widget 测试覆盖四种状态；Windows 实机走一遍开/关 |
-| 开机行为 | 注销或重启一次，确认自动启动且主窗口正常 |
-| 未覆盖 | macOS/Linux/移动端/Web 不提供入口；MSIX 由 spec 的降级场景覆盖，若拿不到 Store 构建要写「未运行」 |
+- **测试边界**：`packages/oas_platform` 覆盖开机自启的纯函数与假客户端（不写 `HKCU`）；设置页 widget 测试覆盖四种状态。
+- **守卫**：`platform_dependency_test.dart` 要求 `oas_platform` 不引用 App 包/`package:oasx/`；`import_direction_test.dart` 要求 `ui/` 不引 `dart:io`，`window_manager`/`tray_manager`/`flutter_local_notifications` 只在 `platform/` 下引用，`oas_platform` 契约不导出 `win32` 类型。
+- **平台验证**：Windows 实机核对注册表与任务管理器状态，并在设置页走一遍开/关；注销或重启一次确认自动启动。macOS/Linux/移动端/Web 无入口。

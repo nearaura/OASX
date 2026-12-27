@@ -1,0 +1,86 @@
+import 'dart:io';
+import 'package:testrun/src/hottest/cli/options.dart';
+import 'package:testrun/src/hottest/test_config.dart';
+import 'package:testrun/src/hottest/test_on.dart';
+
+/// The project's dart_test.yaml for the workers, see testConfigJson.
+final Map<String, String>? testConfigEnvironment = () {
+  final file = File('dart_test.yaml');
+  if (!file.existsSync()) {
+    return null;
+  }
+  final json = testConfigJson(file.readAsStringSync());
+  return json == null ? null : {'HOTTEST_TEST_CONFIG': json};
+}();
+
+/// The test files to run, relative to the project.
+List<String> selectTestFiles(Options options) {
+  final files = <String>{};
+  for (final path in options.paths.map(withForwardSlashes)) {
+    final normalized = projectPath(path);
+    if (File(normalized).existsSync()) {
+      files.add(normalized);
+      continue;
+    }
+    if (!Directory(normalized).existsSync()) {
+      throw UsageException('$path does not exist');
+    }
+    files.addAll(
+      Directory(normalized)
+          .listSync(recursive: true)
+          .whereType<File>()
+          .map((f) => withForwardSlashes(f.path))
+          .where((p) => p.endsWith('_test.dart')),
+    );
+  }
+  // Named like the paths, so `--exclude ./test/a_test.dart` matches too.
+  final excludes = {for (final exclude in options.excludes.map(withForwardSlashes)) _orAsIs(projectPath, exclude)};
+  return files.difference(excludes).where((file) => runsOnThisVm(File(file).readAsStringSync())).toList()..sort();
+}
+
+/// [path], a test file or folder given on the command line, as hottest names
+/// it: relative to the project, without `.` segments or a trailing slash.
+///
+/// Like flutter test, any folder of the project holds tests: test/ or a
+/// project's own, like e2e/. The path names the file in the queue, the
+/// history and the reports, so it has to stay inside the project.
+String projectPath(String path) {
+  if (path.isEmpty) {
+    throw UsageException('empty path, pass a test file or folder like test/');
+  }
+  if (path.startsWith('/') || RegExp('^[A-Za-z]:').hasMatch(path)) {
+    throw UsageException('$path is not in the project, pass a path relative to it');
+  }
+  final segments = <String>[];
+  for (final segment in path.split('/')) {
+    if (segment.isEmpty || segment == '.') {
+      continue;
+    }
+    if (segment == '..') {
+      if (segments.isEmpty) {
+        throw UsageException('$path is not in the project, pass a path relative to it');
+      }
+      segments.removeLast();
+      continue;
+    }
+    segments.add(segment);
+  }
+  if (segments.isEmpty) {
+    throw UsageException('$path is the whole project, pass a folder like test/');
+  }
+  return segments.join('/');
+}
+
+/// [path] through [name], or [path] itself when [name] refuses it: an exclude
+/// outside the project excludes nothing, as before.
+String _orAsIs(String Function(String) name, String path) {
+  try {
+    return name(path);
+  } on UsageException {
+    return path;
+  }
+}
+
+/// [path] with the slashes of a URI on Windows: the test files are named,
+/// imported and reported by it, and a backslash in a Dart string escapes.
+String withForwardSlashes(String path) => Platform.isWindows ? path.replaceAll(r'\', '/') : path;

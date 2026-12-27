@@ -36,7 +36,7 @@
 - [ ] 4.1 新增 widget 测试：外观未加载时首帧可渲染、无异常
 - [ ] 4.2 新增 widget 测试：存储失败时显示错误与重试，不永久转圈
 - [ ] 4.3 新增 `app/test/arch` 规则：`main.dart` 的 `await` 必须在登记清单内
-- [ ] 4.4 `cd app && flutter analyze`、`cd app && flutter test` 通过
+- [ ] 4.4 按 CONTRIBUTING「常用检查」跑相关测试；`flutter analyze` 与全量检查交给 CI
 
 ## 5. 复测与验收
 

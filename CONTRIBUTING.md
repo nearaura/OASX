@@ -10,14 +10,14 @@
 
 ## 开发环境
 
-使用 **Flutter 3.50.1**（Dart 3.14.x，见 `app/.fvmrc`）。仓库根目录执行：
+使用 **Flutter 3.50.1**（Dart 3.14.x，见 `app/.fvmrc`）。准备环境：
 
 ```bash
 cd app
 flutter pub get
-flutter analyze
-flutter test
 ```
+
+日常按「常用检查」只跑受影响的测试；提 PR 前确保相关测试通过即可（本地应用测试默认用 `dart run testrun`，说明见下）。`flutter analyze`、全量 `flutter test` 和格式检查由 CI 执行，不需要本地重复跑；**本地不跑 `flutter analyze` / `dart analyze`**。
 
 桌面运行用 `flutter run -d windows`（或 `-d linux` / `-d macos`），Web 先用 `dart run tool/prepare_web_storage.dart` 准备存储资源，再运行 `flutter run -d chrome`。
 
@@ -40,13 +40,21 @@ flutter test
 
 ## 常用检查
 
-按改动面选最小充分集，并在 PR 里写实际执行的命令和结果：
+**本仓库所有测试、lint、格式和构建命令以本表为唯一真源**；`AGENTS.md`、`docs/architecture.md`、各设计文档、review 映射和 CI 说明只引用这里，不再另写一份命令。
 
-| 改动面 | 命令 |
+按改动面选最小充分集，并在 PR 里写实际执行的命令和结果。**本地只跑受影响的测试文件/目录，提 PR 前确保相关测试通过**；一次测试失败列出的多个错误先全部读完、一起改完再重跑，不要改一行就跑一次；`flutter analyze`、全量 `flutter test` 和格式检查由 CI 执行，不需要本地跑（**本地不跑 `flutter analyze` / `dart analyze`**）。本地应用测试默认用仓库自己的 `testrun`（增量缓存 + hottest 常驻 worker，用法与写测试注意事项见 `.agents/skills/testrun/SKILL.md`）：
+
+| 改动面 | 本地命令 |
 |---|---|
-| Flutter 应用代码 | `cd app && flutter analyze --no-fatal-infos && flutter test` |
+| Flutter 应用代码 | `cd app && dart run testrun`（只跑改动的、缓存未绿的测试文件；`--dry-run` 可先看会跑哪些；全量用 `dart run testrun --no-cache`） |
+| 改动 `ui/`/`state/` 目录或 import 规则 | 同上；需要单独确认守卫时用 `cd app && dart run testrun`（testrun 按改动文件选中守卫；它不按路径过滤） |
+| 改动存储门面 | `cd app && dart run tool/check_store_boundary.dart && dart run testrun` |
+| 样式插件 | `cd packages/style_lints && dart pub get && dart run ../testrun/bin/testrun.dart` |
 | 只改文档 / 截图 | 不需要跑测试，说明即可 |
 | 应用脚本（`app/tool/`） | 改动涉及的命令直接跑一次 |
+| 桌面构建 | `cd app && flutter build windows`（另 macos / linux） |
+| 移动构建 | `cd app && flutter build apk --release`（iOS 需 macOS） |
+| Web 构建 | `cd app && dart run tool/prepare_web_storage.dart && flutter build web --base-href="/OASX/"` |
 
 跳过、中止、未运行都写清楚原因，不能记成“通过”。
 

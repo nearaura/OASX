@@ -223,7 +223,7 @@ segmented_pill.dart → 去掉 ui/fx/gooey 依赖后只剩 exui + ui/themes/moti
 - exui 缺口（如 `animate` 作用域、部分手势组合与 `TextSpan`）用 `ui/common/style/` 的 `StyleAnimation` / `WidgetGapStyle` 等薄适配；新增缺口先补适配（或修 `packages/exui`）、在 `app/test/ui/common/style/` 补等价测试、更新映射表并同步 `prefer_exui_chain` 条件，再在组件里用。
 - 生成物（如 `feature_tile_shapes.g.dart`）不手改，改输入后重生成；本变更对应项延后，暂不迁。
 - 每迁完一组就同步 `catalog/common-components.md` 的处置与落点列（spec 的「调整组件处置」场景），不留给收尾统一补。
-- 每次只迁一组文件，按 `docs/architecture.md` §10 与 `style-system` 的验证矩阵验证：`cd app && dart format --output=none --set-exit-if-changed lib test && flutter test test/arch && flutter test test/ui/common/style && flutter analyze --no-fatal-infos && flutter test`；组件行为测试放 `app/test/ui/common/`，样式等价测试放 `app/test/ui/common/style/`，均与 `app/lib/ui/common/` 同路径。若动了 `ui/common/style/`、`packages/exui` 或 `packages/style_lints`，按 `style-system` 验证矩阵补跑对应包检查（`packages/style_lints` 的 `dart format` / `dart analyze` / `dart test`，`packages/exui` 的 `flutter analyze --no-fatal-infos`）。
+- 每次只迁一组文件，按 `CONTRIBUTING.md`「常用检查」（命令唯一真源）验证；本地只跑受影响组件的测试与样式等价测试，全量检查交给 CI；组件行为测试放 `app/test/ui/common/`，样式等价测试放 `app/test/ui/common/style/`，均与 `app/lib/ui/common/` 同路径。若动了 `ui/common/style/`、`packages/exui` 或 `packages/style_lints`，先补对应包的测试，命令见「常用检查」。
 
 ## 9 被否方案
 
@@ -242,14 +242,14 @@ segmented_pill.dart → 去掉 ui/fx/gooey 依赖后只剩 exui + ui/themes/moti
 - 对照 OpenSpec 结构检查 `proposal.md`、`design.md`、`tasks.md`、`specs/common-components/spec.md` 齐全，`spec` 含 SHALL 与 Scenario（`openspec` CLI 未安装时人工核对）。
 - 目录完整性：`catalog/common-components.md` 覆盖 dsh-Go `ui/common/` 全部 46 个文件，处置合计必须等于 46（并入现有 2 + 迁入 `ui/common/component/` 31 + 复用 2 + 不迁 2 + 延后 9）；`catalog/business-components.md` 覆盖 `ui/` 41 个业务域与 `common`（共 42 个一级目录）。
 - 展示页覆盖：§11.1 的对照表里，31 个迁入组件、2 个复用组件与 3 类现有入口各自至少出现在一个分类页，没有"无页可去"的组件。
-- 迁入以展示页与守卫为验收面，不以业务调用为准：`cd app && flutter test test/arch` 通过（含 `ui/` 不引 `dart:io`）、展示页覆盖表对账通过，即算迁入完成；不要求任何业务域先消费这些组件。
-- 轻提示边界：`flutter test test/arch/feedback_boundary_test.dart` 必须通过；`lib/` 中除唯一入口 `ui/common/feedback.dart` 和带 `feedback-boundary: allow-undo` 标记的撤销窗口外，不得直接调用原生 `SnackBar` / `Get.snackbar`。
+- 迁入以展示页与守卫为验收面，不以业务调用为准：架构守卫（含 `ui/` 不引 `dart:io`）通过、展示页覆盖表对账通过，即算迁入完成；不要求任何业务域先消费这些组件。
+- 轻提示边界：`test/arch/feedback_boundary_test.dart` 必须通过；`lib/` 中除唯一入口 `ui/common/feedback.dart` 和带 `feedback-boundary: allow-undo` 标记的撤销窗口外，不得直接调用原生 `SnackBar` / `Get.snackbar`。
 - 展示页对齐：`design.md` §11、`specs/component-gallery/spec.md` 与 `tasks.md` §4 的目录、类、主题切换入口和依赖方向一致。
 - 与 `style-system` 的接口核对（以合入后的 exui 版为准）：`packages/exui` 本地依赖与 `package:exui/exui.dart`、`ui/common/style/` 仅 `style_gap.dart` / `style_animation.dart` 两个缺口适配、`packages/style_lints` 的 `prefer_exui_chain`、映射表 `style-system/styled-widget-mapping.md`、守卫与测试路径（`test/arch/style_boundary_test.dart`、`test/ui/common/style/`）均已写进 design.md §6。
 
 实现阶段（tasks.md 勾选时）：
 
-- 每组组件的验证命令与结果写进 PR 正文，未运行的写「未运行」与原因；样式相关命令沿用 `style-system` 验证矩阵（`flutter test test/arch`、`flutter test test/ui/common/style`、`flutter analyze --no-fatal-infos`）。
+- 每组组件的验证结果写进 PR 正文，未运行的写「未运行」与原因；本地只需跑样式与组件测试（见 `CONTRIBUTING.md`「常用检查」），`flutter analyze` 与全量命令由 CI 执行。
 
 ## 11 组件展示页（component-gallery）
 

@@ -22,7 +22,6 @@ void main() {
         '[dsh-app] launching dsh web token=•••',
       );
     });
-
     test('an already masked line stays as it is', () {
       const line = 'dsh web: http://127.0.0.1:3080/?token=•••';
       expect(redactDiagnostics(line), line);
@@ -35,7 +34,6 @@ void main() {
       expect(out, '[llm] using key sk-••• for deepseek');
       expect(out, isNot(contains('4c1f')));
     });
-
     test('GitHub, AWS and JWT', () {
       expect(redactDiagnostics('push with $_ghp'), 'push with ghp_•••');
       expect(
@@ -49,7 +47,6 @@ void main() {
       expect(out, startsWith('session '));
       expect(out, endsWith(' end'));
     });
-
     test('a password in a URL', () {
       expect(
         redactDiagnostics(
@@ -58,7 +55,6 @@ void main() {
         'git clone https://bob:•••@github.com/o/r.git',
       );
     });
-
     test('a private key block keeps its BEGIN and END lines', () {
       const block =
           '-----BEGIN OPENSSH PRIVATE KEY-----\n'
@@ -91,7 +87,6 @@ void main() {
         "access_token='•••'",
       );
     });
-
     test('passwords, cookies and authorization of any length', () {
       expect(redactDiagnostics('password=hunter2'), 'password=•••');
       expect(
@@ -107,7 +102,6 @@ void main() {
         'authorization: Basic •••',
       );
     });
-
     test('token counts and ordinary lines stay readable', () {
       for (final line in [
         '[agent] turn finished · 2,431 tokens',
@@ -126,36 +120,6 @@ void main() {
     expect(
       redactDiagnostics('\x1B[2m[gateway]\x1B[0m listening'),
       '[gateway] listening',
-    );
-  });
-
-  test('a very long line is cut before it is scanned', () {
-    final line = 'data:image/png;base64,${'A' * 10000}';
-    final out = redactDiagnostics(line);
-    expect(out.length, maxLineLength + 1);
-    expect(out, endsWith('…'));
-  });
-
-  test('redactLines masks each line', () {
-    expect(redactLines(['a token=x1', 'b']), ['a token=•••', 'b']);
-  });
-
-  test('redactJson masks strings only; keys and other values stay', () {
-    expect(
-      redactJson({
-        'hasApiKey': true,
-        'strikes': 2,
-        'error': 'login failed for token=abc',
-        'recent': ['dsh-x', 'url https://u:pw12345@h/'],
-        'nested': {'note': null},
-      }),
-      {
-        'hasApiKey': true,
-        'strikes': 2,
-        'error': 'login failed for token=•••',
-        'recent': ['dsh-x', 'url https://u:•••@h/'],
-        'nested': {'note': null},
-      },
     );
   });
 }

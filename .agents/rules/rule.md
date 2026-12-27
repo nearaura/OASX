@@ -289,8 +289,9 @@ linter:
   ```
 
 ## Testing
-* **Running Tests:** To run tests, use the `run_tests` tool if it is available,
-  otherwise use `flutter test`.
+* **Running Tests:** In this repository tests go through `cd app && dart run testrun`
+  (incremental cache + hottest; see `AGENTS.md` test rules and `.agents/skills/testrun`).
+  `flutter test` is only used by CI. `run_tests` if available; never `flutter test` locally.
 * **Unit Tests:** Use `package:test` for unit tests.
 * **Widget Tests:** Use `package:flutter_test` for widget tests.
 * **Integration Tests:** Use `package:integration_test` for integration tests.

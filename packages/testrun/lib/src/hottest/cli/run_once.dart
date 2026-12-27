@@ -1,0 +1,361 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:developer' as developer;
+import 'dart:io';
+
+import 'package:testrun/src/hottest/cli/hottest.dart';
+import 'package:testrun/src/hottest/cli/options.dart';
+import 'package:testrun/src/hottest/compile/entry.dart';
+import 'package:testrun/src/hottest/compile/fingerprint.dart';
+import 'package:testrun/src/hottest/compile/frontend_server.dart';
+import 'package:testrun/src/hottest/compile/kernel_cache.dart';
+import 'package:testrun/src/hottest/compile/package_kernel_cache.dart';
+import 'package:testrun/src/hottest/coverage.dart';
+import 'package:testrun/src/hottest/perfetto_trace.dart';
+import 'package:testrun/src/hottest/processors.dart';
+import 'package:testrun/src/hottest/progress.dart';
+import 'package:testrun/src/hottest/project/build_hooks.dart';
+import 'package:testrun/src/hottest/project/paths.dart';
+import 'package:testrun/src/hottest/project/sdk.dart';
+import 'package:testrun/src/hottest/project/test_assets.dart';
+import 'package:testrun/src/hottest/project/test_files.dart';
+import 'package:testrun/src/hottest/report/console.dart';
+import 'package:testrun/src/hottest/report/file_reports.dart';
+import 'package:testrun/src/hottest/report/timeline.dart';
+import 'package:testrun/src/hottest/resource_monitor.dart';
+import 'package:testrun/src/hottest/run/worker_pool.dart';
+import 'package:testrun/src/hottest/run/worker_process.dart';
+import 'package:testrun/src/hottest/test_report.dart';
+
+Future<int> runOnce(Options options) async {
+  // Until the first test runs, which can take a while on a cold start.
+  final status = StatusLine(stdout);
+  try {
+    return await _runOnce(options, status);
+  } finally {
+    // An error that ends the run gets a line of its own, and the line's
+    // timer no longer keeps the process alive.
+    status.clear();
+  }
+}
+
+Future<int> _runOnce(Options options, StatusLine status) async {
+  final total = Stopwatch()..start();
+  // Hottest itself lives in the cache too, the kernels only after a run.
+  // Before this run stores its own, see where it fills the package kernels.
+  final isCachePersisted = ['kernel', 'packages'].any((it) => Directory('$cacheRoot/$it').existsSync());
+  final sdk = Sdk.locate(options.sdk);
+  final phases = <String, int>{};
+  final profileDir = profileDirectory;
+  final phaseSlices = <PerfettoSlice>[];
+  int phaseStartNs = profileDir != null ? developer.Timeline.now * 1000 : 0;
+  void markPhase(String name) {
+    if (profileDir == null) {
+      return;
+    }
+    final nowNs = developer.Timeline.now * 1000;
+    phaseSlices.add(PerfettoSlice(name: name, startNs: phaseStartNs, endNs: nowNs));
+    phaseStartNs = nowNs;
+  }
+
+  final hooks = Stopwatch()..start();
+  status.show('running build hooks');
+  await runBuildHooks(sdk);
+  if (nativeAssetsFile != null) {
+    phases['build hooks'] = hooks.elapsedMilliseconds;
+    markPhase('build hooks');
+  } else if (profileDir != null) {
+    phaseStartNs = developer.Timeline.now * 1000;
+  }
+
+  // The bundle is only read by the workers, so it builds while the tests
+  // compile. Not while the build hooks run: flutter test runs them again for
+  // the bundle, in a configuration of its own, and a hook that writes into
+  // its package directory would race with itself (#18).
+  final assetsPhase = Stopwatch()..start();
+  final assetsRebuilt = ensureTestAssets(sdk).whenComplete(assetsPhase.stop);
+  // Not awaited before the tests compile.
+  unawaited(assetsRebuilt.then((_) {}, onError: (_) {}));
+
+  var phase = Stopwatch()..start();
+  status.show('finding the test files');
+  final testFiles = selectTestFiles(options);
+  if (testFiles.isEmpty) {
+    status.clear();
+    await assetsRebuilt.then((_) {}, onError: (_) {});
+    stderr.writeln('No test files to run, test files end with _test.dart.');
+    return 1;
+  }
+  await writeEntry(testFiles, sdk: sdk);
+  final dill = File('$outDir/entry${options.dillSuffix}.dill');
+  final fingerprintFile = File('${dill.path}.fingerprint');
+  final sourcesFile = File('${dill.path}.sources');
+  final flags = compileFlags(sdk, options).join(' ');
+  final isOtherFlags = fingerprintFile.existsSync() && fingerprintFile.readAsLinesSync().firstOrNull != flags;
+  if (isOtherFlags) {
+    // Compiled with other defines, whose constants an incremental compile
+    // from it would keep.
+    for (final file in [dill, sourcesFile, fingerprintFile]) {
+      if (file.existsSync()) {
+        file.deleteSync();
+      }
+    }
+  }
+  final fingerprint = compileFingerprint(sourcesFile, compileFlags(sdk, options));
+  final upToDate =
+      !options.forceCompile &&
+      dill.existsSync() &&
+      fingerprint != null &&
+      fingerprintFile.existsSync() &&
+      fingerprintFile.readAsStringSync() == fingerprint;
+  phases['scan'] = phase.elapsedMilliseconds;
+  markPhase('scan');
+
+  phase = Stopwatch()..start();
+  var broken = const <String, String>{};
+  final kernelCache = KernelCache(sdk, options)..restoreTimings();
+  var compileLabel = 'compile (cached)';
+  Future<void>? cachingPackages;
+  if (!upToDate) {
+    compileLabel = 'compile';
+    status.show('compiling ${testFiles.length} test files');
+    final packageKernels = PackageKernels.load(sdk, options);
+    if (!dill.existsSync()) {
+      if (kernelCache.restore(dill)) {
+        compileLabel = 'compile (from ~/.cache)';
+      } else if (packageKernels != null) {
+        final seeded = packageKernels.seed(dill);
+        if (seeded > 0) {
+          compileLabel = 'compile ($seeded cached packages)';
+        }
+      }
+    }
+    status.describe(switch (compileLabel) {
+      'compile' => 'compiling ${testFiles.length} test files',
+      final label =>
+        'compiling ${testFiles.length} test files, ${label.substring('compile ('.length, label.length - 1)}',
+    });
+    final compiled = await compileTestFiles(sdk, dill, options, testFiles);
+    final compiler = compiled.compiler;
+    broken = compiled.broken;
+    await compiler.quit();
+    sourcesFile.writeAsStringSync(compiler.sourcePaths.join('\n'));
+    fingerprintFile.writeAsStringSync(compileFingerprint(sourcesFile, compileFlags(sdk, options))!);
+    kernelCache.store(dill);
+    if (packageKernels != null && packageKernels.lacksKernels(compiler.sourcePaths)) {
+      if (Platform.environment.containsKey('CI')) {
+        // CI saves its cache right after the tests, a detached process might
+        // not be done by then. A job that keeps no cache would compile for
+        // nothing, the first one that does has a cache from this run.
+        if (isCachePersisted) {
+          cachingPackages = packageKernels.fill(sdk, options, entry: compiled.entry, sources: compiler.sourcePaths);
+        }
+      } else {
+        await fillPackageKernelsInBackground();
+      }
+    }
+  }
+  if (upToDate) {
+    // Ends the scan, whose line comes first.
+    status.clear();
+    status.note('compiling: nothing to do, no source changed since the last run');
+  }
+  phases[compileLabel] = phase.elapsedMilliseconds;
+  markPhase(compileLabel);
+
+  phase = Stopwatch()..start();
+  status.show('bundling assets');
+  final bundled = await assetsRebuilt;
+  phases[bundled ? 'assets (parallel)' : 'assets (cached)'] = assetsPhase.elapsedMilliseconds;
+  phases['wait for assets'] = phase.elapsedMilliseconds;
+  markPhase(bundled ? 'assets' : 'wait for assets');
+
+  phase = Stopwatch()..start();
+  status.show('starting workers');
+  final resourceDir = resourceProfileDirectory;
+  final recordTimeline = resourceDir != null || options.timelinePath != null;
+  final pool = WorkerPool(sdk, dill, options, testFiles, timelineClock: recordTimeline ? total : null);
+  // Also with --workers, whose workers are recycled by the memory they use.
+  final resourceMonitor = ResourceMonitor(
+    clock: total,
+    sampleMemory: recordTimeline,
+    liveWorkers: () => pool.liveWorkerPids,
+    interval: recordTimeline ? const Duration(milliseconds: 250) : const Duration(milliseconds: 500),
+  )..start();
+  final names = await pool.start();
+  status.clear();
+  broken = {...broken, ...pool.undeclarable};
+  phases['workers ready'] = phase.elapsedMilliseconds;
+  markPhase('workers ready');
+
+  phase = Stopwatch()..start();
+  final results = await pool.runAll(names, options.name, resourceMonitor: resourceMonitor);
+  phases['tests'] = phase.elapsedMilliseconds;
+  markPhase('tests');
+  final coveragePath = options.coveragePath;
+  if (coveragePath != null) {
+    phase = Stopwatch()..start();
+    final package = packageName();
+    final coverage = LineCoverage();
+    for (final report in await pool.coverage(package)) {
+      // Like flutter test: the project's own lib, relative to the project.
+      coverage.add(
+        report,
+        (uri) => uri.startsWith('package:$package/') ? 'lib/${uri.split('/').skip(1).join('/')}' : null,
+      );
+    }
+    final String lcov;
+    try {
+      lcov = await coverage.toLcov();
+    } on FormatException catch (error, stackTrace) {
+      stderr.writeln('Could not write coverage: ${error.message}');
+      if (options.verbose) stderr.writeln(stackTrace);
+      await resourceMonitor.stop();
+      await pool.exit();
+      return 1;
+    }
+    File(coveragePath)
+      ..parent.createSync(recursive: true)
+      ..writeAsStringSync(lcov);
+    phases['coverage'] = phase.elapsedMilliseconds;
+    markPhase('coverage');
+  }
+  await resourceMonitor.stop();
+  await pool.exit();
+  kernelCache.storeTimings();
+
+  if (options.timelinePath case final path?) {
+    writeTimeline(path, pool.timeline, resourceMonitor, pool.workersUsed);
+  }
+  if (resourceDir != null) {
+    File('$resourceDir/resources.json')
+      ..parent.createSync(recursive: true)
+      ..writeAsStringSync(
+        jsonEncode(
+          resourceMonitor.toJson(
+            processors: availableProcessors(),
+            workers: pool.workersUsed,
+            totalMs: total.elapsedMilliseconds,
+            testsMs: phases['tests'] ?? 0,
+            tests: pool.timeline,
+            totalMemoryBytes: availableMemoryBytes(),
+          ),
+        ),
+      );
+  }
+
+  if (profileDir != null) {
+    final workerTraces = pool.perfettoTraces;
+    if (workerTraces.isNotEmpty || phaseSlices.isNotEmpty) {
+      File('$profileDir/profile.perfetto-trace')
+        ..parent.createSync(recursive: true)
+        ..writeAsBytesSync(encodePerfettoTrace(coordinatorSlices: phaseSlices, workers: workerTraces));
+    }
+    File('$profileDir/tests.json')
+      ..parent.createSync(recursive: true)
+      ..writeAsStringSync(
+        jsonEncode([
+          for (final MapEntry(key: index, value: result) in results.entries)
+            {
+              'name': names[index],
+              'ms': result.ms,
+              'cpuMs': result.cpuMs,
+              'processCpuMs': result.processCpuMs,
+              'worker': result.worker?.value,
+              'at': result.at,
+              'output': result.output,
+            },
+        ]),
+      );
+  }
+  if (cachingPackages != null) {
+    phase = Stopwatch()..start();
+    status.show('caching the package kernels for the next checkout');
+    await cachingPackages;
+    status.clear();
+    phases['cache packages'] = phase.elapsedMilliseconds;
+  }
+  reportFailures(names, results, flutter: sdk.isFlutter);
+  reportBroken(broken, undeclarable: pool.undeclarable.keys.toSet());
+  final tearDownFailures = takeTearDownFailures();
+  reportTearDownFailures(tearDownFailures);
+  reportTearDownCrashes();
+  writeFileReports(
+    options,
+    await pool.locatedDeclarations,
+    results,
+    broken,
+    flutter: sdk.isFlutter,
+    tearDownFailures: tearDownFailures,
+  );
+  final failed =
+      results.values.where((r) => r.outcome == TestOutcome.failed).length + broken.length + tearDownFailures.length;
+  final flaky = results.values.where((r) => r.outcome == TestOutcome.flaky).length;
+  final skipped = results.values.where((r) => r.skipped).length;
+  final testMs = results.values.fold<int>(0, (sum, r) => sum + r.ms);
+  final isInteractive = isInteractiveTerminal();
+  stdout.writeln(
+    summaryLine(
+      // A broken file counts as one failed test, not as one of the results.
+      passed: results.length + broken.length + tearDownFailures.length - failed - flaky - skipped,
+      failed: failed,
+      skipped: skipped,
+      flaky: flaky,
+      took: total.elapsed,
+      workers: pool.workersUsed,
+      color: isInteractive,
+    ),
+  );
+  if (options.isolatePerTest) {
+    final hint = isolateFilesHint(
+      ranTests: results.length - skipped,
+      fileCount: testFiles.length,
+      testBodyMs: testMs,
+      testsPhaseMs: phases['tests'] ?? 0,
+      flutter: sdk.isFlutter,
+    );
+    if (hint != null) {
+      stdout.writeln(hint);
+    }
+  } else {
+    final warning = slowFileWarning(
+      names: names,
+      results: results,
+      testsPhaseMs: phases['tests'] ?? 0,
+      workers: pool.workersUsed,
+    );
+    if (warning != null) {
+      stdout.writeln('\n$warning');
+    }
+  }
+  // Where the time went, for logs and for --verbose.
+  if (!isInteractive || options.verbose) {
+    for (final e in phases.entries) {
+      stdout.writeln('  ${e.key.padRight(18)} ${e.value}ms');
+    }
+    stdout.writeln('  ${'sum of test time'.padRight(18)} ${testMs}ms');
+    final cpuMs = results.values.fold<int>(0, (sum, r) => sum + (r.cpuMs ?? 0));
+    if (cpuMs > 0) {
+      final testsMs = phases['tests'] ?? 0;
+      final cores = availableCpuCapacity();
+      final utilization = testsMs > 0 && testMs > 0
+          ? ' (${formatCpu(cpuMs / testsMs, cores)} cores, ${(cpuMs * 100 / testMs).round()}% of worker time)'
+          : '';
+      stdout.writeln('  ${'sum of test cpu'.padRight(18)} ${cpuMs}ms$utilization');
+    }
+    if (resourceMonitor.samples.isNotEmpty) {
+      final cores = resourceMonitor.cpuCapacity;
+      final peakGb = formatRamGb(resourceMonitor.peakRssBytes);
+      stdout.writeln(
+        '  ${'worker cpu'.padRight(18)} avg ${formatCpu(resourceMonitor.avgCpuCores, cores)} cores (peak ${formatCpu(resourceMonitor.peakCpuCores, cores)})',
+      );
+      stdout.writeln('  ${'peak worker ram'.padRight(18)} $peakGb GB');
+    }
+    stdout.writeln('  ${'total'.padRight(18)} ${total.elapsedMilliseconds}ms');
+    // A hook that runs every time, like for a changed environment variable.
+    for (final reason in hookReruns) {
+      stdout.writeln('  $reason');
+    }
+  }
+  return failed == 0 ? 0 : 1;
+}

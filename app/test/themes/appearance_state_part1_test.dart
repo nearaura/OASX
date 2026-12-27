@@ -1,0 +1,175 @@
+import 'dart:convert';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:oasx/logs/app_log.dart';
+import 'package:oasx/state/appearance_state.dart';
+import 'package:oasx/state/settings_state.dart';
+import 'package:oasx/store/store.dart';
+import 'package:oasx/themes/appearance_preferences.dart';
+import 'package:oasx/themes/page_transition_style.dart';
+
+import '../store/support/storage_test_support.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  late ({StructuredStore store, Future<void> Function() close}) database;
+  setUp(() {
+    database = openTestStructuredStore();
+  });
+  tearDown(() => database.close());
+  ProviderContainer container() {
+    final container = ProviderContainer(
+      overrides: [structuredStoreProvider.overrideWithValue(database.store)],
+    );
+    addTearDown(container.dispose);
+    return container;
+  }
+
+  test('restores appearance through storage and records the read', () async {
+    await database.store.write(
+      AppearancePreferences.appearance,
+      '{"presetId":"daiqing"}',
+      domain: AppearancePreferences.domain,
+      destroyKey: AppearancePreferences.version,
+    );
+    final lines = <String>[];
+    final c = ProviderContainer(
+      overrides: [
+        structuredStoreProvider.overrideWithValue(database.store),
+        appLogProvider.overrideWithValue(AppLog(console: lines.add)),
+      ],
+    );
+    addTearDown(c.dispose);
+    c.read(appearanceProvider);
+    await pumpEventQueue();
+    expect(c.read(appearanceProvider).presetId, 'daiqing');
+    expect(c.read(appearanceProvider).loaded, isTrue);
+    expect(lines.single, contains('appearanceLoaded'));
+  });
+
+  test(
+    'malformed stored appearance logs safely and finishes restoration',
+    () async {
+      const source = '{"value":"fixture-disallowed-plaintext",}';
+      await database.store.write(
+        AppearancePreferences.appearance,
+        source,
+        domain: AppearancePreferences.domain,
+        destroyKey: AppearancePreferences.version,
+      );
+      final lines = <String>[];
+      final c = ProviderContainer(
+        overrides: [
+          structuredStoreProvider.overrideWithValue(database.store),
+          appLogProvider.overrideWithValue(AppLog(console: lines.add)),
+        ],
+      );
+      addTearDown(c.dispose);
+      c.read(appearanceProvider);
+      await pumpEventQueue();
+      expect(c.read(appearanceProvider).loaded, isTrue);
+      expect(c.read(appearanceProvider).presetId, 'dusk');
+      expect(lines.single, contains('appearanceReadFailed'));
+      expect(lines.single, isNot(contains('fixture-disallowed-plaintext')));
+    },
+  );
+
+  test(
+    'glass render mode persists, legacy theme value still decodes',
+    () async {
+      await database.store.write(
+        AppearancePreferences.themeMode,
+        'dark',
+        domain: AppearancePreferences.domain,
+        destroyKey: AppearancePreferences.version,
+      );
+      final legacy = container();
+      legacy.read(settingsProvider);
+      await pumpEventQueue();
+      expect(legacy.read(settingsProvider).themeMode, ThemeMode.dark);
+      expect(
+        legacy.read(settingsProvider).glassRenderMode,
+        GlassRenderMode.auto,
+      );
+      expect(
+        legacy.read(settingsProvider).pageTransitionStyle,
+        PageTransitionStyle.fadeThrough,
+      );
+      await legacy
+          .read(settingsProvider.notifier)
+          .setGlassRenderMode(GlassRenderMode.premium);
+      await pumpEventQueue();
+      final second = container();
+      second.read(settingsProvider);
+      await pumpEventQueue();
+      expect(second.read(settingsProvider).themeMode, ThemeMode.dark);
+      expect(
+        second.read(settingsProvider).glassRenderMode,
+        GlassRenderMode.premium,
+      );
+    },
+  );
+
+  test(
+    'page transition style persists with the other appearance settings',
+    () async {
+      final c = container();
+      expect(
+        c.read(settingsProvider).pageTransitionStyle,
+        PageTransitionStyle.fadeThrough,
+      );
+      await c
+          .read(settingsProvider.notifier)
+          .setPageTransitionStyle(PageTransitionStyle.none);
+      await c.read(settingsProvider.notifier).setThemeMode(ThemeMode.dark);
+      await pumpEventQueue();
+      final second = container();
+      second.read(settingsProvider);
+      await pumpEventQueue();
+      expect(second.read(settingsProvider).themeMode, ThemeMode.dark);
+      expect(
+        second.read(settingsProvider).pageTransitionStyle,
+        PageTransitionStyle.none,
+      );
+      await second
+          .read(settingsProvider.notifier)
+          .setPageTransitionStyle(PageTransitionStyle.sharedAxis);
+      await pumpEventQueue();
+      final third = container();
+      third.read(settingsProvider);
+      await pumpEventQueue();
+      expect(
+        third.read(settingsProvider).pageTransitionStyle,
+        PageTransitionStyle.sharedAxis,
+      );
+      expect(
+        third.read(settingsProvider).glassRenderMode,
+        GlassRenderMode.auto,
+      );
+    },
+  );
+
+  test('removed page transition styles fall back to the default', () async {
+    for (final removed in ['pageTurn', 'cube']) {
+      await database.store.write(
+        AppearancePreferences.themeMode,
+        jsonEncode({
+          'themeMode': ThemeMode.dark.name,
+          'glassRenderMode': GlassRenderMode.standard.name,
+          'pageTransitionStyle': removed,
+        }),
+        domain: AppearancePreferences.domain,
+        destroyKey: AppearancePreferences.version,
+      );
+      final c = container();
+      c.read(settingsProvider);
+      await pumpEventQueue();
+      expect(
+        c.read(settingsProvider).pageTransitionStyle,
+        PageTransitionStyle.fadeThrough,
+      );
+    }
+  });
+}

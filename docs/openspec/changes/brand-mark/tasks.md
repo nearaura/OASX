@@ -31,6 +31,6 @@
 
 - [ ] 5.1 `app/test/ui/brand/`：`aspect`/`visualCentre` 与生成物一致；四变体可构造可绘制；`opticalShift` 方向正确。
 - [ ] 5.2 `app/test/arch/`：`ui/brand/**` 不得 import `store/`、`state/`、`ui/settings`、`ui/home`。
-- [ ] 5.3 CI 汇总门加：`dart run tool/make_brand_mark.dart --check`（或方案 B 的比对）与 `flutter test test/ui/brand test/arch`。
+- [ ] 5.3 CI 汇总门加：`dart run tool/make_brand_mark.dart --check`（或方案 B 的比对）与 品牌/架构测试（命令见 CONTRIBUTING「常用检查」）。
 - [ ] 5.4 六端目视：清晰度、光学居中、深色底表现。每端记录结果；拿不到设备的写「未运行」并附 `flutter devices` 输出。
-- [ ] 5.5 `cd app && dart format lib/ui/brand test/ui/brand && flutter analyze && flutter test`。
+- [ ] 5.5 按 CONTRIBUTING「常用检查」跑相关测试；`flutter analyze` 与格式检查交给 CI。

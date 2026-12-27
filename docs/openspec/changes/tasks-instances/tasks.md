@@ -43,6 +43,6 @@
 
 ## 7. 验证
 
-- [x] 7.1 运行 `cd app && dart format lib test`、`flutter analyze`、`flutter test test/arch` 和完整 `flutter test`；若触及存储门面，再运行 `dart run tool/check_store_boundary.dart`。
+- [x] 7.1 本地最小集运行 `cd app && dart format <改动文件>` 和受影响的测试文件/目录（如 `test/state/tasks_state_test.dart`、`test/page_skeleton_test.dart`，以及本域新增的测试目录）；触及存储门面时运行 `dart run tool/check_store_boundary.dart && flutter test test/arch`。全量 `flutter analyze --no-fatal-infos`、完整 `flutter test` 与格式检查交给 CI。当时执行的完整命令与结果见提交记录。
 - [x] 7.2 在 Windows debug 启动并保存配置页、方案栏、分组树、实例操作、移动端宽度和返回总览的截图；验证 Web 和 Android，未运行的平台在验收记录中注明命令和缺口。验收记录：[windows-task-config.md](../../../testing/windows-task-config.md)。
 - [x] 7.3 在验收记录中逐条核对新建 / 复制 / 删除、未分组、复制默认停用、重名即时校验、删除风险、`default` 删除交后端、左侧卡片保留和范围边界；不通过桌面结果替代其他平台。

@@ -176,4 +176,4 @@ M0 的联调数据来自本地设置和可控的错误样例。连接配置、OA
 | M1–M2 | 依赖与第三方、生成物、资产、文档、安全与合规 | 使用脱敏且可版本化的协议样例覆盖登录、重连、数据更新和动作回执。更新构建输入及生成步骤，保留资产来源与许可，核对凭据存储和导出脱敏。 |
 | M3 起 | 版本与发布 | 从 `solana` 验证版本、签名、产物、校验和、升级和失败后的恢复。Web 工作流当前以 `master` 为来源，新版发行前确认构建来源。验证结果进入各端记录，发行内容进入变更日志。 |
 
-技术分叉和规格入口见 [能力清单](openspec/规划/capability-清单.md) 与 [工程基建结构树](openspec/规划/基建结构树.md)。以 [架构验证矩阵](architecture.md#10-验证与-ci) 选择验证范围，真机结果写入 [testing](testing/README.md)，版本内容写入 [changelog](changelog.md)。
+技术分叉和规格入口见 [能力清单](openspec/规划/capability-清单.md) 与 [工程基建结构树](openspec/规划/基建结构树.md)。以 [验证说明](architecture.md#10-验证与-ci) 与 [常用检查](../CONTRIBUTING.md#常用检查) 选择验证范围，真机结果写入 [testing](testing/README.md)，版本内容写入 [changelog](changelog.md)。

@@ -139,17 +139,15 @@ OAS 里正在跑的任务不拦：提示只看你当前在 OASX 界面上的操�
 
 本章为实施时的验收要求。检查命令在 `app/` 目录运行，新增功能测试随实现落地，执行结果按实际记录。
 
-### 检查命令与守卫
+### 本域测试边界与守卫
 
-| 检查 | 命令 | 验收内容 |
+| 覆盖面 | 测试位置 | 关注点 |
 |---|---|---|
-| 格式 | `dart format --output=none --set-exit-if-changed lib test` | 遵循现有 Dart 格式 |
-| 静态分析 | `flutter analyze --no-fatal-infos` | 遵循 `analysis_options.yaml`，异步动作、订阅与计时器有明确收尾 |
-| 存储边界 | `dart run tool/check_store_boundary.dart` | 业务经 store 门面读写，业务键与 JSON 格式留在 community 域 |
-| 架构守卫 | `flutter test test/arch` | community state 不引用 UI 或其他业务 state；设置页和更新面板经 `ui/common/star_project_link.dart` 单一入口操作外链；UI 域间遵循依赖方向 |
-| 本地化 | `flutter test test/l10n/base_key_parity_test.dart` | 中英文 key 一致 |
-| 业务与模态回归 | `flutter test test/state/community/star_prompt_test.dart test/ui/community/star_prompt_test.dart test/notices/modal_gate_test.dart` | 覆盖 §8 与下表契约 |
-| 全量回归 | `flutter test` | 现有调用流程无回归 |
+| 业务与模态回归 | `test/state/community/star_prompt_test.dart`、`test/ui/community/star_prompt_test.dart`、`test/notices/modal_gate_test.dart` | 覆盖 §8 与下表契约 |
+| 本地化 | `test/l10n/base_key_parity_test.dart` | 中英文 key 一致 |
+| 架构守卫（改动共享接线时） | `test/arch` | community state 不引用 UI 或其他业务 state；设置页和更新面板经 `ui/common/star_project_link.dart` 单一入口操作外链；UI 域间遵循依赖方向 |
+
+约束：业务经 store 门面读写，业务键与 JSON 格式留在 community 域；异步动作、订阅与计时器要有明确收尾。运行命令见 CONTRIBUTING「常用检查」。
 
 插画落地时，在同次资产改动中提供真源到打包资源的同步命令及 `--check` 模式，检查内容与路径一致，并接入 CI 的 `analyze` job。本设计阶段素材待补，现有 `app/tool/` 尚无该域资产检查器，实施时补齐实际命令后再验收资产。
 
@@ -167,6 +165,6 @@ OAS 里正在跑的任务不拦：提示只看你当前在 OASX 界面上的操�
 
 ### CI 挂载
 
-沿用 `.github/workflows/ci.yml`，`app/**` 改动进入现有 `analyze` 与 `test` job。`analyze` 已执行格式、存储边界、架构守卫和静态分析，`test` 的全量 `flutter test --reporter expanded` 自动纳入新增功能测试。已在 `test` job 增加 `flutter test --dart-define=OASX_STAR_PROMPT=true test/state/community/star_prompt_test.dart test/ui/community/star_prompt_test.dart`，默认关闭配置由原全量测试覆盖。所有检查结果经现有 `ci-ok` 汇总，任一必跑检查失败即阻断。
+通用 CI 挂载见 `docs/architecture.md` §10。本域特有的一条：`test` job 用 `OASX_STAR_PROMPT=true` 再跑一遍 community 的两个 star_prompt 测试（开关打开的配置），默认关闭配置由原全量测试覆盖。
 
 人工验收按 §8 分平台记录在 `docs/testing/`，注明构建开关、执行场景与结果，缺设备或环境的项目写明「未运行」及原因。发行工作流的开关传参与资产同步检查在实施时一并核对。
