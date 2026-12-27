@@ -1,8 +1,5 @@
 import 'dart:async';
-import 'dart:convert';
 
-import 'package:flutter/foundation.dart'
-    show TargetPlatform, debugDefaultTargetPlatformOverride;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -10,10 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:oasx/l10n/locale_provider.dart';
 import 'package:oasx/logs/app_log.dart';
 import 'package:oasx/state/onboarding_state.dart';
-import 'package:oasx/state/settings_state.dart';
 import 'package:oasx/store/store.dart';
-import 'package:oasx/themes/appearance_preferences.dart';
-import 'package:oasx/ui/common/surfaces/liquid_surface.dart';
 import 'package:oasx/ui/skeleton/gate/gate.dart';
 import 'package:oasx/ui/skeleton/gate/gate_facts.dart';
 import 'package:oasx/ui/skeleton/gate/gate_page.dart';
@@ -33,12 +27,6 @@ void main() {
     router = GateTestRouter();
     log = GateTestLog();
   });
-  Future<void> setGlassMode(GlassRenderMode mode) => store.write(
-    AppearancePreferences.themeMode,
-    jsonEncode({'themeMode': 'system', 'glassRenderMode': mode.name}),
-    domain: 'riverpod',
-    destroyKey: AppearancePreferences.version,
-  );
   Future<void> open(
     WidgetTester tester, {
     String path = '/',

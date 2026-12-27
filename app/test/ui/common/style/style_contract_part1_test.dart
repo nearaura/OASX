@@ -1,7 +1,5 @@
 import 'dart:ui' as ui;
 
-import 'package:exui/exui.dart';
-import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oasx/ui/common/style/style_animation.dart';
@@ -218,24 +216,3 @@ void main() {
     expect(icon.color!.toARGB32(), Colors.red.toARGB32());
   });
 }
-
-List<Object?> _textAttributes(Text text) => [
-  text.data,
-  text.textSpan,
-  text.key,
-  text.strutStyle,
-  text.textAlign,
-  text.textDirection,
-  text.locale,
-  text.softWrap,
-  text.overflow,
-  text.textScaleFactor,
-  text.textScaler,
-  text.maxLines,
-  text.semanticsLabel,
-  text.semanticsIdentifier,
-  text.textWidthBasis,
-  text.textHeightBehavior,
-  text.hyphens,
-  text.selectionColor,
-];

@@ -1,6 +1,3 @@
-import 'dart:io';
-import 'dart:typed_data';
-
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -9,9 +6,6 @@ import 'package:oasx/ui/submenu/tree_node.dart';
 import 'package:oasx/ui/submenu/tree_view.dart';
 import 'package:oasx/ui/themes/app_icons.dart';
 import 'package:oasx/ui/themes/app_theme.dart';
-import 'package:oasx/ui/themes/interaction/pressable.dart';
-import 'package:oasx/ui/themes/motion.dart';
-import 'package:oasx/ui/themes/oasx_glyphs.dart';
 import 'package:oasx/ui/themes/semantic_colors.dart';
 
 const _home = TreeNodeData(

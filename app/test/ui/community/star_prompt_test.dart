@@ -3,7 +3,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oasx/l10n/base_messages.dart';
-import 'package:oasx/l10n/translation_map.dart';
 import 'package:oasx/notices/notice.dart';
 import 'package:oasx/notices/notice_decider.dart';
 import 'package:oasx/state/common/modal_overlay_state.dart';

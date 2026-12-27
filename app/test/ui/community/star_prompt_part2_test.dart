@@ -3,14 +3,10 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oasx/l10n/base_messages.dart';
-import 'package:oasx/l10n/translation_map.dart';
-import 'package:oasx/notices/notice.dart';
-import 'package:oasx/notices/notice_decider.dart';
 import 'package:oasx/state/common/modal_overlay_state.dart';
 import 'package:oasx/state/community/star_prompt_state.dart';
 import 'package:oasx/state/notifications/notifications_state.dart';
 import 'package:oasx/state/settings_state.dart';
-import 'package:oasx/ui/community/star_prompt_dialog.dart';
 import 'package:oasx/ui/community/star_prompt_host.dart';
 import 'package:oasx/ui/themes/app_theme.dart';
 
@@ -19,7 +15,6 @@ import '../../support/settings_test_support.dart';
 const _settle = StarPromptRules.settle;
 const _dialogIn = Duration(milliseconds: 700);
 final _zh = baseMessages[const Locale('zh', 'CN')]!;
-final _en = baseMessages[const Locale('en', 'US')]!;
 
 class _FakeController extends StarPromptController {
   _FakeController(this.initial);
@@ -65,18 +60,6 @@ class _FakeNotifications extends NotificationsController {
     state = AsyncData(state.requireValue.copyWith(entries: entries));
   }
 }
-
-NoticeEntry _banner() => NoticeEntry(
-  notice: Notice(
-    id: 'banner',
-    kind: NoticeKind.complete,
-    title: '任务完成',
-    body: '内容',
-    createdAt: DateTime.utc(2026),
-  ),
-  target: NoticeTarget.inApp,
-  unread: true,
-);
 
 class _Harness {
   _Harness(this.controller, this.notices, this.container);

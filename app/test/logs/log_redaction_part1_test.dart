@@ -3,9 +3,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oasx/logs/log_redaction.dart';
 
-const _sk = 'sk-4c1f0e7b9a2d4e6f8a1b3c5d7e9fa3f9';
-final _ghp = 'ghp_${'aB3' * 12}';
-
 void main() {
   test('a very long line is cut before it is scanned', () {
     final line = 'data:image/png;base64,${'A' * 10000}';

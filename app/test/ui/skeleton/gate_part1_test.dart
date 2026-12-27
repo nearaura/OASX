@@ -9,7 +9,6 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oasx/l10n/locale_provider.dart';
 import 'package:oasx/logs/app_log.dart';
-import 'package:oasx/state/onboarding_state.dart';
 import 'package:oasx/state/settings_state.dart';
 import 'package:oasx/store/store.dart';
 import 'package:oasx/themes/appearance_preferences.dart';

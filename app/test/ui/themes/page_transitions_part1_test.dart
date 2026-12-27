@@ -5,7 +5,6 @@ import 'package:oasx/ui/common/layout/window_layout.dart';
 import 'package:oasx/ui/themes/app_theme.dart';
 import 'package:oasx/ui/themes/motion.dart';
 import 'package:oasx/ui/themes/page_transition_direction.dart';
-import 'package:oasx/ui/themes/page_transitions.dart';
 
 void main() {
   testWidgets('shared axis slides horizontally on narrow windows', (
@@ -134,22 +133,6 @@ Future<void> _setWindowSize(WidgetTester tester, Size size) async {
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = size;
   addTearDown(tester.view.reset);
-}
-
-Iterable<double> _opacities(WidgetTester tester, String text) sync* {
-  for (final fade in tester.widgetList<FadeTransition>(
-    find.ancestor(of: find.text(text), matching: find.byType(FadeTransition)),
-  )) {
-    yield fade.opacity.value;
-  }
-}
-
-Iterable<double> _scales(WidgetTester tester, String text) sync* {
-  for (final scale in tester.widgetList<ScaleTransition>(
-    find.ancestor(of: find.text(text), matching: find.byType(ScaleTransition)),
-  )) {
-    yield scale.scale.value;
-  }
 }
 
 Offset? _transitionOffset(WidgetTester tester, String text) {

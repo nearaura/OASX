@@ -10,8 +10,6 @@ import 'package:oasx/state/appearance_state.dart';
 import 'package:oasx/store/store.dart';
 import 'package:oasx/themes/appearance_preferences.dart';
 import 'package:oasx/themes/theme_pack_validator.dart';
-import 'package:oasx/ui/themes/legacy_theme.dart';
-import 'package:oasx/ui/themes/platform_fonts.dart';
 import 'package:oasx/ui/themes/theme.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 

@@ -2,53 +2,7 @@ import 'dart:ui' show Rect;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:oasx/platform/desktop/desktop_host.dart';
 import 'package:oasx/platform/desktop/window_bounds.dart';
-import 'package:oasx/platform/desktop/window_memory.dart';
-
-import '../support/memory_structured_store.dart';
-
-final class _FakeHost implements DesktopHost {
-  Rect? normalBounds;
-  bool normalMaximized = false;
-  List<Rect> workAreas = const [Rect.fromLTWH(0, 0, 1920, 1040)];
-  final applied = <Rect>[];
-  var maximizeCalls = 0;
-
-  @override
-  Future<void> initialize() async {}
-
-  @override
-  Future<void> setPreventClose(bool value) async {}
-
-  @override
-  Future<void> hide() async {}
-
-  @override
-  Future<void> show() async {}
-
-  @override
-  Future<void> close() async {}
-
-  @override
-  Future<void> dispose() async {}
-
-  @override
-  Future<void> setBounds(Rect bounds) async => applied.add(bounds);
-
-  @override
-  Future<void> maximize() async => maximizeCalls++;
-
-  @override
-  Future<List<Rect>> displayWorkAreas() async => workAreas;
-
-  @override
-  Future<({Rect bounds, bool maximized})?> captureNormalBounds() async {
-    final bounds = normalBounds;
-    if (bounds == null) return null;
-    return (bounds: bounds, maximized: normalMaximized);
-  }
-}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

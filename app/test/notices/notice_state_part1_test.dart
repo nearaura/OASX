@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oasx/notices/notice.dart';
-import 'package:oasx/notices/notice_decider.dart';
 import 'package:oasx/notices/notice_preferences.dart';
 import 'package:oasx/notices/notice_sink.dart';
 import 'package:oasx/state/notifications/notifications_state.dart';

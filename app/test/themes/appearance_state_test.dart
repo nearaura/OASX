@@ -1,15 +1,10 @@
-import 'dart:convert';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:oasx/logs/app_log.dart';
 import 'package:oasx/state/appearance_state.dart';
 import 'package:oasx/state/settings_state.dart';
 import 'package:oasx/store/store.dart';
 import 'package:oasx/themes/accent.dart';
-import 'package:oasx/themes/appearance_preferences.dart';
-import 'package:oasx/themes/page_transition_style.dart';
 import 'package:oasx/themes/submenu_icon_style.dart';
 import 'package:oasx/themes/theme_pack.dart';
 

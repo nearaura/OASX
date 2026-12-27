@@ -6,6 +6,7 @@ import 'package:oas_platform/oas_platform.dart';
 import 'package:oasx/logs/app_log.dart';
 import 'package:oasx/logs/native_log_files.dart'
     if (dart.library.js_interop) 'package:oasx/logs/web_log_files.dart';
+import 'package:oasx/ui/common/feedback.dart';
 import 'package:oasx/ui/settings/autostart_state.dart';
 import 'package:oasx/ui/settings/settings_view.dart';
 import 'package:oasx/ui/themes/app_theme.dart';

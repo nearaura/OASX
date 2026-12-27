@@ -192,12 +192,6 @@ Future<void> _tapGo(WidgetTester tester) async {
   await tester.pump(AppMotion.page * 0.5);
 }
 
-Future<void> _setWindowSize(WidgetTester tester, Size size) async {
-  tester.view.devicePixelRatio = 1;
-  tester.view.physicalSize = size;
-  addTearDown(tester.view.reset);
-}
-
 Iterable<double> _opacities(WidgetTester tester, String text) sync* {
   for (final fade in tester.widgetList<FadeTransition>(
     find.ancestor(of: find.text(text), matching: find.byType(FadeTransition)),

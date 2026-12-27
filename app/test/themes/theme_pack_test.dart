@@ -1,21 +1,10 @@
-import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:archive/archive.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as image;
-import 'package:oasx/state/appearance_state.dart';
-import 'package:oasx/store/store.dart';
-import 'package:oasx/themes/appearance_preferences.dart';
-import 'package:oasx/themes/theme_pack_validator.dart';
-import 'package:oasx/ui/themes/legacy_theme.dart';
-import 'package:oasx/ui/themes/platform_fonts.dart';
 import 'package:oasx/ui/themes/theme.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-
-import '../store/support/storage_test_support.dart';
 
 Uint8List workshopPng(int width, int height) => Uint8List.fromList(
   image.encodePng(image.Image(width: width, height: height)),
@@ -24,9 +13,6 @@ Uint8List workshopPng(int width, int height) => Uint8List.fromList(
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUp(() => SharedPreferences.setMockInitialValues({}));
-  Map<String, Object?> seamManifest([
-    Map<String, Object?> overrides = const {},
-  ]) => {'schema': 1, 'id': 'seams', 'name': 'Seams', ...overrides};
   test('card fill override changes only card fill opacity', () {
     final base = buildLightTheme().extension<OasxSurfaces>()!;
     final light = buildLightTheme(cardFill: 0.3);

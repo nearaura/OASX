@@ -21,13 +21,6 @@ const _home = TreeNodeData(
   icon: AppIcons.home,
 );
 
-const _tools = TreeNodeData(
-  id: 'tools',
-  label: '工具',
-  path: '/toolview',
-  icon: AppIcons.tool,
-);
-
 const _branch = TreeNodeData(
   id: 'components',
   label: '组件',
@@ -85,13 +78,6 @@ Future<void> _pumpTree(
 }
 
 Finder _row(String id) => find.byKey(ValueKey('submenu-row-$id'));
-
-String _labelText(WidgetTester tester, Finder row) {
-  final text = tester.widget<Text>(
-    find.descendant(of: row, matching: find.byType(Text)).first,
-  );
-  return text.data!;
-}
 
 TextStyle? _labelStyle(WidgetTester tester, Finder row) {
   final text = tester.widget<Text>(

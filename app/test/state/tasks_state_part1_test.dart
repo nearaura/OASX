@@ -5,11 +5,9 @@ import 'package:oasx/state/tasks/tasks_state.dart';
 void main() {
   late ProviderContainer container;
   late TasksInstances notifier;
-  late TasksInstanceState initial;
   setUp(() {
     container = ProviderContainer.test();
     notifier = container.read(tasksInstancesProvider('oas1').notifier);
-    initial = container.read(tasksInstancesProvider('oas1'));
   });
   TasksInstanceState current() =>
       container.read(tasksInstancesProvider('oas1'));

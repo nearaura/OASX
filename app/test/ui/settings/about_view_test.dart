@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:oasx/l10n/base_messages.dart';
 import 'package:oasx/state/settings_state.dart';
 import 'package:oasx/state/update/app_update_state.dart';
+import 'package:oasx/ui/common/feedback.dart';
 import 'package:oasx/ui/settings/about_view.dart';
 import 'package:oasx/ui/themes/app_icons.dart';
 import 'package:oasx/ui/themes/app_theme.dart';
