@@ -17,9 +17,9 @@ import 'package:oasx/ui/themes/app_theme.dart';
 import '../../support/settings_test_support.dart';
 
 const _settle = StarPromptRules.settle;
+const _beforeSettle = Duration(seconds: 2);
 const _dialogIn = Duration(milliseconds: 700);
 final _zh = baseMessages[const Locale('zh', 'CN')]!;
-final _en = baseMessages[const Locale('en', 'US')]!;
 
 class _FakeController extends StarPromptController {
   _FakeController(this.initial);
@@ -169,12 +169,12 @@ void main() {
 
   testWidgets('累计到期且安静满 3 秒才弹，同一次运行不重复弹', (tester) async {
     final harness = await _pumpHost(tester);
-    await tester.pump(const Duration(seconds: 2));
+    await tester.pump(_beforeSettle);
     expect(_dialog(), findsNothing);
     await _settleAndShow(tester);
     expect(_dialog(), findsOneWidget);
     expect(harness.controller.shownCalls, 1);
-    await tester.pump(const Duration(seconds: 5));
+    await tester.pump(_settle * 2);
     expect(_dialog(), findsOneWidget);
     expect(harness.controller.shownCalls, 1);
     await _closeHost(tester);
@@ -185,14 +185,14 @@ void main() {
       tester,
       record: const StarPromptRecord(used: Duration(minutes: 29)),
     );
-    await tester.pump(const Duration(seconds: 5));
+    await tester.pump(_settle * 2);
     expect(_dialog(), findsNothing);
     await _closeHost(tester);
   });
 
   testWidgets('有模态浮层时等它关闭，满 3 秒才弹', (tester) async {
     final harness = await _pumpHost(tester, overlay: true);
-    await tester.pump(const Duration(seconds: 5));
+    await tester.pump(_settle * 2);
     expect(_dialog(), findsNothing);
     harness.container.read(modalOverlayProvider.notifier).update(false);
     await tester.pump();
@@ -203,7 +203,7 @@ void main() {
 
   testWidgets('通知横幅显示时不弹，横幅收起后再等 3 秒', (tester) async {
     final harness = await _pumpHost(tester, banners: [_banner()]);
-    await tester.pump(const Duration(seconds: 5));
+    await tester.pump(_settle * 2);
     expect(_dialog(), findsNothing);
     harness.notices.setBanners(const []);
     await tester.pump();
@@ -216,7 +216,7 @@ void main() {
     await _pumpHost(tester);
     tester.view.viewInsets = const FakeViewPadding(bottom: 300);
     await tester.pump();
-    await tester.pump(const Duration(seconds: 5));
+    await tester.pump(_settle * 2);
     expect(_dialog(), findsNothing);
     tester.view.resetViewInsets();
     await tester.pump();
@@ -229,7 +229,7 @@ void main() {
     await _pumpHost(tester, child: const Scaffold(body: TextField()));
     await tester.tap(find.byType(TextField));
     await tester.pump();
-    await tester.pump(const Duration(seconds: 5));
+    await tester.pump(_settle * 2);
     expect(_dialog(), findsNothing);
     FocusManager.instance.primaryFocus?.unfocus();
     await tester.pump();
@@ -241,7 +241,7 @@ void main() {
 
   testWidgets('窄屏停在菜单页时不弹', (tester) async {
     await _pumpHost(tester, menuOpen: true, size: const Size(390, 844));
-    await tester.pump(const Duration(seconds: 5));
+    await tester.pump(_settle * 2);
     expect(_dialog(), findsNothing);
     await _closeHost(tester);
   });
@@ -249,7 +249,7 @@ void main() {
   testWidgets('应用不在前台时不弹，回到前台再等 3 秒', (tester) async {
     await _pumpHost(tester);
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
-    await tester.pump(const Duration(seconds: 5));
+    await tester.pump(_settle * 2);
     expect(_dialog(), findsNothing);
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
     await tester.pump();

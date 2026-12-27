@@ -77,8 +77,7 @@ void main() {
     expect(find.text('应用内完成提醒'), findsOneWidget);
     expect(find.text('系统提醒不渲染横幅'), findsNothing);
 
-    await tester.pump(const Duration(seconds: 7));
-    await tester.pump();
+    await tester.pumpAndSettle();
     expect(find.text('应用内完成提醒'), findsNothing);
     final container = ProviderScope.containerOf(
       tester.element(find.byType(NoticeHost)),

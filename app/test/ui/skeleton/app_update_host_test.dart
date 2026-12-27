@@ -19,6 +19,9 @@ import '../../support/update_ui_test_support.dart';
 final _zh = baseMessages[const Locale('zh', 'CN')]!;
 final _currentVersion = AppVersion.tryParse('1.1.0+1')!;
 
+// 与 AppUpdateHost.initState 的自动检查延迟保持一致。
+const _autoCheckDelay = Duration(seconds: 2);
+
 class _FakeNotifications extends NotificationsController {
   _FakeNotifications(this.initial);
 
@@ -82,7 +85,7 @@ Future<TestAppUpdateController> _pumpHost(
 }
 
 Future<void> _waitForAutoCheck(WidgetTester tester) async {
-  await tester.pump(const Duration(seconds: 2));
+  await tester.pump(_autoCheckDelay);
   await tester.pump();
 }
 

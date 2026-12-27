@@ -178,7 +178,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 50));
     expect(controller.checkCalls, 1);
     expect(find.text(_zh['aboutUpToDate']!), findsOneWidget);
-    await tester.pump(const Duration(seconds: 2));
+    await tester.pump(feedbackDurationMax);
   });
 
   testWidgets('更新面板关闭后可以重新打开', (tester) async {

@@ -163,7 +163,7 @@ void main() {
     harness.container.read(modalOverlayProvider.notifier).update(true);
     await tester.pump();
     gate.release(permit);
-    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(milliseconds: 100));
     expect(_dialog(), findsNothing);
     expect(harness.controller.shownCalls, 0);
     harness.container.read(modalOverlayProvider.notifier).update(false);
@@ -179,7 +179,7 @@ void main() {
     await _settleAndShow(tester);
     await tester.tap(find.text(_zh['starPromptLater']!));
     await tester.pump();
-    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(milliseconds: 100));
     expect(harness.controller.finishCalls, 0);
     expect(harness.controller.shownCalls, 1);
     await _closeHost(tester);
@@ -190,7 +190,7 @@ void main() {
     await _settleAndShow(tester);
     await tester.tap(find.text(_zh['starPromptDone']!));
     await tester.pump();
-    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(milliseconds: 100));
     expect(harness.controller.finishCalls, 1);
     await _closeHost(tester);
   });
@@ -200,7 +200,7 @@ void main() {
     await _settleAndShow(tester);
     await tester.tap(find.text(_zh['starPromptStar']!));
     await tester.pump();
-    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(milliseconds: 100));
     expect(harness.openedUrls, [Uri.parse(starProjectPage)]);
     expect(harness.controller.finishCalls, 1);
     await _closeHost(tester);
@@ -215,7 +215,7 @@ void main() {
     expect(harness.controller.shownCalls, 0);
     await tester.tap(find.text(_zh['starPromptStar']!));
     await tester.pump();
-    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(milliseconds: 100));
     expect(harness.openedUrls, [Uri.parse(starProjectPage)]);
     expect(harness.controller.finishCalls, 0);
     await _closeHost(tester);

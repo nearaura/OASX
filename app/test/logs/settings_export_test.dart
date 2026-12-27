@@ -51,8 +51,8 @@ void main() {
     }
 
     Future<void> waitFeedbackGone() async {
-      await tester.pump(const Duration(seconds: 2));
-      await tester.pump();
+      await tester.pump(feedbackDurationMax);
+      await tester.pumpAndSettle();
     }
 
     await tapAndShowFeedback();

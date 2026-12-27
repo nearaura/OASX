@@ -186,8 +186,7 @@ void main() {
       find.byType(Navigator).first,
     );
     navigator.pop();
-    await tester.pump();
-    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
     expect(harness.controller.finishCalls, 0);
     expect(_dialog(), findsNothing);
     await _closeHost(tester);

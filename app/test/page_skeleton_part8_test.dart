@@ -73,54 +73,8 @@ void main() {
       expect(state.schemes, hasLength(3));
       expect(state.schemeById('default'), isNotNull);
       expect(state.currentSchemeId, 'default');
-      await tester.pump(const Duration(seconds: 2));
     },
   );
-}
-
-String _entryName(EntryScreen entry) => switch (entry) {
-  EntryScreen.main => '主页面',
-  EntryScreen.onboarding => '首次配置',
-  EntryScreen.login => '登录',
-};
-
-AppBackdrop _wallpaperBackdrop(WidgetTester tester) =>
-    tester.widget<AppBackdrop>(
-      find
-          .descendant(
-            of: find.byType(WallpaperBackdrop),
-            matching: find.byType(AppBackdrop),
-          )
-          .first,
-    );
-
-class _FixedWallpaper extends CustomWallpaperController {
-  _FixedWallpaper(this.wallpaper);
-
-  final CustomWallpaper wallpaper;
-
-  @override
-  Future<CustomWallpaper?> build() async => wallpaper;
-}
-
-class _ControlledWallpaperRenderer extends WallpaperRenderer {
-  _ControlledWallpaperRenderer()
-    : super((path) async => throw StateError('test renderer does not read'));
-
-  final requests = <(CustomWallpaper, WallpaperFrame)>[];
-  final completers = <Completer<ui.Image?>>[];
-
-  @override
-  Future<ui.Image?> bake(
-    CustomWallpaper wallpaper,
-    WallpaperFrame frame, {
-    double? density,
-  }) {
-    requests.add((wallpaper, frame));
-    final completer = Completer<ui.Image?>();
-    completers.add(completer);
-    return completer.future;
-  }
 }
 
 Future<void> openApp(

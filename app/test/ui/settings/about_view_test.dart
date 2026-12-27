@@ -124,7 +124,7 @@ void main() {
     expect(controller.checkCalls, 1);
     expect(controller.lastManual, isTrue);
     expect(find.text(_zh['aboutUpToDate']!), findsOneWidget);
-    await tester.pump(const Duration(seconds: 2));
+    await tester.pump(feedbackDurationMax);
   });
 
   testWidgets('作者链接打不开时复制地址并轻提示', (tester) async {
@@ -162,6 +162,6 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
     expect(copied, [kOasxAuthorGitHubUrl]);
     expect(find.text(_zh['aboutAuthorLinkCopied']!), findsOneWidget);
-    await tester.pump(const Duration(seconds: 2));
+    await tester.pump(feedbackDurationMax);
   });
 }

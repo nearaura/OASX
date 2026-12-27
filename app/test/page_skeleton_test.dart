@@ -332,7 +332,6 @@ void main() {
       await tester.tap(find.text('触发操作轻提示'));
       await tester.pumpAndSettle();
       expect(find.text('操作已保存'), findsOneWidget);
-      await tester.pump(const Duration(seconds: 5));
       await tester.pumpAndSettle();
       await tester.drag(find.text('触发操作轻提示'), const Offset(0, -200));
       await tester.pumpAndSettle();
