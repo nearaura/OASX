@@ -14,10 +14,24 @@ test('blocks flutter test and dart analyze', () => {
   }
 })
 
-test('allows flutter analyze and testrun', () => {
+test('requires --no-plugins for flutter analyze', () => {
   for (const command of [
     'flutter analyze',
     'cd app && flutter --no-color analyze',
+    'cd app && flutter analyze --no-pub --no-fatal-infos',
+  ]) {
+    const decision = check(command, 'pwsh')
+    assert.equal(decision?.block, true, `expected block for: ${command}`)
+    assert.match(decision.reason, /--no-plugins/)
+    assert.match(decision.reason, /dart run style_lints/)
+  }
+})
+
+test('allows flutter analyze --no-plugins and testrun', () => {
+  for (const command of [
+    'cd app && flutter analyze --no-plugins',
+    'cd app && flutter analyze --no-pub --no-fatal-infos --no-plugins',
+    'flutter --no-plugins analyze',
     'cd app && dart run testrun',
     'dart run testrun --no-cache',
     'flutter --version',
