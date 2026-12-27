@@ -55,7 +55,7 @@
 ## 显示范围
 
 - `ThemeBackdrop`：三个主布局（宽 / 中 / 窄）的 `Scaffold` 外层，整屏铺在 AppBar、侧栏和
-  正文后面；`Scaffold` 与 AppBar 透明，壁纸连续不出现顶部接缝。
+  正文后面；`Scaffold` 与 AppBar 透明，壁纸连续不出现顶部接缝。宽屏顶部横排继续使用透明 AppBar，保留展开/收起按钮和 logo，删除 `OASX · XXX` 标题文字字段，并在 logo 右侧放液态玻璃一级菜单胶囊（见 style-sidebar-appbar），其余模式的 AppBar 不受影响。
 - `IndependentLayout`：onboarding 与登录页，`WallpaperBackdrop` 同样在 `Scaffold` 外层。
 - `root_gate` / 存储错误页：保持不透明，不铺壁纸。
 - 高对比度模式下让回渐变，避免壁纸压过文字。
