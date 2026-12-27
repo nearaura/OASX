@@ -434,11 +434,12 @@ int? workerMemoryBudget({
 }
 
 /// Initial per-worker RAM reservation at startup before live workers have been
-/// measured.
-const initialWorkerReservation = 1 << 30;
+/// measured. Matches [measuredWorkerFloor]; a Flutter worker typically holds
+/// ~450 MiB once warm, so 1 GiB undercounted the affordable pool.
+const initialWorkerReservation = 512 << 20;
 
 /// How many Flutter workers fit in the memory currently left over.
-/// Keep at least one so the suite can make progress.
+/// Keep at least two so the suite runs with some parallelism.
 int affordableWorkers(
   int workers, {
   required int? totalMemoryBytes,
@@ -451,7 +452,7 @@ int affordableWorkers(
     availableBytes: availableBytes,
     pressure: pressure,
   );
-  return budget == null ? workers : min(workers, max(1, budget ~/ initialWorkerReservation));
+  return budget == null ? workers : min(workers, max(2, budget ~/ initialWorkerReservation));
 }
 
 /// Recycling floor for a worker that has only run one engine (before steady-state
