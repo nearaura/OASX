@@ -78,4 +78,78 @@ void main() {
     expect(find.byKey(const ValueKey('window-drag-area')), findsNothing);
     expect(find.byKey(const ValueKey('window-close')), findsNothing);
   });
+
+  testWidgets('AppBar 支持自定义标题、leading 和 actions，且保持默认高度', (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          appBar: AppTitleBar(
+            title: '自定义标题',
+            leading: BackButton(),
+            actions: IconButton(
+              tooltip: '自定义动作',
+              onPressed: null,
+              icon: Icon(Icons.bolt),
+            ),
+            toolbarHeight: 56,
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text('自定义标题'), findsOneWidget);
+    expect(find.byType(BackButton), findsOneWidget);
+    expect(find.byTooltip('自定义动作'), findsOneWidget);
+    expect(tester.widget<AppBar>(find.byType(AppBar)).toolbarHeight, 56);
+  });
+
+  testWidgets('AppBar 支持在 logo 右侧使用自定义 content 并保持高度', (tester) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: DesktopWindowChromeScope(
+          chrome: _FakeChrome(),
+          child: const Scaffold(
+            appBar: AppTitleBar(
+              title: 'OASX · 外观',
+              content: SizedBox(
+                key: ValueKey('appbar-content'),
+                width: 260,
+                child: Text('一级菜单'),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text('OASX · 外观'), findsNothing);
+    expect(find.byKey(const ValueKey('appbar-content')), findsOneWidget);
+    expect(find.text('一级菜单'), findsOneWidget);
+    expect(
+      tester.widget<AppTitleBar>(find.byType(AppTitleBar)).preferredSize.height,
+      50,
+    );
+  });
+
+  testWidgets('Windows 自绘标题栏高度固定为 50', (tester) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: DesktopWindowChromeScope(
+          chrome: _FakeChrome(),
+          child: const Scaffold(
+            appBar: AppTitleBar(title: '高度检查', toolbarHeight: 70),
+          ),
+        ),
+      ),
+    );
+
+    expect(
+      tester.widget<AppTitleBar>(find.byType(AppTitleBar)).preferredSize.height,
+      50,
+    );
+  });
 }
