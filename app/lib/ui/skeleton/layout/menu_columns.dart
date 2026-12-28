@@ -1,9 +1,8 @@
 import 'package:exui/exui.dart';
 import 'package:flutter/material.dart';
+import 'package:oasx/state/skeleton/screen/wide_screen_state.dart';
 import 'package:oasx/themes/surfaces.dart';
 import 'package:oasx/ui/common/surfaces/theme_surface.dart';
-
-typedef MenuBuilder = Widget Function(VoidCallback? onNavigate);
 
 class MenuColumns extends StatelessWidget {
   const MenuColumns({
@@ -11,14 +10,11 @@ class MenuColumns extends StatelessWidget {
     required this.menu,
     required this.submenu,
     this.compact = false,
-    this.submenuWidth = MenuColumns.defaultSubmenuWidth,
+    this.submenuWidth = WideScreenState.defaultSubmenuWidth,
   });
 
   static const double preferredWidth = 320;
   static const double primaryMenuWidth = 72;
-  static const double defaultSubmenuWidth = 180;
-  static const double maximumSubmenuWidth = 200;
-  static const double compactWidth = primaryMenuWidth + defaultSubmenuWidth;
 
   final Widget menu;
   final Widget submenu;
@@ -45,7 +41,13 @@ class MenuColumns extends StatelessWidget {
       child: [
         menu.expandedFlex(2),
         const VerticalDivider(width: 1),
-        submenu.expandedFlex(3),
+        ThemeSurface(
+          margin: const EdgeInsets.only(bottom: 10),
+          child: Material(
+            type: MaterialType.transparency,
+            child: submenu.align(alignment: Alignment.topLeft),
+          ),
+        ).expandedFlex(3),
         const VerticalDivider(width: 1),
       ].row(crossAxisAlignment: CrossAxisAlignment.stretch),
     );

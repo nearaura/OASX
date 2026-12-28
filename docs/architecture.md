@@ -98,8 +98,8 @@ main.dart (ProviderScope)
 | `app/lib/main.dart` | 初始化客户端资料与应用级错误出口，在根部装配 Riverpod 的 `ProviderScope`。 |
 | `app/lib/app.dart` | 装配应用根、主题、语言与路由；启动入口只委托给根门。 |
 | `app/lib/ui/skeleton/gate/` | 启动壳与判定入口；存储及引导标记恢复、本地文案初始化；错误重试保留深链。 |
-| `app/lib/ui/skeleton/` | 主骨架：导航、内容区、侧栏与页面框，按布局装配。 |
-| `app/lib/ui/skeleton/layout/` | `layout.dart` 按窗口宽高比选择 `wide.dart`、`medium.dart` 或 `narrow.dart`。`independent_layout.dart` 接收独立页的标题、正文和操作。 |
+| `app/lib/ui/skeleton/` | 主骨架：只提供路由出口 `mainArea`，并包住跨布局的全局行为宿主（更新/Star 提示），按窗口尺寸交给布局。 |
+| `app/lib/ui/skeleton/layout/` | `layout.dart` 接收唯一 `mainArea` 并按窗口宽高比选择 `wide.dart`、`medium.dart` 或 `narrow.dart`；各布局自行构建 AppBar、一级/二级菜单与底栏，只摆放 `mainArea`。`layout/menu/`、`layout/submenu/` 放布局侧菜单组件，二者互不引用（守卫 `app/test/arch/menu_boundary_test.dart`、`submenu_boundary_test.dart`），共享件放 `layout/` 或 `ui/common/`。`independent_layout.dart` 接收独立页的标题、正文和操作。 |
 
 启动判定只认 [`root-gate`](openspec/changes/root-gate/design.md)：所有冷启动先到 `/gate`，完成存储、引导状态恢复与本地文案初始化，再进入深链、显式入口、引导、登录或首页；`app.dart` 不再选入口，其他文档描述启动落点时引用它，不另写一套。
 
@@ -145,6 +145,7 @@ main.dart (ProviderScope)
 - `state/` 各域之间禁止相互 import；跨域共用的状态、provider 和类型放到 `state/common/`，由各域引用。这条与 `ui/` 的"业务域之间不直接互引、跨域复用放 `ui/common/`"一致，由 §2.5 的依赖守卫覆盖。
 - 同一份状态只有一个写入方。界面订阅状态，修改时调用所属 provider 的公开方法。
 - 展示同一份数据的页面共用同一来源。已有状态直接订阅，派生值按需计算，避免另存副本。
+- `state/skeleton/` 放骨架状态：`share_state.dart`（`ShareState`，所有屏幕/平台共用的派生状态）、`screen/`（`screen_base_state.dart` 基类与宽/中/窄三个屏幕状态）、`platform/`（`platform_base_state.dart` 基类与六个平台状态实现，`platform_state_resolver.dart` 是当前平台判定的唯一入口）、`layout_shell_state.dart`（`LayoutShellState` 组合 `ShareState` + 屏幕状态 + 平台状态）。标题栏高度（50dp / `kToolbarHeight`）是组件常量，不进平台状态。
 
 ### 2.4 其余业务目录（app/lib）
 

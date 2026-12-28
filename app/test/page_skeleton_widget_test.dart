@@ -205,10 +205,16 @@ void main() {
       initialPath: '/settings/appearanceview',
       wallpaperAccent: const Color(0xff4b67b4),
     );
-    expect(find.byType(LiquidSurface), findsOneWidget);
-    expect(
-      tester.widget<NavigationBar>(find.byType(NavigationBar)).backgroundColor,
-      Colors.transparent,
+    expect(find.byType(GlassTabBar), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.widgetWithText(SettingsTile, '配色'),
+      200,
+      scrollable: find
+          .descendant(
+            of: find.byType(ListView),
+            matching: find.byType(Scrollable),
+          )
+          .first,
     );
     final accentTile = find.widgetWithText(SettingsTile, '配色');
     final pageContext = tester.element(accentTile);
@@ -228,7 +234,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.byType(Dialog), findsNothing);
-    expect(find.byType(LiquidSurface), findsOneWidget);
+    expect(find.byType(GlassTabBar), findsOneWidget);
     expect(
       Theme.of(tester.element(accentTile)).colorScheme.primary,
       const Color(0xff4b67b4),

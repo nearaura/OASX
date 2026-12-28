@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:oasx/app.dart';
 import 'package:oasx/l10n/locale_provider.dart';
 import 'package:oasx/state/appearance_state.dart';
@@ -28,7 +29,7 @@ void main() {
     expect(appRouter(tester).currentPath, '/login');
     expect(find.byType(TextFormField), findsNWidgets(3));
     expect(find.byType(BackButton), findsNothing);
-    expect(find.byType(NavigationBar), findsNothing);
+    expect(find.byType(GlassTabBar), findsNothing);
     await tester.tap(find.text('首次配置'));
     await tester.pumpAndSettle();
     expect(find.text('首次配置'), findsOneWidget);
@@ -38,7 +39,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(appRouter(tester).currentPath, '/homeview');
     expect(appRouter(tester).stack, hasLength(2));
-    expect(find.byType(NavigationBar), findsOneWidget);
+    expect(find.byType(GlassTabBar), findsNWidgets(2));
   });
 }
 

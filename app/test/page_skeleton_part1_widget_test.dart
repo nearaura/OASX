@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:oasx/app.dart';
 import 'package:oasx/l10n/locale_provider.dart';
 import 'package:oasx/state/appearance_state.dart';
@@ -131,7 +132,7 @@ void main() {
         .read(settingsProvider.notifier)
         .setPageTransitionStyle(PageTransitionStyle.flip);
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('设置'));
+    await tester.tap(find.byKey(const ValueKey('primary-menu-settings')));
     await tester.pumpAndSettle();
     expect(find.text('调度器'), findsOneWidget);
     await tester.tap(find.text('外观'));
@@ -167,7 +168,7 @@ void main() {
         .read(settingsProvider.notifier)
         .setPageTransitionStyle(PageTransitionStyle.flip);
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('设置'));
+    await tester.tap(find.byKey(const ValueKey('primary-menu-settings')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('外观'));
     await tester.pumpAndSettle();
@@ -199,7 +200,7 @@ void main() {
     expect(find.byTooltip('打开菜单抽屉'), findsOneWidget);
     tester.view.physicalSize = const Size(720, 1000);
     await tester.pumpAndSettle();
-    expect(find.byType(NavigationBar), findsOneWidget);
+    expect(find.byType(GlassTabBar), findsOneWidget);
   });
 
   testWidgets('wide primary menu switches submenu and keeps the destination', (
@@ -224,7 +225,7 @@ void main() {
       find.descendant(of: secondary, matching: find.text('总览')),
       findsOneWidget,
     );
-    await tester.tap(find.byTooltip('设置'));
+    await tester.tap(find.byKey(const ValueKey('primary-menu-settings')));
     await tester.pumpAndSettle();
     expect(router.currentPath, '/instances/oas1/argsview/daily');
     expect(
@@ -235,7 +236,7 @@ void main() {
 
   testWidgets('wide menu toggle keeps the current destination', (tester) async {
     await openApp(tester, const Size(1440, 900));
-    await tester.tap(find.byTooltip('设置'));
+    await tester.tap(find.byKey(const ValueKey('primary-menu-settings')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('外观'));
     await tester.pumpAndSettle();
@@ -309,14 +310,14 @@ void main() {
     tester,
   ) async {
     await openApp(tester, const Size(390, 844));
-    final menu = find.widgetWithText(NavigationDestination, '菜单');
+    final menu = find.bySemanticsIdentifier('narrow-tab-menu');
     await tester.tap(menu);
     await tester.pumpAndSettle();
     await tester.tap(find.text('设置'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('外观'));
     await tester.pumpAndSettle();
-    expect(find.widgetWithText(NavigationBar, '主视图'), findsOneWidget);
+    expect(find.bySemanticsIdentifier('narrow-tab-main'), findsOneWidget);
     expect(find.text('OASX · 外观'), findsOneWidget);
     await tester.tap(menu);
     await tester.pumpAndSettle();

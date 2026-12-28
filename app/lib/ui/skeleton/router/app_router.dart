@@ -49,7 +49,7 @@ final appRouterProvider = Provider.autoDispose<AppRouter>((ref) {
       }
       final navigation = ref.read(navigationProvider.notifier);
       if (match.name == MenuRoute.name || match.name == SubmenuRoute.name) {
-        navigation.browse(match.params.optString('section'));
+        navigation.openMenuRoute(match.params.optString('section'));
         return;
       }
       final destination =

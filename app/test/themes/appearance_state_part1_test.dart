@@ -151,6 +151,47 @@ void main() {
     },
   );
 
+  test(
+    'wide menu placement persists and unknown values fall back left',
+    () async {
+      final first = container();
+      expect(
+        first.read(settingsProvider).wideMenuPlacement,
+        WideMenuPlacement.left,
+      );
+      await first
+          .read(settingsProvider.notifier)
+          .setWideMenuPlacement(WideMenuPlacement.top);
+      await pumpEventQueue();
+      final second = container();
+      second.read(settingsProvider);
+      await pumpEventQueue();
+      expect(
+        second.read(settingsProvider).wideMenuPlacement,
+        WideMenuPlacement.top,
+      );
+      await database.store.write(
+        AppearancePreferences.themeMode,
+        jsonEncode({
+          'themeMode': ThemeMode.dark.name,
+          'glassRenderMode': GlassRenderMode.standard.name,
+          'pageTransitionStyle': PageTransitionStyle.fadeThrough.name,
+          'wideMenuPlacement': 'diagonal',
+        }),
+        domain: AppearancePreferences.domain,
+        destroyKey: AppearancePreferences.version,
+      );
+      await pumpEventQueue();
+      final third = container();
+      third.read(settingsProvider);
+      await pumpEventQueue();
+      expect(
+        third.read(settingsProvider).wideMenuPlacement,
+        WideMenuPlacement.left,
+      );
+    },
+  );
+
   test('removed page transition styles fall back to the default', () async {
     for (final removed in ['pageTurn', 'cube']) {
       await database.store.write(

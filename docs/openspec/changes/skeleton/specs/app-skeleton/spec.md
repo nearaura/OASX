@@ -6,6 +6,30 @@
 
 ## ADDED Requirements
 
+### Requirement: 主界面骨架的 AppBar 与宽屏导航
+
+主界面 SHALL 使用可定制的 AppBar 组件，返回、工具和动作由调用方传入，SHALL NOT 写死为某组固定内容；AppBar 高度 SHALL 保持老 OASX 的既有值。宽屏 SHALL 默认使用左侧竖排两级菜单并显示 AppBar，同时 SHALL 提供顶部横排一级菜单模式。顶部横排模式 SHALL 保留 AppBar 左侧的展开/收起按钮和 logo，删除 `OASX · XXX` 标题文字字段，并在 logo 右侧显示按内容定宽、适配 AppBar 固定高度的液态玻璃一级菜单胶囊；二级菜单和主视区 SHALL 位于 AppBar 下方，二级菜单保留 `ThemeSurface` 卡片。中屏 SHALL 保持抽屉式菜单和 AppBar。窄屏底栏 SHALL 为液态玻璃胶囊，四个等宽 tab 从左到右依次为 `主视图`、空 tab、空 tab、`/menu`；空 tab SHALL NOT 产生业务导航。
+
+#### Scenario: 宽屏左侧竖排与顶部横排
+
+- **WHEN** 宽屏使用默认左侧竖排模式或切换到顶部横排模式
+- **THEN** 左侧竖排 SHALL 显示两级菜单、AppBar 与菜单展开/收起按钮；顶部横排 SHALL 保留 AppBar、展开/收起按钮和 logo，移除 `OASX · XXX` 标题文字字段，将一级菜单放在 logo 右侧的液态玻璃胶囊中，当前业务目的地不变，二级菜单卡片和主视区保留
+
+#### Scenario: 其他模式保留 AppBar
+
+- **WHEN** 窗口处于宽屏左侧竖排、中屏、窄屏或独立页
+- **THEN** AppBar SHALL 继续显示；变更其返回、操作或工具配置时 SHALL 显示调用方传入的内容，且 AppBar 高度 SHALL 与变更前一致
+
+#### Scenario: 窄屏底栏四 tab
+
+- **WHEN** 窗口处于窄屏比例
+- **THEN** 底栏 SHALL 从左到右显示液态玻璃胶囊的 `主视图`、空 tab、空 tab、`/menu`；空 tab 可显示选中态但不改变业务目的地，`/menu` SHALL 打开一级菜单路由
+
+#### Scenario: 中屏不受影响
+
+- **WHEN** 窗口处于中屏比例
+- **THEN** 应用 SHALL 继续使用现有抽屉与 AppBar，不显示顶部横排或窄屏液态玻璃底栏
+
 ### Requirement: 主视图路由命名
 
 主视图业务路由的页面段 SHALL 以 `view` 结尾，直接拼接且不加连字符。业务名已以 `view` 结尾时 SHALL 沿用原名，例如 `overview`。页面段之后可有任务 ID 等路径参数。其他路由 SHALL NOT 使用该后缀。

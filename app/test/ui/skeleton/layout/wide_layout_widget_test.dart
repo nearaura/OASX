@@ -1,0 +1,93 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
+import 'package:oasx/l10n/locale_provider.dart';
+import 'package:oasx/state/settings_state.dart';
+import 'package:oasx/ui/common/surfaces/theme_surface.dart';
+import 'package:oasx/ui/skeleton/layout/wide.dart';
+import 'package:oasx/ui/themes/theme.dart';
+
+import '../../../store/support/storage_test_support.dart';
+
+Future<ProviderContainer> _pumpWideLayout(WidgetTester tester) async {
+  debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+  addTearDown(() => debugDefaultTargetPlatformOverride = null);
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        ...storageOverrides(),
+        l10nReadyProvider.overrideWith((ref) async {}),
+      ],
+      child: LiquidGlassScope(
+        child: MaterialApp(
+          theme: buildLightTheme(),
+          home: const WideLayout(
+            mainArea: SizedBox.expand(key: ValueKey('main-area')),
+          ),
+        ),
+      ),
+    ),
+  );
+  await tester.pumpAndSettle();
+  return ProviderScope.containerOf(tester.element(find.byType(WideLayout)));
+}
+
+void main() {
+  testWidgets('顶部横排的收起按钮会收起并恢复二级菜单', (tester) async {
+    final container = await _pumpWideLayout(tester);
+    await container
+        .read(settingsProvider.notifier)
+        .setWideMenuPlacement(WideMenuPlacement.top);
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const ValueKey('wide-top-navigation')), findsOneWidget);
+    expect(find.byKey(const ValueKey('secondary-menu')), findsOneWidget);
+
+    final toggle = find.descendant(
+      of: find.byType(Scaffold),
+      matching: find.byIcon(Icons.menu),
+    );
+    expect(toggle, findsOneWidget);
+    await tester.tap(toggle);
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const ValueKey('secondary-menu')), findsNothing);
+    expect(find.byKey(const ValueKey('main-area')), findsOneWidget);
+    expect(find.byKey(const ValueKey('wide-top-navigation')), findsOneWidget);
+
+    await tester.tap(toggle);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('secondary-menu')), findsOneWidget);
+  });
+
+  testWidgets('顶部横排菜单与窗口左边框保留间距并可拖宽', (tester) async {
+    final container = await _pumpWideLayout(tester);
+    await container
+        .read(settingsProvider.notifier)
+        .setWideMenuPlacement(WideMenuPlacement.top);
+    await tester.pumpAndSettle();
+
+    final scaffoldLeft = tester.getRect(find.byType(Scaffold)).left;
+    final submenuLeft = tester
+        .getRect(find.byKey(const ValueKey('secondary-menu')))
+        .left;
+    expect(submenuLeft - scaffoldLeft, 10);
+
+    final mainRect = tester.getRect(find.byKey(const ValueKey('main-area')));
+    final surfaceRect = tester.getRect(find.byType(ThemeSurface));
+    expect(surfaceRect.top, mainRect.top);
+    expect(surfaceRect.bottom, mainRect.bottom);
+
+    final resizer = find.byKey(const ValueKey('submenu-width-resizer'));
+    final sidebar = find
+        .ancestor(of: resizer, matching: find.byType(Stack))
+        .first;
+    final initialWidth = tester.getSize(sidebar).width;
+    expect(initialWidth, 200);
+    await tester.drag(resizer, const Offset(20, 0));
+    await tester.pumpAndSettle();
+    expect(tester.getSize(sidebar).width, initialWidth + 20);
+  });
+}

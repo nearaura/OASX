@@ -4,13 +4,14 @@ import 'dart:ui' show Offset, Rect;
 import 'package:flutter/foundation.dart';
 import 'package:oasx/platform/desktop/window_bounds.dart';
 import 'package:oasx/platform/desktop/window_chrome.dart';
+import 'package:oasx/state/skeleton/platform/platform_state_resolver.dart';
 import 'package:oasx/themes/palette.dart';
 import 'package:screen_retriever/screen_retriever.dart';
 import 'package:window_manager/window_manager.dart';
 
 // Windows 桌面使用自绘标题栏并隐藏原生标题栏；其余平台保留系统窗口边框。 见 docs/openspec/changes/desktop-tray/design.md
 bool get usesCustomWindowChrome =>
-    !kIsWeb && defaultTargetPlatform == TargetPlatform.windows;
+    resolvePlatformState().usesCustomWindowChrome;
 
 // 。 见 docs/testing/windows-startup.md
 Future<void> configureDesktopWindow() async {

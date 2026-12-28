@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:oasx/app.dart';
 import 'package:oasx/l10n/locale_provider.dart';
 import 'package:oasx/state/appearance_state.dart';
@@ -30,7 +31,7 @@ void main() {
     final router = appRouter(tester);
     await router.navigatePath('/instances/oas1/argsview/daily');
     await tester.pumpAndSettle();
-    final menu = find.widgetWithText(NavigationDestination, '菜单');
+    final menu = find.bySemanticsIdentifier('narrow-tab-menu');
     await tester.tap(menu);
     await tester.pumpAndSettle();
     expect(router.currentPath, '/menu');
@@ -46,7 +47,7 @@ void main() {
     await tester.tap(find.byType(BackButton));
     await tester.pumpAndSettle();
     expect(router.currentPath, '/menu');
-    await tester.tap(find.widgetWithText(NavigationDestination, '主视图'));
+    await tester.tap(find.bySemanticsIdentifier('narrow-tab-main'));
     await tester.pumpAndSettle();
     expect(router.currentPath, '/instances/oas1/argsview/daily');
     await router.navigatePath('/menu/settings');
@@ -54,7 +55,7 @@ void main() {
     tester.view.physicalSize = const Size(1440, 900);
     await tester.pumpAndSettle();
     expect(router.currentPath, '/instances/oas1/argsview/daily');
-    expect(find.byType(NavigationBar), findsNothing);
+    expect(find.byType(GlassTabBar), findsNothing);
   });
 }
 

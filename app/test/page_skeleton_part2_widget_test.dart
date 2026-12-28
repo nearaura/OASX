@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:oasx/app.dart';
 import 'package:oasx/l10n/locale_provider.dart';
 import 'package:oasx/state/appearance_state.dart';
@@ -244,7 +245,7 @@ void main() {
     await tester.tap(find.byKey(childKey));
     await tester.pumpAndSettle();
     expect(router.currentPath, '/instances/oas1/argsview/restart');
-    await tester.tap(find.widgetWithText(NavigationDestination, '菜单'));
+    await tester.tap(find.bySemanticsIdentifier('narrow-tab-menu'));
     await tester.pumpAndSettle();
     expect(router.currentPath, '/menu');
     await tester.tap(
@@ -277,10 +278,10 @@ void main() {
       find.descendant(of: reentered, matching: find.byKey(childKey)),
       findsNothing,
     );
-    await tester.tap(find.widgetWithText(NavigationDestination, '主视图'));
+    await tester.tap(find.bySemanticsIdentifier('narrow-tab-main'));
     await tester.pumpAndSettle();
     expect(router.currentPath, '/instances/oas1/argsview/restart');
-    await tester.tap(find.widgetWithText(NavigationDestination, '菜单'));
+    await tester.tap(find.bySemanticsIdentifier('narrow-tab-menu'));
     await tester.pumpAndSettle();
     await tester.tap(
       find.descendant(
@@ -483,7 +484,7 @@ void main() {
     tester,
   ) async {
     await openApp(tester, const Size(1440, 900), freezeAnimations: false);
-    await tester.tap(find.byTooltip('设置'));
+    await tester.tap(find.byKey(const ValueKey('primary-menu-settings')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('外观'));
     await tester.pumpAndSettle();
@@ -501,7 +502,7 @@ void main() {
     tester.view.physicalSize = const Size(390, 844);
     await tester.pumpAndSettle();
     expect(
-      tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex,
+      tester.widget<GlassTabBar>(find.byType(GlassTabBar)).selectedIndex,
       0,
     );
     expect(find.text('OASX · 外观'), findsOneWidget);
@@ -524,6 +525,6 @@ void main() {
     expect(find.text('首次配置'), findsOneWidget);
     expect(find.text(address), findsOneWidget);
     expect(find.byType(BackButton), findsNothing);
-    expect(find.byType(NavigationBar), findsNothing);
+    expect(find.byType(GlassTabBar), findsNothing);
   });
 }

@@ -87,7 +87,7 @@ void main() {
     await openApp(tester, const Size(1440, 900));
     await tester.tap(find.byTooltip('停止'));
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('设置'));
+    await tester.tap(find.byKey(const ValueKey('primary-menu-settings')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('连接'));
     await tester.pumpAndSettle();
