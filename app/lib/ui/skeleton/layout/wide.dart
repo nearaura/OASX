@@ -102,9 +102,9 @@ class _HorizontalSidebar extends ConsumerWidget {
     );
     final width = math.min(submenuWidth + _cardMargin.horizontal, maxWidth / 2);
     return [
-      ThemeSurface(
+      const ThemeSurface(
         margin: _cardMargin,
-        child: const SkeletonSubmenu(),
+        child: SkeletonSubmenu(),
       ).sizedBox(width: width, height: double.infinity),
       const _SubmenuWidthHandle().positioned(
         top: 0,

@@ -94,29 +94,24 @@ class AppTitleBar extends StatelessWidget implements PreferredSizeWidget {
       child: [
         if (leading != null) leading!,
         if (content != null)
-          Expanded(
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                const WindowDragArea(
-                  dragKey: ValueKey('window-drag-area'),
-                  child: SizedBox.expand(),
-                ),
-                [
-                      const SizedBox(width: 12),
-                      Image.asset(
-                        'assets/images/Icon-app.png',
-                        width: 30,
-                        height: 30,
-                      ),
-                      const SizedBox(width: 8),
-                      Flexible(child: content!),
-                    ]
-                    .row(mainAxisSize: MainAxisSize.min)
-                    .align(alignment: Alignment.centerLeft),
-              ],
+          [
+            const WindowDragArea(
+              dragKey: ValueKey('window-drag-area'),
+              child: SizedBox.expand(),
             ),
-          )
+            [
+                  const SizedBox(width: 12),
+                  Image.asset(
+                    'assets/images/Icon-app.png',
+                    width: 30,
+                    height: 30,
+                  ),
+                  const SizedBox(width: 8),
+                  content!.flex(),
+                ]
+                .row(mainAxisSize: MainAxisSize.min)
+                .align(alignment: Alignment.centerLeft),
+          ].stack(fit: StackFit.expand).expandedFlex()
         else
           WindowDragArea(
             child: [

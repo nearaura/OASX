@@ -101,44 +101,42 @@ class _GlassCapsuleViewportState extends State<_GlassCapsuleViewport> {
       controller: _scrollController,
       scrollDirection: Axis.horizontal,
       physics: const ClampingScrollPhysics(),
-      child: Stack(
-        children: [
-          GlassTabBar.bottom(
-                key: const ValueKey('wide-top-navigation'),
-                tabs: widget.tabs,
-                selectedIndex: widget.selectedIndex,
-                onTabSelected: widget.onTabSelected,
-                tabWidth: null,
-                horizontalPadding: OasxGlassCapsule.topHorizontalPadding,
-                verticalPadding: OasxGlassCapsule.topVerticalPadding,
-                barHeight: OasxGlassCapsule.topBarHeight,
-                interactionBehavior: OasxGlassCapsule.interactionBehavior,
-                iconSize: OasxGlassCapsule.iconSize,
-                labelFontSize: OasxGlassCapsule.labelFontSize,
-                iconLabelSpacing: OasxGlassCapsule.iconLabelSpacing,
-                settings: OasxGlassCapsule.settings,
-              )
-              .sizedWidth(widget.contentWidth)
-              .sizedBox(height: OasxGlassCapsule.topCapsuleHeight),
-          if (widget.scrollable)
-            Positioned.fill(
-              child: GestureDetector(
-                key: const ValueKey('wide-top-scroll-drag'),
-                behavior: HitTestBehavior.translucent,
-                onHorizontalDragUpdate: (details) {
-                  if (!_scrollController.hasClients) return;
-                  final position = _scrollController.position;
-                  final next = (_scrollController.offset - details.delta.dx)
-                      .clamp(0.0, position.maxScrollExtent)
-                      .toDouble();
-                  if (next != _scrollController.offset) {
-                    _scrollController.jumpTo(next);
-                  }
-                },
-              ),
+      child: [
+        GlassTabBar.bottom(
+              key: const ValueKey('wide-top-navigation'),
+              tabs: widget.tabs,
+              selectedIndex: widget.selectedIndex,
+              onTabSelected: widget.onTabSelected,
+              tabWidth: null,
+              horizontalPadding: OasxGlassCapsule.topHorizontalPadding,
+              verticalPadding: OasxGlassCapsule.topVerticalPadding,
+              barHeight: OasxGlassCapsule.topBarHeight,
+              interactionBehavior: OasxGlassCapsule.interactionBehavior,
+              iconSize: OasxGlassCapsule.iconSize,
+              labelFontSize: OasxGlassCapsule.labelFontSize,
+              iconLabelSpacing: OasxGlassCapsule.iconLabelSpacing,
+              settings: OasxGlassCapsule.settings,
+            )
+            .sizedWidth(widget.contentWidth)
+            .sizedBox(height: OasxGlassCapsule.topCapsuleHeight),
+        if (widget.scrollable)
+          Positioned.fill(
+            child: GestureDetector(
+              key: const ValueKey('wide-top-scroll-drag'),
+              behavior: HitTestBehavior.translucent,
+              onHorizontalDragUpdate: (details) {
+                if (!_scrollController.hasClients) return;
+                final position = _scrollController.position;
+                final next = (_scrollController.offset - details.delta.dx)
+                    .clamp(0.0, position.maxScrollExtent)
+                    .toDouble();
+                if (next != _scrollController.offset) {
+                  _scrollController.jumpTo(next);
+                }
+              },
             ),
-        ],
-      ),
+          ),
+      ].stack(),
     );
   }
 }

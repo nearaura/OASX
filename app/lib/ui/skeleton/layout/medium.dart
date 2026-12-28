@@ -22,9 +22,9 @@ class MediumLayout extends StatelessWidget {
         elevation: 0,
         child: LiquidSurface.overlay(
           child: Builder(
-            builder: (context) => MenuColumns(
-              menu: const SkeletonMenu(),
-              submenu: const SkeletonSubmenu(),
+            builder: (context) => const MenuColumns(
+              menu: SkeletonMenu(),
+              submenu: SkeletonSubmenu(),
             ).safeArea(),
           ),
         ),

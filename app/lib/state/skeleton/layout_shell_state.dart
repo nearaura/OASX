@@ -1,6 +1,6 @@
-import 'platform/platform_base_state.dart';
-import 'screen/screen_base_state.dart';
-import 'share_state.dart';
+import 'package:oasx/state/skeleton/platform/platform_base_state.dart';
+import 'package:oasx/state/skeleton/screen/screen_base_state.dart';
+import 'package:oasx/state/skeleton/share_state.dart';
 
 class LayoutShellState {
   const LayoutShellState({
