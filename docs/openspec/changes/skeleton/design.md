@@ -55,33 +55,33 @@
 | 面板（Panel）与弹层（Sheet） | 面板是主视区的一部分，弹层覆盖当前页面。全屏预览即使占一张 Page，也归总览。 |
 | 骨架（Skeleton）与布局（Layout） | 骨架只提供路由出口（主视区正文）并装配整屏骨架；各布局自行构建 AppBar、一级/二级菜单和底栏，只摆放传入的主视区。宽屏默认左侧并排显示两级菜单，也可切换为 AppBar 内顶部横排一级菜单；中屏把两级菜单放进抽屉；窄屏各占一张 Page。 |
 
-「主视图」是窄屏底栏最左侧 `主视图` tab 对应的整页；`/menu` 入口在最右侧，两个中间 tab 为空 tab。 「主视区」是承载业务目的地的区域，内部可以包含多个面板。宽屏默认在当前业务路由内呈现并排菜单，新增的顶部横排模式把一级菜单放到 AppBar 内、logo 右侧；中屏使用抽屉，窄屏菜单使用自己的路由。二级菜单在宽屏和中屏均保留 `ThemeSurface` 卡片。面板切换保留当前业务目的地与路由。
+「主视图」是窄屏底栏最左侧 `主视图` tab 对应的整页；窄屏菜单入口在最右侧，两个中间 tab 为空 tab。 「主视区」是承载业务目的地的区域，内部可以包含多个面板。宽屏默认在当前业务路由内呈现并排菜单，新增的顶部横排模式把一级菜单放到 AppBar 内、logo 右侧；中屏使用抽屉，窄屏菜单使用自己的路由。二级菜单在宽屏和中屏均保留 `ThemeSurface` 卡片。面板切换保留当前业务目的地与路由。
 
 从宽屏、中屏或窄屏主界面都可以打开独立页。例如在「设置 → 连接」打开 OAS 地址配置，独立页占用整个窗口，左上角无返回按钮。在独立页期间把窗口拖窄，点「完成」后仍回到「连接」，由当前宽高比决定使用哪种主界面骨架。首次启动直接进入配置页时，完成配置后进入主界面。
 
 #### 2.1 路由方案（auto_route）
 
-采用 `auto_route` 的注解方案。页面文件声明 `@RoutePage()`、路径和该页的入口，`router/app_router.dart` 统一导入并注册路由树。Riverpod 持有路由器。宽、中、窄屏共用主骨架的子路由，骨架只把路由出口作为 `mainArea` 传给 `Layout`；各布局自行构建 AppBar、一级/二级菜单与窄屏底栏并摆放 `mainArea`，不接收菜单成品或路由回调；选中状态、页面标题与窄屏页态由派生 Provider 提供，跳转动作走共享导航入口（详见 [style-sidebar-appbar 的「布局架构重构」](../style-sidebar-appbar/design.md)）。业务路由与 `/menu` 并列，二级菜单挂在 `/menu` 下。路由层保留最近的业务目的地，供底栏最左侧 `主视图` 返回。首次配置和连接失败登记在根路由。
+采用 `auto_route` 的注解方案。页面文件声明 `@RoutePage()`、路径和该页的入口，`router/app_router.dart` 统一导入并注册路由树。Riverpod 持有路由器。宽、中、窄屏共用主骨架的子路由，骨架只把路由出口作为 `mainArea` 传给 `Layout`；各布局自行构建 AppBar、一级/二级菜单与窄屏底栏并摆放 `mainArea`，不接收菜单成品或路由回调；选中状态、页面标题与窄屏页态由派生 Provider 提供，跳转动作走共享导航入口（详见 [style-sidebar-appbar 的「布局架构重构」](../style-sidebar-appbar/design.md)）。窄屏菜单与业务页面使用同一个主视区路由栈。导航状态保留最近的业务目的地，供底栏最左侧 `主视图` 返回。首次配置和连接失败登记在根路由。
 
 修改页面声明后，在 `app/` 运行 `dart run build_runner build` 生成类型化入口。
 
-应用内跳转优先使用已登记的路径。可替换当前栈顶时使用 `replacePath`，例如从 `/login` 进入 `/onboarding`。需要保留原页供返回时使用 `pushPath`，例如从连接设置打开独立配置页，完成后回到连接设置。骨架使用一个路由出口装配当前主视图，移除 `AutoTabsRouter` 缓存。需要跨主视图切换保留的数据和状态由 Riverpod 管理，见 [导航与状态 API](../navigator/design.md#状态-api)。
+迁移目标：应用内页面切换由全局内存导航状态驱动；只有适配层可调用 `auto_route` 的 `...Path` 跳转 API，且只传已登记的绝对路径。主界面位于 `/app`，跨根切换替换根栈唯一记录。骨架使用一个路由出口装配当前主视图，不缓存多个主视图。参见 [导航路径和状态约定](../navigator/design.md#路径与路由栈迁移目标)。
 
 **主视图命名**
 
-挂载到 `main_area` 的业务主视图，组件类名以 `View` 结尾，文件名以 `_view.dart` 结尾，路由路径末段直接拼接 `view`，无需连字符；设置组统一带 `settings/` 前缀，例如 `/settings/generalview`。业务名已以 `view` 结尾时沿用原名，例如 `/instances/:instanceId/overview`。任务参数的 `view` 后缀放在页面段，例如 `/instances/:instanceId/argsview/:taskId`。菜单页、独立页、骨架和面板沿用各自的命名。窄屏菜单路由使用 `/menu` 和 `/menu/<分组>`。
+挂载到 `main_area` 的业务主视图，组件类名以 `View` 结尾，文件名以 `_view.dart` 结尾，路由路径末段直接拼接 `view`，无需连字符；设置组统一带 `settings/` 前缀，例如 `/app/settings/generalview`。独立命名的总览页使用 `/app/instances/:instanceId/overview`。任务参数的 `view` 后缀放在页面段，例如 `/app/instances/:instanceId/argsview/:taskId`。菜单页、独立页、骨架和面板沿用各自的命名。迁移后的窄屏菜单路由使用 `/app/menu` 和 `/app/menu/:section`。
 
 登录使用独立路由 `/login`，替换原有 `/disconnected` 入口。`/onboarding` 继续用于首次配置。登录沿用旧版居中表单的布局，以服务器地址、用户名、密码和登录按钮为参照，使用现有独立页骨架，无主菜单、底栏或左上角返回按钮。连接与登录凭据由表单处理，URL 只记录页面位置。[旧版登录页](../../../../app/lib-bak/views/login/login_view.dart)
 
 | 主视图 | Dart 类名 | 文件名 | 路由示例 |
 |---|---|---|---|
-| 设置 | `SettingsView` | `settings_view.dart` | `/settings/generalview` |
-| 首页 | `HomeView` | `home_view.dart` | `/homeview` |
-| 单实例总览 | `OverviewView` | `overview_view.dart` | `/overview` |
-| 任务配置 | `TaskConfigView` | `task_config_view.dart` | `/instances/:instanceId/taskconfigview` |
-| 实例管理 | `InstancesView` | `instances_view.dart` | `/instancesview` |
+| 设置 | `SettingsView` | `settings_view.dart` | `/app/settings/generalview` |
+| 首页 | `HomeView` | `home_view.dart` | `/app/homeview` |
+| 单实例总览 | `OverviewView` | `overview_view.dart` | `/app/instances/:instanceId/overview` |
+| 任务配置 | `TaskConfigView` | `task_config_view.dart` | `/app/instances/:instanceId/taskconfigview` |
+| 实例管理 | `InstancesView` | `instances_view.dart` | `/app/instancesview` |
 
-表中的路径用于说明命名规则。
+表中的路径是迁移后的命名示例。
 
 | 方案 | 路由模式 | 类型与代码生成 | 深链接 | 维护与取舍 |
 |---|---|---|---|---|
@@ -132,11 +132,11 @@
 
 翻转和共享轴的切换方向沿用上一段的层级/菜单顺序规则；淡入淡出不使用方向。动画样式时长沿用 `AppMotion.page`（600ms），不区分灵动档；「无」和系统减少动画时直接切换。样式选择随外观设置持久化，在下次页面切换时生效。
 
-主视区使用 `replacePath` 的平级切换在需要动画时不能先移除旧页再推入新页，否则只有新页对着空背景转场。实现必须先标记替换，再推入新页并让旧页保留到新页进入动画结束，随后移除旧页；这样既有旧页和新页同时参与，又保持替换语义、不增加返回历史。标准页面路由（包括菜单/路径替换、push/pop，以及登录、首次配置等替换切换）在需要动画时使用这套转场；「无」样式和系统减少动画直接替换；启动门事实就绪后的 `replaceAll` 不作为旧页退出的配对场景。弹层和对话框不套用页面切换动画，`SheetRecede` 继续只服务弹层。
+主视区的平级转场保留旧页参与动画，但替换不增加可返回的历史。导航迁移后，转场由适配层依据状态执行；动画不能再触发一次导航状态写入，也不能先压入第二个根页或让 AppBar 跟着主视区转场。「无」样式和系统减少动画时直接切换。弹层和对话框不套用页面切换动画，`SheetRecede` 继续只服务弹层。
 
 `auto_route` 生成的页面路由从 `material_ui` 的 `Theme` 读取 `pageTransitionsTheme`，而应用主体使用 Flutter 的 `Theme`，两者不是同一套主题类型。因此 `MaterialApp.builder` 在页面导航器上方额外挂一层只负责页面切换的 `material_ui.Theme`，与 Flutter 主题共用同一个 `AppPageTransitionsBuilder`，避免实际 `AutoRoute` 页面回落到平台默认动画。
 
-菜单和路径替换在调用处按菜单顺序、层级或返回路径指定方向，统一走 `replacePathWithPageTransition`；总览任务跳转也使用这个入口，避免仍有直接 `replacePath` 让旧页先消失。没有显式方向的标准 push/pop 按路由动画的正向或反向判定：进入为向下，弹出和返回为向上。
+菜单和业务页面切换按菜单顺序、层级或返回路径决定转场方向；适配层根据导航状态执行，不由页面直接调用路由 API。没有显式方向时，进入为向下，返回为向上。
 
 调研与候选对比见 [页面切换动画候选](../../../research/page-transition-effects.md)。
 
