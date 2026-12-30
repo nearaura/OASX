@@ -14,6 +14,7 @@ typedef NavigationState = ({
   String? browsingGroupId,
   bool isMenuRoute,
   String? menuSection,
+  String? requestedPath,
 });
 
 final navigationProvider = NotifierProvider<Navigation, NavigationState>(
@@ -27,9 +28,16 @@ class Navigation extends Notifier<NavigationState> {
     browsingGroupId: null,
     isMenuRoute: false,
     menuSection: null,
+    requestedPath: null,
   );
 
-  void showDestination(ActiveDestination destination) {
+  void requestDestination(ActiveDestination destination) =>
+      _setDestination(destination, requestedPath: destination.path);
+
+  void showDestination(ActiveDestination destination) =>
+      _setDestination(destination);
+
+  void _setDestination(ActiveDestination destination, {String? requestedPath}) {
     if (state.active == destination &&
         state.browsingGroupId == null &&
         !state.isMenuRoute &&
@@ -41,6 +49,7 @@ class Navigation extends Notifier<NavigationState> {
       browsingGroupId: null,
       isMenuRoute: false,
       menuSection: null,
+      requestedPath: requestedPath,
     );
   }
 
@@ -51,6 +60,7 @@ class Navigation extends Notifier<NavigationState> {
       browsingGroupId: groupId,
       isMenuRoute: state.isMenuRoute,
       menuSection: state.menuSection,
+      requestedPath: state.requestedPath,
     );
   }
 
@@ -65,6 +75,7 @@ class Navigation extends Notifier<NavigationState> {
       browsingGroupId: section,
       isMenuRoute: true,
       menuSection: section,
+      requestedPath: null,
     );
   }
 }

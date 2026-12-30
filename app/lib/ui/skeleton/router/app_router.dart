@@ -6,6 +6,7 @@ import 'package:oasx/state/instance_state.dart';
 import 'package:oasx/state/navigation_state.dart';
 import 'package:oasx/ui/common/navigator/menu_destination.dart';
 import 'package:oasx/ui/common/navigator/menu_view.dart';
+import 'package:oasx/ui/common/navigator/page_navigation.dart';
 import 'package:oasx/ui/config/args_view.dart';
 import 'package:oasx/ui/connection/login_page.dart';
 import 'package:oasx/ui/home/component_gallery/component_basics_view.dart';
@@ -35,9 +36,31 @@ import 'package:oasx/ui/update/oas_update_view.dart';
 
 final appRouterProvider = Provider.autoDispose<AppRouter>((ref) {
   final router = AppRouter();
+  var applyingRequest = false;
+  var applied = Future<void>.value();
+  ref.listen(navigationProvider.select((state) => state.requestedPath), (
+    _,
+    path,
+  ) {
+    if (path == null) return;
+    applied = applied.then((_) async {
+      if (!ref.mounted ||
+          ref.read(navigationProvider).requestedPath != path ||
+          router.currentUrl == path) {
+        return;
+      }
+      applyingRequest = true;
+      try {
+        await router._replaceMainAreaDestination(path);
+      } finally {
+        applyingRequest = false;
+      }
+    });
+  });
   void syncNavigation() {
+    if (applyingRequest) return;
     scheduleMicrotask(() {
-      if (!ref.mounted) return;
+      if (!ref.mounted || applyingRequest) return;
       final location = router.urlState;
       final match = location.topMatch;
       if (match == null) return;
@@ -52,21 +75,8 @@ final appRouterProvider = Provider.autoDispose<AppRouter>((ref) {
         navigation.openMenuRoute(match.params.optString('section'));
         return;
       }
-      final destination =
-          match.meta[MainDestination.metaKey] as MainDestination?;
-      if (destination == null) return;
-      final instanceId = match.params.optString('instanceId');
-      final taskId = match.params.optString('taskId');
-      final primaryMenuId = instanceId ?? destination.primaryMenuId;
-      if (primaryMenuId == null) return;
-      navigation.showDestination((
-        path: location.uri.toString(),
-        primaryMenuId: primaryMenuId,
-        secondaryMenuId: taskId ?? destination.id,
-        title: destination.title ?? destination.label,
-        instanceId: instanceId,
-        taskId: taskId,
-      ));
+      final destination = _destinationFromMatch(location.uri.toString(), match);
+      if (destination != null) navigation.showDestination(destination);
     });
   }
 
@@ -78,10 +88,48 @@ final appRouterProvider = Provider.autoDispose<AppRouter>((ref) {
   return router;
 });
 
+ActiveDestination? _destinationFromMatch(String path, RouteMatch match) {
+  final meta = match.meta[MainDestination.metaKey] as MainDestination?;
+  if (meta == null) return null;
+  final instanceId = match.params.optString('instanceId');
+  final taskId = match.params.optString('taskId');
+  final menuId = instanceId ?? meta.primaryMenuId;
+  if (menuId == null) return null;
+  return (
+    path: path,
+    primaryMenuId: menuId,
+    secondaryMenuId: taskId ?? meta.id,
+    title: meta.title ?? meta.label,
+    instanceId: instanceId,
+    taskId: taskId,
+  );
+}
+
 @AutoRouterConfig()
 class AppRouter extends RootStackRouter {
   // 置位与生命周期。 见 docs/openspec/changes/root-gate/design.md$3
   bool startupComplete = false;
+
+  ActiveDestination? mainDestinationFor(String path) {
+    final match = _mainAreaMatch(path);
+    return match == null ? null : _destinationFromMatch(path, match);
+  }
+
+  RouteMatch? _mainAreaMatch(String path) {
+    final uri = Uri.tryParse(path);
+    if (uri == null || !path.startsWith('/') || path.startsWith('//')) {
+      return null;
+    }
+    final root = matcher.matchUri(uri)?.lastOrNull;
+    return root?.name == SkeletonRoute.name ? root?.children?.lastOrNull : null;
+  }
+
+  Future<void> _replaceMainAreaDestination(String path) async {
+    final child = innerRouterOf<StackRouter>(SkeletonRoute.name);
+    final match = _mainAreaMatch(path);
+    if (child == null || match == null) return;
+    await navigatePathReplacingChild(this, child, path, match.key);
+  }
 
   @override
   List<AutoRoute> get routes => [

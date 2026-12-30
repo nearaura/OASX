@@ -46,6 +46,37 @@ void replacePathWithPageTransition(
   unawaited(router.pushPath(path));
 }
 
+// navigatePath 复用根外壳；动画只替换子页，旧子页在转场结束后清理。 见 docs/openspec/changes/navigator/design.md
+Future<void> navigatePathReplacingChild(
+  StackRouter root,
+  StackRouter child,
+  String path,
+  LocalKey targetKey,
+) async {
+  final previous = child.current;
+  final context = child.navigatorKey.currentContext;
+  final reusesPage = child.stackData.any((route) => route.key == targetKey);
+  final directions = context == null || reusesPage || _isInstant(context)
+      ? null
+      : PageTransitionScope.maybeOf(context)?.directions;
+
+  void removePrevious() {
+    if (child.navigatorKey.currentState?.mounted == true &&
+        !identical(child.current, previous) &&
+        child.stackData.any((route) => identical(route, previous))) {
+      child.removeRoute(previous);
+    }
+  }
+
+  directions?.begin(
+    direction: PageTransitionDirection.down,
+    onComplete: () => scheduleMicrotask(removePrevious),
+  );
+  root.markUrlStateForReplace();
+  await root.navigatePath(path);
+  if (directions == null) removePrevious();
+}
+
 bool _isInstant(BuildContext context) {
   final theme = Theme.of(context);
   final builder = theme.pageTransitionsTheme.builders[theme.platform];
