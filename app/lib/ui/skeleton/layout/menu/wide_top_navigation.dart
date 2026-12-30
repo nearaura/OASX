@@ -58,8 +58,7 @@ class WideTopNavigation extends ConsumerWidget {
           selectedIndex: selectedIndex < 0 ? 0 : selectedIndex,
           contentWidth: contentWidth,
           scrollable: contentWidth > width,
-          onTabSelected: (index) =>
-              navigation.openPrimary(context, ordered[index].id),
+          onTabSelected: (index) => navigation.openPrimary(ordered[index].id),
         ).sizedBox(width: width, height: OasxGlassCapsule.topCapsuleHeight);
       },
     );

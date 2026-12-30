@@ -19,7 +19,7 @@ final class _FakeNavigation implements ShellNavigation {
   void browse(String groupId) {}
 
   @override
-  void openPrimary(BuildContext context, String id) => selected.add(id);
+  void openPrimary(String id) => selected.add(id);
 
   @override
   void openMenu(BuildContext context) {}

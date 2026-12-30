@@ -7,6 +7,10 @@ import 'package:oasx/themes/page_transition_style.dart';
 import 'package:oasx/ui/common/navigator/menu_data.dart'
     show primaryMenuIndexOf, primaryMenuProvider;
 import 'package:oasx/ui/common/navigator/page_navigation.dart';
+import 'package:oasx/ui/home/home_view.dart';
+import 'package:oasx/ui/overview/overview_view.dart';
+import 'package:oasx/ui/settings/settings_view.dart';
+import 'package:oasx/ui/skeleton/router/app_router.dart';
 import 'package:oasx/ui/skeleton/router/app_router.gr.dart';
 import 'package:oasx/ui/submenu/menu_data.dart'
     show secondaryMenuIndexOf, secondaryMenuIdForPath, secondaryMenuProvider;
@@ -62,27 +66,17 @@ class ShellNavigation {
     _ref.read(navigationProvider.notifier).browse(groupId);
   }
 
-  void openPrimary(BuildContext context, String id) {
-    final current = _ref.read(navigationProvider).active;
-    if (current == null) {
-      browse(id);
-      return;
+  void openPrimary(String id) {
+    final path = switch (id) {
+      'home' => '/${HomeView.path}',
+      'settings' => '/${SettingsView.path}',
+      _ =>
+        '/${OverviewView.path.replaceFirst(':instanceId', Uri.encodeComponent(id))}',
+    };
+    final destination = _ref.read(appRouterProvider).mainDestinationFor(path);
+    if (destination != null) {
+      _ref.read(navigationProvider.notifier).requestDestination(destination);
     }
-    final target = id == 'home'
-        ? '/homeview'
-        : id == 'settings'
-        ? '/settings/appearanceview'
-        : '/instances/${Uri.encodeComponent(id)}/overview';
-    final router = AutoRouter.of(context);
-    if (router.currentPath != target) {
-      replacePathWithPageTransition(
-        context,
-        router,
-        target,
-        direction: _directionFor(context, target),
-      );
-    }
-    browse(id);
   }
 
   void openMenu(BuildContext context) => open(context, '/menu');
