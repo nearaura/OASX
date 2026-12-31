@@ -24,5 +24,5 @@ Future<void> _runProbe(CredentialStore store) async {
   final line = 'CREDPROBE ${results.join(' ')}';
   // ignore: avoid_print
   print(line);
-  runApp(Directionality(textDirection: TextDirection.ltr, child: Text(line)));
+  runApp(Directionality(textDirection: TextDirection.ltr, child: Text(line))); // ignore: riverpod_lint/missing_provider_scope
 }

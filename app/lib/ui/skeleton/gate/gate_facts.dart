@@ -10,7 +10,7 @@ final gateFactsProvider = FutureProvider<GateFacts>(retry: (_, _) => null, (
   ref,
 ) async {
   await ref.watch(storageReadyProvider.future);
-  await ref.watch(onboardingDoneProvider.notifier).restored;
+  await ref.watch(onboardingDoneProvider.notifier).restored();
   final hasCredentials = await ref.watch(hasCredentialsProvider.future);
   return GateFacts(
     onboardingDone: ref.read(onboardingDoneProvider),

@@ -12,11 +12,13 @@ final onboardingDoneProvider = NotifierProvider<OnboardingController, bool>(
 );
 
 final class OnboardingController extends Notifier<bool> {
-  late Future<void> restored;
+  late Future<void> _restored;
+
+  Future<void> restored() => _restored;
 
   @override
   bool build() {
-    restored = _restore(ref.watch(storageReadyProvider.future));
+    _restored = _restore(ref.watch(storageReadyProvider.future));
     return false;
   }
 
@@ -39,7 +41,7 @@ final class OnboardingController extends Notifier<bool> {
   Future<void> reset() => _setDone(false);
 
   Future<void> _setDone(bool done) async {
-    await restored;
+    await _restored;
     final store = await ref.read(storageReadyProvider.future);
     await _write(store, done);
     if (ref.mounted) state = done;

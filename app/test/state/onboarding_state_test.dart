@@ -33,7 +33,7 @@ void main() {
     final container = ProviderContainer.test(
       overrides: [structuredStoreProvider.overrideWithValue(store)],
     );
-    await container.read(onboardingDoneProvider.notifier).restored;
+    await container.read(onboardingDoneProvider.notifier).restored();
     expect(container.read(onboardingDoneProvider), isTrue);
     expect(store.records[OnboardingKeys.done]?.expireAt, isNull);
   });
@@ -44,7 +44,7 @@ void main() {
       overrides: [structuredStoreProvider.overrideWithValue(store)],
     );
     final controller = container.read(onboardingDoneProvider.notifier);
-    await controller.restored;
+    await controller.restored();
     store.failWrites = true;
     await expectLater(
       controller.complete(),
@@ -56,7 +56,7 @@ void main() {
       overrides: [structuredStoreProvider.overrideWithValue(failedStore)],
     );
     await expectLater(
-      failed.read(onboardingDoneProvider.notifier).restored,
+      failed.read(onboardingDoneProvider.notifier).restored(),
       throwsA(isA<StorageUnavailable>()),
     );
   });

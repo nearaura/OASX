@@ -68,7 +68,7 @@ Future<void> main() async {
     FrameTrace.install();
     app = RepaintBoundary(key: FrameTrace.boundaryKey, child: app);
   }
-  runApp(app);
+  runApp(app); // ignore: riverpod_lint/missing_provider_scope
   WidgetsBinding.instance.addPostFrameCallback((_) {
     log.record(AppEvent.firstFrame);
     if (deferGlassWarmUp) {

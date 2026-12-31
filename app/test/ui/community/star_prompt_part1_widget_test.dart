@@ -22,8 +22,11 @@ final _en = baseMessages[const Locale('en', 'US')]!;
 class _FakeController extends StarPromptController {
   _FakeController(this.initial);
 
+  // ignore: riverpod_lint/avoid_public_notifier_properties
   final StarPromptRecord initial;
+  // ignore: riverpod_lint/avoid_public_notifier_properties
   int shownCalls = 0;
+  // ignore: riverpod_lint/avoid_public_notifier_properties
   int finishCalls = 0;
 
   @override

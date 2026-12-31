@@ -31,7 +31,7 @@ final class LocaleModeController extends Notifier<LocaleMode> {
   final _restored = Completer<void>();
 
   // 偏好恢复完成的信号。门闩在放行首帧前等它，避免先出系统语言再闪切。无论 kv 中有无记录，这个 future 都会完成。 见 docs/architecture.md
-  Future<void> get restored => _restored.future;
+  Future<void> restored() => _restored.future;
 
   @override
   LocaleMode build() {
