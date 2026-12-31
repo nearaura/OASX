@@ -39,7 +39,7 @@ final localeControllerProvider = NotifierProvider<LocaleController, Locale>(
 final l10nReadyProvider = FutureProvider<void>(retry: (_, _) => null, (
   ref,
 ) async {
-  await ref.read(localeModeProvider.notifier).restored;
+  await ref.read(localeModeProvider.notifier).restored();
   final controller = ref.read(localeControllerProvider.notifier);
   controller.applyMode(ref.read(localeModeProvider));
   await controller.loadFromDisk();

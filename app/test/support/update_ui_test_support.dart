@@ -7,21 +7,36 @@ final class TestAppUpdateController extends AppUpdateController {
     this.autoCheckAvailable = false,
   });
 
+  // ignore: riverpod_lint/avoid_public_notifier_properties
   final AppUpdateState initial;
+  // ignore: riverpod_lint/avoid_public_notifier_properties
   AppUpdateCheckResult checkResult;
+  // ignore: riverpod_lint/avoid_public_notifier_properties
   bool autoCheckAvailable;
 
+  // ignore: riverpod_lint/avoid_public_notifier_properties
   int checkCalls = 0;
+  // ignore: riverpod_lint/avoid_public_notifier_properties
   bool lastManual = false;
+  // ignore: riverpod_lint/avoid_public_notifier_properties
   int autoCheckCalls = 0;
+  // ignore: riverpod_lint/avoid_public_notifier_properties
   bool? autoCheckValue;
+  // ignore: riverpod_lint/avoid_public_notifier_properties
   int startDownloadCalls = 0;
+  // ignore: riverpod_lint/avoid_public_notifier_properties
   int cancelDownloadCalls = 0;
+  // ignore: riverpod_lint/avoid_public_notifier_properties
   int installCalls = 0;
+  // ignore: riverpod_lint/avoid_public_notifier_properties
   int requestPermissionCalls = 0;
+  // ignore: riverpod_lint/avoid_public_notifier_properties
   int cancelPermissionCalls = 0;
+  // ignore: riverpod_lint/avoid_public_notifier_properties
   int ignoreCalls = 0;
+  // ignore: riverpod_lint/avoid_public_notifier_properties
   int unignoreCalls = 0;
+  // ignore: riverpod_lint/avoid_public_notifier_properties
   int openReleasePageCalls = 0;
 
   @override

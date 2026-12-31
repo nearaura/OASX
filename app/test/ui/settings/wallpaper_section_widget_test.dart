@@ -100,7 +100,9 @@ void main() {
 }
 
 class _DefaultWallpaperController extends CustomWallpaperController {
+  // ignore: riverpod_lint/avoid_public_notifier_properties
   var usedDefault = 0;
+  // ignore: riverpod_lint/avoid_public_notifier_properties
   var chooseCalls = 0;
 
   @override
