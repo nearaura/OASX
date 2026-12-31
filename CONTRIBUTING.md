@@ -17,7 +17,7 @@ cd app
 flutter pub get
 ```
 
-日常按「常用检查」只跑受影响的测试；提 PR 前确保相关测试通过即可（本地应用测试默认用 `dart run testrun`，说明见下）。`flutter analyze`、全量 `flutter test` 和格式检查由 CI 执行，不需要本地重复跑；**本地不跑 `flutter analyze` / `dart analyze`**。本地若运行 `flutter analyze` 必须带 `--no-plugins`，`style_lints` 的 8 条规则改用 `dart run style_lints` 执行；CI 保持默认的完整 `flutter analyze`（加载插件）。
+日常按「常用检查」只跑受影响的测试；提包含 Dart 改动的 PR 前，相关测试和本地 lint 都必须通过。完整静态分析、全量测试和格式检查由 CI 执行。
 
 桌面运行用 `flutter run -d windows`（或 `-d linux` / `-d macos`），Web 先用 `dart run tool/prepare_web_storage.dart` 准备存储资源，再运行 `flutter run -d chrome`。
 
@@ -42,7 +42,7 @@ flutter pub get
 
 **本仓库所有测试、lint、格式和构建命令以本表为唯一真源**；`AGENTS.md`、`docs/architecture.md`、各设计文档、review 映射和 CI 说明只引用这里，不再另写一份命令。
 
-按改动面选最小充分集，并在 PR 里写实际执行的命令和结果。**本地只跑受影响的测试文件/目录，提 PR 前确保相关测试通过**；一次测试失败列出的多个错误先全部读完、一起改完再重跑，不要改一行就跑一次；`flutter analyze`、全量 `flutter test` 和格式检查由 CI 执行，不需要本地跑（**本地不跑 `flutter analyze` / `dart analyze`**）。本地应用测试默认用仓库自己的 `testrun`（增量缓存 + hottest 常驻 worker，用法与写测试注意事项见 `.agents/skills/testrun/SKILL.md`）：
+按改动面选最小充分集，并在 PR 里写实际执行的命令和结果。**本地只跑受影响的测试文件/目录；提包含 Dart 改动的 PR 前，相关测试与表中两项本地 lint 必须通过**。一次测试失败列出的多个错误先全部读完、一起改完再重跑，不要改一行就跑一次。全量测试和格式检查由 CI 执行。本地应用测试默认用仓库自己的 `testrun`（增量缓存 + hottest 常驻 worker，用法与写测试注意事项见 `.agents/skills/testrun/SKILL.md`）：
 
 | 改动面 | 本地命令 |
 |---|---|
@@ -50,7 +50,8 @@ flutter pub get
 | 改动 `ui/`/`state/` 目录或 import 规则 | 同上；需要单独确认守卫时用 `cd app && dart run testrun`（testrun 按改动文件选中守卫；它不按路径过滤） |
 | 改动存储门面 | `cd app && dart run tool/check_store_boundary.dart && dart run testrun` |
 | 样式插件 | `cd packages/style_lints && dart pub get && dart run ../testrun/bin/testrun.dart` |
-| 样式守卫（8 条自定义 lint） | `cd app && dart run style_lints [路径...]`（默认扫 `lib` 和 `test`；热单查约 9.5s、热全量约 24s，首次约 53s） |
+| 静态 lint（提 Dart PR 前） | 在受影响的 Flutter 工程目录运行 `flutter analyze --no-plugins`；不使用 `dart analyze` |
+| 样式守卫（8 条自定义 lint，提 Dart PR 前） | `cd app && dart run style_lints [路径...]`（默认扫 `lib` 和 `test`；热单查约 9.5s、热全量约 24s，首次约 53s） |
 | 只改文档 / 截图 | 不需要跑测试，说明即可 |
 | 应用脚本（`app/tool/`） | 改动涉及的命令直接跑一次 |
 | 桌面构建 | `cd app && flutter build windows`（另 macos / linux） |

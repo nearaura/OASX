@@ -476,11 +476,11 @@ OpenSpec 的进行中变更一般含 `proposal.md`、`specs/<capability>/spec.md
 
 ## 10. 验证与 CI
 
-**测试、lint、格式和构建命令的唯一真源是 [CONTRIBUTING.md 的「常用检查」](../CONTRIBUTING.md#常用检查)**，本节不再列命令清单，只说明按改动面怎么选和 CI 做什么。按改动面选最小充分集，应用检查在 `app/` 运行，只记录真实执行的命令与退出码。**本地只跑最小充分集**：先聚焦受影响文件/目录并改完已知问题再验证；**批量验证**——一次测试失败列出的多个错误先全部读完、一起改完再重跑，不按“改一行 → 跑一次”逐条收敛（见 `AGENTS.md`「测试规范」）。**提 PR 的最低要求是相关测试通过**（本地应用测试默认用 `cd app && dart run testrun`，见 `.agents/skills/testrun`）；`flutter analyze`、全量 `flutter test`、全量格式检查、`check_store_boundary.dart` 和 `test/arch` 由 CI 的 `analyze`、`test` job 执行，平时写代码和提 PR 都不需要手动跑，除非改动直接触及对应规则。CI 结果以 `ci-ok` 为准。
+**测试、lint、格式和构建命令的唯一真源是 [CONTRIBUTING.md 的「常用检查」](../CONTRIBUTING.md#常用检查)**，本节不再列命令清单，只说明按改动面怎么选和 CI 做什么。按改动面选最小充分集，应用检查在 `app/` 运行，只记录真实执行的命令与退出码。**本地只跑最小充分集**：先聚焦受影响文件/目录并改完已知问题再验证；**批量验证**——一次测试失败列出的多个错误先全部读完、一起改完再重跑，不按“改一行 → 跑一次”逐条收敛（见 `AGENTS.md`「测试规范」）。**提包含 Dart 改动的 PR 前，相关测试与「常用检查」列出的两项本地 lint 必须通过**。带插件的完整静态分析、全量测试、全量格式检查、存储门面和架构守卫由 CI 执行。CI 结果以 `ci-ok` 为准。
 
 **CI 门禁**：`.github/workflows/ci.yml` 的 `ci-ok` job 汇总 `changes`、`analyze`、`test`。应用改动要求格式、结构守卫、lint 与静态分析（CI `analyze` job 跑默认的 `flutter analyze --no-fatal-infos`，带 `style_lints` 插件）、测试全部成功；触及 `packages/style_lints/` 时 analyze job 还会执行插件依赖、格式、静态分析与测试。纯文档改动要求这些 job 正确跳过；范围判定失败或必跑检查异常则汇总失败。`CI OK` 需由维护者在 GitHub 登记为 `solana` 的 PR 必需检查，登记前 CI 只是报告。
 
-**本机限制**：这台开发机跑不动全量，默认不跑全量测试/编译，把重活推给 CI；**本地不跑 `flutter analyze` / `dart analyze`**（CI 的 `analyze` job 跑），测试统一走 `dart run testrun`。本地运行的 `flutter analyze` 必须带 `--no-plugins`；本地 `style_lints` 的 8 条规则用 `cd app && dart run style_lints` 执行（CI 保持默认带插件检查）。
+**本机限制**：这台开发机跑不动全量，默认不跑全量测试/编译，把重活推给 CI；测试统一走仓库的增量运行器，日常不跑静态分析；提包含 Dart 改动的 PR 时按「常用检查」运行本地 lint，CI 保持默认带插件检查。
 
 引用基线时必须说明口径，不能把「其余通过」写成「测试通过」。
 
