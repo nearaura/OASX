@@ -3,13 +3,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:oasx/l10n/l10n.dart';
 import 'package:oasx/state/appearance_state.dart';
-import 'package:oasx/state/submenu/submenu_state.dart';
 import 'package:oasx/state/tasks/tasks_state.dart';
 import 'package:oasx/ui/common/task_icons.dart';
 import 'package:oasx/ui/submenu/tree_node.dart';
 import 'package:oasx/ui/submenu/tree_view.dart';
 import 'package:oasx/ui/themes/app_icons.dart';
 import 'package:oasx/ui/themes/semantic_colors.dart';
+import 'package:oasx/ui/ui_state/submenu/submenu_state.dart';
 
 const _ungroupedId = '__ungrouped__';
 

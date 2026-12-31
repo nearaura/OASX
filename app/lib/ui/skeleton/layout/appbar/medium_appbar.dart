@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:oasx/l10n/l10n.dart';
 import 'package:oasx/ui/common/layout/app_title_bar.dart';
-import 'package:oasx/ui/skeleton/layout/appbar/appbar_state.dart';
+import 'package:oasx/ui/skeleton/layout/appbar/appbar.dart';
 
-class MediumAppBar extends ConsumerWidget {
+class MediumAppBar extends StatelessWidget implements PreferredSizeWidget {
   const MediumAppBar({
     super.key,
     this.title,
@@ -14,7 +13,6 @@ class MediumAppBar extends ConsumerWidget {
     this.toolbarHeight,
     this.titleSpacing,
     this.transparent = true,
-    required this.customWindowChrome,
   });
 
   final String? title;
@@ -24,18 +22,24 @@ class MediumAppBar extends ConsumerWidget {
   final double? toolbarHeight;
   final double? titleSpacing;
   final bool transparent;
-  final bool customWindowChrome;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final rawTitle = title ?? ref.watch(appBarStateProvider).title;
+  Size get preferredSize =>
+      AppTitleBar.sizeFor(toolbarHeight ?? kToolbarHeight);
+
+  @override
+  Widget build(BuildContext context) {
     return AppTitleBar(
       transparent: transparent,
-      customWindowChrome: customWindowChrome,
-      title: content == null ? 'OASX · $rawTitle' : '',
-      content: content,
       toolbarHeight: toolbarHeight ?? kToolbarHeight,
       titleSpacing: titleSpacing,
+      title: '',
+      titleWidget: content == null
+          ? SkeletonPageTitle(
+              format: (state) => 'OASX · ${title ?? state.title}',
+            )
+          : null,
+      content: content,
       leading:
           leading ??
           Builder(

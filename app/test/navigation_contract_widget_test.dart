@@ -43,6 +43,26 @@ void main() {
     expect(observed, everyElement(1));
   });
 
+  testWidgets('unknown narrow menu section shows the first-level menu', (
+    tester,
+  ) async {
+    await openApp(
+      tester,
+      const Size(390, 844),
+      initialPath: '/app/menu/missing',
+    );
+    final router = appRouter(tester);
+    expect(router.currentPath, '/app/menu/missing');
+    final settings = find.descendant(
+      of: find.byKey(const ValueKey('primary-menu')),
+      matching: find.text('设置'),
+    );
+    await tester.tap(settings);
+    await tester.pumpAndSettle();
+    expect(router.currentPath, '/app/menu/settings');
+    expect(router.stack, hasLength(1));
+  });
+
   testWidgets(
     'navigation contract: notification push, deduplication and browser history',
     (tester) async {

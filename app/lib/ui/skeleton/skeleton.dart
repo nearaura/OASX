@@ -16,7 +16,7 @@ class Skeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      AutoRouter(builder: (_, child) => _MainFrame(mainArea: child));
+      const _MainFrame(mainArea: AutoRouter());
 }
 
 class _MainFrame extends ConsumerWidget {

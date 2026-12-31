@@ -42,6 +42,15 @@ final navigationProvider = NotifierProvider<Navigation, NavigationState>(
   Navigation.new,
 );
 
+final selectedSubMenuIdProvider = Provider.family<String?, String>(
+  (ref, menuId) => ref.watch(
+    navigationProvider.select((state) {
+      final active = state.active;
+      return active?.menuId == menuId ? active?.subMenuId : null;
+    }),
+  ),
+);
+
 class Navigation extends Notifier<NavigationState> {
   PageTarget? Function(String)? resolve;
 

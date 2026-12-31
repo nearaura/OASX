@@ -1,9 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:oasx/state/skeleton/screen/screen_base_state.dart';
 
 enum NarrowEmptyTab { first, second }
 
-class NarrowScreenState extends ScreenBaseState {
+class NarrowScreenState {
   const NarrowScreenState({this.emptyTab});
 
   final NarrowEmptyTab? emptyTab;

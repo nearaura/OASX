@@ -1,8 +1,8 @@
 import 'package:exui/exui.dart';
 import 'package:flutter/material.dart';
-import 'package:oasx/state/skeleton/screen/wide_screen_state.dart';
 import 'package:oasx/themes/surfaces.dart';
 import 'package:oasx/ui/common/surfaces/theme_surface.dart';
+import 'package:oasx/ui/ui_state/skeleton/wide_screen_state.dart';
 
 class MenuColumns extends StatelessWidget {
   const MenuColumns({

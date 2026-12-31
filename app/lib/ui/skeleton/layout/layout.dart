@@ -1,37 +1,24 @@
 import 'package:exui/exui.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
 import 'package:oasx/ui/common/layout/window_layout.dart';
 import 'package:oasx/ui/common/surfaces/theme_background.dart';
-import 'package:oasx/ui/skeleton/layout/layout_shell_state_provider.dart';
 import 'package:oasx/ui/skeleton/layout/medium.dart';
 import 'package:oasx/ui/skeleton/layout/narrow.dart';
 import 'package:oasx/ui/skeleton/layout/wide.dart';
 
-class Layout extends ConsumerStatefulWidget {
+class Layout extends StatefulWidget {
   const Layout({super.key, required this.mainArea});
 
   final Widget mainArea;
 
   @override
-  ConsumerState<Layout> createState() => _LayoutState();
+  State<Layout> createState() => _LayoutState();
 }
 
-class _LayoutState extends ConsumerState<Layout> {
+class _LayoutState extends State<Layout> {
   final _mainAreaKey = GlobalKey();
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    final layout = WindowLayout.forSize(MediaQuery.sizeOf(context));
-    if (ref.read(windowLayoutProvider) != layout) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) ref.read(windowLayoutProvider.notifier).setLayout(layout);
-      });
-    }
-  }
 
   @override
   Widget build(BuildContext context) {

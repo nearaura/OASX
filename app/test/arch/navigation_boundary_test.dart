@@ -13,8 +13,9 @@ void main() {
     ).listSync(recursive: true).whereType<File>()) {
       final file = source.path.replaceAll(r'\', '/');
       if (!file.endsWith('.dart') ||
-          RegExp(r'\.(g|gr|freezed)\.dart$').hasMatch(file))
+          RegExp(r'\.(g|gr|freezed)\.dart$').hasMatch(file)) {
         continue;
+      }
       final parsed = parseString(
         content: source.readAsStringSync(),
         throwIfDiagnostics: false,
@@ -37,7 +38,7 @@ class _Calls extends RecursiveAstVisitor<void> {
 
   bool get _adapter =>
       file == 'lib/ui/skeleton/router/app_router.dart' ||
-      file == 'lib/ui/common/navigator/page_navigation.dart';
+      file == 'lib/ui/skeleton/router/page_navigation.dart';
 
   static const _pathMethods = {
     'navigatePath',

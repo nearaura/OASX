@@ -139,7 +139,18 @@ jobs:
         working-directory: .
         run: |
           python3 -m pip install --quiet uv
-          uv run --locked python -m unittest discover -s app/tool/tests -p "test_*.py"
+          # Export versions and hashes, not the mirror URLs in uv.lock.
+          requirements="$RUNNER_TEMP/oasx-python-requirements.txt"
+          uv export --locked --no-emit-project --output-file "$requirements"
+          uv venv
+          for index in https://pypi.org/simple https://pypi.tuna.tsinghua.edu.cn/simple https://mirrors.ustc.edu.cn/pypi/simple; do
+            echo "Installing locked Python dependencies from $index"
+            if uv pip sync --no-config --require-hashes --python .venv/bin/python --default-index "$index" "$requirements"; then
+              exec .venv/bin/python -m unittest discover -s app/tool/tests -p "test_*.py"
+            fi
+          done
+          echo "::error::Could not install locked Python dependencies from any configured index."
+          exit 1
       - name: Check package Dart format
         working-directory: .
         run: dart format --output=none --set-exit-if-changed packages/oas_platform

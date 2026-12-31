@@ -1,7 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:oasx/state/skeleton/screen/screen_base_state.dart';
 
-class WideScreenState extends ScreenBaseState {
+class WideScreenState {
   const WideScreenState({
     this.menusVisible = true,
     this.submenuWidth = defaultSubmenuWidth,

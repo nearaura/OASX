@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:oasx/state/skeleton/share_state.dart';
 import 'package:oasx/ui/common/layout/app_title_bar.dart';
-import 'package:oasx/ui/skeleton/layout/appbar/appbar_state.dart';
+import 'package:oasx/ui/skeleton/layout/appbar/appbar.dart';
 import 'package:oasx/ui/skeleton/shell_navigation.dart';
+import 'package:oasx/ui/ui_state/skeleton/appbar_state.dart';
 
-class NarrowAppBar extends ConsumerWidget {
+class NarrowAppBar extends StatelessWidget implements PreferredSizeWidget {
   const NarrowAppBar({
     super.key,
     this.title,
@@ -15,7 +15,6 @@ class NarrowAppBar extends ConsumerWidget {
     this.toolbarHeight,
     this.titleSpacing,
     this.transparent = true,
-    required this.customWindowChrome,
   });
 
   final String? title;
@@ -25,34 +24,45 @@ class NarrowAppBar extends ConsumerWidget {
   final double? toolbarHeight;
   final double? titleSpacing;
   final bool transparent;
-  final bool customWindowChrome;
+
+  @override
+  Size get preferredSize =>
+      AppTitleBar.sizeFor(toolbarHeight ?? kToolbarHeight);
+
+  @override
+  Widget build(BuildContext context) {
+    return AppTitleBar(
+      transparent: transparent,
+      toolbarHeight: toolbarHeight ?? kToolbarHeight,
+      titleSpacing: titleSpacing,
+      title: '',
+      titleWidget: content == null
+          ? SkeletonPageTitle(
+              format: (state) {
+                final rawTitle = title ?? state.title;
+                return state.isMenuRoute ? rawTitle : 'OASX · $rawTitle';
+              },
+            )
+          : null,
+      content: content,
+      leading: leading ?? const _MenuBackButton(),
+      actions: actions,
+    );
+  }
+}
+
+class _MenuBackButton extends ConsumerWidget {
+  const _MenuBackButton();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final isMenuRoute = ref.watch(
-      shareStateProvider.select((s) => s.isMenuRoute),
+    final visible = ref.watch(
+      appBarStateProvider.select((state) => state.showBackButton),
     );
-    final menuSection = ref.watch(
-      shareStateProvider.select((s) => s.menuSection),
-    );
-    final rawTitle = title ?? ref.watch(appBarStateProvider).title;
-    final displayTitle = isMenuRoute ? rawTitle : 'OASX · $rawTitle';
-    return AppTitleBar(
-      transparent: transparent,
-      customWindowChrome: customWindowChrome,
-      title: displayTitle,
-      content: content,
-      toolbarHeight: toolbarHeight ?? kToolbarHeight,
-      titleSpacing: titleSpacing,
-      leading:
-          leading ??
-          (isMenuRoute && menuSection != null
-              ? BackButton(
-                  onPressed: () =>
-                      ref.read(shellNavigationProvider).returnToMenu(),
-                )
-              : null),
-      actions: actions,
-    );
+    return visible
+        ? BackButton(
+            onPressed: () => ref.read(shellNavigationProvider).returnToMenu(),
+          )
+        : const SizedBox.shrink();
   }
 }

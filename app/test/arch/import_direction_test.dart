@@ -1,6 +1,8 @@
 // 依赖方向守卫，规则。五条规则：1. ui/ 以外不引用 ui/（入口 main.dart、app.dart 除外）；2. ui/ 内按层引用：skeleton（顶层）→ 业务域 → common / themes（底层）。common 可引 themes，themes 不得反向引用渲染部件。3. state/ 按域建子目录，域之间不互引；跨域共用的状态放 state/common/。4. ui/ 下不得引用 dart:io；平台能力经 lib/themes 或 service 的条件导出封装。5. 禁止只有 export 语句的转发文件；统一出口需登记白名单。生成物（*.gr.dart、*.g.dart、*.freezed.dart）不参与判断：auto_route 的 路由表需要引用被生成的页面。 见 docs/architecture.md
 import 'dart:io';
 
+import 'package:analyzer/dart/analysis/utilities.dart';
+import 'package:analyzer/dart/ast/ast.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 
@@ -59,6 +61,49 @@ void main() {
       reason:
           'ui/ 的分层是 skeleton → 业务域 → common → themes。'
           '要共享的东西放 ui/common，不要从业务域往 skeleton 引。',
+    );
+  });
+
+  test('ui_state 只依赖状态并保留所属域边界', () {
+    String? check(String from, String uri) =>
+        _violation(_Edge(from, _resolve(from, uri)!));
+
+    const state = 'ui/ui_state/skeleton/appbar_state.dart';
+    expect(
+      check('ui/skeleton/a.dart', '../ui_state/skeleton/appbar_state.dart'),
+      isNull,
+    );
+    expect(check(state, '../../skeleton/a.dart'), isNotNull);
+    expect(check(state, 'package:oasx/ui/common/b.dart'), isNotNull);
+    expect(check(state, '../../root.dart'), isNotNull);
+    expect(check(state, '../../skeleton/a.g.dart'), isNotNull);
+    expect(check(state, 'package:oasx/state/navigation_state.dart'), isNull);
+    expect(
+      check('ui/settings/a.dart', '../ui_state/skeleton/appbar_state.dart'),
+      isNotNull,
+    );
+    expect(
+      check(
+        'ui/ui_state/settings/a.dart',
+        'package:oasx/ui/ui_state/submenu/a.dart',
+      ),
+      isNotNull,
+    );
+    expect(
+      _uiStateDirectives("""
+import 'allowed.dart'
+    if (dart.library.io) '../../common/native.dart';
+export '../../skeleton/shell.dart';
+part 'part.dart';
+part of '../../common/parent.dart';
+"""),
+      [
+        'allowed.dart',
+        '../../common/native.dart',
+        '../../skeleton/shell.dart',
+        'part.dart',
+        '../../common/parent.dart',
+      ],
     );
   });
 
@@ -259,7 +304,10 @@ List<_Edge> _parseLib(Directory lib) {
         .replaceAll('\\', '/')
         .substring(root.length + 1);
     final source = entity.readAsStringSync();
-    for (final spec in _directives(source)) {
+    final specs = _isUiState(from)
+        ? _uiStateDirectives(source)
+        : _directives(source);
+    for (final spec in specs) {
       final to = _resolve(from, spec);
       if (to == null || to.startsWith('../')) continue;
       edges.add(_Edge(from, to));
@@ -276,6 +324,24 @@ Iterable<String> _directives(String source) sync* {
   for (final match in line.allMatches(source)) {
     for (final spec in quoted.allMatches(match.group(1)!)) {
       yield spec.group(1)!;
+    }
+  }
+}
+
+Iterable<String> _uiStateDirectives(String source) sync* {
+  final unit = parseString(content: source, throwIfDiagnostics: false).unit;
+  for (final directive in unit.directives) {
+    final uri = switch (directive) {
+      UriBasedDirective() => directive.uri.stringValue,
+      PartOfDirective() => directive.uri?.stringValue,
+      _ => null,
+    };
+    if (uri != null) yield uri;
+    if (directive is NamespaceDirective) {
+      for (final configuration in directive.configurations) {
+        final uri = configuration.uri.stringValue;
+        if (uri != null) yield uri;
+      }
     }
   }
 }
@@ -298,12 +364,21 @@ bool _generated(String path) =>
 String? _layer(String path) {
   final parts = path.split('/');
   if (parts.length < 3 || parts.first != 'ui') return null;
-  return parts[1];
+  return parts[1] == 'ui_state'
+      ? (parts.length >= 4 ? parts[2] : null)
+      : parts[1];
 }
 
 const _bottom = {'common', 'themes'};
 
+bool _isUiState(String path) => path.startsWith('ui/ui_state/');
+
 String? _violation(_Edge edge) {
+  if (_isUiState(edge.from) &&
+      edge.to.startsWith('ui/') &&
+      !_isUiState(edge.to)) {
+    return '${edge.from} -> ${edge.to}';
+  }
   if (_generated(edge.to)) return null;
   final from = _layer(edge.from);
   final to = _layer(edge.to);

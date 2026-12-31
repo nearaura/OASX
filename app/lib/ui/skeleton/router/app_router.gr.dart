@@ -12,7 +12,6 @@
 
 import 'package:auto_route/auto_route.dart' as _i28;
 import 'package:flutter/widgets.dart' as _i29;
-import 'package:oasx/ui/common/navigator/menu_view.dart' as _i15;
 import 'package:oasx/ui/config/args_view.dart' as _i3;
 import 'package:oasx/ui/connection/login_page.dart' as _i14;
 import 'package:oasx/ui/home/component_gallery/component_basics_view.dart'
@@ -38,9 +37,10 @@ import 'package:oasx/ui/settings/connection_settings_view.dart' as _i11;
 import 'package:oasx/ui/settings/settings_view.dart' as _i22;
 import 'package:oasx/ui/skeleton/gate/gate_page.dart' as _i12;
 import 'package:oasx/ui/skeleton/gate/storage_error_page.dart' as _i24;
+import 'package:oasx/ui/skeleton/layout/menu/menu_page.dart' as _i15;
+import 'package:oasx/ui/skeleton/router/submenu_page.dart' as _i25;
 import 'package:oasx/ui/skeleton/skeleton.dart' as _i23;
 import 'package:oasx/ui/submenu/component_submenu_view.dart' as _i10;
-import 'package:oasx/ui/submenu/menu_view.dart' as _i25;
 import 'package:oasx/ui/tasks/task_config_view.dart' as _i26;
 import 'package:oasx/ui/update/oas_update_view.dart' as _i18;
 

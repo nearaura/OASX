@@ -238,13 +238,15 @@ void main() {
   });
 
   testWidgets(
-    're-tapping the current destination leaf clears the browsing group',
+    're-tapping the current destination in the medium drawer clears the browsing group',
     (tester) async {
       await openApp(
         tester,
-        const Size(1440, 900),
+        const Size(820, 900),
         initialPath: '/app/instances/oas1/overview',
       );
+      await tester.tap(find.byTooltip('打开菜单抽屉'));
+      await tester.pumpAndSettle();
       final container = ProviderScope.containerOf(
         tester.element(find.byType(OasxApp)),
       );

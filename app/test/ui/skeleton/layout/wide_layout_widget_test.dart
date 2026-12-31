@@ -5,10 +5,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:oasx/l10n/locale_provider.dart';
 import 'package:oasx/state/settings_state.dart';
-import 'package:oasx/state/skeleton/screen/wide_screen_state.dart';
+import 'package:oasx/ui/common/layout/app_title_bar.dart';
 import 'package:oasx/ui/common/surfaces/theme_surface.dart';
 import 'package:oasx/ui/skeleton/layout/wide.dart';
 import 'package:oasx/ui/themes/theme.dart';
+import 'package:oasx/ui/ui_state/skeleton/wide_screen_state.dart';
 
 import '../../../store/support/storage_test_support.dart';
 
@@ -70,6 +71,8 @@ void main() {
         .setWideMenuPlacement(WideMenuPlacement.top);
     await tester.pumpAndSettle();
 
+    final scaffold = tester.widget(find.byType(Scaffold));
+    final appBar = tester.widget(find.byType(AppTitleBar));
     final scaffoldLeft = tester.getRect(find.byType(Scaffold)).left;
     final submenuLeft = tester
         .getRect(find.byKey(const ValueKey('secondary-menu')))
@@ -90,6 +93,8 @@ void main() {
     await tester.drag(resizer, const Offset(20, 0));
     await tester.pumpAndSettle();
     expect(tester.getSize(sidebar).width, initialWidth + 20);
+    expect(tester.widget(find.byType(Scaffold)), same(scaffold));
+    expect(tester.widget(find.byType(AppTitleBar)), same(appBar));
   });
 
   testWidgets('换菜单位置时保留二级菜单的收起状态和宽度', (tester) async {

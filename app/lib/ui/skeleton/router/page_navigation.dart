@@ -36,8 +36,9 @@ Future<void> navigatePathInMainArea(
     if (child.navigatorKey.currentState?.mounted != true) return;
     for (final route in previous) {
       final path = '/app/${route.route.stringMatch.replaceAll(r'\', '/')}';
-      if (currentHistory().any((entry) => Uri.parse(entry).path == path))
+      if (currentHistory().any((entry) => Uri.parse(entry).path == path)) {
         continue;
+      }
       if (!identical(child.current, route) && child.stackData.contains(route)) {
         child.removeRoute(route);
       }

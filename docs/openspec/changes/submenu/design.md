@@ -7,7 +7,7 @@
 ## Boundaries
 
 - `ui/submenu/` 放置 `SubMenu`、`SubmenuPage`、树节点、任务定义卡片、设备图状态映射和子菜单样式展示页。
-- `state/submenu/` 放置分支展开状态。子菜单图标样式保存在外观状态中，“无”表示不显示左侧结点图标。
+- `ui/ui_state/submenu/` 放置分支展开状态。子菜单图标样式保存在外观状态中，“无”表示不显示左侧结点图标。
 - `navigator` 只负责一级菜单、业务路径、窄屏菜单路由和骨架装配。
 - `tasks-instances` 提供任务实例、显示方案和分组数据。子菜单不直接导入 `ui/tasks/`。
 - `theme` 提供 `ColorScheme`、语义文字颜色、选中前景色和按压反馈。子菜单图标语义与映射由 [图标要求](icon-requirements.md) 维护。
