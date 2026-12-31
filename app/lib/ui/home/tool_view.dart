@@ -10,7 +10,7 @@ class ToolView extends StatelessWidget {
   static const path = 'toolview';
   static const routeMeta = {
     MainDestination.metaKey: MainDestination(
-      primaryMenuId: 'home',
+      menuId: 'home',
       id: 'tools',
       label: 'menuTools',
     ),

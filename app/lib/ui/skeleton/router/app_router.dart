@@ -17,6 +17,7 @@ import 'package:oasx/ui/home/component_gallery/component_risk_view.dart';
 import 'package:oasx/ui/home/component_gallery/component_rows_view.dart';
 import 'package:oasx/ui/home/home_view.dart';
 import 'package:oasx/ui/home/notification_test_view.dart';
+import 'package:oasx/ui/home/route_tree_view.dart';
 import 'package:oasx/ui/home/tool_view.dart';
 import 'package:oasx/ui/notifications/notifications_view.dart';
 import 'package:oasx/ui/onboarding/onboarding_page.dart';
@@ -25,6 +26,7 @@ import 'package:oasx/ui/settings/about_view.dart';
 import 'package:oasx/ui/settings/appearance_view.dart';
 import 'package:oasx/ui/settings/connection_settings_view.dart';
 import 'package:oasx/ui/settings/settings_view.dart';
+import 'package:oasx/ui/skeleton/gate/gate.dart';
 import 'package:oasx/ui/skeleton/gate/gate_page.dart';
 import 'package:oasx/ui/skeleton/gate/storage_error_page.dart';
 import 'package:oasx/ui/skeleton/router/app_router.gr.dart';
@@ -36,69 +38,65 @@ import 'package:oasx/ui/update/oas_update_view.dart';
 
 final appRouterProvider = Provider.autoDispose<AppRouter>((ref) {
   final router = AppRouter();
-  var applyingRequest = false;
-  var applied = Future<void>.value();
-  ref.listen(navigationProvider.select((state) => state.requestedPath), (
-    _,
-    path,
-  ) {
-    if (path == null) return;
-    applied = applied.then((_) async {
-      if (!ref.mounted ||
-          ref.read(navigationProvider).requestedPath != path ||
-          router.currentUrl == path) {
-        return;
-      }
-      applyingRequest = true;
-      try {
-        await router._replaceMainAreaDestination(path);
-      } finally {
-        applyingRequest = false;
-      }
-    });
-  });
-  void syncNavigation() {
-    if (applyingRequest) return;
-    scheduleMicrotask(() {
-      if (!ref.mounted || applyingRequest) return;
-      final location = router.urlState;
-      final match = location.topMatch;
-      if (match == null) return;
-      if (match.name == LoginRoute.name) {
-        ref.invalidate(navigationProvider);
+  ref.onDispose(router.dispose);
+  return router;
+});
+
+final navigationDriverProvider = Provider.autoDispose<AppRouter>((ref) {
+  final router = ref.watch(appRouterProvider);
+  final navigation = ref.read(navigationProvider.notifier);
+  navigation.resolve = router.resolveTarget;
+  router.navigation = navigation;
+  var queue = Future<void>.value();
+  ref.listen(navigationProvider.select((state) => state.request), (_, request) {
+    if (request == null) return;
+    queue = queue.then((_) async {
+      if (!ref.mounted) return;
+      await router._apply(request);
+      if (request.path == '/login' && ref.mounted) {
         ref.invalidate(instanceOverviewProvider);
         ref.invalidate(taskArgsProvider);
-        return;
       }
-      final navigation = ref.read(navigationProvider.notifier);
-      if (match.name == MenuRoute.name || match.name == SubmenuRoute.name) {
-        navigation.openMenuRoute(match.params.optString('section'));
-        return;
-      }
-      final destination = _destinationFromMatch(location.uri.toString(), match);
-      if (destination != null) navigation.showDestination(destination);
     });
-  }
-
-  router.navigationHistory.addListener(syncNavigation);
-  ref.onDispose(() {
-    router.navigationHistory.removeListener(syncNavigation);
-    router.dispose();
   });
   return router;
 });
+
+DeepLink buildGateDeepLink(
+  PlatformDeepLink link,
+  AppRouter router,
+  EntryScreen? initialScreen,
+) {
+  if (router.startupComplete) {
+    router.openExternalPath(link.uri.toString());
+    return DeepLink.none;
+  }
+  final path = link.uri.path;
+  final target =
+      link.isValid &&
+          path.isNotEmpty &&
+          path != '/' &&
+          path != GatePage.path &&
+          path != '/storage-error'
+      ? link.uri
+      : null;
+  if (link.initial || target != null) router.startupTarget = target;
+  if (!link.initial) return DeepLink.none;
+  router.startupScreen = initialScreen;
+  return DeepLink.path(GatePage.path, includePrefixMatches: false);
+}
 
 ActiveDestination? _destinationFromMatch(String path, RouteMatch match) {
   final meta = match.meta[MainDestination.metaKey] as MainDestination?;
   if (meta == null) return null;
   final instanceId = match.params.optString('instanceId');
   final taskId = match.params.optString('taskId');
-  final menuId = instanceId ?? meta.primaryMenuId;
+  final menuId = instanceId ?? meta.menuId;
   if (menuId == null) return null;
   return (
     path: path,
-    primaryMenuId: menuId,
-    secondaryMenuId: taskId ?? meta.id,
+    menuId: menuId,
+    subMenuId: taskId ?? meta.id,
     title: meta.title ?? meta.label,
     instanceId: instanceId,
     taskId: taskId,
@@ -110,25 +108,101 @@ class AppRouter extends RootStackRouter {
   // 置位与生命周期。 见 docs/openspec/changes/root-gate/design.md$3
   bool startupComplete = false;
 
-  ActiveDestination? mainDestinationFor(String path) {
-    final match = _mainAreaMatch(path);
-    return match == null ? null : _destinationFromMatch(path, match);
+  Navigation? navigation;
+  Uri? startupTarget;
+  EntryScreen? startupScreen;
+  String? pendingNoticePath;
+
+  void openNotice(String path) {
+    if (!_validNoticePath(path)) return;
+    if (!startupComplete) {
+      pendingNoticePath = path;
+    } else if (navigation?.inMainArea == true) {
+      navigation?.open(path, change: PageChange.push);
+    }
   }
 
-  RouteMatch? _mainAreaMatch(String path) {
+  void openExternalPath(String path) {
+    if (navigation?.inMainArea != true ||
+        resolveTarget(path)?.rootPath != '/app') {
+      return;
+    }
+    navigation?.open(path, change: PageChange.push, animate: false);
+  }
+
+  String startupDestination(
+    String path,
+    String defaultPath,
+    String? launchNotice,
+  ) {
+    final notice = pendingNoticePath ?? launchNotice;
+    startupTarget = null;
+    startupScreen = null;
+    pendingNoticePath = null;
+    startupComplete = true;
+    if (defaultPath.startsWith('/app/') &&
+        notice != null &&
+        _validNoticePath(notice)) {
+      return notice;
+    }
+    return path;
+  }
+
+  bool _validNoticePath(String path) {
+    final destination = resolveTarget(path)?.destination;
+    if (destination == null) return false;
+    final instanceId = destination.instanceId;
+    return instanceId == null || instanceTasks.containsKey(instanceId);
+  }
+
+  PageTarget? resolveTarget(String path) {
     final uri = Uri.tryParse(path);
-    if (uri == null || !path.startsWith('/') || path.startsWith('//')) {
+    if (uri == null ||
+        !path.startsWith('/') ||
+        path.startsWith('//') ||
+        path.contains(r'\')) {
       return null;
     }
-    final root = matcher.matchUri(uri)?.lastOrNull;
-    return root?.name == SkeletonRoute.name ? root?.children?.lastOrNull : null;
+    final root = matcher.matchUri(uri, includePrefixMatches: false)?.lastOrNull;
+    if (root == null) return null;
+    final match = root.children?.lastOrNull ?? root;
+    return (
+      rootPath: root.stringMatch,
+      destination: _destinationFromMatch(path, match),
+      isMenu: match.name == MenuRoute.name || match.name == SubmenuRoute.name,
+      section: match.params.optString('section'),
+    );
   }
 
-  Future<void> _replaceMainAreaDestination(String path) async {
+  @override
+  Future<bool> maybePopTop<T extends Object?>([T? result]) async {
+    final top = topMostRouter();
+    if (top is StackRouter && top.hasPagelessTopRoute) {
+      return super.maybePopTop(result);
+    }
+    return navigation?.back() ?? false;
+  }
+
+  Future<void> _apply(PageRequest request) async {
+    final path = request.path;
+    final root = matcher.match(path)!.last;
+    if (root.name != current.name || root.name != SkeletonRoute.name) {
+      // 根切换不等待页面退出才释放跳转队列。 见 docs/openspec/changes/navigator/design.md
+      unawaited(replacePath(path));
+      return;
+    }
     final child = innerRouterOf<StackRouter>(SkeletonRoute.name);
-    final match = _mainAreaMatch(path);
-    if (child == null || match == null) return;
-    await navigatePathReplacingChild(this, child, path, match.key);
+    if (child == null) {
+      await navigatePath(path);
+      return;
+    }
+    await navigatePathInMainArea(
+      this,
+      child,
+      request,
+      root.children!.last.key,
+      () => navigation?.history ?? request.history,
+    );
   }
 
   @override
@@ -167,6 +241,11 @@ class AppRouter extends RootStackRouter {
           path: HomeView.path,
           page: HomeRoute.page,
           meta: HomeView.routeMeta,
+        ),
+        AutoRoute(
+          path: RouteTreeView.path,
+          page: RouteTreeRoute.page,
+          meta: RouteTreeView.routeMeta,
         ),
         AutoRoute(
           path: ComponentBasicsView.path,

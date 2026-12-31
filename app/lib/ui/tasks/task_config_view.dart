@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:oasx/l10n/l10n.dart';
 import 'package:oasx/state/appearance_state.dart';
 import 'package:oasx/state/instance_state.dart';
+import 'package:oasx/state/navigation_state.dart';
 import 'package:oasx/state/tasks/tasks_state.dart';
 import 'package:oasx/themes/submenu_icon_style.dart';
 import 'package:oasx/ui/common/feedback.dart';
@@ -992,19 +993,17 @@ class _TaskConfigViewState extends ConsumerState<TaskConfigView> {
   }
 
   void _openInstanceSettings(TaskInstance instance) {
-    unawaited(
-      context.router.replacePath(
-        'instances/${Uri.encodeComponent(_instanceId)}/argsview/${Uri.encodeComponent(instance.id)}',
-      ),
-    );
+    ref
+        .read(navigationProvider.notifier)
+        .open(
+          '/app/instances/${Uri.encodeComponent(_instanceId)}/argsview/${Uri.encodeComponent(instance.id)}',
+        );
   }
 
   void _returnOverview() {
-    unawaited(
-      context.router.replacePath(
-        'instances/${Uri.encodeComponent(_instanceId)}/overview',
-      ),
-    );
+    ref
+        .read(navigationProvider.notifier)
+        .open('/app/instances/${Uri.encodeComponent(_instanceId)}/overview');
   }
 
   void _showResult(TaskOperationResult result, String successKey) {

@@ -18,7 +18,7 @@ class ComponentBasicsView extends StatefulWidget {
   static const path = 'componentbasicsview';
   static const routeMeta = {
     MainDestination.metaKey: MainDestination(
-      primaryMenuId: 'home',
+      menuId: 'home',
       id: 'component_gallery_basics',
       label: 'menuComponentBasics',
       title: 'menuComponentBasics',

@@ -14,7 +14,7 @@ class MenuColumns extends StatelessWidget {
   });
 
   static const double preferredWidth = 320;
-  static const double primaryMenuWidth = 72;
+  static const double menuWidth = 72;
 
   final Widget menu;
   final Widget submenu;

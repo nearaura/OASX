@@ -44,7 +44,7 @@ class NarrowAppBar extends ConsumerWidget {
           (share.isMenuRoute && share.menuSection != null
               ? BackButton(
                   onPressed: () =>
-                      ref.read(shellNavigationProvider).openMenu(context),
+                      ref.read(shellNavigationProvider).returnToMenu(),
                 )
               : null),
       actions: actions,

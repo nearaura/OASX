@@ -7,6 +7,7 @@ import 'package:oasx/l10n/l10n.dart';
 import 'package:oasx/logs/app_log.dart';
 import 'package:oasx/notices/notice_preferences.dart';
 import 'package:oasx/state/locale_mode_state.dart';
+import 'package:oasx/state/navigation_state.dart';
 import 'package:oasx/state/notifications/notifications_state.dart';
 import 'package:oasx/state/tray/tray_state.dart';
 import 'package:oasx/ui/common/app_overlay.dart';
@@ -24,7 +25,7 @@ class SettingsView extends ConsumerStatefulWidget {
   static const path = 'settings/generalview';
   static const routeMeta = {
     MainDestination.metaKey: MainDestination(
-      primaryMenuId: 'settings',
+      menuId: 'settings',
       id: 'general',
       label: 'menuSettingsGeneral',
       title: 'menuSettings',
@@ -244,7 +245,9 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
             SettingsTile(
               icon: AppIcons.info,
               title: 'menuSettingsAbout'.tr(),
-              onTap: () => context.router.pushPath('/${AboutView.path}'),
+              onTap: () => ref
+                  .read(navigationProvider.notifier)
+                  .open('/app/${AboutView.path}', change: PageChange.push),
             ),
           ],
         ),

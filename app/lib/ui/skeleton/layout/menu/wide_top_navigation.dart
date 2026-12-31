@@ -15,7 +15,7 @@ class WideTopNavigation extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final all = ref.watch(primaryMenuProvider);
+    final all = ref.watch(menuProvider);
     final selected = ref.watch(
       shareStateProvider.select((state) => state.selectedGroupId),
     );
@@ -58,7 +58,8 @@ class WideTopNavigation extends ConsumerWidget {
           selectedIndex: selectedIndex < 0 ? 0 : selectedIndex,
           contentWidth: contentWidth,
           scrollable: contentWidth > width,
-          onTabSelected: (index) => navigation.openPrimary(ordered[index].id),
+          onTabSelected: (index) =>
+              navigation.openMenuDefault(ordered[index].id),
         ).sizedBox(width: width, height: OasxGlassCapsule.topCapsuleHeight);
       },
     );

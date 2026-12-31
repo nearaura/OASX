@@ -3,8 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:oasx/l10n/l10n.dart';
 import 'package:oasx/ui/themes/app_icons.dart';
 
-class SecondaryMenuItem {
-  const SecondaryMenuItem({
+class SubMenuItem {
+  const SubMenuItem({
     required this.id,
     required this.label,
     required this.path,
@@ -19,8 +19,8 @@ class SecondaryMenuItem {
   final String? tail;
 }
 
-class SubmenuBranch {
-  const SubmenuBranch({
+class SubMenuBranch {
+  const SubMenuBranch({
     required this.id,
     required this.label,
     required this.icon,
@@ -32,97 +32,103 @@ class SubmenuBranch {
   final String label;
   final IconData icon;
   final String? tail;
-  final List<SecondaryMenuItem> items;
+  final List<SubMenuItem> items;
 }
 
-final secondaryMenuProvider = Provider.autoDispose
-    .family<List<SubmenuBranch>, String>((ref, primaryMenuId) {
+final subMenuProvider = Provider.autoDispose
+    .family<List<SubMenuBranch>, String>((ref, menuId) {
       ref.watch(l10nRevisionProvider);
-      switch (primaryMenuId) {
+      switch (menuId) {
         case 'home':
           return [
-            SubmenuBranch(
+            SubMenuBranch(
               id: 'home_shortcuts',
               label: '',
               icon: AppIcons.home,
               items: [
-                SecondaryMenuItem(
+                SubMenuItem(
                   id: 'home',
                   label: 'menuHome'.tr(),
-                  path: '/homeview',
+                  path: '/app/homeview',
                   icon: AppIcons.home,
                 ),
-                SecondaryMenuItem(
+                SubMenuItem(
+                  id: 'route_tree',
+                  label: 'menuRouteTree'.tr(),
+                  path: '/app/routetreeview',
+                  icon: AppIcons.panel,
+                ),
+                SubMenuItem(
                   id: 'updater',
                   label: 'menuOasUpdate'.tr(),
-                  path: '/updaterview',
+                  path: '/app/updaterview',
                   icon: AppIcons.refresh,
                 ),
-                SecondaryMenuItem(
+                SubMenuItem(
                   id: 'tools',
                   label: 'menuTools'.tr(),
-                  path: '/toolview',
+                  path: '/app/toolview',
                   icon: AppIcons.tool,
                 ),
-                SecondaryMenuItem(
+                SubMenuItem(
                   id: 'notification_test',
                   label: 'menuNotificationTest'.tr(),
-                  path: '/notificationtestview',
+                  path: '/app/notificationtestview',
                   icon: AppIcons.notificationsOn,
                 ),
-                SecondaryMenuItem(
+                SubMenuItem(
                   id: 'notifications',
                   label: 'menuNotifications'.tr(),
-                  path: '/notificationsview',
+                  path: '/app/notificationsview',
                   icon: AppIcons.notifications,
                 ),
               ],
             ),
-            SubmenuBranch(
+            SubMenuBranch(
               id: 'components',
               label: 'menuComponents'.tr(),
               icon: AppIcons.panel,
               items: [
-                SecondaryMenuItem(
+                SubMenuItem(
                   id: 'component_gallery_basics',
                   label: 'menuComponentBasics'.tr(),
-                  path: '/componentbasicsview',
+                  path: '/app/componentbasicsview',
                   icon: AppIcons.plugin,
                 ),
-                SecondaryMenuItem(
+                SubMenuItem(
                   id: 'component_gallery_rows',
                   label: 'menuComponentRows'.tr(),
-                  path: '/componentrowsview',
+                  path: '/app/componentrowsview',
                   icon: AppIcons.pluginInventory,
                 ),
-                SecondaryMenuItem(
+                SubMenuItem(
                   id: 'component_gallery_feedback',
                   label: 'menuComponentFeedback'.tr(),
-                  path: '/componentfeedbackview',
+                  path: '/app/componentfeedbackview',
                   icon: AppIcons.feedback,
                 ),
-                SecondaryMenuItem(
+                SubMenuItem(
                   id: 'component_gallery_layout',
                   label: 'menuComponentLayout'.tr(),
-                  path: '/componentlayoutview',
+                  path: '/app/componentlayoutview',
                   icon: AppIcons.sidebar,
                 ),
-                SecondaryMenuItem(
+                SubMenuItem(
                   id: 'component_gallery_motion',
                   label: 'menuComponentMotion'.tr(),
-                  path: '/componentmotionview',
+                  path: '/app/componentmotionview',
                   icon: AppIcons.replay,
                 ),
-                SecondaryMenuItem(
+                SubMenuItem(
                   id: 'component_gallery_risk',
                   label: 'menuComponentRisk'.tr(),
-                  path: '/componentriskview',
+                  path: '/app/componentriskview',
                   icon: AppIcons.riskWarning,
                 ),
-                SecondaryMenuItem(
+                SubMenuItem(
                   id: 'component_submenu',
                   label: 'menuComponentSubmenu'.tr(),
-                  path: '/componentsubmenuview',
+                  path: '/app/componentsubmenuview',
                   icon: AppIcons.menu,
                 ),
               ],
@@ -130,33 +136,33 @@ final secondaryMenuProvider = Provider.autoDispose
           ];
         case 'settings':
           return [
-            SubmenuBranch(
+            SubMenuBranch(
               id: 'settings_shortcuts',
               label: '',
               icon: AppIcons.configure,
               items: [
-                SecondaryMenuItem(
+                SubMenuItem(
                   id: 'general',
                   label: 'menuSettingsGeneral'.tr(),
-                  path: '/settings/generalview',
+                  path: '/app/settings/generalview',
                   icon: AppIcons.configure,
                 ),
-                SecondaryMenuItem(
+                SubMenuItem(
                   id: 'appearance',
                   label: 'menuSettingsAppearance'.tr(),
-                  path: '/settings/appearanceview',
+                  path: '/app/settings/appearanceview',
                   icon: AppIcons.theme,
                 ),
-                SecondaryMenuItem(
+                SubMenuItem(
                   id: 'connection',
                   label: 'menuSettingsConnection'.tr(),
-                  path: '/settings/connectionview',
+                  path: '/app/settings/connectionview',
                   icon: AppIcons.link,
                 ),
-                SecondaryMenuItem(
+                SubMenuItem(
                   id: 'about',
                   label: 'menuSettingsAbout'.tr(),
-                  path: '/settings/aboutview',
+                  path: '/app/settings/aboutview',
                   icon: AppIcons.info,
                 ),
               ],
@@ -166,7 +172,7 @@ final secondaryMenuProvider = Provider.autoDispose
       return const [];
     });
 
-int? secondaryMenuIndexOf(List<SubmenuBranch> branches, String? id) {
+int? subMenuIndexOf(List<SubMenuBranch> branches, String? id) {
   var offset = 0;
   for (final branch in branches) {
     final index = branch.items.indexWhere((item) => item.id == id);
@@ -176,7 +182,7 @@ int? secondaryMenuIndexOf(List<SubmenuBranch> branches, String? id) {
   return null;
 }
 
-String? secondaryMenuIdForPath(List<SubmenuBranch> branches, String path) {
+String? subMenuIdForPath(List<SubMenuBranch> branches, String path) {
   final target = path.startsWith('/') ? path : '/$path';
   for (final branch in branches) {
     for (final item in branch.items) {

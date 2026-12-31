@@ -62,10 +62,7 @@ class _VerticalSidebar extends ConsumerWidget {
     final submenuWidth = ref.watch(
       wideScreenStateProvider.select((state) => state.submenuWidth),
     );
-    final width = math.min(
-      MenuColumns.primaryMenuWidth + submenuWidth,
-      maxWidth / 2,
-    );
+    final width = math.min(MenuColumns.menuWidth + submenuWidth, maxWidth / 2);
     return [
       MenuColumns(
         menu: const SkeletonMenu(),

@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:oasx/l10n/l10n.dart';
 import 'package:oasx/notices/notice.dart';
+import 'package:oasx/state/navigation_state.dart';
 import 'package:oasx/state/notifications/notifications_state.dart';
 import 'package:oasx/themes/surfaces.dart';
 import 'package:oasx/ui/common/navigator/menu_destination.dart';
@@ -20,7 +21,7 @@ class NotificationsView extends ConsumerStatefulWidget {
   static const path = 'notificationsview';
   static const routeMeta = {
     MainDestination.metaKey: MainDestination(
-      primaryMenuId: 'home',
+      menuId: 'home',
       id: 'notifications',
       label: 'menuNotifications',
       title: 'menuNotifications',
@@ -51,11 +52,13 @@ class _NotificationsViewState extends ConsumerState<NotificationsView> {
     }
   }
 
-  Future<void> _open(Notice notice) async {
+  void _open(Notice notice) {
     ref.read(notificationsProvider.notifier).acknowledge(notice.identity);
     final route = notice.route;
     if (route == null) return;
-    await context.router.navigatePath(route.path);
+    ref
+        .read(navigationProvider.notifier)
+        .open(route.path, change: PageChange.push);
   }
 
   @override

@@ -20,7 +20,7 @@ class ComponentRowsView extends StatefulWidget {
   static const path = 'componentrowsview';
   static const routeMeta = {
     MainDestination.metaKey: MainDestination(
-      primaryMenuId: 'home',
+      menuId: 'home',
       id: 'component_gallery_rows',
       label: 'menuComponentRows',
       title: 'menuComponentRows',

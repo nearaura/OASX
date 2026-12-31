@@ -17,7 +17,7 @@ class ComponentSubmenuView extends StatelessWidget {
   static const path = 'componentsubmenuview';
   static const routeMeta = {
     MainDestination.metaKey: MainDestination(
-      primaryMenuId: 'home',
+      menuId: 'home',
       id: 'component_submenu',
       label: 'menuComponentSubmenu',
       title: 'componentSubmenuTitle',
@@ -372,13 +372,13 @@ class _StyleRow extends StatelessWidget {
             TreeNodeData(
               id: 'home',
               label: 'menuHome'.tr(),
-              path: '/homeview',
+              path: '/app/homeview',
               icon: AppIcons.home,
             ),
             TreeNodeData(
               id: 'tools',
               label: 'menuTools'.tr(),
-              path: '/toolview',
+              path: '/app/toolview',
               icon: AppIcons.tool,
               tail: 'componentSubmenuTailShort'.tr(),
             ),
@@ -387,7 +387,7 @@ class _StyleRow extends StatelessWidget {
       ),
       _SampleCard(
         key: ValueKey('submenu-sample-${style.name}-branch'),
-        title: 'componentSubmenuBranch'.tr(),
+        title: 'componentSubMenuBranch'.tr(),
         child: _SubmenuSample(
           iconStyle: style,
           initiallyExpanded: const {'components'},
@@ -401,7 +401,7 @@ class _StyleRow extends StatelessWidget {
                 TreeNodeData(
                   id: 'component_gallery_basics',
                   label: 'menuComponentBasics'.tr(),
-                  path: '/componentbasicsview',
+                  path: '/app/componentbasicsview',
                   icon: AppIcons.plugin,
                 ),
               ],
@@ -461,7 +461,7 @@ class _StyleRow extends StatelessWidget {
                 TreeNodeData(
                   id: 'narrow_basics',
                   label: 'menuComponentBasics'.tr(),
-                  path: '/componentbasicsview',
+                  path: '/app/componentbasicsview',
                   icon: AppIcons.plugin,
                 ),
               ],

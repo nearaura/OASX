@@ -12,6 +12,8 @@ import 'package:liquid_glass_widgets/liquid_glass_widgets.dart'
     show GlassQuality;
 import 'package:oasx/l10n/l10n.dart';
 import 'package:oasx/logs/app_log.dart';
+import 'package:oasx/state/navigation_state.dart';
+import 'package:oasx/state/notifications/notifications_state.dart';
 import 'package:oasx/state/settings_state.dart';
 import 'package:oasx/ui/common/surfaces/liquid_surface.dart';
 import 'package:oasx/ui/skeleton/gate/gate.dart';
@@ -19,7 +21,6 @@ import 'package:oasx/ui/skeleton/gate/gate_facts.dart';
 import 'package:oasx/ui/skeleton/gate/l10n_gate.dart';
 import 'package:oasx/ui/skeleton/gate/storage_gate.dart';
 import 'package:oasx/ui/skeleton/router/app_router.dart';
-import 'package:oasx/ui/skeleton/router/app_router.gr.dart';
 import 'package:oasx/ui/themes/theme_style.dart';
 
 typedef GlassWarmUp = Future<void> Function(GlobalKey boundaryKey);
@@ -40,34 +41,11 @@ Future<void> _warmUpPremiumGlass(GlobalKey boundaryKey) async {
   image.dispose();
 }
 
-DeepLink buildGateDeepLink(
-  PlatformDeepLink link,
-  AppRouter router,
-  EntryScreen? initialScreen,
-) {
-  if (router.startupComplete) return link;
-  final path = link.uri.path;
-  final target =
-      link.isValid &&
-          path.isNotEmpty &&
-          path != '/' &&
-          path != GatePage.path &&
-          path != '/storage-error'
-      ? link.uri
-      : null;
-  return DeepLink.single(
-    GateRoute(target: target, initialScreen: initialScreen),
-  );
-}
-
 @RoutePage()
 class GatePage extends ConsumerStatefulWidget {
-  const GatePage({super.key, this.target, this.initialScreen});
+  const GatePage({super.key});
 
   static const path = '/gate';
-
-  final Uri? target;
-  final EntryScreen? initialScreen;
 
   @override
   ConsumerState<GatePage> createState() => _GatePageState();
@@ -108,31 +86,52 @@ class _GatePageState extends ConsumerState<GatePage> {
     if (!mounted) return;
     final router = ref.read(appRouterProvider);
     if (!identical(router.current, context.routeData)) return;
+    final defaultEntry = decideAfterStorage(
+      facts,
+      initialScreen: router.startupScreen,
+    );
+    final navigation = ref.read(navigationProvider.notifier);
+    if (facts == null) {
+      _recordDecision(defaultEntry.path, defaultEntry.reason);
+      navigation.open(defaultEntry.path, animate: false);
+      return;
+    }
+    await _warmUpGlass();
+    if (!mounted) return;
+    final notice = !defaultEntry.path.startsWith('/app/')
+        ? null
+        : await ref
+              .read(notificationsProvider.future)
+              .then<String?>(
+                (state) => state.pendingRoute?.path,
+                onError: (Object _) => null,
+              );
+    if (!mounted) return;
     final decision = decideAfterStorage(
       facts,
-      target: widget.target,
-      initialScreen: widget.initialScreen,
+      target: router.startupTarget,
+      initialScreen: router.startupScreen,
     );
+    final destination = router.startupDestination(
+      decision.path,
+      defaultEntry.path,
+      notice,
+    );
+    _recordDecision(
+      destination,
+      destination == decision.path ? decision.reason : 'notice',
+    );
+    navigation.open(destination, animate: false);
+  }
+
+  void _recordDecision(String path, String reason) {
     ref
         .read(appLogProvider)
         .record(
           AppEvent.startupDecided,
-          path: Uri.parse(decision.path).path,
-          reason: decision.reason,
+          path: Uri.parse(path).path,
+          reason: reason,
         );
-    if (facts == null) {
-      await router.replaceAll([
-        StorageErrorRoute(
-          target: widget.target,
-          initialScreen: widget.initialScreen,
-        ),
-      ]);
-    } else {
-      await _warmUpGlass();
-      if (!mounted) return;
-      router.startupComplete = true;
-      await router.replaceAll(router.buildPageRoutesStack(decision.path)!);
-    }
   }
 
   // 设置恢复异步，直接读同一份记录；读取失败只影响档位，不改变启动结果。 见 docs/openspec/changes/root-gate/design.md$3.1

@@ -19,7 +19,7 @@ class WideMenu extends ConsumerWidget {
     final selected = ref.watch(
       shareStateProvider.select((state) => state.selectedGroupId),
     );
-    return PrimaryMenu(
+    return Menu(
       selected: selected,
       compact: true,
       onSelect: ref.read(shellNavigationProvider).browse,

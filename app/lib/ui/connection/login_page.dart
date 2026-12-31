@@ -1,23 +1,24 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:exui/exui.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:oasx/l10n/l10n.dart';
+import 'package:oasx/state/navigation_state.dart';
 import 'package:oasx/ui/common/feedback.dart';
 import 'package:oasx/ui/common/layout/independent_layout.dart';
-import 'package:oasx/ui/common/navigator/page_navigation.dart';
 
 @RoutePage()
-class LoginPage extends StatefulWidget {
+class LoginPage extends ConsumerStatefulWidget {
   const LoginPage({super.key});
 
   static const path = '/login';
 
   @override
-  State<LoginPage> createState() => _LoginPageState();
+  ConsumerState<LoginPage> createState() => _LoginPageState();
 }
 
-class _LoginPageState extends State<LoginPage> {
+class _LoginPageState extends ConsumerState<LoginPage> {
   final _form = GlobalKey<FormState>();
 
   void _submit() {
@@ -55,11 +56,8 @@ class _LoginPageState extends State<LoginPage> {
     action: [
       FilledButton(onPressed: _submit, child: Text('loginSubmit'.tr())),
       TextButton(
-        onPressed: () => replacePathWithPageTransition(
-          context,
-          context.router,
-          '/onboarding',
-        ),
+        onPressed: () =>
+            ref.read(navigationProvider.notifier).open('/onboarding'),
         child: Text('onboardingTitle'.tr()),
       ),
     ].column(crossAxisAlignment: CrossAxisAlignment.stretch),

@@ -144,16 +144,25 @@ class NotificationsController extends AsyncNotifier<NotificationsState> {
       ref.read(appLogProvider).record(AppEvent.platformError, error: error);
       _permissionGranted = false;
     }
-    _pendingLaunchTap = launchTap;
+    final tap = _pendingLaunchTap ?? launchTap;
+    _pendingLaunchTap = null;
+    final tapped = pinned
+        .where((entry) => entry.notice.identity == tap)
+        .firstOrNull;
+    if (tapped != null) _consumedTaps.add(tapped.notice.identity);
     final subscription = sink.taps.listen(_handleSystemTap);
     ref.onDispose(subscription.cancel);
-    scheduleMicrotask(() {
-      if (!ref.mounted) return;
-      final tap = _pendingLaunchTap;
-      if (tap != null) _matchTap(tap);
-      markInitialStateReady();
-    });
-    return NotificationsState(preferences: preferences, entries: pinned);
+    return NotificationsState(
+      preferences: preferences,
+      entries: [
+        for (final entry in pinned)
+          if (identical(entry, tapped))
+            entry.copyWith(unread: false, dismissed: true)
+          else
+            entry,
+      ],
+      pendingRoute: tapped?.notice.route,
+    );
   }
 
   // 恢复上次进程留下的更新与公告；其余类别仍是进程内状态，退出即丢弃。 见 docs/openspec/changes/add-notification-system/design.md$3

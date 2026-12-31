@@ -1,6 +1,6 @@
 class MainDestination {
   const MainDestination({
-    this.primaryMenuId,
+    this.menuId,
     required this.id,
     required this.label,
     this.title,
@@ -8,7 +8,7 @@ class MainDestination {
 
   static const metaKey = 'mainDestination';
 
-  final String? primaryMenuId;
+  final String? menuId;
   final String id;
   final String label;
   final String? title;

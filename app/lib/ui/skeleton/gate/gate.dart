@@ -35,7 +35,7 @@ GateDecision decideAfterStorage(
       };
   if (explicit != null) {
     return switch (explicit) {
-      EntryScreen.main => const GateDecision('/homeview', 'explicit:main'),
+      EntryScreen.main => const GateDecision('/app/homeview', 'explicit:main'),
       EntryScreen.onboarding => const GateDecision(
         '/onboarding',
         'explicit:onboarding',
@@ -49,5 +49,5 @@ GateDecision decideAfterStorage(
   if (!facts.hasCredentials) {
     return const GateDecision('/login', 'login:no-credentials');
   }
-  return const GateDecision('/homeview', 'home:ready');
+  return const GateDecision('/app/homeview', 'home:ready');
 }

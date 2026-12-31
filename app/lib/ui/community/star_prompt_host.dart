@@ -15,7 +15,7 @@ class StarPromptHost extends ConsumerStatefulWidget {
 
   final Widget child;
 
-  // 窄屏停在 `/menu`、`/menu/<分组>` 菜单页时为 true。 见 docs/design/star-prompt.md
+  // 窄屏停在 `/app/menu`、`/app/menu/<分组>` 菜单页时为 true。 见 docs/design/star-prompt.md
   final bool menuOpen;
 
   @override

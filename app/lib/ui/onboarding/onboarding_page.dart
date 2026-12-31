@@ -2,19 +2,17 @@ import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:oasx/l10n/l10n.dart';
+import 'package:oasx/state/navigation_state.dart';
 import 'package:oasx/state/onboarding_state.dart';
 
 import 'package:oasx/ui/common/feedback.dart';
 import 'package:oasx/ui/common/layout/independent_layout.dart';
-import 'package:oasx/ui/common/navigator/page_navigation.dart';
 
 @RoutePage()
 class OnboardingPage extends ConsumerWidget {
-  const OnboardingPage({super.key, this.fromConnection = false});
+  const OnboardingPage({super.key});
 
   static const path = '/onboarding';
-
-  final bool fromConnection;
 
   Future<void> _complete(BuildContext context, WidgetRef ref) async {
     try {
@@ -25,16 +23,15 @@ class OnboardingPage extends ConsumerWidget {
       return;
     }
     if (!context.mounted) return;
-    final router = context.router.root;
-    if (fromConnection && router.canPop()) {
-      router.pop();
-    } else {
-      replacePathWithPageTransition(context, router, '/homeview');
-    }
+    final navigation = ref.read(navigationProvider.notifier);
+    if (!navigation.back()) navigation.open('/app/homeview');
   }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final fromConnection = ref.watch(
+      navigationProvider.select((s) => s.returnPath != null),
+    );
     return IndependentLayout(
       title: 'onboardingTitle'.tr(),
       content: TextField(
