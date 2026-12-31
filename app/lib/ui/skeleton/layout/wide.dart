@@ -19,7 +19,7 @@ class WideLayout extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final placement = ref.watch(
-      wideScreenStateProvider.select((state) => state.placement),
+      settingsProvider.select((settings) => settings.wideMenuPlacement),
     );
     final menusVisible = ref.watch(
       wideScreenStateProvider.select((state) => state.menusVisible),
