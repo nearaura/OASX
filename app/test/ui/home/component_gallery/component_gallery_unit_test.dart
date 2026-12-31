@@ -58,7 +58,7 @@ void main() {
       final item = group.items[i];
       final destination = pages[i].meta[MainDestination.metaKey]!;
       expect(item.label, pages[i].label);
-      expect(item.path, '/${pages[i].view}');
+      expect(item.path, '/app/${pages[i].view}');
       expect(item.id, destination.id);
       expect(destination.menuId, 'home');
     }
