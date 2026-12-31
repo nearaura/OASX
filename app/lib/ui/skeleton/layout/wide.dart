@@ -4,49 +4,45 @@ import 'package:exui/exui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:oasx/state/settings_state.dart';
-import 'package:oasx/state/skeleton/screen/wide_screen_state.dart';
 import 'package:oasx/ui/common/surfaces/theme_surface.dart';
-import 'package:oasx/ui/skeleton/layout/appbar/appbar.dart';
-import 'package:oasx/ui/skeleton/layout/menu/menu.dart';
+import 'package:oasx/ui/skeleton/layout/appbar/wide_appbar.dart';
+import 'package:oasx/ui/skeleton/layout/menu/wide_menu.dart';
 import 'package:oasx/ui/skeleton/layout/menu_columns.dart';
-import 'package:oasx/ui/skeleton/layout/submenu/submenu.dart';
+import 'package:oasx/ui/skeleton/layout/submenu/wide_submenu.dart';
+import 'package:oasx/ui/ui_state/skeleton/layout_state.dart';
+import 'package:oasx/ui/ui_state/skeleton/wide_screen_state.dart';
 
-class WideLayout extends ConsumerWidget {
+class WideLayout extends StatelessWidget {
   const WideLayout({super.key, required this.mainArea});
 
   final Widget mainArea;
 
   @override
+  Widget build(BuildContext context) => Scaffold(
+    backgroundColor: Colors.transparent,
+    appBar: const WideAppBar(),
+    body: _WideBody(mainArea: mainArea).safeArea(),
+  );
+}
+
+class _WideBody extends ConsumerWidget {
+  const _WideBody({required this.mainArea});
+
+  final Widget mainArea;
+
+  @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final placement = ref.watch(
-      settingsProvider.select((settings) => settings.wideMenuPlacement),
-    );
-    final menusVisible = ref.watch(
-      wideScreenStateProvider.select((state) => state.menusVisible),
-    );
-    if (placement == WideMenuPlacement.top) {
-      return Scaffold(
-        backgroundColor: Colors.transparent,
-        appBar: const SkeletonAppBar(toolbarHeight: 50),
-        body: LayoutBuilder(
-          builder: (context, constraints) => [
-            if (menusVisible)
-              _HorizontalSidebar(maxWidth: constraints.maxWidth),
-            mainArea.expandedFlex(),
-          ].row(crossAxisAlignment: CrossAxisAlignment.stretch),
-        ).safeArea(),
-      );
-    }
-    return Scaffold(
-      backgroundColor: Colors.transparent,
-      appBar: const SkeletonAppBar(toolbarHeight: 50),
-      body: LayoutBuilder(
-        builder: (context, constraints) => [
-          if (menusVisible) _VerticalSidebar(maxWidth: constraints.maxWidth),
-          if (!menusVisible) const SizedBox(width: 0),
-          mainArea.expandedFlex(),
-        ].row(crossAxisAlignment: CrossAxisAlignment.stretch),
-      ).safeArea(),
+    final placement = ref.watch(wideMenuPlacementProvider);
+    final menusVisible = ref.watch(wideMenusVisibleProvider);
+    return LayoutBuilder(
+      builder: (context, constraints) => [
+        if (menusVisible)
+          if (placement == WideMenuPlacement.top)
+            _HorizontalSidebar(maxWidth: constraints.maxWidth)
+          else
+            _VerticalSidebar(maxWidth: constraints.maxWidth),
+        mainArea.expandedFlex(),
+      ].row(crossAxisAlignment: CrossAxisAlignment.stretch),
     );
   }
 }
@@ -59,14 +55,12 @@ class _VerticalSidebar extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final submenuWidth = ref.watch(
-      wideScreenStateProvider.select((state) => state.submenuWidth),
-    );
+    final submenuWidth = ref.watch(wideSubmenuWidthProvider);
     final width = math.min(MenuColumns.menuWidth + submenuWidth, maxWidth / 2);
     return [
       MenuColumns(
-        menu: const SkeletonMenu(),
-        submenu: const SkeletonSubmenu(),
+        menu: const WideMenu(),
+        submenu: const WideSubmenu(),
         compact: true,
         submenuWidth: submenuWidth,
       ).sizedBox(width: width),
@@ -94,14 +88,12 @@ class _HorizontalSidebar extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final submenuWidth = ref.watch(
-      wideScreenStateProvider.select((state) => state.submenuWidth),
-    );
+    final submenuWidth = ref.watch(wideSubmenuWidthProvider);
     final width = math.min(submenuWidth + _cardMargin.horizontal, maxWidth / 2);
     return [
       const ThemeSurface(
         margin: _cardMargin,
-        child: SkeletonSubmenu(),
+        child: WideSubmenu(),
       ).sizedBox(width: width, height: double.infinity),
       const _SubmenuWidthHandle().positioned(
         top: 0,

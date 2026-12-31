@@ -136,11 +136,11 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('primary-menu-settings')));
     await tester.pumpAndSettle();
-    expect(find.text('调度器'), findsOneWidget);
+    expect(find.text('语言'), findsOneWidget);
     await tester.tap(find.text('外观'));
     await tester.pump();
     await tester.pump(AppMotion.page * 0.33);
-    expect(find.text('调度器'), findsOneWidget);
+    expect(find.text('语言'), findsOneWidget);
     expect(find.text('外观模式'), findsOneWidget);
     final verticalTransforms = tester
         .widgetList<Transform>(find.byType(Transform))
@@ -151,7 +151,7 @@ void main() {
         });
     expect(verticalTransforms, isNotEmpty);
     await tester.pumpAndSettle();
-    expect(find.text('调度器'), findsNothing);
+    expect(find.text('语言'), findsNothing);
     expect(appRouter(tester).currentPath, '/app/settings/appearanceview');
     final nested = AutoRouter.of(tester.element(find.text('外观模式')));
     final routes = nested.stack.map((page) => page.routeData.name).toList();
@@ -205,36 +205,37 @@ void main() {
     expect(find.byType(GlassTabBar), findsOneWidget);
   });
 
-  testWidgets('wide primary menu switches submenu and keeps the destination', (
-    tester,
-  ) async {
-    await openApp(
-      tester,
-      const Size(1440, 900),
-      initialPath: '/app/instances/oas1/argsview/daily',
-    );
-    final router = appRouter(tester);
-    await tester.tap(
-      find.descendant(
-        of: find.byKey(const ValueKey('primary-menu')),
-        matching: find.text('oas2'),
-      ),
-    );
-    await tester.pumpAndSettle();
-    expect(router.currentPath, '/app/instances/oas1/argsview/daily');
-    final secondary = find.byKey(const ValueKey('secondary-menu'));
-    expect(
-      find.descendant(of: secondary, matching: find.text('总览')),
-      findsOneWidget,
-    );
-    await tester.tap(find.byKey(const ValueKey('primary-menu-settings')));
-    await tester.pumpAndSettle();
-    expect(router.currentPath, '/app/instances/oas1/argsview/daily');
-    expect(
-      find.descendant(of: secondary, matching: find.text('外观')),
-      findsOneWidget,
-    );
-  });
+  testWidgets(
+    'wide primary menu switches submenu and opens the default destination',
+    (tester) async {
+      await openApp(
+        tester,
+        const Size(1440, 900),
+        initialPath: '/app/instances/oas1/argsview/daily',
+      );
+      final router = appRouter(tester);
+      await tester.tap(
+        find.descendant(
+          of: find.byKey(const ValueKey('primary-menu')),
+          matching: find.text('oas2'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(router.currentPath, '/app/instances/oas2/overview');
+      final secondary = find.byKey(const ValueKey('secondary-menu'));
+      expect(
+        find.descendant(of: secondary, matching: find.text('总览')),
+        findsOneWidget,
+      );
+      await tester.tap(find.byKey(const ValueKey('primary-menu-settings')));
+      await tester.pumpAndSettle();
+      expect(router.currentPath, '/app/settings/generalview');
+      expect(
+        find.descendant(of: secondary, matching: find.text('外观')),
+        findsOneWidget,
+      );
+    },
+  );
 
   testWidgets('wide menu toggle keeps the current destination', (tester) async {
     await openApp(tester, const Size(1440, 900));

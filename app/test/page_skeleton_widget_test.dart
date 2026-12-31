@@ -18,10 +18,10 @@ import 'package:oasx/store/store.dart';
 import 'package:oasx/themes/legacy_preferences.dart';
 import 'package:oasx/themes/submenu_icon_style.dart';
 import 'package:oasx/themes/theme_library.dart';
-import 'package:oasx/ui/config/args_view.dart';
 import 'package:oasx/ui/common/surfaces/liquid_surface.dart';
 import 'package:oasx/ui/common/wallpaper/wallpaper_backdrop.dart';
 import 'package:oasx/ui/common/wallpaper/wallpaper_providers.dart';
+import 'package:oasx/ui/config/args_view.dart';
 import 'package:oasx/ui/connection/login_page.dart';
 import 'package:oasx/ui/home/home_view.dart';
 import 'package:oasx/ui/onboarding/onboarding_page.dart';
@@ -394,7 +394,7 @@ void main() {
     await tester.enterText(find.byType(TextFormField), 'draft for oas2');
     await tester.tap(find.text('oas1'));
     await tester.pumpAndSettle();
-    expect(router.currentPath, oas2);
+    expect(router.currentPath, '/app/instances/oas1/overview');
     await tester.tap(
       find.descendant(
         of: find.byKey(const ValueKey('secondary-menu')),
@@ -402,9 +402,10 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(router.currentPath, oas2);
-    expect(find.text('重启'), findsOneWidget);
-    await tester.tap(find.text('重启'));
+    expect(router.currentPath, '/app/instances/oas1/overview');
+    final restartMenu = find.byKey(const ValueKey('submenu-label-restart'));
+    expect(restartMenu, findsOneWidget);
+    await tester.tap(restartMenu);
     await tester.pumpAndSettle();
     expect(router.currentPath, '/app/instances/oas1/argsview/restart');
     await tester.tap(find.text('日常任务'));
@@ -467,15 +468,11 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('oas2'));
     await tester.pumpAndSettle();
-    expect(router.currentPath, '/app/instances/oas1/overview');
-    await tester.tap(find.text('总览'));
-    await tester.pumpAndSettle();
     expect(router.currentPath, '/app/instances/oas2/overview');
     expect(tester.widget<IconButton>(filter).isSelected, isFalse);
     await tester.tap(find.text('oas1'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('总览'));
-    await tester.pumpAndSettle();
+    expect(router.currentPath, '/app/instances/oas1/overview');
     expect(tester.widget<IconButton>(filter).isSelected, isTrue);
   });
 }

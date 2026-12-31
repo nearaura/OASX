@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:oasx/state/settings_state.dart';
 import 'package:oasx/state/skeleton/share_state.dart';
 import 'package:oasx/ui/common/navigator/menu_view.dart';
-import 'package:oasx/ui/skeleton/layout/menu/wide_top_navigation.dart';
 import 'package:oasx/ui/skeleton/shell_navigation.dart';
 
 class WideMenu extends ConsumerWidget {
@@ -11,17 +9,13 @@ class WideMenu extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final placement = ref.watch(
-      settingsProvider.select((settings) => settings.wideMenuPlacement),
-    );
-    if (placement == WideMenuPlacement.top) return const WideTopNavigation();
     final selected = ref.watch(
       shareStateProvider.select((state) => state.selectedGroupId),
     );
     return Menu(
       selected: selected,
       compact: true,
-      onSelect: ref.read(shellNavigationProvider).browse,
+      onSelect: ref.read(shellNavigationProvider).openMenuDefault,
     );
   }
 }

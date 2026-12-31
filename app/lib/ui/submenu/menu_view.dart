@@ -3,12 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:oasx/state/appearance_state.dart';
 import 'package:oasx/state/instance_state.dart';
 import 'package:oasx/state/navigation_state.dart';
-import 'package:oasx/state/submenu/submenu_state.dart';
 import 'package:oasx/ui/common/task_icons.dart';
 import 'package:oasx/ui/submenu/menu_data.dart';
 import 'package:oasx/ui/submenu/task_definition_menu.dart';
 import 'package:oasx/ui/submenu/tree_node.dart';
 import 'package:oasx/ui/submenu/tree_view.dart';
+import 'package:oasx/ui/ui_state/submenu/submenu_state.dart';
 
 class SubMenu extends ConsumerWidget {
   const SubMenu({
@@ -24,8 +24,7 @@ class SubMenu extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final active = ref.watch(navigationProvider).active;
-    final selected = active?.menuId == menuId ? active?.subMenuId : null;
+    final selected = ref.watch(selectedSubMenuIdProvider(menuId));
     if (instanceTasks.containsKey(menuId)) {
       return KeyedSubtree(
         key: const ValueKey('secondary-menu'),

@@ -1,14 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:oasx/l10n/l10n.dart';
-import 'package:oasx/state/settings_state.dart';
-import 'package:oasx/state/skeleton/screen/wide_screen_state.dart';
-import 'package:oasx/state/skeleton/share_state.dart';
 import 'package:oasx/ui/common/layout/app_title_bar.dart';
-import 'package:oasx/ui/skeleton/layout/appbar/appbar_state.dart';
-import 'package:oasx/ui/skeleton/layout/menu/menu.dart';
+import 'package:oasx/ui/skeleton/layout/appbar/appbar.dart';
+import 'package:oasx/ui/skeleton/layout/menu/wide_top_navigation.dart';
+import 'package:oasx/ui/ui_state/skeleton/appbar_state.dart';
+import 'package:oasx/ui/ui_state/skeleton/wide_screen_state.dart';
 
-class WideAppBar extends ConsumerWidget {
+class WideAppBar extends ConsumerWidget implements PreferredSizeWidget {
   const WideAppBar({
     super.key,
     this.title,
@@ -18,7 +17,6 @@ class WideAppBar extends ConsumerWidget {
     this.toolbarHeight,
     this.titleSpacing,
     this.transparent = true,
-    required this.customWindowChrome,
   });
 
   final String? title;
@@ -28,42 +26,51 @@ class WideAppBar extends ConsumerWidget {
   final double? toolbarHeight;
   final double? titleSpacing;
   final bool transparent;
-  final bool customWindowChrome;
+
+  @override
+  Size get preferredSize =>
+      AppTitleBar.sizeFor(toolbarHeight ?? kAppTitleBarDesktopHeight);
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final placement = ref.watch(
-      settingsProvider.select((settings) => settings.wideMenuPlacement),
+    final top = ref.watch(
+      appBarStateProvider.select((state) => state.showTopMenu),
     );
-    final menusVisible = ref.watch(
-      wideScreenStateProvider.select((state) => state.menusVisible),
-    );
-    final top = placement == WideMenuPlacement.top;
-    final instanceId = top
-        ? null
-        : ref.watch(shareStateProvider.select((state) => state.instanceId));
-    final rawTitle = top ? '' : title ?? ref.watch(appBarStateProvider).title;
-    final displayTitle = top
-        ? ''
-        : instanceId != null
-        ? 'OASX / ${instanceId.toUpperCase()} / $rawTitle'
-        : 'OASX · $rawTitle';
     return AppTitleBar(
       transparent: transparent,
-      customWindowChrome: customWindowChrome,
       toolbarHeight: toolbarHeight ?? kAppTitleBarDesktopHeight,
       titleSpacing: titleSpacing ?? 2,
-      title: displayTitle,
-      leading:
-          leading ??
-          IconButton(
-            tooltip: menusVisible ? 'menuCollapse'.tr() : 'menuExpand'.tr(),
-            icon: const Icon(Icons.menu),
-            onPressed: () =>
-                ref.read(wideScreenStateProvider.notifier).toggleMenus(),
-          ),
-      content: content ?? (top ? const SkeletonMenu() : null),
+      title: '',
+      titleWidget: top || content != null
+          ? null
+          : SkeletonPageTitle(
+              format: (state) {
+                final instanceId = state.instanceId;
+                final rawTitle = title ?? state.title;
+                return instanceId == null
+                    ? 'OASX · $rawTitle'
+                    : 'OASX / ${instanceId.toUpperCase()} / $rawTitle';
+              },
+            ),
+      leading: leading ?? const _WideMenuToggle(),
+      content: content ?? (top ? const WideTopNavigation() : null),
       actions: actions,
+    );
+  }
+}
+
+class _WideMenuToggle extends ConsumerWidget {
+  const _WideMenuToggle();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final menusVisible = ref.watch(
+      appBarStateProvider.select((state) => state.menusVisible),
+    );
+    return IconButton(
+      tooltip: menusVisible ? 'menuCollapse'.tr() : 'menuExpand'.tr(),
+      icon: const Icon(Icons.menu),
+      onPressed: () => ref.read(wideScreenStateProvider.notifier).toggleMenus(),
     );
   }
 }

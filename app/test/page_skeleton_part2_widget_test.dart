@@ -123,7 +123,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(router.currentPath, '/app/instances/oas1/argsview/restart');
+      expect(router.currentPath, '/app/homeview');
       final componentsRow = find.descendant(
         of: find.byKey(const ValueKey('secondary-menu')),
         matching: find.widgetWithText(TextButton, '组件'),
@@ -338,7 +338,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(router.currentPath, '/app/homeview');
+    expect(router.currentPath, '/app/instances/oas1/overview');
     final oasSecondary = find.byKey(const ValueKey('secondary-menu'));
     expect(
       find.descendant(of: oasSecondary, matching: find.text('总览')),
@@ -456,7 +456,20 @@ void main() {
       final selectedText = tester.widget<Text>(
         find.descendant(of: selected, matching: find.byType(Text)).first,
       );
-      expect(selectedText.style?.fontWeight, FontWeight.w700);
+      expect(router.currentPath, '/app/instances/oas1/overview');
+      expect(selectedText.style?.fontWeight, FontWeight.w400);
+      await tester.tap(selected);
+      await tester.pumpAndSettle();
+      expect(router.currentPath, '/app/instances/oas1/argsview/restart');
+      expect(
+        tester
+            .widget<Text>(
+              find.descendant(of: selected, matching: find.byType(Text)).first,
+            )
+            .style
+            ?.fontWeight,
+        FontWeight.w700,
+      );
     },
   );
 

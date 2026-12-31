@@ -46,6 +46,7 @@ class AppTitleBar extends StatelessWidget implements PreferredSizeWidget {
   const AppTitleBar({
     super.key,
     required this.title,
+    this.titleWidget,
     this.leading,
     this.content,
     this.actions,
@@ -56,6 +57,7 @@ class AppTitleBar extends StatelessWidget implements PreferredSizeWidget {
   });
 
   final String title;
+  final Widget? titleWidget;
   final Widget? leading;
   final Widget? content;
   final Widget? actions;
@@ -64,17 +66,34 @@ class AppTitleBar extends StatelessWidget implements PreferredSizeWidget {
   final bool transparent;
   final bool? customWindowChrome;
 
+  static Size sizeFor(double toolbarHeight, {bool? customWindowChrome}) =>
+      Size.fromHeight(
+        (customWindowChrome ?? usesCustomWindowChrome)
+            ? kAppTitleBarDesktopHeight
+            : toolbarHeight,
+      );
+
   @override
-  Size get preferredSize => Size.fromHeight(
-    (customWindowChrome ?? usesCustomWindowChrome)
-        ? kAppTitleBarDesktopHeight
-        : toolbarHeight,
-  );
+  Size get preferredSize =>
+      sizeFor(toolbarHeight, customWindowChrome: customWindowChrome);
 
   @override
   Widget build(BuildContext context) {
     final customChrome = customWindowChrome ?? usesCustomWindowChrome;
     final titleStyle = Theme.of(context).textTheme.titleMedium;
+    final titleChild = titleWidget == null
+        ? Text(
+            title,
+            maxLines: customChrome ? 1 : null,
+            overflow: customChrome ? TextOverflow.ellipsis : null,
+            style: titleStyle,
+          )
+        : DefaultTextStyle.merge(
+            style: titleStyle,
+            maxLines: customChrome ? 1 : null,
+            overflow: customChrome ? TextOverflow.ellipsis : null,
+            child: titleWidget!,
+          );
     if (!customChrome) {
       return AppBar(
         backgroundColor: transparent ? Colors.transparent : null,
@@ -83,7 +102,7 @@ class AppTitleBar extends StatelessWidget implements PreferredSizeWidget {
         scrolledUnderElevation: transparent ? 0 : null,
         toolbarHeight: toolbarHeight,
         titleSpacing: titleSpacing,
-        title: content ?? Text(title, style: titleStyle),
+        title: content ?? titleChild,
         automaticallyImplyLeading: false,
         leading: leading,
         actions: actions == null ? null : [actions!],
@@ -118,12 +137,7 @@ class AppTitleBar extends StatelessWidget implements PreferredSizeWidget {
               const SizedBox(width: 12),
               Image.asset('assets/images/Icon-app.png', width: 30, height: 30),
               const SizedBox(width: 8),
-              Text(
-                title,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: titleStyle,
-              ).expandedFlex(),
+              titleChild.expandedFlex(),
             ].row(),
           ).expandedFlex(),
         if (actions != null) actions!,
