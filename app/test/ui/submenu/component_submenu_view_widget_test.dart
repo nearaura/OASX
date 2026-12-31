@@ -55,7 +55,7 @@ void main() {
     expect(find.text('componentSubmenuTitle'.tr()), findsOneWidget);
     for (final title in [
       'componentSubmenuBasic',
-      'componentSubmenuBranch',
+      'componentSubMenuBranch',
       'componentSubmenuLong',
       'componentSubmenuNarrow',
       'componentSubmenuDisabled',

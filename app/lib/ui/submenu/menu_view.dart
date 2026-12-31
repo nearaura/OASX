@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -7,8 +5,7 @@ import 'package:oasx/state/appearance_state.dart';
 import 'package:oasx/state/instance_state.dart';
 import 'package:oasx/state/navigation_state.dart';
 import 'package:oasx/state/submenu/submenu_state.dart';
-import 'package:oasx/ui/common/navigator/menu_data.dart'
-    show primaryMenuProvider;
+import 'package:oasx/ui/common/navigator/menu_data.dart' show menuProvider;
 import 'package:oasx/ui/common/navigator/menu_view.dart';
 import 'package:oasx/ui/common/task_icons.dart';
 import 'package:oasx/ui/submenu/menu_data.dart';
@@ -25,63 +22,53 @@ class SubmenuPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    if (!ref.watch(primaryMenuProvider).any((item) => item.id == section)) {
+    if (!ref.watch(menuProvider).any((item) => item.id == section)) {
       return const MenuPage();
     }
 
-    void open(String path) {
-      if (context.router.currentPath != path) {
-        unawaited(context.router.replacePath(path.substring(1)));
-      }
-    }
+    void open(String path) => ref.read(navigationProvider.notifier).open(path);
 
-    return SecondaryMenu(
-      primaryMenuId: section,
-      showLeafDisclosure: true,
-      onLeafTap: open,
-    );
+    return SubMenu(menuId: section, showLeafDisclosure: true, onLeafTap: open);
   }
 }
 
-class SecondaryMenu extends ConsumerWidget {
-  const SecondaryMenu({
+class SubMenu extends ConsumerWidget {
+  const SubMenu({
     super.key,
-    required this.primaryMenuId,
+    required this.menuId,
     required this.onLeafTap,
     this.showLeafDisclosure = false,
   });
 
-  final String primaryMenuId;
+  final String menuId;
   final ValueChanged<String> onLeafTap;
   final bool showLeafDisclosure;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final active = ref.watch(navigationProvider).active;
-    final selected = active?.primaryMenuId == primaryMenuId
-        ? active?.secondaryMenuId
-        : null;
-    if (instanceTasks.containsKey(primaryMenuId)) {
+    final selected = active?.menuId == menuId ? active?.subMenuId : null;
+    if (instanceTasks.containsKey(menuId)) {
       return KeyedSubtree(
         key: const ValueKey('secondary-menu'),
         child: TaskDefinitionMenu(
-          key: ValueKey(primaryMenuId),
-          primaryMenuId: primaryMenuId,
+          key: ValueKey(menuId),
+          menuId: menuId,
           selectedId: selected,
           showLeafDisclosure: showLeafDisclosure,
           onLeafTap: onLeafTap,
         ),
       );
     }
-    final branches = ref.watch(secondaryMenuProvider(primaryMenuId));
-    final expanded = ref.watch(submenuExpansionProvider(primaryMenuId));
+    final branches = ref.watch(subMenuProvider(menuId));
+    final expanded = ref.watch(subMenuExpansionProvider(menuId));
     final iconStyle = ref.watch(
       appearanceProvider.select((settings) => settings.submenuIconStyle),
     );
     return KeyedSubtree(
       key: const ValueKey('secondary-menu'),
       child: TreeView(
-        key: ValueKey(primaryMenuId),
+        key: ValueKey(menuId),
         selectedId: selected,
         expandedIds: expanded,
         iconStyle: iconStyle,
@@ -93,9 +80,7 @@ class SecondaryMenu extends ConsumerWidget {
         onBranchTap: (node) {
           final id = node.id;
           if (id != null) {
-            ref
-                .read(submenuExpansionProvider(primaryMenuId).notifier)
-                .toggle(id);
+            ref.read(subMenuExpansionProvider(menuId).notifier).toggle(id);
           }
         },
         nodes: [

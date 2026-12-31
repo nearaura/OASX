@@ -18,7 +18,7 @@ class NotificationTestView extends ConsumerStatefulWidget {
   static const path = 'notificationtestview';
   static const routeMeta = {
     MainDestination.metaKey: MainDestination(
-      primaryMenuId: 'home',
+      menuId: 'home',
       id: 'notification_test',
       label: 'menuNotificationTest',
       title: 'menuNotificationTest',

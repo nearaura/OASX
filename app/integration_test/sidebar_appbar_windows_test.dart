@@ -25,7 +25,7 @@ import '../test/store/support/storage_test_support.dart';
 Future<void> _pumpApp(
   WidgetTester tester,
   Size size, {
-  String path = '/instances/oas1/overview',
+  String path = '/app/instances/oas1/overview',
 }) async {
   final dispatcher = tester.binding.platformDispatcher;
   dispatcher.localeTestValue = const Locale('zh', 'CN');
@@ -60,7 +60,7 @@ void main() {
     await _pumpApp(
       tester,
       const Size(1440, 900),
-      path: '/settings/appearanceview',
+      path: '/app/settings/appearanceview',
     );
     final container = ProviderScope.containerOf(
       tester.element(find.byType(OasxApp)),
@@ -157,16 +157,16 @@ void main() {
     );
     await tester.tapAt(Offset(8 + rect.width * 0.375, rect.center.dy));
     await tester.pumpAndSettle();
-    expect(router.currentPath, '/instances/oas1/overview');
+    expect(router.currentPath, '/app/instances/oas1/overview');
     expect(
       tester.widget<GlassTabBar>(find.byType(GlassTabBar)).selectedIndex,
       1,
     );
     await tester.tap(find.bySemanticsIdentifier('narrow-tab-main'));
     await tester.pumpAndSettle();
-    expect(router.currentPath, '/instances/oas1/overview');
+    expect(router.currentPath, '/app/instances/oas1/overview');
     await tester.tap(find.bySemanticsIdentifier('narrow-tab-menu'));
     await tester.pumpAndSettle();
-    expect(router.currentPath, '/menu');
+    expect(router.currentPath, '/app/menu');
   });
 }

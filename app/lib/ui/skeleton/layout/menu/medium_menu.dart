@@ -12,7 +12,7 @@ class MediumMenu extends ConsumerWidget {
     final selected = ref.watch(
       shareStateProvider.select((state) => state.selectedGroupId),
     );
-    return PrimaryMenu(
+    return Menu(
       selected: selected,
       onSelect: ref.read(shellNavigationProvider).browse,
     );

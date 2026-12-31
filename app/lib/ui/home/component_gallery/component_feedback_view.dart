@@ -25,7 +25,7 @@ class ComponentFeedbackView extends StatefulWidget {
   static const path = 'componentfeedbackview';
   static const routeMeta = {
     MainDestination.metaKey: MainDestination(
-      primaryMenuId: 'home',
+      menuId: 'home',
       id: 'component_gallery_feedback',
       label: 'menuComponentFeedback',
       title: 'menuComponentFeedback',

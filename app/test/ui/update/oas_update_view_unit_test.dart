@@ -10,15 +10,15 @@ void main() {
     final destination =
         OasUpdateView.routeMeta[MainDestination.metaKey] as MainDestination;
     expect(OasUpdateView.path, 'updaterview');
-    expect(destination.primaryMenuId, 'home');
+    expect(destination.menuId, 'home');
     expect(destination.id, 'updater');
     final container = ProviderContainer();
     addTearDown(container.dispose);
-    Iterable<SecondaryMenuItem> items(String primaryMenuId) => container
-        .read(secondaryMenuProvider(primaryMenuId))
+    Iterable<SubMenuItem> items(String menuId) => container
+        .read(subMenuProvider(menuId))
         .expand((branch) => branch.items);
     expect(
-      items('home').where((item) => item.path == '/updaterview'),
+      items('home').where((item) => item.path == '/app/updaterview'),
       hasLength(1),
     );
     expect(

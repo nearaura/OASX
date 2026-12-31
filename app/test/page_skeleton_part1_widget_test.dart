@@ -35,7 +35,9 @@ Future<void> openApp(
   addTearDown(dispatcher.clearLocaleTestValue);
   final path =
       initialPath ??
-      (initialScreen == EntryScreen.main ? '/instances/oas1/overview' : '/');
+      (initialScreen == EntryScreen.main
+          ? '/app/instances/oas1/overview'
+          : '/');
   dispatcher.defaultRouteNameTestValue = path;
   addTearDown(dispatcher.clearDefaultRouteNameTestValue);
   tester.view.devicePixelRatio = 1;
@@ -79,7 +81,7 @@ void main() {
     await openApp(
       tester,
       const Size(1440, 900),
-      initialPath: '/settings/appearanceview',
+      initialPath: '/app/settings/appearanceview',
     );
     final container = ProviderScope.containerOf(
       tester.element(find.byType(OasxApp)),
@@ -150,7 +152,7 @@ void main() {
     expect(verticalTransforms, isNotEmpty);
     await tester.pumpAndSettle();
     expect(find.text('调度器'), findsNothing);
-    expect(appRouter(tester).currentPath, '/settings/appearanceview');
+    expect(appRouter(tester).currentPath, '/app/settings/appearanceview');
     final nested = AutoRouter.of(tester.element(find.text('外观模式')));
     final routes = nested.stack.map((page) => page.routeData.name).toList();
     expect(routes, contains('AppearanceRoute'));
@@ -172,7 +174,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('外观'));
     await tester.pumpAndSettle();
-    expect(appRouter(tester).currentPath, '/settings/appearanceview');
+    expect(appRouter(tester).currentPath, '/app/settings/appearanceview');
     await tester.tap(find.text('常规'));
     await tester.pump();
     await tester.pump(AppMotion.page * 0.33);
@@ -185,7 +187,7 @@ void main() {
     });
     expect(reverse, isNotEmpty);
     await tester.pumpAndSettle();
-    expect(appRouter(tester).currentPath, '/settings/generalview');
+    expect(appRouter(tester).currentPath, '/app/settings/generalview');
     expect(find.text('语言'), findsOneWidget);
   });
 
@@ -209,7 +211,7 @@ void main() {
     await openApp(
       tester,
       const Size(1440, 900),
-      initialPath: '/instances/oas1/argsview/daily',
+      initialPath: '/app/instances/oas1/argsview/daily',
     );
     final router = appRouter(tester);
     await tester.tap(
@@ -219,7 +221,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(router.currentPath, '/instances/oas1/argsview/daily');
+    expect(router.currentPath, '/app/instances/oas1/argsview/daily');
     final secondary = find.byKey(const ValueKey('secondary-menu'));
     expect(
       find.descendant(of: secondary, matching: find.text('总览')),
@@ -227,7 +229,7 @@ void main() {
     );
     await tester.tap(find.byKey(const ValueKey('primary-menu-settings')));
     await tester.pumpAndSettle();
-    expect(router.currentPath, '/instances/oas1/argsview/daily');
+    expect(router.currentPath, '/app/instances/oas1/argsview/daily');
     expect(
       find.descendant(of: secondary, matching: find.text('外观')),
       findsOneWidget,
@@ -267,14 +269,14 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(appRouter(tester).currentPath, '/instances/oas1/overview');
+    expect(appRouter(tester).currentPath, '/app/instances/oas1/overview');
     expect(
       tester.state<ScaffoldState>(find.byType(Scaffold)).isDrawerOpen,
       true,
     );
     await tester.tap(find.text('连接'));
     await tester.pumpAndSettle();
-    expect(appRouter(tester).currentPath, '/settings/connectionview');
+    expect(appRouter(tester).currentPath, '/app/settings/connectionview');
     expect(find.text('OASX · 连接'), findsOneWidget);
     expect(
       tester.state<ScaffoldState>(find.byType(Scaffold)).isDrawerOpen,
@@ -288,7 +290,7 @@ void main() {
     await openApp(
       tester,
       const Size(820, 900),
-      initialPath: '/settings/appearanceview',
+      initialPath: '/app/settings/appearanceview',
     );
     await tester.tap(find.byTooltip('打开菜单抽屉'));
     await tester.pumpAndSettle();

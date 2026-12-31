@@ -11,17 +11,17 @@
 
 ## 2. 与判定对齐
 
-- [ ] 2.1 `root-gate` 的 `home:ready` 落点指向 `/homeview`（跨域，和 root-gate 任务一起验收）。
+- [ ] 2.1 `root-gate` 的 `home:ready` 落点指向 `/app/homeview`（跨域，和 root-gate 任务一起验收）。
 - [ ] 2.2 确认无实例、无凭据时 gate 不会进首页（用测试锁定，不靠约定）。
 
 ## 3. 测试与验收
 
-- [ ] 3.1 路由测试：`/homeview` → `HomeRoute`；`/home/home` → 不命中；`/instances/x/overview` → `OverviewRoute`。
+- [ ] 3.1 路由测试：`/app/homeview` → `HomeRoute`；`/home/home` → 不命中；`/app/instances/x/overview` → `OverviewRoute`。
 - [ ] 3.2 widget 测试：无实例时首页可渲染、不空白。
 - [ ] 3.3 按 CONTRIBUTING「常用检查」跑相关测试；`flutter analyze` 与格式检查交给 CI。
-- [ ] 3.4 桌面与 Web 各走一遍：菜单进首页、深链 `/homeview`、返回栈；移动端另测返回。未运行的平台写「未运行」并附 `flutter devices` 输出。
+- [ ] 3.4 桌面与 Web 各走一遍：菜单进首页、深链 `/app/homeview`、返回栈；移动端另测返回。未运行的平台写「未运行」并附 `flutter devices` 输出。
 
 ## 4. 文档与菜单
 
-- [ ] 4.1 确认 `menu_data.dart` 的 `home` 项保持 `/homeview`，不被改成 `/home/home`。
-- [ ] 4.2 `root-gate` 与 `architecture.md` 的落点已同步为 `/homeview`。
+- [ ] 4.1 确认 `menu_data.dart` 的 `home` 项保持 `/app/homeview`，不被改成 `/home/home`。
+- [ ] 4.2 `root-gate` 与 `architecture.md` 的落点已同步为 `/app/homeview`。

@@ -1,12 +1,12 @@
-import 'package:auto_route/auto_route.dart';
 import 'package:exui/exui.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:oasx/l10n/l10n.dart';
 import 'package:oasx/state/instance_state.dart';
-import 'package:oasx/ui/common/navigator/page_navigation.dart';
+import 'package:oasx/state/navigation_state.dart';
 import 'package:oasx/ui/common/surfaces/theme_surface.dart';
 
-class OverviewTaskPanel extends StatelessWidget {
+class OverviewTaskPanel extends ConsumerWidget {
   const OverviewTaskPanel({
     super.key,
     required this.instanceId,
@@ -36,7 +36,7 @@ class OverviewTaskPanel extends StatelessWidget {
     'explore': '21:24:39',
   };
 
-  Widget _task(BuildContext context, String id, String time) {
+  Widget _task(BuildContext context, WidgetRef ref, String id, String time) {
     final text = Theme.of(context).textTheme;
     return [
       [
@@ -53,18 +53,18 @@ class OverviewTaskPanel extends StatelessWidget {
             borderRadius: BorderRadius.circular(10),
           ),
         ),
-        onPressed: () => replacePathWithPageTransition(
-          context,
-          context.router,
-          'instances/${Uri.encodeComponent(instanceId)}/argsview/${Uri.encodeComponent(id)}',
-        ),
+        onPressed: () => ref
+            .read(navigationProvider.notifier)
+            .open(
+              '/app/instances/${Uri.encodeComponent(instanceId)}/argsview/${Uri.encodeComponent(id)}',
+            ),
         child: Text('menuSettings'.tr(), style: text.bodySmall),
       ).sizedBox(height: 30),
     ].row().paddingOnly(bottom: 10);
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final running = overview.running;
     final current = tasks.containsKey('restart') ? 'restart' : 'daily';
     return ListView(
@@ -105,7 +105,7 @@ class OverviewTaskPanel extends StatelessWidget {
             title: 'overviewGroupRunning'.tr(),
             children: [
               if (running)
-                _task(context, current, '10:46:31')
+                _task(context, ref, current, '10:46:31')
               else
                 Text(
                   'overviewSchedulerStopped'.tr().replaceAll(
@@ -120,7 +120,7 @@ class OverviewTaskPanel extends StatelessWidget {
             children: [
               for (final entry in _queued.entries)
                 if (tasks.containsKey(entry.key))
-                  _task(context, entry.key, entry.value),
+                  _task(context, ref, entry.key, entry.value),
             ],
           ),
         ],
@@ -135,9 +135,9 @@ class OverviewTaskPanel extends StatelessWidget {
           children: [
             for (final entry in _waiting.entries)
               if (tasks.containsKey(entry.key))
-                _task(context, entry.key, entry.value),
+                _task(context, ref, entry.key, entry.value),
             if (!tasks.keys.any(_waiting.containsKey))
-              _task(context, 'daily', '11:25:22'),
+              _task(context, ref, 'daily', '11:25:22'),
           ],
         ),
       ],

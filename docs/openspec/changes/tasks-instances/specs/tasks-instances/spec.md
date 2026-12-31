@@ -83,7 +83,7 @@
 
 ### Requirement: 任务配置主视图
 
-应用 SHALL 提供 `TaskConfigView`，路由 SHALL 为 `/instances/:instanceId/taskconfigview`，路由元数据标题 SHALL 为「任务配置」。该页面 SHALL 归 `ui/tasks/`，SHALL 是主视图而不是独立页，也 SHALL NOT 新增二级菜单叶结点。
+应用 SHALL 提供 `TaskConfigView`，路由 SHALL 为 `/app/instances/:instanceId/taskconfigview`，路由元数据标题 SHALL 为「任务配置」。该页面 SHALL 归 `ui/tasks/`，SHALL 是主视图而不是独立页，也 SHALL NOT 新增二级菜单叶结点。
 
 打开任务配置页 SHALL 以页面级切换占据原调度器、运行队列和日志所在的右侧主工作区；左侧导航和任务定义卡片 SHALL 继续保留。任务配置页 SHALL NOT 用全窗口弹窗、遮罩或浮层替代。页面 SHALL 提供明确的「返回总览」；返回后 SHALL 恢复调度器、运行队列和日志内容。
 
@@ -94,11 +94,11 @@
 #### Scenario: 从任务定义卡片进入配置页
 
 - **WHEN** 用户点击左侧任务定义卡片底部的唯一「任务配置」入口
-- **THEN** 应用 SHALL 进入当前 OAS 实例的 `/instances/:instanceId/taskconfigview`，右侧主工作区 SHALL 显示 `TaskConfigView`，左侧任务定义卡片 SHALL 保留，SHALL NOT 出现遮罩或弹窗
+- **THEN** 应用 SHALL 进入当前 OAS 实例的 `/app/instances/:instanceId/taskconfigview`，右侧主工作区 SHALL 显示 `TaskConfigView`，左侧任务定义卡片 SHALL 保留，SHALL NOT 出现遮罩或弹窗
 
 #### Scenario: 直接打开配置页
 
-- **WHEN** 用户直接打开或刷新 `/instances/oas1/taskconfigview`
+- **WHEN** 用户直接打开或刷新 `/app/instances/oas1/taskconfigview`
 - **THEN** 应用 SHALL 解析 `oas1` 并显示该实例的 `TaskConfigView`
 
 #### Scenario: 从配置页返回总览

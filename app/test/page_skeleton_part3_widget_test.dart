@@ -43,7 +43,9 @@ Future<void> openApp(
   addTearDown(dispatcher.clearLocaleTestValue);
   final path =
       initialPath ??
-      (initialScreen == EntryScreen.main ? '/instances/oas1/overview' : '/');
+      (initialScreen == EntryScreen.main
+          ? '/app/instances/oas1/overview'
+          : '/');
   dispatcher.defaultRouteNameTestValue = path;
   addTearDown(dispatcher.clearDefaultRouteNameTestValue);
   tester.view.devicePixelRatio = 1;
@@ -130,7 +132,7 @@ void main() {
       await openApp(
         tester,
         const Size(1440, 900),
-        initialPath: '/instances/oas1/overview',
+        initialPath: '/app/instances/oas1/overview',
       );
       final router = appRouter(tester);
       final secondary = find.byKey(const ValueKey('secondary-menu'));
@@ -297,7 +299,7 @@ void main() {
         find.descendant(of: secondary, matching: find.text('御魂')),
         findsNothing,
       );
-      expect(router.currentPath, '/instances/oas1/overview');
+      expect(router.currentPath, '/app/instances/oas1/overview');
       await tester.tap(
         find.byKey(const ValueKey('task-definition-search-clear')),
       );
@@ -322,7 +324,7 @@ void main() {
         find.descendant(of: secondary, matching: find.text('日常')),
         findsNothing,
       );
-      expect(router.currentPath, '/instances/oas1/overview');
+      expect(router.currentPath, '/app/instances/oas1/overview');
       await tester.tap(
         find.byKey(const ValueKey('task-definition-search-clear')),
       );
@@ -366,7 +368,7 @@ void main() {
       );
       await tester.tap(find.byKey(const ValueKey('task-config-entry')));
       await tester.pumpAndSettle();
-      expect(router.currentPath, '/instances/oas1/taskconfigview');
+      expect(router.currentPath, '/app/instances/oas1/taskconfigview');
       expect(find.byType(TaskConfigView), findsOneWidget);
       expect(find.byType(Dialog), findsNothing);
       expect(find.byKey(const ValueKey('task-config-return')), findsOneWidget);
@@ -386,7 +388,7 @@ void main() {
       );
       await tester.tap(find.byKey(const ValueKey('task-config-return')));
       await tester.pumpAndSettle();
-      expect(router.currentPath, '/instances/oas1/overview');
+      expect(router.currentPath, '/app/instances/oas1/overview');
       expect(find.byType(TaskConfigView), findsNothing);
       expect(
         find.descendant(
@@ -406,7 +408,7 @@ void main() {
     await openApp(
       tester,
       const Size(1440, 900),
-      initialPath: '/instances/oas1/overview',
+      initialPath: '/app/instances/oas1/overview',
     );
     final container = ProviderScope.containerOf(
       tester.element(find.byType(OasxApp)),
@@ -468,7 +470,7 @@ void main() {
     await openApp(
       tester,
       const Size(1440, 900),
-      initialPath: '/instances/oas2/overview',
+      initialPath: '/app/instances/oas2/overview',
     );
     final secondary = find.byKey(const ValueKey('secondary-menu'));
     expect(
@@ -513,7 +515,7 @@ void main() {
       await openApp(
         tester,
         const Size(1440, 900),
-        initialPath: '/instances/oas1/argsview/cat',
+        initialPath: '/app/instances/oas1/argsview/cat',
       );
       final secondary = find.byKey(const ValueKey('secondary-menu'));
       expect(
@@ -549,7 +551,7 @@ void main() {
     await openApp(
       tester,
       const Size(1440, 900),
-      initialPath: '/instances/oas1/overview',
+      initialPath: '/app/instances/oas1/overview',
     );
     final router = appRouter(tester);
     final secondary = find.byKey(const ValueKey('secondary-menu'));
@@ -567,7 +569,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(router.currentPath, '/instances/oas1/argsview/patrol_xx1');
+    expect(router.currentPath, '/app/instances/oas1/argsview/patrol_xx1');
     await tester.tap(
       find.descendant(
         of: secondary,
@@ -575,7 +577,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(router.currentPath, '/instances/oas1/argsview/patrol_xx2');
+    expect(router.currentPath, '/app/instances/oas1/argsview/patrol_xx2');
   });
 
   testWidgets('task config dialogs create scheme, group, and instance', (
@@ -584,7 +586,7 @@ void main() {
     await openApp(
       tester,
       const Size(1440, 900),
-      initialPath: '/instances/oas1/taskconfigview',
+      initialPath: '/app/instances/oas1/taskconfigview',
     );
     final router = appRouter(tester);
     final page = find.byType(TaskConfigView);
@@ -674,7 +676,7 @@ void main() {
     );
     expect(created.enabled, isFalse);
     expect(state.groupIdForTask(state.currentScheme!, created.id), isNull);
-    expect(router.currentPath, '/instances/oas1/taskconfigview');
+    expect(router.currentPath, '/app/instances/oas1/taskconfigview');
     expect(find.byType(TaskConfigView), findsOneWidget);
   });
 }

@@ -15,6 +15,7 @@ import '../comment_doc_pointer.dart';
 import '../no_cached_translation.dart';
 import '../no_hardcoded_chinese.dart';
 import '../no_hardcoded_submenu_colors.dart';
+import '../no_provider_state_mirror.dart';
 import '../prefer_exui_chain.dart';
 import '../prefer_slider_draft.dart';
 import '../test_file_naming.dart';
@@ -174,6 +175,7 @@ List<AnalysisRule> _createRules() => [
   NoHardcodedChineseRule(),
   NoHardcodedSubmenuColorsRule(),
   NoCachedTranslationRule(),
+  NoProviderStateMirrorRule(),
   PreferSliderDraftRule(),
   AvoidLongPumpRule(),
   TestFileNamingRule(),

@@ -84,7 +84,7 @@ void main() {
     expect(entry.notice.update?.platform, 'windows');
     expect(entry.notice.update?.channel, 'stable');
     expect(entry.notice.route?.destination, NoticeRouteDestination.oasxAbout);
-    expect(entry.notice.route?.path, '/settings/aboutview');
+    expect(entry.notice.route?.path, '/app/settings/aboutview');
 
     first
         .read(notificationsProvider.notifier)
@@ -96,7 +96,7 @@ void main() {
     final restored = await second.read(notificationsProvider.future);
     entry = restored.entries.single;
     expect(entry.unread, isFalse);
-    expect(entry.notice.route?.path, '/settings/aboutview');
+    expect(entry.notice.route?.path, '/app/settings/aboutview');
     expect(entry.notice.update?.publishedAt, DateTime.utc(2026, 12, 23));
   });
 
@@ -168,8 +168,8 @@ void main() {
     final oas = entries.singleWhere(
       (entry) => entry.notice.update?.object == NoticeUpdateObject.oas,
     );
-    expect(oasx.notice.route?.path, '/settings/aboutview');
-    expect(oas.notice.route?.path, '/updaterview');
+    expect(oasx.notice.route?.path, '/app/settings/aboutview');
+    expect(oas.notice.route?.path, '/app/updaterview');
     expect(oas.notice.hostId, isNull);
     expect(oas.notice.update?.source, 'oas');
 
@@ -194,8 +194,8 @@ void main() {
     );
 
     for (final (identity, path) in [
-      (oasxEntry.notice.identity, '/settings/aboutview'),
-      (oasEntry.notice.identity, '/updaterview'),
+      (oasxEntry.notice.identity, '/app/settings/aboutview'),
+      (oasEntry.notice.identity, '/app/updaterview'),
     ]) {
       final secondSink = _TestSink()..launchTap = identity;
       final second = ProviderContainer(

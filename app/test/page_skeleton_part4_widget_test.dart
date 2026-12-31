@@ -31,7 +31,9 @@ Future<void> openApp(
   addTearDown(dispatcher.clearLocaleTestValue);
   final path =
       initialPath ??
-      (initialScreen == EntryScreen.main ? '/instances/oas1/overview' : '/');
+      (initialScreen == EntryScreen.main
+          ? '/app/instances/oas1/overview'
+          : '/');
   dispatcher.defaultRouteNameTestValue = path;
   addTearDown(dispatcher.clearDefaultRouteNameTestValue);
   tester.view.devicePixelRatio = 1;
@@ -87,7 +89,7 @@ void main() {
       await openApp(
         tester,
         const Size(1440, 900),
-        initialPath: '/instances/oas1/taskconfigview',
+        initialPath: '/app/instances/oas1/taskconfigview',
         freezeAnimations: false,
       );
       final container = ProviderScope.containerOf(
@@ -152,7 +154,7 @@ void main() {
     await openApp(
       tester,
       const Size(1440, 900),
-      initialPath: '/instances/oas1/taskconfigview',
+      initialPath: '/app/instances/oas1/taskconfigview',
     );
     await tester.tap(find.byKey(const ValueKey('task-instance-more-restart')));
     await tester.pumpAndSettle();
@@ -177,7 +179,7 @@ void main() {
     await openApp(
       tester,
       const Size(1440, 900),
-      initialPath: '/instances/oas1/taskconfigview',
+      initialPath: '/app/instances/oas1/taskconfigview',
     );
     final container = ProviderScope.containerOf(
       tester.element(find.byType(TaskConfigView)),
@@ -213,14 +215,14 @@ void main() {
     await openApp(
       tester,
       const Size(1440, 900),
-      initialPath: '/instances/oas1/taskconfigview',
+      initialPath: '/app/instances/oas1/taskconfigview',
     );
     final router = appRouter(tester);
     await tester.tap(find.byKey(const ValueKey('task-instance-more-daily')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('编辑调度与参数'));
     await tester.pumpAndSettle();
-    expect(router.currentPath, '/instances/oas1/argsview/daily');
+    expect(router.currentPath, '/app/instances/oas1/argsview/daily');
     expect(find.text('oas1 · 日常任务'), findsOneWidget);
   });
 
@@ -228,7 +230,7 @@ void main() {
     await openApp(
       tester,
       const Size(390, 844),
-      initialPath: '/instances/oas1/taskconfigview',
+      initialPath: '/app/instances/oas1/taskconfigview',
     );
     expect(find.byType(TaskConfigView), findsOneWidget);
     expect(find.byKey(const ValueKey('task-config-return')), findsOneWidget);
@@ -241,7 +243,7 @@ void main() {
       await openApp(
         tester,
         const Size(1440, 900),
-        initialPath: '/instances/oas1/overview',
+        initialPath: '/app/instances/oas1/overview',
       );
       final container = ProviderScope.containerOf(
         tester.element(find.byType(OasxApp)),

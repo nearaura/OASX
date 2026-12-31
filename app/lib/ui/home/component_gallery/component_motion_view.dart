@@ -17,7 +17,7 @@ class ComponentMotionView extends StatefulWidget {
   static const path = 'componentmotionview';
   static const routeMeta = {
     MainDestination.metaKey: MainDestination(
-      primaryMenuId: 'home',
+      menuId: 'home',
       id: 'component_gallery_motion',
       label: 'menuComponentMotion',
       title: 'menuComponentMotion',

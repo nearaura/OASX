@@ -5,7 +5,7 @@ class ShareState {
   const ShareState({
     this.active,
     this.selectedGroupId = 'home',
-    this.returnPath = '/homeview',
+    this.returnPath = '/app/homeview',
     this.isMenuRoute = false,
     this.menuSection,
   });
@@ -16,8 +16,8 @@ class ShareState {
   final bool isMenuRoute;
   final String? menuSection;
 
-  String? get selectedSecondaryId =>
-      active?.primaryMenuId == selectedGroupId ? active?.secondaryMenuId : null;
+  String? get selectedSubMenuId =>
+      active?.menuId == selectedGroupId ? active?.subMenuId : null;
 
   String? get instanceId => active?.instanceId;
 }
@@ -27,9 +27,8 @@ final shareStateProvider = Provider<ShareState>((ref) {
   final active = navigation.active;
   return ShareState(
     active: active,
-    selectedGroupId:
-        navigation.browsingGroupId ?? active?.primaryMenuId ?? 'home',
-    returnPath: active?.path ?? '/homeview',
+    selectedGroupId: navigation.browsingGroupId ?? active?.menuId ?? 'home',
+    returnPath: active?.path ?? '/app/homeview',
     isMenuRoute: navigation.isMenuRoute,
     menuSection: navigation.menuSection,
   );

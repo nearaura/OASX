@@ -3,47 +3,54 @@ import 'dart:async';
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 
-import 'package:oasx/themes/page_transition_style.dart';
+import 'package:oasx/state/navigation_state.dart';
 import 'package:oasx/ui/themes/motion.dart';
 import 'package:oasx/ui/themes/page_transition_direction.dart';
 import 'package:oasx/ui/themes/page_transitions.dart';
 
-// 需要动画时直接 replacePath 会先移除旧页;先 push 保住旧页,新页进入动画完成后再移除;「无」样式和减少动画直接替换,历史语义仍是替换。 见 docs/openspec/changes/skeleton/design.md$5
-void replacePathWithPageTransition(
-  BuildContext context,
-  StackRouter router,
-  String path, {
-  PageTransitionDirection direction = PageTransitionDirection.down,
-}) {
-  final currentPath = path.startsWith('/') ? path : '/$path';
-  if (path.isEmpty || router.currentPath == currentPath) return;
+// navigatePath 复用根外壳；动画只替换子页，旧子页在转场结束后清理。 见 docs/openspec/changes/navigator/design.md
+Future<void> navigatePathInMainArea(
+  StackRouter root,
+  StackRouter child,
+  PageRequest request,
+  LocalKey targetKey,
+  List<String> Function() currentHistory,
+) async {
+  final previous = child.stackData.where((route) {
+    final path = '/app/${route.route.stringMatch.replaceAll(r'\', '/')}';
+    return !request.history.any((entry) => Uri.parse(entry).path == path);
+  }).toList();
+  final context = child.navigatorKey.currentContext;
+  final reusesPage = child.stackData.any((route) => route.key == targetKey);
+  final directions =
+      (request.change == PageChange.replace && previous.isEmpty) ||
+          !request.animate ||
+          request.change == PageChange.back ||
+          context == null ||
+          reusesPage ||
+          _isInstant(context)
+      ? null
+      : PageTransitionScope.maybeOf(context)?.directions;
 
-  if (_isInstant(context)) {
-    unawaited(router.replacePath(path));
-    return;
+  void removePrevious() {
+    if (child.navigatorKey.currentState?.mounted != true) return;
+    for (final route in previous) {
+      final path = '/app/${route.route.stringMatch.replaceAll(r'\', '/')}';
+      if (currentHistory().any((entry) => Uri.parse(entry).path == path))
+        continue;
+      if (!identical(child.current, route) && child.stackData.contains(route)) {
+        child.removeRoute(route);
+      }
+    }
   }
 
-  final directions = PageTransitionScope.maybeOf(context)?.directions;
-  final previous = router.current;
-  if (directions == null) {
-    unawaited(router.replacePath(path));
-    return;
-  }
-
-  directions.begin(
-    direction: direction,
-    onComplete: () {
-      scheduleMicrotask(() {
-        if (router.navigatorKey.currentState?.mounted != true) return;
-        if (!router.stack.any((page) => identical(page.routeData, previous))) {
-          return;
-        }
-        router.removeRoute(previous);
-      });
-    },
+  directions?.begin(
+    direction: request.direction,
+    onComplete: () => scheduleMicrotask(removePrevious),
   );
-  router.markUrlStateForReplace();
-  unawaited(router.pushPath(path));
+  if (request.change != PageChange.push) root.markUrlStateForReplace();
+  await root.navigatePath(request.path);
+  if (directions == null) removePrevious();
 }
 
 bool _isInstant(BuildContext context) {

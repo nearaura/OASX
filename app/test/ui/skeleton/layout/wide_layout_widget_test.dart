@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:oasx/l10n/locale_provider.dart';
 import 'package:oasx/state/settings_state.dart';
+import 'package:oasx/state/skeleton/screen/wide_screen_state.dart';
 import 'package:oasx/ui/common/surfaces/theme_surface.dart';
 import 'package:oasx/ui/skeleton/layout/wide.dart';
 import 'package:oasx/ui/themes/theme.dart';
@@ -88,6 +89,44 @@ void main() {
     expect(initialWidth, 200);
     await tester.drag(resizer, const Offset(20, 0));
     await tester.pumpAndSettle();
+    expect(tester.getSize(sidebar).width, initialWidth + 20);
+  });
+
+  testWidgets('换菜单位置时保留二级菜单的收起状态和宽度', (tester) async {
+    final container = await _pumpWideLayout(tester);
+    final settings = container.read(settingsProvider.notifier);
+    final topMenu = find.byKey(const ValueKey('wide-top-navigation'));
+    final submenu = find.byKey(const ValueKey('secondary-menu'));
+    final toggle = find.byIcon(Icons.menu);
+    final resizer = find.byKey(const ValueKey('submenu-width-resizer'));
+    final sidebar = find
+        .ancestor(of: resizer, matching: find.byType(Stack))
+        .first;
+
+    await settings.setWideMenuPlacement(WideMenuPlacement.top);
+    await tester.pumpAndSettle();
+    final initialWidth = tester.getSize(sidebar).width;
+    await tester.drag(resizer, const Offset(20, 0));
+    await tester.pumpAndSettle();
+    expect(tester.getSize(sidebar).width, initialWidth + 20);
+    await tester.tap(toggle);
+    await tester.pumpAndSettle();
+    expect(submenu, findsNothing);
+    final wideState = container.read(wideScreenStateProvider);
+
+    await settings.setWideMenuPlacement(WideMenuPlacement.left);
+    await tester.pumpAndSettle();
+    expect(topMenu, findsNothing);
+    expect(submenu, findsNothing);
+    expect(container.read(wideScreenStateProvider), same(wideState));
+    await settings.setWideMenuPlacement(WideMenuPlacement.top);
+    await tester.pumpAndSettle();
+    expect(topMenu, findsOneWidget);
+    expect(submenu, findsNothing);
+    expect(container.read(wideScreenStateProvider), same(wideState));
+    await tester.tap(toggle);
+    await tester.pumpAndSettle();
+    expect(submenu, findsOneWidget);
     expect(tester.getSize(sidebar).width, initialWidth + 20);
   });
 }

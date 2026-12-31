@@ -18,6 +18,7 @@ import 'package:oasx/store/store.dart';
 import 'package:oasx/themes/legacy_preferences.dart';
 import 'package:oasx/themes/submenu_icon_style.dart';
 import 'package:oasx/themes/theme_library.dart';
+import 'package:oasx/ui/config/args_view.dart';
 import 'package:oasx/ui/common/surfaces/liquid_surface.dart';
 import 'package:oasx/ui/common/wallpaper/wallpaper_backdrop.dart';
 import 'package:oasx/ui/common/wallpaper/wallpaper_providers.dart';
@@ -49,7 +50,9 @@ Future<void> openApp(
   addTearDown(dispatcher.clearLocaleTestValue);
   final path =
       initialPath ??
-      (initialScreen == EntryScreen.main ? '/instances/oas1/overview' : '/');
+      (initialScreen == EntryScreen.main
+          ? '/app/instances/oas1/overview'
+          : '/');
   dispatcher.defaultRouteNameTestValue = path;
   addTearDown(dispatcher.clearDefaultRouteNameTestValue);
   tester.view.devicePixelRatio = 1;
@@ -141,7 +144,11 @@ void main() {
   testWidgets(
     'secondary menu uses compact rows, icons, and selected text styling',
     (tester) async {
-      await openApp(tester, const Size(1440, 900), initialPath: '/homeview');
+      await openApp(
+        tester,
+        const Size(1440, 900),
+        initialPath: '/app/homeview',
+      );
       final secondary = find.byKey(const ValueKey('secondary-menu'));
       final selectedButton = find.descendant(
         of: secondary,
@@ -202,7 +209,7 @@ void main() {
     await openApp(
       tester,
       const Size(390, 844),
-      initialPath: '/settings/appearanceview',
+      initialPath: '/app/settings/appearanceview',
       wallpaperAccent: const Color(0xff4b67b4),
     );
     expect(find.byType(GlassTabBar), findsOneWidget);
@@ -245,22 +252,18 @@ void main() {
     tester,
   ) async {
     await openApp(tester, const Size(1200, 800));
-    final pageContext = tester.element(find.text('调度器'));
-    final container = ProviderScope.containerOf(pageContext);
+    final appContext = tester.element(find.byType(OasxApp));
+    final container = ProviderScope.containerOf(appContext);
     await container.read(notificationsProvider.future);
-    container.read(navigationProvider.notifier).showDestination((
-      path: '/instances/oas1/tasks/session-1',
-      primaryMenuId: 'oas1',
-      secondaryMenuId: 'session-1',
-      title: '测试会话',
-      instanceId: 'oas1',
-      taskId: 'session-1',
-    ));
+    container
+        .read(navigationProvider.notifier)
+        .open('/app/instances/oas1/argsview/daily');
     await tester.pumpAndSettle();
     expect(
       container.read(notificationsProvider).requireValue.viewedSessionId,
-      'session-1',
+      'daily',
     );
+    final pageContext = tester.element(find.byType(ArgsView));
     final dialog = showDialog<void>(
       context: pageContext,
       builder: (context) => const AlertDialog(title: Text('测试弹窗')),
@@ -279,9 +282,11 @@ void main() {
     await dialog;
     expect(
       container.read(notificationsProvider).requireValue.viewedSessionId,
-      'session-1',
+      'daily',
     );
-    await appRouter(tester).navigatePath('/settings/generalview');
+    ProviderScope.containerOf(tester.element(find.byType(OasxApp)))
+        .read(navigationProvider.notifier)
+        .open('/app/settings/generalview');
     await tester.pumpAndSettle();
     expect(
       container.read(notificationsProvider).requireValue.viewedHostId,
@@ -299,7 +304,7 @@ void main() {
       await openApp(
         tester,
         const Size(1200, 800),
-        initialPath: '/notificationtestview',
+        initialPath: '/app/notificationtestview',
       );
       final pageContext = tester.element(find.text('触发任务完成'));
       final container = ProviderScope.containerOf(pageContext);
@@ -329,9 +334,11 @@ void main() {
       expect(container.read(notificationsProvider).requireValue.unreadCount, 4);
       await tester.tap(find.text('任务已完成'));
       await tester.pumpAndSettle();
-      expect(appRouter(tester).currentPath, '/instances/oas1/overview');
+      expect(appRouter(tester).currentPath, '/app/instances/oas1/overview');
       expect(container.read(notificationsProvider).requireValue.unreadCount, 3);
-      await appRouter(tester).navigatePath('/notificationtestview');
+      ProviderScope.containerOf(tester.element(find.byType(OasxApp)))
+          .read(navigationProvider.notifier)
+          .open('/app/notificationtestview');
       await tester.pumpAndSettle();
       await notifications.updatePreferences(
         (_) => const NoticePreferences(enabled: false),
@@ -377,8 +384,8 @@ void main() {
   testWidgets('direct task links isolate and restore instance drafts', (
     tester,
   ) async {
-    const oas1 = '/instances/oas1/argsview/daily';
-    const oas2 = '/instances/oas2/argsview/daily';
+    const oas1 = '/app/instances/oas1/argsview/daily';
+    const oas2 = '/app/instances/oas2/argsview/daily';
     await openApp(tester, const Size(1440, 900), initialPath: oas2);
     final router = appRouter(tester);
     expect(router.currentPath, oas2);
@@ -399,7 +406,7 @@ void main() {
     expect(find.text('重启'), findsOneWidget);
     await tester.tap(find.text('重启'));
     await tester.pumpAndSettle();
-    expect(router.currentPath, '/instances/oas1/argsview/restart');
+    expect(router.currentPath, '/app/instances/oas1/argsview/restart');
     await tester.tap(find.text('日常任务'));
     await tester.pumpAndSettle();
     expect(router.currentPath, oas1);
@@ -426,7 +433,7 @@ void main() {
     await openApp(
       tester,
       const Size(1200, 800),
-      initialPath: '/settings/appearanceview',
+      initialPath: '/app/settings/appearanceview',
     );
     final fallback = find.widgetWithText(SettingsTile, '默认玻璃');
     await tester.scrollUntilVisible(
@@ -460,10 +467,10 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('oas2'));
     await tester.pumpAndSettle();
-    expect(router.currentPath, '/instances/oas1/overview');
+    expect(router.currentPath, '/app/instances/oas1/overview');
     await tester.tap(find.text('总览'));
     await tester.pumpAndSettle();
-    expect(router.currentPath, '/instances/oas2/overview');
+    expect(router.currentPath, '/app/instances/oas2/overview');
     expect(tester.widget<IconButton>(filter).isSelected, isFalse);
     await tester.tap(find.text('oas1'));
     await tester.pumpAndSettle();

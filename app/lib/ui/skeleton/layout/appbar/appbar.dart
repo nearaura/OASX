@@ -4,7 +4,6 @@ import 'package:oasx/state/skeleton/platform/platform_state_provider.dart';
 import 'package:oasx/state/skeleton/platform/platform_state_resolver.dart';
 import 'package:oasx/ui/common/layout/app_title_bar.dart';
 import 'package:oasx/ui/common/layout/window_layout.dart';
-import 'package:oasx/ui/skeleton/layout/appbar/appbar_state.dart';
 import 'package:oasx/ui/skeleton/layout/appbar/medium_appbar.dart';
 import 'package:oasx/ui/skeleton/layout/appbar/narrow_appbar.dart';
 import 'package:oasx/ui/skeleton/layout/appbar/wide_appbar.dart';
@@ -46,7 +45,6 @@ class SkeletonAppBar extends ConsumerWidget implements PreferredSizeWidget {
         (state) => state.usesCustomWindowChrome,
       ),
     );
-    final title = this.title ?? ref.watch(appBarStateProvider).title;
     return switch (layout) {
       WindowLayout.wide => WideAppBar(
         title: title,

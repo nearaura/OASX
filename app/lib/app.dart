@@ -136,7 +136,7 @@ class _OasxAppState extends ConsumerState<OasxApp> with WidgetsBindingObserver {
   Future<void> _openNotifications() async {
     await _showWindow();
     if (mounted) {
-      await ref.read(appRouterProvider).navigatePath('/notificationsview');
+      ref.read(navigationDriverProvider).openNotice('/app/notificationsview');
     }
   }
 
@@ -263,7 +263,7 @@ class _OasxAppState extends ConsumerState<OasxApp> with WidgetsBindingObserver {
       if (before != null && before != after) _blink.allow();
       _syncTrayFromState();
     });
-    final router = ref.watch(appRouterProvider);
+    final router = ref.watch(navigationDriverProvider);
     final accent = ref.watch(accentProvider);
     final pack = ref.watch(activeThemePackProvider);
     final fonts = ref.watch(activeThemeFontsProvider);
@@ -327,7 +327,7 @@ class _OasxAppState extends ConsumerState<OasxApp> with WidgetsBindingObserver {
             child: AppMotionScope(
               fluid: !reduced,
               child: NoticeHost(
-                onRoute: (route) => router.navigatePath(route.path),
+                onRoute: (route) async => router.openNotice(route.path),
                 child: AppPageTransitionsTheme(
                   style: settings.pageTransitionStyle,
                   directions: _pageTransitionDirections,
@@ -345,7 +345,7 @@ class _OasxAppState extends ConsumerState<OasxApp> with WidgetsBindingObserver {
         navigatorObservers: () => [
           _NoticeOverlayObserver(_observeModalOverlay),
         ],
-        rebuildStackOnDeepLink: true,
+
         deepLinkBuilder: (link) =>
             buildGateDeepLink(link, router, widget.initialScreen),
       ),

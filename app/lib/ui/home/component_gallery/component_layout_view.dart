@@ -21,7 +21,7 @@ class ComponentLayoutView extends StatefulWidget {
   static const path = 'componentlayoutview';
   static const routeMeta = {
     MainDestination.metaKey: MainDestination(
-      primaryMenuId: 'home',
+      menuId: 'home',
       id: 'component_gallery_layout',
       label: 'menuComponentLayout',
       title: 'menuComponentLayout',

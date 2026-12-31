@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-final submenuExpansionProvider =
+final subMenuExpansionProvider =
     NotifierProvider.family<SubmenuExpansion, Set<String>, String>(
       SubmenuExpansion.new,
     );

@@ -15,7 +15,7 @@ class ComponentRiskView extends StatefulWidget {
   static const path = 'componentriskview';
   static const routeMeta = {
     MainDestination.metaKey: MainDestination(
-      primaryMenuId: 'home',
+      menuId: 'home',
       id: 'component_gallery_risk',
       label: 'menuComponentRisk',
       title: 'menuComponentRisk',

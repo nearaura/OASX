@@ -19,7 +19,10 @@ final class _FakeNavigation implements ShellNavigation {
   void browse(String groupId) {}
 
   @override
-  void openPrimary(BuildContext context, String id) => selected.add(id);
+  void openMenuDefault(String id) => selected.add(id);
+
+  @override
+  void returnToMenu() {}
 
   @override
   void openMenu(BuildContext context) {}
@@ -49,7 +52,7 @@ final class _FakeChrome implements DesktopWindowChrome {
   Future<void> close() async {}
 }
 
-List<PrimaryMenuItem> _items(int instances) => [
+List<MenuItem> _items(int instances) => [
   (id: 'home', label: '主页', icon: Icons.home_rounded, pinned: false),
   for (var i = 0; i < instances; i++)
     (id: 'inst$i', label: '实例 $i', icon: Icons.play_circle, pinned: false),
@@ -58,7 +61,7 @@ List<PrimaryMenuItem> _items(int instances) => [
 
 Future<void> _pumpTopBar(
   WidgetTester tester,
-  List<PrimaryMenuItem> items, {
+  List<MenuItem> items, {
   required DesktopWindowChrome chrome,
   ShellNavigation? navigation,
 }) async {
@@ -67,7 +70,7 @@ Future<void> _pumpTopBar(
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
-        primaryMenuProvider.overrideWithValue(items),
+        menuProvider.overrideWithValue(items),
         if (navigation != null)
           shellNavigationProvider.overrideWithValue(navigation),
       ],

@@ -33,16 +33,16 @@ class WideAppBar extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final placement = ref.watch(
-      wideScreenStateProvider.select((state) => state.placement),
+      settingsProvider.select((settings) => settings.wideMenuPlacement),
     );
     final menusVisible = ref.watch(
       wideScreenStateProvider.select((state) => state.menusVisible),
     );
-    final instanceId = ref.watch(
-      shareStateProvider.select((state) => state.instanceId),
-    );
-    final rawTitle = title ?? ref.watch(appBarStateProvider).title;
     final top = placement == WideMenuPlacement.top;
+    final instanceId = top
+        ? null
+        : ref.watch(shareStateProvider.select((state) => state.instanceId));
+    final rawTitle = top ? '' : title ?? ref.watch(appBarStateProvider).title;
     final displayTitle = top
         ? ''
         : instanceId != null

@@ -21,7 +21,7 @@ class AboutView extends ConsumerWidget {
   static const path = 'settings/aboutview';
   static const routeMeta = {
     MainDestination.metaKey: MainDestination(
-      primaryMenuId: 'settings',
+      menuId: 'settings',
       id: 'about',
       label: 'menuSettingsAbout',
       title: 'menuSettingsAbout',

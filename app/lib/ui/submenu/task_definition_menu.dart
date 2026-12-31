@@ -16,13 +16,13 @@ const _ungroupedId = '__ungrouped__';
 class TaskDefinitionMenu extends ConsumerStatefulWidget {
   const TaskDefinitionMenu({
     super.key,
-    required this.primaryMenuId,
+    required this.menuId,
     required this.onLeafTap,
     this.selectedId,
     this.showLeafDisclosure = false,
   });
 
-  final String primaryMenuId;
+  final String menuId;
   final ValueChanged<String> onLeafTap;
   final String? selectedId;
   final bool showLeafDisclosure;
@@ -49,13 +49,13 @@ class _TaskDefinitionMenuState extends ConsumerState<TaskDefinitionMenu> {
   @override
   Widget build(BuildContext context) {
     ref.watch(l10nRevisionProvider);
-    final state = ref.watch(tasksInstancesProvider(widget.primaryMenuId));
-    final expansion = ref.watch(submenuExpansionProvider(widget.primaryMenuId));
+    final state = ref.watch(tasksInstancesProvider(widget.menuId));
+    final expansion = ref.watch(subMenuExpansionProvider(widget.menuId));
     final iconStyle = ref.watch(
       appearanceProvider.select((settings) => settings.submenuIconStyle),
     );
     final scheme = state.currentScheme;
-    final base = '/instances/${Uri.encodeComponent(widget.primaryMenuId)}';
+    final base = '/app/instances/${Uri.encodeComponent(widget.menuId)}';
     final query = _query.trim().toLowerCase();
     final groups = <TreeNodeData>[];
     final searchIds = <String>{};
@@ -165,9 +165,7 @@ class _TaskDefinitionMenuState extends ConsumerState<TaskDefinitionMenu> {
         onBranchTap: (node) {
           final id = node.id;
           if (id == null) return;
-          ref
-              .read(submenuExpansionProvider(widget.primaryMenuId).notifier)
-              .toggle(id);
+          ref.read(subMenuExpansionProvider(widget.menuId).notifier).toggle(id);
         },
         showLeafDisclosure: widget.showLeafDisclosure,
       ).expandedFlex();

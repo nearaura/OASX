@@ -58,7 +58,7 @@ void main() {
   for (final (facts, path) in [
     (newUser, '/onboarding'),
     (loggedOut, '/login'),
-    (ready, '/homeview'),
+    (ready, '/app/homeview'),
   ]) {
     testWidgets('事实就绪后进入 $path 且不保留启动壳', (tester) async {
       await open(
@@ -79,7 +79,7 @@ void main() {
     var l10nStarted = false;
     await open(
       tester,
-      path: '/instances/X/overview?tab=log#latest',
+      path: '/app/instances/X/overview?tab=log#latest',
       loadMessages: () {
         l10nStarted = true;
         return messages.future;
@@ -102,9 +102,9 @@ void main() {
     await tester.pumpAndSettle();
     expect(
       router.urlState.uri.toString(),
-      '/instances/X/overview?tab=log#latest',
+      '/app/instances/X/overview?tab=log#latest',
     );
-    expect(log.decisions.single.reason, 'link:/instances/X/overview');
+    expect(log.decisions.single.reason, 'link:/app/instances/X/overview');
   });
 
   testWidgets('显式预览入口也等待文案初始化', (tester) async {
@@ -124,7 +124,7 @@ void main() {
 
   testWidgets('事实读取失败后可重试，原始深链与参数保留', (tester) async {
     store.failReads = true;
-    await open(tester, path: '/instances/X/overview?tab=log#latest');
+    await open(tester, path: '/app/instances/X/overview?tab=log#latest');
     await tester.pumpAndSettle();
     expect(router.currentPath, '/storage-error');
     expect(router.startupComplete, isFalse);
@@ -133,7 +133,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(
       router.urlState.uri.toString(),
-      '/instances/X/overview?tab=log#latest',
+      '/app/instances/X/overview?tab=log#latest',
     );
     expect(router.startupComplete, isTrue);
   });
@@ -157,7 +157,7 @@ void main() {
       overrides: [gateFactsProvider.overrideWith((ref) async => ready)],
     );
     await tester.pumpAndSettle();
-    expect(router.currentPath, '/homeview');
+    expect(router.currentPath, '/app/homeview');
   });
 
   testWidgets('引导标记延迟恢复时保持壳，恢复后进入登录页', (tester) async {
@@ -190,9 +190,11 @@ void main() {
       ],
     );
     await tester.pumpAndSettle();
-    unawaited(tester.binding.handlePushRoute('/instances/Y/overview?tab=log'));
+    unawaited(
+      tester.binding.handlePushRoute('/app/instances/Y/overview?tab=log'),
+    );
     await tester.pumpAndSettle();
-    expect(router.urlState.uri.toString(), '/instances/Y/overview?tab=log');
+    expect(router.urlState.uri.toString(), '/app/instances/Y/overview?tab=log');
     expect(starts, 1);
     expect(log.decisions, hasLength(1));
   });
@@ -201,15 +203,17 @@ void main() {
     final messages = Completer<void>();
     await open(
       tester,
-      path: '/instances/X/overview',
+      path: '/app/instances/X/overview',
       loadMessages: () => messages.future,
     );
     await tester.pumpAndSettle();
-    unawaited(tester.binding.handlePushRoute('/instances/Y/overview?tab=new'));
+    unawaited(
+      tester.binding.handlePushRoute('/app/instances/Y/overview?tab=new'),
+    );
     await tester.pumpAndSettle();
     messages.complete();
     await tester.pumpAndSettle();
-    expect(router.urlState.uri.toString(), '/instances/Y/overview?tab=new');
+    expect(router.urlState.uri.toString(), '/app/instances/Y/overview?tab=new');
     expect(log.decisions, hasLength(1));
   });
 }

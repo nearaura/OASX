@@ -37,9 +37,9 @@ final class NoticeRoute {
 
   String get path => switch (destination) {
     NoticeRouteDestination.host =>
-      '/instances/${Uri.encodeComponent(hostId)}/overview',
-    NoticeRouteDestination.oasxAbout => '/settings/aboutview',
-    NoticeRouteDestination.oasUpdate => '/updaterview',
+      '/app/instances/${Uri.encodeComponent(hostId)}/overview',
+    NoticeRouteDestination.oasxAbout => '/app/settings/aboutview',
+    NoticeRouteDestination.oasUpdate => '/app/updaterview',
   };
 }
 

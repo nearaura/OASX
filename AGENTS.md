@@ -16,8 +16,8 @@ CI 会在 `v*` 标签上构建 Windows、MSIX 和 Android，并从 `master` 构�
 
 - 一次改动一个主题，提交直接进 `solana`。需要独立审查的大改动，从 `solana` 开 `feat/…`、`fix/…` 分支，完成后合回；merge commit 或 squash 都行，squash 时标题末尾带 `(#编号)`。
 - 提交信息用简短前缀（`feat:`、`fix:`、`perf:` 等），一次只做一件事，通常不超过 5 个文件；超了先拆。
-- 验证按改动面选最小充分集：先跑受影响文件/目录并确保通过，失败或风险扩大再扩。本地应用测试默认用 `cd app && dart run testrun`（增量缓存 + hottest；见 `.agents/skills/testrun`）；提 PR 前只要求相关测试通过；`flutter analyze`、全量 `flutter test`、全量格式和架构守卫由 CI 执行，平时写代码和提 PR 都不用手动跑。提交说明或 PR 正文写实际执行的命令与结果；没跑的写“未运行”及原因，允许写“交给 CI”。
-- 本地运行的 `flutter analyze` 必须带 `--no-plugins`；`style_lints` 的 8 条自定义规则本地不走 analyzer 插件，改用 `cd app && dart run style_lints [路径...]` 跑（命令见 CONTRIBUTING「常用检查」）。CI 保持默认带插件的 `flutter analyze`。
+- 验证按改动面选最小充分集：先跑受影响文件/目录并确保通过，失败或风险扩大再扩。本地应用测试默认用 `cd app && dart run testrun`（增量缓存 + hottest；见 `.agents/skills/testrun`）；提包含 Dart 改动的 PR 前，相关测试和 [CONTRIBUTING.md「常用检查」](CONTRIBUTING.md#常用检查) 的本地 lint 必须通过；带插件的完整静态分析、全量测试、格式和架构守卫仍由 CI 执行。提交说明或 PR 正文写实际执行的命令与结果；没跑的写“未运行”及原因，允许写“交给 CI”。
+- 本地运行的 `flutter analyze` 必须带 `--no-plugins`；`style_lints` 的自定义规则本地不走 analyzer 插件，改用 `cd app && dart run style_lints [路径...]` 跑（命令见 CONTRIBUTING「常用检查」）。CI 保持默认带插件的 `flutter analyze`。
 - 这台开发机跑不动全量，默认不跑全量测试/编译，把重活推给 CI。
 - 重构期间不动与主题无关的写死值、路径和默认文案；要改就单独开一条。
 - 文档写在 `docs/`。website 只单向镜像它，**本仓库不写 `website/` 子模块**，也不提交它的指针变更。
@@ -49,7 +49,7 @@ CI 会在 `v*` 标签上构建 Windows、MSIX 和 Android，并从 `master` 构�
 
 ## 测试规范
 
-使用 `flutter_test`，Widget 测试放 `app/test/`，用清晰的描述性名称。修改行为时补充或更新测试，只跑受影响的测试文件或目录（`cd app && dart run testrun`；别的包用 `cd packages/<包> && dart run ../testrun/bin/testrun.dart`，见 CONTRIBUTING「常用检查」）。**本地禁止用 `flutter test` 逐文件跑（每次冷启动 30s）**，`flutter test` 只在 CI 用；**本地不跑 `flutter analyze` / `dart analyze`**，由 CI 执行，平时和提 PR 都不用跑。**批量验证**：一次测试失败列出的多个错误，先读完根因、一起改完再跑一次，不“改一行跑一次”（互斥、需逐个确认的除外）。写测试与优化慢测试的要点见 `.agents/skills/testrun`；测试文件命名（widget 用 `_widget_test.dart`、单元用 `_test.dart`、混合要拆）由 `test_file_naming` lint 检查（见 `docs/architecture.md` §2.6）。优先覆盖用户可见流程和控制器/模型解析逻辑，项目不设覆盖率阈值。本地拦截规则统一放在 `.agents/hooks/rules.json`，由 `.agents/hooks/guard.mjs` 判断：DSH 插件（`.agents/plugins/oasx_dev`）、Codex（`.codex/hooks.json`）、Claude Code（`.claude/settings.json`）、opencode（`.opencode/plugin/oasx_guard.js`）都调用这同一份规则；`node --test .agents/hooks/guard.test.mjs` 验证规则。
+使用 `flutter_test`，Widget 测试放 `app/test/`，用清晰的描述性名称。修改行为时补充或更新测试，只跑受影响的测试文件或目录（`cd app && dart run testrun`；别的包用 `cd packages/<包> && dart run ../testrun/bin/testrun.dart`，见 CONTRIBUTING「常用检查」）。**本地禁止用 `flutter test` 逐文件跑（每次冷启动 30s）**，`flutter test` 只在 CI 用；**平时不跑静态分析，提包含 Dart 改动的 PR 时才跑本地 lint；本地不跑 `dart analyze`。****批量验证**：一次测试失败列出的多个错误，先读完根因、一起改完再跑一次，不“改一行跑一次”（互斥、需逐个确认的除外）。写测试与优化慢测试的要点见 `.agents/skills/testrun`；测试文件命名（widget 用 `_widget_test.dart`、单元用 `_test.dart`、混合要拆）由 `test_file_naming` lint 检查（见 `docs/architecture.md` §2.6）。优先覆盖用户可见流程和控制器/模型解析逻辑，项目不设覆盖率阈值。本地拦截规则统一放在 `.agents/hooks/rules.json`，由 `.agents/hooks/guard.mjs` 判断：DSH 插件（`.agents/plugins/oasx_dev`）、Codex（`.codex/hooks.json`）、Claude Code（`.claude/settings.json`）、opencode（`.opencode/plugin/oasx_guard.js`）都调用这同一份规则；`node --test .agents/hooks/guard.test.mjs` 验证规则。
 
 ## 存储门面
 
@@ -91,7 +91,7 @@ CI 会在 `v*` 标签上构建 Windows、MSIX 和 Android，并从 `master` 构�
 
 提交信息用简短前缀格式（`feat:`、`fix:`、`perf:` 等），发布/标签提交用简短说明，例如 `fix: handle websocket reconnect`。每个提交只做一件事。
 
-PR 的 base 是 `solana`，正文按 `.github/PULL_REQUEST_TEMPLATE.md` 四段写，用表格记录实际验证。UI 变更附截图或录屏，注明平台和依赖变化。
+PR 的 base 是 `solana`，正文按 `.github/PULL_REQUEST_TEMPLATE.md` 四段写，用表格记录实际验证。UI 截图或录屏只作为 PR 附件，不提交到仓库；注明平台和依赖变化。
 
 ## 工程文档与技能
 

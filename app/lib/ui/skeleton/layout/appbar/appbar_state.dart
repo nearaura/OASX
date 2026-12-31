@@ -17,7 +17,7 @@ final appBarStateProvider = Provider<AppBarState>((ref) {
     final section = share.menuSection;
     if (section == null) return AppBarState(title: 'menuLabel'.tr());
     final item = ref
-        .watch(primaryMenuProvider)
+        .watch(menuProvider)
         .where((item) => item.id == section)
         .firstOrNull;
     return AppBarState(title: item?.label ?? 'menuLabel'.tr());

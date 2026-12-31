@@ -16,7 +16,7 @@
 - 顶部横排 SHALL 使用液态玻璃胶囊和滑动指示器，与窄屏液态玻璃底栏使用同一个库模板；模板效果必须和 `liquid_glass_widgets` 示例库 demo **一模一样**，不得用自制的近似胶囊替代或自行改默认参数。顶部胶囊 SHALL 不占满整条 AppBar，并适配 AppBar 固定高度。
 - 顶部横排胶囊 SHALL 支持横向滚动：实例多到超出可视宽度时，向左或向右滑动胶囊，露出左边或右边的实例；始终是单行、单条胶囊。
 - 二级菜单卡片 SHALL 保留：宽屏左侧、宽屏顶部和中屏中的二级菜单继续使用 `ThemeSurface` 卡片，不得因顶部导航调整而删除卡片表面。
-- 窄屏底栏 SHALL 由普通 `NavigationBar` 改为液态玻璃底部胶囊，并与宽屏顶部胶囊共享同一模板。四个 tab 的顺序为：**主视图 → 空 tab → 空 tab → `/menu`**，即 `主视图` 在最左，`/menu` 在最右。两个空 tab 可以点击并显示选中态，但不跳转页面、不改变业务路由或当前目的地；空 tab 的图标、名称与未来用途不定义。
+- 窄屏底栏 SHALL 由普通 `NavigationBar` 改为液态玻璃底部胶囊，并与宽屏顶部胶囊共享同一模板。四个 tab 的顺序为：**主视图 → 空 tab → 空 tab → `/app/menu`**，即 `主视图` 在最左，`/app/menu` 在最右。两个空 tab 可以点击并显示选中态，但不跳转页面、不改变业务路由或当前目的地；空 tab 的图标、名称与未来用途不定义。
 - 中屏保持现有抽屉式两级菜单和 AppBar；窄屏除底栏外保持原菜单路由、返回与业务导航。
 - 布局架构 SHALL 收敛为「骨架提供路由出口、布局自建壳」：`Layout` 与各宽/中/窄布局只接收路由出口 `mainArea`，AppBar、一级菜单、二级菜单、窄屏底栏由各自布局自行构建；选中状态与页面标题走派生 Provider，导航动作用共享导航入口，不再由 `Skeleton` 构造菜单成品或透传标题、分组 id、回调。`AppUpdateHost`、`StarPromptHost` 留在骨架层包住 `Layout`，不下沉到单个布局。
 - 本变更与此前 `skeleton`、`navigator`、`theme` 等文档冲突时，以本次明确的更新为准；旧文档中已实际过时的说明同步修改。
@@ -26,7 +26,7 @@
 ### New Capabilities
 
 - `wide-navigation-layout`：宽屏左侧竖排与顶部横排两种布局、AppBar 内的顶部液态玻璃胶囊、横向滚动、主页/设置仅图标、保留 AppBar 按钮与 logo、删除标题文字字段以及 AppBar 高度约束。
-- `mobile-liquid-glass-bar`：窄屏液态玻璃底部胶囊、四个 tab 的顺序（主视图 → 空 tab → 空 tab → `/menu`）、空 tab 不导航和与宽屏共用模板。
+- `mobile-liquid-glass-bar`：窄屏液态玻璃底部胶囊、四个 tab 的顺序（主视图 → 空 tab → 空 tab → `/app/menu`）、空 tab 不导航和与宽屏共用模板。
 
 ### Modified Capabilities
 
@@ -37,7 +37,7 @@
 ## Impact
 
 - 主要代码位于 `app/lib/ui/skeleton/layout/`、`app/lib/ui/common/navigator/`、`app/lib/ui/common/layout/app_title_bar.dart`，以及窄屏底栏和设置入口；布局架构重构涉及 `app/lib/ui/skeleton/skeleton.dart`、`layout/layout.dart`、三个布局文件和新增的 `layout/menu/`、`layout/submenu/` 目录，以及 `state/` 中的派生状态与共享导航动作。
-- 布局架构调整会移除 `Skeleton` 对菜单成品的构造与透传，`Layout` 只接收 `mainArea`；`primaryMenuProvider` 仍是菜单数据来源，`navigationProvider` 仍是选中态唯一写入方；不改变业务路由、窄屏 `/menu` 路由与页面内容。
+- 布局架构调整会移除 `Skeleton` 对菜单成品的构造与透传，`Layout` 只接收 `mainArea`；`menuProvider` 仍是菜单数据来源，`navigationProvider` 仍是选中态唯一写入方；不改变业务路由、窄屏 `/app/menu` 路由与页面内容。
 - AppBar 在宽屏两种模式都继续使用可定制组件，顶部横排只删除 `OASX · XXX` 文字字段，不把某一套文字、按钮写死进布局，也不修改 AppBar 高度。Windows 与其他平台的窗口拖拽区域和窗口控制按钮仍由窗口层保留。
 - 宽屏模式需要跨进入/离开布局保留，并接入“设置 → 外观”的切换入口；若持久化，使用现有设置状态，不新增存储键。
 - 项目锁定 `liquid_glass_widgets 1.31.0`（示例目录为 1.16.1）。该版本的 `GlassTabBar.bottom` 没有横向滚动参数，因此顶部横排的滚动需要在不改变库模板外观和交互的前提下处理；顶部胶囊尺寸需适配 AppBar 固定高度与内容宽度，不能使用原先超出 AppBar 的 102dp 高度。

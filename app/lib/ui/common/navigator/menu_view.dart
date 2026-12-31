@@ -3,8 +3,8 @@ import 'package:exui/exui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:oasx/state/navigation_state.dart';
+import 'package:oasx/themes/page_transition_style.dart';
 import 'package:oasx/ui/common/navigator/menu_data.dart';
-import 'package:oasx/ui/common/navigator/page_navigation.dart';
 
 @RoutePage()
 class MenuPage extends ConsumerWidget {
@@ -13,18 +13,20 @@ class MenuPage extends ConsumerWidget {
   static const path = 'menu';
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => PrimaryMenu(
-    selected: ref.watch(navigationProvider).active?.primaryMenuId,
-    onSelect: (id) => replacePathWithPageTransition(
-      context,
-      context.router,
-      'menu/${Uri.encodeComponent(id)}',
-    ),
+  Widget build(BuildContext context, WidgetRef ref) => Menu(
+    selected: ref.watch(navigationProvider).active?.menuId,
+    onSelect: (id) => ref
+        .read(navigationProvider.notifier)
+        .open(
+          '/app/menu/${Uri.encodeComponent(id)}',
+          change: PageChange.push,
+          direction: PageTransitionDirection.up,
+        ),
   );
 }
 
-class PrimaryMenu extends ConsumerWidget {
-  const PrimaryMenu({
+class Menu extends ConsumerWidget {
+  const Menu({
     super.key,
     required this.selected,
     required this.onSelect,
@@ -37,7 +39,7 @@ class PrimaryMenu extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final items = ref.watch(primaryMenuProvider);
+    final items = ref.watch(menuProvider);
 
     if (compact) {
       final destinations = items.where((item) => !item.pinned).toList();
@@ -99,7 +101,7 @@ class PrimaryMenu extends ConsumerWidget {
     }
 
     final scheme = Theme.of(context).colorScheme;
-    Widget tile(PrimaryMenuItem item) => ListTile(
+    Widget tile(MenuItem item) => ListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: 8),
       minLeadingWidth: 24,
       horizontalTitleGap: 8,

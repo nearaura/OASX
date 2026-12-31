@@ -31,7 +31,9 @@ Future<void> openApp(
   addTearDown(dispatcher.clearLocaleTestValue);
   final path =
       initialPath ??
-      (initialScreen == EntryScreen.main ? '/instances/oas1/overview' : '/');
+      (initialScreen == EntryScreen.main
+          ? '/app/instances/oas1/overview'
+          : '/');
   dispatcher.defaultRouteNameTestValue = path;
   addTearDown(dispatcher.clearDefaultRouteNameTestValue);
   tester.view.devicePixelRatio = 1;
@@ -75,7 +77,7 @@ void main() {
       await openApp(
         tester,
         const Size(1440, 900),
-        initialPath: '/instances/oas1/overview',
+        initialPath: '/app/instances/oas1/overview',
       );
       final router = appRouter(tester);
       final secondary = find.byKey(const ValueKey('secondary-menu'));
@@ -86,7 +88,7 @@ void main() {
       );
       await tester.tap(tasksRow);
       await tester.pumpAndSettle();
-      expect(router.currentPath, '/instances/oas1/overview');
+      expect(router.currentPath, '/app/instances/oas1/overview');
       expect(
         find.descendant(of: secondary, matching: find.byKey(childKey)),
         findsOneWidget,
@@ -100,7 +102,7 @@ void main() {
       );
       await tester.tap(taskIndicator);
       await tester.pumpAndSettle();
-      expect(router.currentPath, '/instances/oas1/overview');
+      expect(router.currentPath, '/app/instances/oas1/overview');
       expect(
         find.descendant(of: secondary, matching: find.byKey(childKey)),
         findsNothing,
@@ -109,7 +111,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(childKey));
       await tester.pumpAndSettle();
-      expect(router.currentPath, '/instances/oas1/argsview/restart');
+      expect(router.currentPath, '/app/instances/oas1/argsview/restart');
       expect(
         find.descendant(of: secondary, matching: find.byKey(childKey)),
         findsOneWidget,
@@ -121,7 +123,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(router.currentPath, '/instances/oas1/argsview/restart');
+      expect(router.currentPath, '/app/instances/oas1/argsview/restart');
       final componentsRow = find.descendant(
         of: find.byKey(const ValueKey('secondary-menu')),
         matching: find.widgetWithText(TextButton, '组件'),
@@ -135,7 +137,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(router.currentPath, '/componentsubmenuview');
+      expect(router.currentPath, '/app/componentsubmenuview');
     },
   );
 
@@ -145,7 +147,7 @@ void main() {
       await openApp(
         tester,
         const Size(820, 900),
-        initialPath: '/instances/oas1/overview',
+        initialPath: '/app/instances/oas1/overview',
       );
       final router = appRouter(tester);
       await tester.tap(find.byTooltip('打开菜单抽屉'));
@@ -160,7 +162,7 @@ void main() {
       );
       await tester.tap(tasksRow);
       await tester.pumpAndSettle();
-      expect(router.currentPath, '/instances/oas1/overview');
+      expect(router.currentPath, '/app/instances/oas1/overview');
       expect(scaffold.isDrawerOpen, isTrue);
       expect(
         find.descendant(of: secondary, matching: find.byKey(childKey)),
@@ -168,7 +170,7 @@ void main() {
       );
       await tester.tap(tasksRow);
       await tester.pumpAndSettle();
-      expect(router.currentPath, '/instances/oas1/overview');
+      expect(router.currentPath, '/app/instances/oas1/overview');
       expect(scaffold.isDrawerOpen, isTrue);
       expect(
         find.descendant(of: secondary, matching: find.byKey(childKey)),
@@ -178,7 +180,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(childKey));
       await tester.pumpAndSettle();
-      expect(router.currentPath, '/instances/oas1/argsview/restart');
+      expect(router.currentPath, '/app/instances/oas1/argsview/restart');
       expect(scaffold.isDrawerOpen, isFalse);
       await tester.tap(find.byTooltip('打开菜单抽屉'));
       await tester.pumpAndSettle();
@@ -195,7 +197,7 @@ void main() {
   );
 
   testWidgets('narrow branch rows toggle and leaf rows enter', (tester) async {
-    await openApp(tester, const Size(390, 844), initialPath: '/menu/oas1');
+    await openApp(tester, const Size(390, 844), initialPath: '/app/menu/oas1');
     final router = appRouter(tester);
     final secondary = find.byKey(const ValueKey('secondary-menu'));
     const childKey = ValueKey('submenu-row-restart');
@@ -228,14 +230,14 @@ void main() {
     );
     await tester.tap(tasksRow);
     await tester.pumpAndSettle();
-    expect(router.currentPath, '/menu/oas1');
+    expect(router.currentPath, '/app/menu/oas1');
     expect(
       find.descendant(of: secondary, matching: find.byKey(childKey)),
       findsOneWidget,
     );
     await tester.tap(tasksRow);
     await tester.pumpAndSettle();
-    expect(router.currentPath, '/menu/oas1');
+    expect(router.currentPath, '/app/menu/oas1');
     expect(
       find.descendant(of: secondary, matching: find.byKey(childKey)),
       findsNothing,
@@ -244,10 +246,10 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(childKey));
     await tester.pumpAndSettle();
-    expect(router.currentPath, '/instances/oas1/argsview/restart');
+    expect(router.currentPath, '/app/instances/oas1/argsview/restart');
     await tester.tap(find.bySemanticsIdentifier('narrow-tab-menu'));
     await tester.pumpAndSettle();
-    expect(router.currentPath, '/menu');
+    expect(router.currentPath, '/app/menu');
     await tester.tap(
       find.descendant(
         of: find.byKey(const ValueKey('primary-menu')),
@@ -255,7 +257,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(router.currentPath, '/menu/oas1');
+    expect(router.currentPath, '/app/menu/oas1');
     final reentered = find.byKey(const ValueKey('secondary-menu'));
     final child = find.descendant(
       of: reentered,
@@ -273,14 +275,14 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(router.currentPath, '/menu/oas1');
+    expect(router.currentPath, '/app/menu/oas1');
     expect(
       find.descendant(of: reentered, matching: find.byKey(childKey)),
       findsNothing,
     );
     await tester.tap(find.bySemanticsIdentifier('narrow-tab-main'));
     await tester.pumpAndSettle();
-    expect(router.currentPath, '/instances/oas1/argsview/restart');
+    expect(router.currentPath, '/app/instances/oas1/argsview/restart');
     await tester.tap(find.bySemanticsIdentifier('narrow-tab-menu'));
     await tester.pumpAndSettle();
     await tester.tap(
@@ -290,7 +292,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(router.currentPath, '/menu/oas1');
+    expect(router.currentPath, '/app/menu/oas1');
     expect(
       find.descendant(
         of: find.byKey(const ValueKey('secondary-menu')),
@@ -301,7 +303,7 @@ void main() {
   });
 
   testWidgets('narrow leaf row with > enters the leaf', (tester) async {
-    await openApp(tester, const Size(390, 844), initialPath: '/menu/home');
+    await openApp(tester, const Size(390, 844), initialPath: '/app/menu/home');
     final router = appRouter(tester);
     final toolsRow = find.widgetWithText(TextButton, '工具');
     expect(
@@ -310,11 +312,11 @@ void main() {
     );
     await tester.tap(find.byKey(const ValueKey('submenu-indicator-tools')));
     await tester.pumpAndSettle();
-    expect(router.currentPath, '/toolview');
+    expect(router.currentPath, '/app/toolview');
   });
 
   testWidgets('branch expansion is stored per primary menu', (tester) async {
-    await openApp(tester, const Size(1440, 900), initialPath: '/homeview');
+    await openApp(tester, const Size(1440, 900), initialPath: '/app/homeview');
     final router = appRouter(tester);
     final secondary = find.byKey(const ValueKey('secondary-menu'));
     await tester.tap(
@@ -324,7 +326,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(router.currentPath, '/homeview');
+    expect(router.currentPath, '/app/homeview');
     expect(
       find.descendant(of: secondary, matching: find.text('基础组件')),
       findsOneWidget,
@@ -336,7 +338,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(router.currentPath, '/homeview');
+    expect(router.currentPath, '/app/homeview');
     final oasSecondary = find.byKey(const ValueKey('secondary-menu'));
     expect(
       find.descendant(of: oasSecondary, matching: find.text('总览')),
@@ -380,7 +382,7 @@ void main() {
       await openApp(
         tester,
         const Size(1440, 900),
-        initialPath: '/instances/oas1/argsview/restart',
+        initialPath: '/app/instances/oas1/argsview/restart',
       );
       final router = appRouter(tester);
       final secondary = find.byKey(const ValueKey('secondary-menu'));
@@ -413,7 +415,7 @@ void main() {
       expect(childText.style?.fontWeight, FontWeight.w700);
       await tester.tap(tasksRow);
       await tester.pumpAndSettle();
-      expect(router.currentPath, '/instances/oas1/argsview/restart');
+      expect(router.currentPath, '/app/instances/oas1/argsview/restart');
       expect(
         find.descendant(of: secondary, matching: find.byKey(childKey)),
         findsNothing,

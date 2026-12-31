@@ -21,7 +21,11 @@ void main() {
   testWidgets(
     'primary menu keeps Material icons while submenu follows the icon style',
     (tester) async {
-      await openApp(tester, const Size(1440, 900), initialPath: '/homeview');
+      await openApp(
+        tester,
+        const Size(1440, 900),
+        initialPath: '/app/homeview',
+      );
       final primary = find.byKey(const ValueKey('primary-menu'));
       final primaryIcons = [
         find.descendant(of: primary, matching: find.byIcon(Icons.home_rounded)),
@@ -95,7 +99,9 @@ Future<void> openApp(
   addTearDown(dispatcher.clearLocaleTestValue);
   final path =
       initialPath ??
-      (initialScreen == EntryScreen.main ? '/instances/oas1/overview' : '/');
+      (initialScreen == EntryScreen.main
+          ? '/app/instances/oas1/overview'
+          : '/');
   dispatcher.defaultRouteNameTestValue = path;
   addTearDown(dispatcher.clearDefaultRouteNameTestValue);
   tester.view.devicePixelRatio = 1;

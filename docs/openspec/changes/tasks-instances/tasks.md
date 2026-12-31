@@ -14,7 +14,7 @@
 
 ## 3. 任务配置页与路由
 
-- [x] 3.1 在 `ui/tasks/` 新增 `TaskConfigView`，注册 `/instances/:instanceId/taskconfigview`，路由元数据标题为「任务配置」；修改路由声明后运行 `dart run build_runner build`，不手改生成路由。
+- [x] 3.1 在 `ui/tasks/` 新增 `TaskConfigView`，注册 `/app/instances/:instanceId/taskconfigview`，路由元数据标题为「任务配置」；修改路由声明后运行 `dart run build_runner build`，不手改生成路由。
 - [x] 3.2 实现页面级切换：点击左侧任务定义卡片唯一「任务配置」入口进入该 OAS 实例的配置页，左侧卡片保留，不使用弹窗或遮罩；提供「返回总览」并恢复调度器、运行队列和日志，保持左侧任务选择与展开状态。
 - [x] 3.3 实现配置页顶部紧凑方案栏：当前方案名称、短类型标签和方案操作入口；其他方案通过紧凑选择器 / 短列表 / 标签切换，不为每个方案创建大卡片、宽侧栏或全部展开的面板。
 - [x] 3.4 在方案栏下方只渲染当前方案的「任务分组 → 任务实例」两级树，不增加任务模板层，也不把显示方案作为树的一级；配置页不替代实例 scheduler / params 设置页。

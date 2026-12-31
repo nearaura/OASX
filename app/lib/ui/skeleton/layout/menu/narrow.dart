@@ -1,9 +1,9 @@
-import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:oasx/state/navigation_state.dart';
 import 'package:oasx/state/skeleton/share_state.dart';
+import 'package:oasx/themes/page_transition_style.dart';
 import 'package:oasx/ui/common/navigator/menu_view.dart';
-import 'package:oasx/ui/common/navigator/page_navigation.dart';
 
 class NarrowMenu extends ConsumerWidget {
   const NarrowMenu({super.key});
@@ -13,14 +13,15 @@ class NarrowMenu extends ConsumerWidget {
     final selected = ref.watch(
       shareStateProvider.select((state) => state.selectedGroupId),
     );
-    return PrimaryMenu(
+    return Menu(
       selected: selected,
-      onSelect: (id) {
-        final target = 'menu/${Uri.encodeComponent(id)}';
-        if (context.router.currentPath != '/$target') {
-          replacePathWithPageTransition(context, context.router, target);
-        }
-      },
+      onSelect: (id) => ref
+          .read(navigationProvider.notifier)
+          .open(
+            '/app/menu/${Uri.encodeComponent(id)}',
+            change: PageChange.push,
+            direction: PageTransitionDirection.up,
+          ),
     );
   }
 }

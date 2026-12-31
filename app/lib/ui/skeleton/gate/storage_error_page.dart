@@ -4,21 +4,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:oasx/l10n/l10n.dart';
 import 'package:oasx/logs/app_log.dart';
+import 'package:oasx/state/navigation_state.dart';
 import 'package:oasx/state/skeleton/platform/platform_state_provider.dart';
 import 'package:oasx/store/store.dart';
 import 'package:oasx/ui/common/layout/app_title_bar.dart';
-import 'package:oasx/ui/skeleton/gate/gate.dart';
+import 'package:oasx/ui/skeleton/gate/gate_page.dart';
 import 'package:oasx/ui/skeleton/gate/storage_gate.dart';
-import 'package:oasx/ui/skeleton/router/app_router.gr.dart';
 
 @RoutePage()
 class StorageErrorPage extends ConsumerStatefulWidget {
-  const StorageErrorPage({super.key, this.target, this.initialScreen});
+  const StorageErrorPage({super.key});
 
   static const path = '/storage-error';
-
-  final Uri? target;
-  final EntryScreen? initialScreen;
 
   @override
   ConsumerState<StorageErrorPage> createState() => _StorageErrorPageState();
@@ -39,9 +36,7 @@ class _StorageErrorPageState extends ConsumerState<StorageErrorPage> {
       }
       if (!mounted) return;
       retryStorageStage(ref);
-      await context.router.root.replaceAll([
-        GateRoute(target: widget.target, initialScreen: widget.initialScreen),
-      ]);
+      ref.read(navigationProvider.notifier).open(GatePage.path, animate: false);
       // 恢复失败保留操作入口。 见 docs/openspec/changes/root-gate/design.md$3
       // ignore: avoid_catching_errors
     } on Object catch (error, stack) {

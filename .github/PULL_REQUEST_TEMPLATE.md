@@ -18,8 +18,8 @@
 ## Verification
 
 <!--
-按 CONTRIBUTING「常用检查」（命令唯一真源）与 docs/architecture.md §10 选最小充分集：提 PR 前只需确保相关 `flutter test` 通过（聚焦回归，再按证据扩大范围）。
-`flutter analyze`、全量 `flutter test` 和格式检查由 CI 执行，不需要本地重复跑，也不用写进表格。
+按 CONTRIBUTING「常用检查」（命令唯一真源）与 docs/architecture.md §10 选最小充分集：提包含 Dart 改动的 PR 前，相关测试和两项本地 lint 必须通过，并记录结果。
+带插件的完整静态分析、全量测试和格式检查由 CI 执行，不用写进表格。
 只写实际执行的命令与结果；跳过、中止、未运行都要写明原因，不能记成通过。
 写“未运行 / 无法运行”时必须附当轮环境检查命令与输出（如 `flutter devices`、`flutter emulators`、`adb devices`）；拿不出输出只能写“未验证（尚未检查环境）”，不能写“无环境/无设备”。
 -->

@@ -51,7 +51,7 @@ void main() {
       final element = tester.element(find.byType(OasxApp));
       router = ProviderScope.containerOf(element).read(appRouterProvider);
       elapsed = DateTime.now().difference(appearedAt);
-      if (router.currentPath == '/settings/appearanceview' ||
+      if (router.currentPath == '/app/settings/appearanceview' ||
           elapsed > const Duration(seconds: 2)) {
         break;
       }
@@ -62,7 +62,7 @@ void main() {
       'startup->menu=${appearedAt.difference(launchAt).inMilliseconds}ms '
       'menu->route=${elapsed.inMilliseconds}ms path=${router.currentPath}',
     );
-    expect(router.currentPath, '/settings/appearanceview');
+    expect(router.currentPath, '/app/settings/appearanceview');
     expect(elapsed, lessThan(const Duration(milliseconds: 1000)));
   });
 

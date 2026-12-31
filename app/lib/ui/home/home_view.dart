@@ -11,7 +11,7 @@ class HomeView extends StatelessWidget {
   static const path = 'homeview';
   static const routeMeta = {
     MainDestination.metaKey: MainDestination(
-      primaryMenuId: 'home',
+      menuId: 'home',
       id: 'home',
       label: 'menuHome',
     ),
