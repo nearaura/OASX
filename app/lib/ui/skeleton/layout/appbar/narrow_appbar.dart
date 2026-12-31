@@ -29,9 +29,14 @@ class NarrowAppBar extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final share = ref.watch(shareStateProvider);
+    final isMenuRoute = ref.watch(
+      shareStateProvider.select((s) => s.isMenuRoute),
+    );
+    final menuSection = ref.watch(
+      shareStateProvider.select((s) => s.menuSection),
+    );
     final rawTitle = title ?? ref.watch(appBarStateProvider).title;
-    final displayTitle = share.isMenuRoute ? rawTitle : 'OASX · $rawTitle';
+    final displayTitle = isMenuRoute ? rawTitle : 'OASX · $rawTitle';
     return AppTitleBar(
       transparent: transparent,
       customWindowChrome: customWindowChrome,
@@ -41,7 +46,7 @@ class NarrowAppBar extends ConsumerWidget {
       titleSpacing: titleSpacing,
       leading:
           leading ??
-          (share.isMenuRoute && share.menuSection != null
+          (isMenuRoute && menuSection != null
               ? BackButton(
                   onPressed: () =>
                       ref.read(shellNavigationProvider).returnToMenu(),

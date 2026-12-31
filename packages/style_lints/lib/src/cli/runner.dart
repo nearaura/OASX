@@ -17,6 +17,7 @@ import '../no_hardcoded_chinese.dart';
 import '../no_hardcoded_submenu_colors.dart';
 import '../no_provider_state_mirror.dart';
 import '../prefer_exui_chain.dart';
+import '../prefer_select_for_partial.dart';
 import '../prefer_slider_draft.dart';
 import '../test_file_naming.dart';
 import 'diagnostic_collector.dart';
@@ -172,6 +173,7 @@ List<StyleLintDiagnostic> _analyzeFile(
 List<AnalysisRule> _createRules() => [
   CommentDocPointerRule(),
   PreferExuiChainRule(),
+  PreferSelectForPartialRule(),
   NoHardcodedChineseRule(),
   NoHardcodedSubmenuColorsRule(),
   NoCachedTranslationRule(),
