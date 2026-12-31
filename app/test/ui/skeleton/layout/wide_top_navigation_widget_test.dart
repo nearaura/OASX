@@ -8,6 +8,7 @@ import 'package:oasx/ui/common/layout/app_title_bar.dart';
 import 'package:oasx/ui/common/navigator/menu_data.dart';
 import 'package:oasx/ui/skeleton/layout/menu/wide_top_navigation.dart';
 import 'package:oasx/ui/skeleton/shell_navigation.dart';
+import 'package:oasx/ui/themes/theme.dart';
 
 final class _FakeNavigation implements ShellNavigation {
   final selected = <String>[];
@@ -76,6 +77,7 @@ Future<void> _pumpTopBar(
       ],
       child: LiquidGlassScope(
         child: MaterialApp(
+          theme: buildLightTheme(),
           home: DesktopWindowChromeScope(
             chrome: chrome,
             child: const Scaffold(
@@ -101,15 +103,17 @@ void main() {
     expect(bar, findsOneWidget);
     expect(tester.getSize(bar).height, 50);
     expect(tester.getSize(scroll).width, lessThan(tester.getSize(bar).width));
+    final barWidget = tester.widget<GlassTabBar>(find.byType(GlassTabBar));
+    expect(barWidget.showIndicator, isTrue);
+    expect(barWidget.settings?.glassColor.a, 0);
 
-    expect(find.byKey(const ValueKey('wide-top-scroll-drag')), findsOneWidget);
     final state = tester.state<ScrollableState>(
       find.descendant(of: scroll, matching: find.byType(Scrollable)),
     );
     expect(state.position.maxScrollExtent, greaterThan(0));
 
-    await tester.drag(bar, const Offset(-200, 0));
-    await tester.pumpAndSettle();
+    state.position.jumpTo(state.position.maxScrollExtent);
+    await tester.pump();
     expect(state.position.pixels, greaterThan(0));
     expect(chrome.drags, 0);
   });

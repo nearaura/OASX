@@ -84,25 +84,22 @@ class _VerticalSidebar extends ConsumerWidget {
 class _HorizontalSidebar extends ConsumerWidget {
   const _HorizontalSidebar({required this.maxWidth});
 
-  static const EdgeInsets _cardMargin = EdgeInsets.only(
-    left: 10,
-    right: 10,
-    bottom: 10,
-  );
-
   final double maxWidth;
+
+  // 顶部横排下二级菜单卡片只留左侧与底部留白，右侧不留额外间距，与竖排布局一致。 见 docs/openspec/changes/style-sidebar-appbar/design.md
+  static const double _leftInset = 10;
+  static const double _bottomInset = 10;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final submenuWidth = ref.watch(
       wideScreenStateProvider.select((state) => state.submenuWidth),
     );
-    final width = math.min(submenuWidth + _cardMargin.horizontal, maxWidth / 2);
+    final width = math.min(submenuWidth + _leftInset, maxWidth / 2);
     return [
-      const ThemeSurface(
-        margin: _cardMargin,
-        child: SkeletonSubmenu(),
-      ).sizedBox(width: width, height: double.infinity),
+      const ThemeSurface(child: SkeletonSubmenu())
+          .paddingOnly(left: _leftInset, bottom: _bottomInset)
+          .sizedBox(width: width, height: double.infinity),
       const _SubmenuWidthHandle().positioned(
         top: 0,
         bottom: 0,

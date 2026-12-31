@@ -20,11 +20,13 @@ class MediumLayout extends StatelessWidget {
         width: MenuColumns.preferredWidth,
         backgroundColor: Colors.transparent,
         elevation: 0,
+        // 抽屉里二级菜单卡片贴住抽屉底部，不再多留 10dp 底边距。 见 docs/openspec/changes/style-sidebar-appbar/design.md
         child: LiquidSurface.overlay(
           child: Builder(
             builder: (context) => const MenuColumns(
               menu: SkeletonMenu(),
               submenu: SkeletonSubmenu(),
+              submenuBottomInset: false,
             ).safeArea(),
           ),
         ),

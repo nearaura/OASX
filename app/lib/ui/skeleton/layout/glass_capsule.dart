@@ -28,4 +28,15 @@ abstract final class OasxGlassCapsule {
     saturation: 1.2,
     specularSharpness: GlassSpecularSharpness.medium,
   );
+
+  // 宽屏顶部只要选中项的玻璃指示器，轨道材质全透明，不画整条胶囊玻璃背景。 见 docs/openspec/changes/style-sidebar-appbar/design.md
+  static const barTransparentSettings = LiquidGlassSettings(
+    glassColor: Color.fromRGBO(255, 255, 255, 0),
+    thickness: 0,
+    blur: 0,
+    chromaticAberration: 0,
+    ambientStrength: 0,
+    shadowElevation: 0,
+    specularSharpness: GlassSpecularSharpness.medium,
+  );
 }
