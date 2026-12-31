@@ -5,8 +5,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:oasx/state/instance_state.dart';
 import 'package:oasx/state/navigation_state.dart';
 import 'package:oasx/ui/common/navigator/menu_destination.dart';
-import 'package:oasx/ui/common/navigator/menu_view.dart';
-import 'package:oasx/ui/common/navigator/page_navigation.dart';
 import 'package:oasx/ui/config/args_view.dart';
 import 'package:oasx/ui/connection/login_page.dart';
 import 'package:oasx/ui/home/component_gallery/component_basics_view.dart';
@@ -29,10 +27,12 @@ import 'package:oasx/ui/settings/settings_view.dart';
 import 'package:oasx/ui/skeleton/gate/gate.dart';
 import 'package:oasx/ui/skeleton/gate/gate_page.dart';
 import 'package:oasx/ui/skeleton/gate/storage_error_page.dart';
+import 'package:oasx/ui/skeleton/layout/menu/menu_page.dart';
 import 'package:oasx/ui/skeleton/router/app_router.gr.dart';
+import 'package:oasx/ui/skeleton/router/page_navigation.dart';
+import 'package:oasx/ui/skeleton/router/submenu_page.dart';
 import 'package:oasx/ui/skeleton/skeleton.dart';
 import 'package:oasx/ui/submenu/component_submenu_view.dart';
-import 'package:oasx/ui/submenu/menu_view.dart';
 import 'package:oasx/ui/tasks/task_config_view.dart';
 import 'package:oasx/ui/update/oas_update_view.dart';
 
@@ -83,7 +83,7 @@ DeepLink buildGateDeepLink(
   if (link.initial || target != null) router.startupTarget = target;
   if (!link.initial) return DeepLink.none;
   router.startupScreen = initialScreen;
-  return DeepLink.path(GatePage.path, includePrefixMatches: false);
+  return const DeepLink.path(GatePage.path, includePrefixMatches: false);
 }
 
 ActiveDestination? _destinationFromMatch(String path, RouteMatch match) {
