@@ -15,21 +15,21 @@ void main() {
         'onboarding:first-run',
       ),
       (loggedOut, '/login', 'login:no-credentials'),
-      (ready, '/homeview', 'home:ready'),
+      (ready, '/app/homeview', 'home:ready'),
     ];
     for (final (facts, path, reason) in cases) {
       final decision = decideAfterStorage(facts);
       expect((decision.path, decision.reason), (path, reason));
     }
     for (final (entry, path, reason) in [
-      (EntryScreen.main, '/homeview', 'explicit:main'),
+      (EntryScreen.main, '/app/homeview', 'explicit:main'),
       (EntryScreen.onboarding, '/onboarding', 'explicit:onboarding'),
       (EntryScreen.login, '/login', 'explicit:login'),
     ]) {
       final decision = decideAfterStorage(newUser, initialScreen: entry);
       expect((decision.path, decision.reason), (path, reason));
     }
-    final target = Uri.parse('/instances/X/overview?tab=log#latest');
+    final target = Uri.parse('/app/instances/X/overview?tab=log#latest');
     final linked = decideAfterStorage(
       newUser,
       target: target,
@@ -37,7 +37,10 @@ void main() {
     );
     expect(
       (linked.path, linked.reason),
-      ('/instances/X/overview?tab=log#latest', 'link:/instances/X/overview'),
+      (
+        '/app/instances/X/overview?tab=log#latest',
+        'link:/app/instances/X/overview',
+      ),
     );
     expect(decideAfterStorage(null, target: target).path, '/storage-error');
   });

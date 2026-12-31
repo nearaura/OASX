@@ -69,7 +69,7 @@ void main() {
   for (final (facts, path) in [
     (newUser, '/onboarding'),
     (loggedOut, '/login'),
-    (ready, '/homeview'),
+    (ready, '/app/homeview'),
   ]) {
     testWidgets('事实就绪后进入 $path 且不保留启动壳', (tester) async {
       await open(
@@ -108,7 +108,7 @@ void main() {
       expect(calls, 1);
       warm.complete();
       await tester.pumpAndSettle();
-      expect(router.currentPath, '/homeview');
+      expect(router.currentPath, '/app/homeview');
       expect(log.decisions.single.reason, 'home:ready');
     });
     testWidgets('standard 不预热', (tester) async {
@@ -128,7 +128,7 @@ void main() {
         ],
       );
       await tester.pumpAndSettle();
-      expect(router.currentPath, '/homeview');
+      expect(router.currentPath, '/app/homeview');
       expect(find.text('正在编译液态玻璃…'), findsNothing);
       expect(calls, 0);
     });
@@ -149,7 +149,7 @@ void main() {
         ],
       );
       await tester.pumpAndSettle();
-      expect(router.currentPath, '/homeview');
+      expect(router.currentPath, '/app/homeview');
       expect(find.text('正在编译液态玻璃…'), findsNothing);
       expect(calls, 0);
     });
@@ -169,7 +169,7 @@ void main() {
         ],
       );
       await tester.pumpAndSettle();
-      expect(router.currentPath, '/homeview');
+      expect(router.currentPath, '/app/homeview');
       expect(log.decisions.single.reason, 'home:ready');
     });
   });

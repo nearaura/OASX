@@ -24,7 +24,7 @@ void main() {
       await openApp(
         tester,
         const Size(1440, 900),
-        initialPath: '/instances/oas1/taskconfigview',
+        initialPath: '/app/instances/oas1/taskconfigview',
       );
       final container = ProviderScope.containerOf(
         tester.element(find.byType(TaskConfigView)),
@@ -65,7 +65,9 @@ Future<void> openApp(
   addTearDown(dispatcher.clearLocaleTestValue);
   final path =
       initialPath ??
-      (initialScreen == EntryScreen.main ? '/instances/oas1/overview' : '/');
+      (initialScreen == EntryScreen.main
+          ? '/app/instances/oas1/overview'
+          : '/');
   dispatcher.defaultRouteNameTestValue = path;
   addTearDown(dispatcher.clearDefaultRouteNameTestValue);
   tester.view.devicePixelRatio = 1;

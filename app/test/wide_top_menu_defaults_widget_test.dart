@@ -34,8 +34,8 @@ void main() {
     final router = appRouter(tester);
     final appBar = tester.element(find.byType(WideAppBar));
     final initialPath = router.currentPath;
-    expect(router.mainDestinationFor('settings/generalview'), isNull);
-    expect(router.mainDestinationFor('//example.com/settings'), isNull);
+    expect(router.resolveTarget('settings/generalview'), isNull);
+    expect(router.resolveTarget('//example.com/settings'), isNull);
     final appBarWidget = appBar.widget;
     final mainArea = AutoRouter.of(tester.element(find.byType(OverviewView)));
     final initialDepth = mainArea.stack.length;
@@ -57,15 +57,15 @@ void main() {
     expect(tester.widget(find.byType(WideAppBar)), same(appBarWidget));
     await tester.pumpAndSettle();
     expect(find.byType(SettingsView), findsOneWidget);
-    expect(router.currentPath, '/settings/generalview');
+    expect(router.currentPath, '/app/settings/generalview');
     expect(mainArea.stack, hasLength(initialDepth));
     expect(container.read(shareStateProvider).selectedGroupId, 'settings');
-    expect(container.read(shareStateProvider).selectedSecondaryId, 'general');
+    expect(container.read(shareStateProvider).selectedSubMenuId, 'general');
     expect(
       tester.widget<TreeView>(find.byType(TreeView)).selectedId,
       'general',
     );
-    expect(changes, [('/settings/generalview', initialPath)]);
+    expect(changes, [('/app/settings/generalview', initialPath)]);
     expect(tester.element(find.byType(WideAppBar)), same(appBar));
     expect(tester.widget(find.byType(WideAppBar)), same(appBarWidget));
 
@@ -73,10 +73,10 @@ void main() {
     await tester.pump();
     await tester.pumpAndSettle();
     expect(find.byType(OverviewView), findsOneWidget);
-    expect(router.currentPath, '/instances/oas2/overview');
+    expect(router.currentPath, '/app/instances/oas2/overview');
     expect(mainArea.stack, hasLength(initialDepth));
     expect(container.read(shareStateProvider).selectedGroupId, 'oas2');
-    expect(container.read(shareStateProvider).selectedSecondaryId, 'overview');
+    expect(container.read(shareStateProvider).selectedSubMenuId, 'overview');
     expect(
       tester
           .widget<TaskDefinitionMenu>(find.byType(TaskDefinitionMenu))
@@ -84,8 +84,8 @@ void main() {
       'overview',
     );
     expect(changes, [
-      ('/settings/generalview', initialPath),
-      ('/instances/oas2/overview', '/settings/generalview'),
+      ('/app/settings/generalview', initialPath),
+      ('/app/instances/oas2/overview', '/app/settings/generalview'),
     ]);
     expect(rootSizes, isNotEmpty);
     expect(rootSizes, everyElement(1));

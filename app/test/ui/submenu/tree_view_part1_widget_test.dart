@@ -12,7 +12,7 @@ import 'package:oasx/ui/themes/semantic_colors.dart';
 const _home = TreeNodeData(
   id: 'home',
   label: '主页',
-  path: '/homeview',
+  path: '/app/homeview',
   icon: AppIcons.home,
 );
 
@@ -24,7 +24,7 @@ const _branch = TreeNodeData(
     TreeNodeData(
       id: 'basics',
       label: '基础组件',
-      path: '/componentbasicsview',
+      path: '/app/componentbasicsview',
       icon: AppIcons.plugin,
     ),
   ],

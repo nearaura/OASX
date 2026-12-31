@@ -8,7 +8,7 @@ void main() {
         ComponentSubmenuView.routeMeta[MainDestination.metaKey]
             as MainDestination;
     expect(ComponentSubmenuView.path, 'componentsubmenuview');
-    expect(meta.primaryMenuId, 'home');
+    expect(meta.menuId, 'home');
     expect(meta.id, 'component_submenu');
     expect(meta.label, 'menuComponentSubmenu');
     expect(meta.title, 'componentSubmenuTitle');

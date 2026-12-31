@@ -34,11 +34,11 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('首次配置'), findsOneWidget);
     expect(appRouter(tester).currentPath, '/onboarding');
-    expect(appRouter(tester).stack, hasLength(2));
+    expect(appRouter(tester).stack, hasLength(1));
     await tester.tap(find.text('打开演示'));
     await tester.pumpAndSettle();
-    expect(appRouter(tester).currentPath, '/homeview');
-    expect(appRouter(tester).stack, hasLength(2));
+    expect(appRouter(tester).currentPath, '/app/homeview');
+    expect(appRouter(tester).stack, hasLength(1));
     expect(find.byType(GlassTabBar), findsNWidgets(2));
   });
 }
@@ -57,7 +57,9 @@ Future<void> openApp(
   addTearDown(dispatcher.clearLocaleTestValue);
   final path =
       initialPath ??
-      (initialScreen == EntryScreen.main ? '/instances/oas1/overview' : '/');
+      (initialScreen == EntryScreen.main
+          ? '/app/instances/oas1/overview'
+          : '/');
   dispatcher.defaultRouteNameTestValue = path;
   addTearDown(dispatcher.clearDefaultRouteNameTestValue);
   tester.view.devicePixelRatio = 1;

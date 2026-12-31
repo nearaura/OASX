@@ -14,7 +14,7 @@ void main() {
   test('home 二级菜单的「组件」分支直接列出七个分类页', () {
     final container = ProviderContainer();
     addTearDown(container.dispose);
-    final branches = container.read(secondaryMenuProvider('home'));
+    final branches = container.read(subMenuProvider('home'));
     final group = branches.singleWhere((branch) => branch.label == '组件');
     final pages = [
       (
@@ -60,7 +60,7 @@ void main() {
       expect(item.label, pages[i].label);
       expect(item.path, '/${pages[i].view}');
       expect(item.id, destination.id);
-      expect(destination.primaryMenuId, 'home');
+      expect(destination.menuId, 'home');
     }
   });
 }

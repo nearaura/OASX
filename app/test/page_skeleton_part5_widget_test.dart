@@ -6,6 +6,7 @@ import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:oasx/app.dart';
 import 'package:oasx/l10n/locale_provider.dart';
 import 'package:oasx/state/appearance_state.dart';
+import 'package:oasx/state/navigation_state.dart';
 import 'package:oasx/store/store.dart';
 import 'package:oasx/themes/legacy_preferences.dart';
 import 'package:oasx/themes/theme_library.dart';
@@ -20,8 +21,12 @@ void main() {
   testWidgets('direct menu links use the home fallback on wide screens', (
     tester,
   ) async {
-    await openApp(tester, const Size(1440, 900), initialPath: '/menu/settings');
-    expect(appRouter(tester).currentPath, '/homeview');
+    await openApp(
+      tester,
+      const Size(1440, 900),
+      initialPath: '/app/menu/settings',
+    );
+    expect(appRouter(tester).currentPath, '/app/homeview');
   });
 
   testWidgets('narrow menu routes preserve the last destination', (
@@ -29,12 +34,15 @@ void main() {
   ) async {
     await openApp(tester, const Size(390, 844), freezeAnimations: false);
     final router = appRouter(tester);
-    await router.navigatePath('/instances/oas1/argsview/daily');
+    final navigation = ProviderScope.containerOf(
+      tester.element(find.byType(OasxApp)),
+    ).read(navigationProvider.notifier);
+    navigation.open('/app/instances/oas1/argsview/daily');
     await tester.pumpAndSettle();
     final menu = find.bySemanticsIdentifier('narrow-tab-menu');
     await tester.tap(menu);
     await tester.pumpAndSettle();
-    expect(router.currentPath, '/menu');
+    expect(router.currentPath, '/app/menu');
     expect(find.byType(BackButton), findsNothing);
     await tester.tap(
       find.descendant(
@@ -43,18 +51,18 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(router.currentPath, '/menu/settings');
+    expect(router.currentPath, '/app/menu/settings');
     await tester.tap(find.byType(BackButton));
     await tester.pumpAndSettle();
-    expect(router.currentPath, '/menu');
+    expect(router.currentPath, '/app/menu');
     await tester.tap(find.bySemanticsIdentifier('narrow-tab-main'));
     await tester.pumpAndSettle();
-    expect(router.currentPath, '/instances/oas1/argsview/daily');
-    await router.navigatePath('/menu/settings');
+    expect(router.currentPath, '/app/instances/oas1/argsview/daily');
+    navigation.open('/app/menu/settings', change: PageChange.push);
     await tester.pumpAndSettle();
     tester.view.physicalSize = const Size(1440, 900);
     await tester.pumpAndSettle();
-    expect(router.currentPath, '/instances/oas1/argsview/daily');
+    expect(router.currentPath, '/app/instances/oas1/argsview/daily');
     expect(find.byType(GlassTabBar), findsNothing);
   });
 }
@@ -73,7 +81,9 @@ Future<void> openApp(
   addTearDown(dispatcher.clearLocaleTestValue);
   final path =
       initialPath ??
-      (initialScreen == EntryScreen.main ? '/instances/oas1/overview' : '/');
+      (initialScreen == EntryScreen.main
+          ? '/app/instances/oas1/overview'
+          : '/');
   dispatcher.defaultRouteNameTestValue = path;
   addTearDown(dispatcher.clearDefaultRouteNameTestValue);
   tester.view.devicePixelRatio = 1;

@@ -15,18 +15,24 @@ class GateTestRouter extends AppRouter {
   List<AutoRoute> get routes => [
     AutoRoute(path: '/gate', page: GateRoute.page),
     AutoRoute(path: '/storage-error', page: StorageErrorRoute.page),
-    for (final path in [
-      '/onboarding',
-      '/login',
-      '/homeview',
-      '/instances/:id/overview',
-    ])
-      AutoRoute(
-        path: path,
-        page: PageInfo(path, builder: (_) => Scaffold(body: Text(path))),
-      ),
+    for (final path in ['/onboarding', '/login'])
+      AutoRoute(path: path, page: _testPage(path)),
+    AutoRoute(
+      path: '/app',
+      page: PageInfo(SkeletonRoute.name, builder: (_) => const AutoRouter()),
+      children: [
+        AutoRoute(path: 'homeview', page: _testPage('/app/homeview')),
+        AutoRoute(
+          path: 'instances/:instanceId/overview',
+          page: _testPage('/app/instance'),
+        ),
+      ],
+    ),
   ];
 }
+
+PageInfo _testPage(String path) =>
+    PageInfo(path, builder: (_) => Scaffold(body: Text(path)));
 
 class GateTestApp extends ConsumerWidget {
   const GateTestApp({super.key, this.initialScreen, this.initialPath = '/'});
@@ -36,10 +42,9 @@ class GateTestApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final router = ref.watch(appRouterProvider);
+    final router = ref.watch(navigationDriverProvider);
     final config = router.config(
       placeholder: (_) => const GateShell(),
-      rebuildStackOnDeepLink: true,
       deepLinkBuilder: (link) => buildGateDeepLink(link, router, initialScreen),
     );
     return MaterialApp.router(
