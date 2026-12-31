@@ -24,7 +24,7 @@
 |---|---|
 | 首次引导或启动落点不是主骨架 | 启动落点由 [`root-gate`](../openspec/changes/root-gate/design.md) 判定；提示挂在主骨架 `ui/skeleton/skeleton.dart` 上，引导页（`OnboardingRoute`）、登录页（`LoginRoute`）、存储与本地化就绪完成前主骨架不在 |
 | 应用不在前台可见 | `AppLifecycleState` 不是 `resumed`：桌面窗口最小化、失焦或隐藏到托盘；移动端切后台、锁屏；Web 标签页隐藏 |
-| 有弹层或占用页盖着 | 根导航栈顶是模态路由（`showAppDialog` 等 `PopupRoute`，由 `app.dart` 的导航观察者写入共享的 `modalOverlayProvider`）；窄屏停在 `/menu`、`/menu/<分组>` 菜单页（`StarPromptHost.menuOpen`） |
+| 有弹层或占用页盖着 | 根导航栈顶是模态路由（`showAppDialog` 等 `PopupRoute`，由 `app.dart` 的导航观察者写入共享的 `modalOverlayProvider`）；窄屏停在 `/app/menu`、`/app/menu/<分组>` 菜单页（`StarPromptHost.menuOpen`） |
 | 正在打字 | 键盘弹着（`viewInsets.bottom > 0`），或有输入框持有焦点（参数表单、搜索等） |
 | 别的提示正在出现 | 通知横幅 `ui/notifications/notice_host.dart` 正在显示（横幅列表非空）；本提示通过通知系统的 `ModalGate` 与别的模态互斥、按 FIFO 等待许可（现有代码里实际申请该许可的只有本提示和 `ui/home/notification_test_view.dart` 的测试入口） |
 
@@ -131,7 +131,7 @@ OAS 里正在跑的任务不拦：提示只看你当前在 OASX 界面上的操�
 ## 8. 测试
 
 - `app/test/state/community/star_prompt_test.dart`：29 分钟不弹、30 分钟弹；只在 `resumed` 时计时、切后台不计入、跨启动累加；「下次再说」后按档位再问，拖晚的下一档至少隔 1 小时；第五次之后不再问、不再计时；`shown()` 记下次数与当时的累计时长并写回；`finish()` 永久结束后重启仍不再问；开关关闭时不计时、不读写，但仍保存设置行或更新面板 Star 动作写下的结束状态；记录读不出来时从零计时且不回写、存储不可用时照常运行；记录 JSON 版本、字段非法值的解析。
-- `app/test/ui/community/star_prompt_test.dart`：安静满 3 秒才弹、同一次运行不重复弹、未到期不弹；模态浮层、通知横幅、键盘、输入框焦点、`/menu` 菜单页、非前台时都不弹，条件解除后重新计时并弹；`ModalGate` 被占用时排队、等待期间条件失效就取消排队、恢复安静后重新申请；三个选择的结果（`later` 不结束、`done` 与 `star` 结束、`star` 打开 OAS 仓库）、打不开浏览器时复制地址并轻提示、返回键等于「下次再说」、通知测试页的预览请求弹窗但不写记录；五档正文与请求各不相同、第一句按实际时长换档、英文文案、减少动效；360×780 × 1.3 倍字号与 1280×800 的几何（不溢出、内容宽度受限、主键通栏）。
+- `app/test/ui/community/star_prompt_test.dart`：安静满 3 秒才弹、同一次运行不重复弹、未到期不弹；模态浮层、通知横幅、键盘、输入框焦点、`/app/menu` 菜单页、非前台时都不弹，条件解除后重新计时并弹；`ModalGate` 被占用时排队、等待期间条件失效就取消排队、恢复安静后重新申请；三个选择的结果（`later` 不结束、`done` 与 `star` 结束、`star` 打开 OAS 仓库）、打不开浏览器时复制地址并轻提示、返回键等于「下次再说」、通知测试页的预览请求弹窗但不写记录；五档正文与请求各不相同、第一句按实际时长换档、英文文案、减少动效；360×780 × 1.3 倍字号与 1280×800 的几何（不溢出、内容宽度受限、主键通栏）。
 - 未覆盖：不知火插画与浅/深色 golden（`docs/assets/star/` 素材待补，落地时按 §3 的尺寸规则补图并加 golden）；「设置 › 关于」行和更新面板的 Star 动作只做装配，行为经 `openStarProject` 与对话框共用同一条路径覆盖；更新面板每次打开都显示 Star、提示结束后仍显示、编译开关关闭时仍显示，由 release-and-update 的更新面板 widget 测试覆盖；系统浏览器外链留给平台人工验收。
 - 平台人工验收按 `AGENTS.md`：Windows 与 Web 各跑一遍，移动端（Android/iOS）在可用真机或模拟器上补验，macOS、Linux 在对应环境验一次；没验的写明未运行。
 

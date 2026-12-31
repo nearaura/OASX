@@ -6,11 +6,11 @@
 
 ## ADDED Requirements
 
-本规范中的 `/app/...` 是待迁移的绝对路径，应用导航入口 SHALL 只接收绝对路径字符串。
+主界面业务地址使用 `/app/...`。应用导航入口 SHALL 只接收绝对路径字符串。
 
 ### Requirement: 两级菜单导航
 
-一级和二级菜单 SHALL 提供主视图业务目的地的选择。一级菜单 SHALL 显示主页、各 OAS 实例以及固定在底部的设置。主页 SHALL 提供主页、OAS 更新、工具、通知测试、通知和组件分组；组件分组 SHALL 包含[子菜单样式展示页](../../../submenu/showcase.md)。每个 OAS 实例 SHALL 提供自己的总览和任务树，设置 SHALL 提供常规、外观、连接和关于。一级菜单的图标和颜色 SHALL 保持现状。宽屏左侧和中屏点击一级菜单分组 SHALL 只切换所展示的二级菜单并保留当前业务目的地，SHALL NOT 自动进入该组首个目的地。宽屏顶部点击一级菜单 SHALL 直接选中该组预先指定的默认二级项并打开对应主视区页面，不等待第二次点击。主页组 SHALL 默认进入 `/app/homeview`，设置组 SHALL 默认进入 `/app/settings/generalview`，每个实例组 SHALL 默认进入 `/app/instances/:instanceId/overview`。默认项 SHALL NOT 依赖二级菜单顺序或上次访问页面；切换 SHALL NOT 替换 `/app` 或让顶部 AppBar 参与主视区转场。二级菜单的详细树、颜色、尺寸、任务定义卡片和设置入口要求见 [submenu 规范](../../../submenu/specs/submenu-navigation/spec.md)。
+一级和二级菜单 SHALL 提供主视图业务目的地的选择。一级菜单 SHALL 显示主页、各 OAS 实例以及固定在底部的设置。主页 SHALL 提供主页、路由层级、OAS 更新、工具、通知测试、通知和组件分组；组件分组 SHALL 包含[子菜单样式展示页](../../../submenu/showcase.md)。每个 OAS 实例 SHALL 提供自己的总览和任务树，设置 SHALL 提供常规、外观、连接和关于。一级菜单的图标和颜色 SHALL 保持现状。宽屏左侧和中屏点击一级菜单分组 SHALL 只切换所展示的二级菜单并保留当前业务目的地，SHALL NOT 自动进入该组首个目的地。宽屏顶部点击一级菜单 SHALL 直接选中该组预先指定的默认二级项并打开对应主视区页面，不等待第二次点击。主页组 SHALL 默认进入 `/app/homeview`，设置组 SHALL 默认进入 `/app/settings/generalview`，每个实例组 SHALL 默认进入 `/app/instances/:instanceId/overview`。默认项 SHALL NOT 依赖二级菜单顺序或上次访问页面；切换 SHALL NOT 替换 `/app` 或让顶部 AppBar 参与主视区转场。二级菜单的详细树、颜色、尺寸、任务定义卡片和设置入口要求见 [submenu 规范](../../../submenu/specs/submenu-navigation/spec.md)。
 
 点击二级菜单有子结点的分支行 SHALL 只切换展开/收起，SHALL NOT 进入首个叶结点或产生路径跳转；点击无子结点的叶结点行 SHALL 进入该叶结点自身的路径。宽屏点击分支行 SHALL 保持当前路由；中屏点击分支行 SHALL 保持抽屉打开，点击叶结点 SHALL 关闭抽屉；窄屏点击分支行 SHALL 保持当前路由，点击带路径的叶结点行或该行的 `>` 进入指示 SHALL 进入并回主视图。分支行 SHALL NOT 显示 `>`；窄屏只有带路径的叶结点行显示 `>`，宽屏和中屏的叶结点 SHALL NOT 显示。分支行内指示和窄屏叶结点 `>` SHALL 都属于整行，按到它们时 SHALL 与按到行其他位置一样处理。
 
@@ -110,7 +110,7 @@ Dart 中一级菜单 SHALL 使用 `menu` / `Menu` 命名，二级菜单 SHALL �
 
 应用 SHALL 使用一份应用级、仅在会话内存中存在的导航状态，SHALL NOT 写入 `store/` 或持久化。菜单、按钮、启动、通知、深链、系统返回及浏览器前进/返回 SHALL 先通过统一控制器更新该状态，再由路由适配层同步页面；同步引发的路由通知 SHALL NOT 反写此次导航。仅浏览分组 SHALL NOT 触发页面跳转。
 
-控制器和适配层的目标地址 SHALL 是以单个 `/` 开头的 App 绝对路径字符串。只有适配层 SHALL 调用 `auto_route` 的页面跳转 API，且 SHALL 只用以 `Path` 结尾的 API，SHALL NOT 裁剪路径前缀或传生成的路由对象。返回 SHALL 先计算状态中的目标绝对路径。该约束不覆盖路由声明或非页面弹层的关闭。架构守卫或 Lint SHALL 检测绕开适配层和使用非 `Path` 页面跳转 API 的调用；测试 SHALL 覆盖动态路径校验和从状态到路由栈的单向同步。
+控制器和适配层的目标地址 SHALL 是以单个 `/` 开头的 App 绝对路径字符串。只有适配层 SHALL 调用 `auto_route` 的页面跳转 API，且 SHALL 只用以 `Path` 结尾的 API，SHALL NOT 裁剪路径前缀或传生成的路由对象。返回 SHALL 先计算状态中的目标绝对路径。该约束不覆盖路由声明、局部弹层（含全屏壁纸预览和编辑）或适配层的转场旧页清理。架构守卫或 Lint SHALL 检测绕开适配层和使用非 `Path` 页面跳转 API 的调用；测试 SHALL 覆盖动态路径校验和从状态到路由栈的单向同步。
 
 启动页挂载后根栈 SHALL 始终只有一条记录，跨根切换和转场也不例外。`/app` 的子栈 SHALL 支持需要返回的多条历史。运行中收到有效通知目标时 SHALL 保留当前子页供返回，目标已是当前页时 SHALL NOT 重复入栈；冷启动 SHALL 在启动和进入条件满足后直接打开有效目标，不先垫主页。无效目标 SHALL NOT 绕过登录或引导。
 

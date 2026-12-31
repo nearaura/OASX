@@ -2,18 +2,18 @@
 
 ## Purpose
 
-定义 OASX 的首页：应用自己的落点，路由 `/homeview`，不绑定实例，也不替代实例总览。
+定义 OASX 的首页：应用自己的落点，路由 `/app/homeview`，不绑定实例，也不替代实例总览。
 
 ## ADDED Requirements
 
 ### Requirement: 首页路由
 
-首页 SHALL 以路径 `/homeview` 注册在主骨架下，作为一级菜单 `home`（“主页”）的入口。页面组件 SHALL 是 `MainDestination(id: 'home')` 的主视图。系统 MUST NOT 为首页新增第二路径（例如 `/home/home`），也不保留别名。
+首页 SHALL 以路径 `/app/homeview` 注册在主骨架下，作为一级菜单 `home`（“主页”）的入口。页面组件 SHALL 是 `MainDestination(id: 'home')` 的主视图。系统 MUST NOT 为首页新增第二路径（例如 `/home/home`），也不保留别名。
 
 #### Scenario: 从菜单进入首页
 
 - **WHEN** 用户在一级菜单选择“主页”
-- **THEN** 主视图切到 `/homeview`，地址与菜单选中态一致
+- **THEN** 主视图切到 `/app/homeview`，地址与菜单选中态一致
 
 #### Scenario: 不引入第二路径
 
@@ -31,17 +31,17 @@
 
 #### Scenario: 带实例参数访问
 
-- **WHEN** 用 `/instances/oas1/overview` 访问
+- **WHEN** 用 `/app/instances/oas1/overview` 访问
 - **THEN** 进入实例总览，不是首页
 
 ### Requirement: 默认落点资格
 
-启动门判定为“已就绪”时，默认落点 SHALL 是 `/homeview`；MUST NOT 落实例总览或其他二级页。判定本身归 `root-gate`，本要求只约束落点。
+启动门判定为“已就绪”时，默认落点 SHALL 是 `/app/homeview`；MUST NOT 落实例总览或其他二级页。判定本身归 `root-gate`，本要求只约束落点。
 
 #### Scenario: 已就绪启动
 
 - **WHEN** 有实例、有可用凭据、引导完成
-- **THEN** 首屏是 `/homeview`，不是 `/instances/<id>/overview`
+- **THEN** 首屏是 `/app/homeview`，不是 `/app/instances/<id>/overview`
 
 ### Requirement: 页面骨架
 

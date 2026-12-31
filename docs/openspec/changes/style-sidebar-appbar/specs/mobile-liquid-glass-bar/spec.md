@@ -18,17 +18,17 @@
 
 #### Scenario: 选中 tab
 
-- **WHEN** 用户点击底栏中的 `主视图` 或 `/menu`
+- **WHEN** 用户点击底栏中的 `主视图` 或 `/app/menu`
 - **THEN** 底栏选中态 SHALL 与液态玻璃 demo 一致，且导航结果与原有窄屏行为一致
 
 ### Requirement: 窄屏四个 tab 顺序
 
-窄屏底栏 SHALL 包含四个等宽 tab，从左到右固定为：`主视图` → 空 tab → 空 tab → `/menu`。`主视图` SHALL 位于最左，`/menu` SHALL 位于最右，两个空 tab SHALL 位于中间。四个 tab 的总数与顺序 SHALL 在窄屏中稳定显示。
+窄屏底栏 SHALL 包含四个等宽 tab，从左到右固定为：`主视图` → 空 tab → 空 tab → `/app/menu`。`主视图` SHALL 位于最左，`/app/menu` SHALL 位于最右，两个空 tab SHALL 位于中间。四个 tab 的总数与顺序 SHALL 在窄屏中稳定显示。
 
 #### Scenario: tab 排列
 
 - **WHEN** 窄屏底栏显示
-- **THEN** 底栏 SHALL 从左到右依次显示 `主视图`、空 tab、空 tab、`/menu` 入口
+- **THEN** 底栏 SHALL 从左到右依次显示 `主视图`、空 tab、空 tab、`/app/menu` 入口
 
 #### Scenario: 原有目的地行为
 
@@ -37,7 +37,7 @@
 
 #### Scenario: 菜单入口行为
 
-- **WHEN** 用户点击最右侧的 `/menu` 入口
+- **WHEN** 用户点击最右侧的 `/app/menu` 入口
 - **THEN** 应用 SHALL 打开窄屏一级菜单路由，沿用现有的返回与二级菜单选择行为
 
 ### Requirement: 空 tab 不导航
@@ -56,7 +56,7 @@
 
 ### Requirement: 窄屏菜单路由保持不变
 
-窄屏菜单页与二级菜单页 SHALL 保持现有路由、返回按钮和返回目标。底栏换成液态玻璃胶囊 SHALL NOT 改变 `/menu`、`/menu/<分组>` 的跳转语义，只是把 `/menu` 入口从原来的第二个位置移到最右侧第四个位置。
+窄屏菜单页与二级菜单页 SHALL 保持现有路由、返回按钮和返回目标。底栏换成液态玻璃胶囊 SHALL NOT 改变 `/app/menu`、`/app/menu/<分组>` 的跳转语义，只是把 `/app/menu` 入口从原来的第二个位置移到最右侧第四个位置。
 
 #### Scenario: 从菜单返回
 

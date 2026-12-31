@@ -43,10 +43,10 @@
 
 ### 1. 一个更新域，两个独立界面和两套状态
 
-- OAS 本体更新页面：`app/lib/ui/update/oas_update_view.dart`，固定在 Home 菜单下的 `/updaterview`；OASX 只保留一份 OAS 服务端更新，不按实例或主机拆分，页面和状态不接收实例或主机参数；状态投影在 `app/lib/state/update/oas_update_state.dart`。
+- OAS 本体更新页面：`app/lib/ui/update/oas_update_view.dart`，固定在 Home 菜单下的 `/app/updaterview`；OASX 只保留一份 OAS 服务端更新，不按实例或主机拆分，页面和状态不接收实例或主机参数；状态投影在 `app/lib/state/update/oas_update_state.dart`。
 - OASX 前端更新面板：`app/lib/ui/update/app_update_sheet.dart`，由关于页或自动检查通过 `showAppSheet` 打开；状态在 `app/lib/state/update/app_update_state.dart`。
 - 关于页在 `app/lib/ui/settings/about_view.dart`，不能直接 import `ui/update`；它通过 `appUpdateSheetPresenterProvider`（`app/lib/state/update/update_sheet_presenter.dart`）注入面板打开动作，装配在 `main.dart`。
-- 旧通用 `ui/home/updater_view.dart` 占位不恢复；Home 菜单的更新入口直接指向新的 OAS 本体更新页 `/updaterview`，不保留第二个更新入口。
+- 旧通用 `ui/home/updater_view.dart` 占位不恢复；Home 菜单的更新入口直接指向新的 OAS 本体更新页 `/app/updaterview`，不保留第二个更新入口。
 
 ### 2. OAS 本体更新是 OAS 流程的投影
 
@@ -134,7 +134,7 @@
 - 发现 OASX 前端或 OAS 本体可用更新时写入 `update` 记录，不依赖通知总开关。记录包含对象、版本、构建、发行说明、来源、平台/渠道（OASX 前端）、发布时间和通知时间；OAS 本体记录不带实例或主机字段。
 - 同一稳定身份 upsert，保留原已读状态和创建时间；不同版本创建新记录；随机 id、标题和正文不参与身份。
 - 更新和公告记录从创建时间起保留 6 个自然月，到期在启动恢复、接收常驻通知、打开通知中心、回读/回写时整条删除；不提供用户删除按钮和控制器删除方法。其他通知类别只在当前进程保留。
-- `NoticeRoute` 是类型化目标：OASX 更新点击进 `/settings/aboutview`，OAS 本体更新点击进 `/updaterview`，路由不带实例或主机参数，点击不直接安装。冷启动点击在控制器启动恢复阶段匹配置顶记录。
+- `NoticeRoute` 是类型化目标：OASX 更新点击进 `/app/settings/aboutview`，OAS 本体更新点击进 `/app/updaterview`，路由不带实例或主机参数，点击不直接安装。冷启动点击在控制器启动恢复阶段匹配置顶记录。
 - 旧 v1 记录和缺更新字段的旧更新记录不伪造回跳；损坏记录按条跳过，写入失败不静默清空内存记录。
 
 ### 10. 存储与代码边界
@@ -235,7 +235,7 @@ Windows/Android 的主要更新链路和通知回跳没有未解决的阻断级�
 
 ## Migration Plan
 
-1. 新关于页、OASX 更新面板和 OAS 本体更新页落地；OAS 本体更新页接回 Home 菜单的 `/updaterview` 入口，旧通用 `ui/home/updater_view.dart` 占位不恢复。
+1. 新关于页、OASX 更新面板和 OAS 本体更新页落地；OAS 本体更新页接回 Home 菜单的 `/app/updaterview` 入口，旧通用 `ui/home/updater_view.dart` 占位不恢复。
 2. 更新偏好和通知记录按新 schema 恢复；旧 v1 记录兼容，缺更新字段的旧更新记录不伪造回跳，损坏记录跳过。
 3. 发布工作流切到唯一 Python 入口；标签只建草稿，产物和清单验证后转正式，镜像只在正式后运行。
 4. Android release 切到固定签名配置；缺签名时构建失败，不再产出 debug 签名 release。
