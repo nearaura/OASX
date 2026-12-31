@@ -145,6 +145,7 @@ main.dart (ProviderScope)
 - `state/` 各域之间禁止相互 import；跨域共用的状态、provider 和类型放到 `state/common/`，由各域引用。这条与 `ui/` 的"业务域之间不直接互引、跨域复用放 `ui/common/`"一致，由 §2.5 的依赖守卫覆盖。
 - 同一份状态只有一个写入方。界面订阅状态，修改时调用所属 provider 的公开方法。
 - 展示同一份数据的页面共用同一来源。已有状态直接订阅，派生值按需计算，避免另存副本。
+- `no_provider_state_mirror` 检查 `app/lib/state/`：禁止在 `ref.listen` 的内联回调中，将收到的新值或其属性直接赋给自身 `state`，或通过构造对象、`state.copyWith` 原样写入。只把监听值当作触发条件（例如断开连接后清理选中项）不报错；跨函数或间接复制由代码审查把关。
 - `state/skeleton/` 放骨架状态：`share_state.dart`（`ShareState`，所有屏幕/平台共用的派生状态）、`screen/`（`screen_base_state.dart` 基类与宽/中/窄三个屏幕状态）、`platform/`（`platform_base_state.dart` 基类与六个平台状态实现，`platform_state_resolver.dart` 是当前平台判定的唯一入口）、`layout_shell_state.dart`（`LayoutShellState` 组合 `ShareState` + 屏幕状态 + 平台状态）。标题栏高度（50dp / `kToolbarHeight`）是组件常量，不进平台状态。
 
 ### 2.4 其余业务目录（app/lib）

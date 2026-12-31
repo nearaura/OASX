@@ -51,7 +51,7 @@ flutter pub get
 | 改动存储门面 | `cd app && dart run tool/check_store_boundary.dart && dart run testrun` |
 | 样式插件 | `cd packages/style_lints && dart pub get && dart run ../testrun/bin/testrun.dart` |
 | 静态 lint（提 Dart PR 前） | 在受影响的 Flutter 工程目录运行 `flutter analyze --no-plugins`；不使用 `dart analyze` |
-| 样式守卫（8 条自定义 lint，提 Dart PR 前） | `cd app && dart run style_lints [路径...]`（默认扫 `lib` 和 `test`；热单查约 9.5s、热全量约 24s，首次约 53s） |
+| 样式守卫（自定义 lint，提 Dart PR 前） | `cd app && dart run style_lints [路径...]`（默认扫 `lib` 和 `test`；热单查约 9.5s、热全量约 24s，首次约 53s） |
 | 只改文档 / 截图 | 不需要跑测试，说明即可 |
 | 应用脚本（`app/tool/`） | 改动涉及的命令直接跑一次 |
 | 桌面构建 | `cd app && flutter build windows`（另 macos / linux） |
@@ -60,7 +60,7 @@ flutter pub get
 
 跳过、中止、未运行都写清楚原因，不能记成“通过”。
 
-本地运行的 `flutter analyze` 一律带 `--no-plugins`（只跑原生 lint 与类型检查）；`style_lints` 的 8 条规则本地不走 analyzer 插件，统一用 `dart run style_lints` 执行。`app/analysis_options.yaml` 的 `plugins.style_lints.diagnostics` 保留为规则开关与严重度配置（CLI 会读取），不要让本地 `flutter analyze` 加载插件；CI 仍跑默认的 `flutter analyze --no-fatal-infos`（加载插件）。
+本地运行的 `flutter analyze` 一律带 `--no-plugins`（只跑原生 lint 与类型检查）；`style_lints` 的自定义规则本地不走 analyzer 插件，统一用 `dart run style_lints` 执行。`app/analysis_options.yaml` 的 `plugins.style_lints.diagnostics` 保留为规则开关与严重度配置（CLI 会读取），不要让本地 `flutter analyze` 加载插件；CI 仍跑默认的 `flutter analyze --no-fatal-infos`（加载插件）。
 
 ## CI 说明
 
