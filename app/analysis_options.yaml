@@ -91,4 +91,13 @@ plugins:
       avoid_long_pump: true
       # widget 测试文件以 _widget_test.dart 结尾，单元测试不能；内容按 testWidgets/test 调用判定（WARNING）。
       test_file_naming: true
+  # Riverpod 静态检查（analysis_server_plugin）；本地 flutter analyze 带 --no-plugins 时不加载。
+  riverpod_lint:
+    version: ^3.2.0
+    diagnostics:
+      avoid_build_context_in_providers: true
+      avoid_public_notifier_properties: true
+      avoid_ref_inside_state_dispose: true
+      notifier_build: true
+      provider_dependencies: true
 
