@@ -267,8 +267,10 @@ class _OasxAppState extends ConsumerState<OasxApp> with WidgetsBindingObserver {
     final accent = ref.watch(accentProvider);
     final pack = ref.watch(activeThemePackProvider);
     final fonts = ref.watch(activeThemeFontsProvider);
-    final settings = ref.watch(settingsProvider);
-    final mode = settings.themeMode;
+    final mode = ref.watch(settingsProvider.select((s) => s.themeMode));
+    final pageTransitionStyle = ref.watch(
+      settingsProvider.select((s) => s.pageTransitionStyle),
+    );
     final cardFillLight = ref.watch(
       appearanceProvider.select((s) => s.cardFillLight),
     );
@@ -288,7 +290,7 @@ class _OasxAppState extends ConsumerState<OasxApp> with WidgetsBindingObserver {
       loadedFonts: fonts,
       instantPages: reduced,
       fluid: !reduced,
-      pageTransitionStyle: settings.pageTransitionStyle,
+      pageTransitionStyle: pageTransitionStyle,
       pageTransitionDirections: _pageTransitionDirections,
       pageTransitionNarrowResolver: _isNarrowPageTransition,
       cardFill: cardFillLight,
@@ -300,7 +302,7 @@ class _OasxAppState extends ConsumerState<OasxApp> with WidgetsBindingObserver {
       loadedFonts: fonts,
       instantPages: reduced,
       fluid: !reduced,
-      pageTransitionStyle: settings.pageTransitionStyle,
+      pageTransitionStyle: pageTransitionStyle,
       pageTransitionDirections: _pageTransitionDirections,
       pageTransitionNarrowResolver: _isNarrowPageTransition,
       cardFill: cardFillDark,
@@ -329,7 +331,7 @@ class _OasxAppState extends ConsumerState<OasxApp> with WidgetsBindingObserver {
               child: NoticeHost(
                 onRoute: (route) async => router.openNotice(route.path),
                 child: AppPageTransitionsTheme(
-                  style: settings.pageTransitionStyle,
+                  style: pageTransitionStyle,
                   directions: _pageTransitionDirections,
                   narrowResolver: _isNarrowPageTransition,
                   instant: reduced,

@@ -8,6 +8,7 @@ import 'src/no_hardcoded_chinese.dart';
 import 'src/no_hardcoded_submenu_colors.dart';
 import 'src/no_provider_state_mirror.dart';
 import 'src/prefer_exui_chain.dart';
+import 'src/prefer_select_for_partial.dart';
 import 'src/prefer_slider_draft.dart';
 import 'src/test_file_naming.dart';
 
@@ -19,6 +20,7 @@ class StyleLintsPlugin extends Plugin {
   void register(PluginRegistry registry) {
     registry.registerLintRule(CommentDocPointerRule());
     registry.registerLintRule(PreferExuiChainRule());
+    registry.registerLintRule(PreferSelectForPartialRule());
     registry.registerLintRule(NoHardcodedChineseRule());
     registry.registerLintRule(NoHardcodedSubmenuColorsRule());
     registry.registerLintRule(NoCachedTranslationRule());
