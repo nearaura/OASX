@@ -6,6 +6,7 @@ import 'src/comment_doc_pointer.dart';
 import 'src/no_cached_translation.dart';
 import 'src/no_hardcoded_chinese.dart';
 import 'src/no_hardcoded_submenu_colors.dart';
+import 'src/no_provider_state_mirror.dart';
 import 'src/prefer_exui_chain.dart';
 import 'src/prefer_slider_draft.dart';
 import 'src/test_file_naming.dart';
@@ -21,6 +22,7 @@ class StyleLintsPlugin extends Plugin {
     registry.registerLintRule(NoHardcodedChineseRule());
     registry.registerLintRule(NoHardcodedSubmenuColorsRule());
     registry.registerLintRule(NoCachedTranslationRule());
+    registry.registerLintRule(NoProviderStateMirrorRule());
     registry.registerLintRule(PreferSliderDraftRule());
     registry.registerLintRule(AvoidLongPumpRule());
     registry.registerLintRule(TestFileNamingRule());

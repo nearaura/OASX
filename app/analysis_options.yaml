@@ -87,6 +87,8 @@ plugins:
       no_hardcoded_submenu_colors: true
       # 禁止把 .tr() / AppLocale.text() 固化进 static/顶层字段（WARNING）；规则见 docs/openspec/changes/dynamic-l10n/design.md。
       no_cached_translation: true
+      # 禁止监听后直接复制 provider 的值到自身 state；见 docs/architecture.md §2.3。
+      no_provider_state_mirror: true
       # 禁止用秒级 pump 被动等 UI 遮挡消失（WARNING）；规则见 docs/architecture.md §2.6。
       avoid_long_pump: true
       # widget 测试文件以 _widget_test.dart 结尾，单元测试不能；内容按 testWidgets/test 调用判定（WARNING）。
