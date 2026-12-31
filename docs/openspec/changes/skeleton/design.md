@@ -61,7 +61,7 @@
 
 #### 2.1 路由方案（auto_route）
 
-采用 `auto_route` 的注解方案。页面文件声明 `@RoutePage()`、路径和该页的入口，`router/app_router.dart` 统一导入并注册路由树。Riverpod 持有路由器。宽、中、窄屏共用主骨架的子路由，骨架只把路由出口作为 `mainArea` 传给 `Layout`；各布局自行构建 AppBar、一级/二级菜单与窄屏底栏并摆放 `mainArea`，不接收菜单成品或路由回调；选中状态、页面标题与窄屏页态由派生 Provider 提供，跳转动作走共享导航入口（详见 [style-sidebar-appbar 的「布局架构重构」](../style-sidebar-appbar/design.md)）。窄屏菜单与业务页面使用同一个主视区路由栈。导航状态保留最近的业务目的地，供底栏最左侧 `主视图` 返回。首次配置和连接失败登记在根路由。
+采用 `auto_route` 的注解方案。页面文件声明 `@RoutePage()`、路径和该页的入口，`router/app_router.dart` 统一导入并注册路由树。Riverpod 持有路由器。宽、中、窄屏共用主骨架的子路由，骨架把路由出口作为 `mainArea` 传给 `Layout`，不在子路由的 `builder` 里组装外壳；各布局自行构建 AppBar、一级/二级菜单与窄屏底栏并摆放 `mainArea`，不接收菜单成品或路由回调；选中状态、页面标题与窄屏页态由派生 Provider 提供，跳转动作走共享导航入口（详见[状态设计](../../../design/state-architecture.md#6-骨架状态与导航目标)）。窄屏菜单与业务页面使用同一个主视区路由栈。导航状态保留最近的业务目的地，供底栏最左侧 `主视图` 返回。首次配置和连接失败登记在根路由。
 
 修改页面声明后，在 `app/` 运行 `dart run build_runner build` 生成类型化入口。
 

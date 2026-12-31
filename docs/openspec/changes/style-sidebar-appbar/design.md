@@ -170,6 +170,8 @@
 
 ## 布局架构重构（Skeleton → Layout → 各布局）
 
+> 本节文件树及聚合状态表是历史方案。当前状态位置、订阅与导航约束见[状态设计](../../../design/state-architecture.md#5-现有骨架状态位置)。
+
 ### 现状问题
 
 `skeleton.dart:118–147` 直接构造一级/二级菜单成品（`Menu`、`SubMenu` 闭包）并连同 `title`、`submenuTitle`、`groupId`、`narrowPage`、`openMenu`、`returnToMain` 一起传给 `Layout`，`Layout` 再原样分发给三个布局。注入的是按某一种壳做好的成品，不是原料：
@@ -282,6 +284,8 @@ Skeleton._MainFrame
 
 ### 状态分层（`app/lib/state/skeleton/`）
 
+> 下文保留原布局重构方案作对照；现已移除 `LayoutShellState` 聚合层，保留六端状态类和 `AppBarState`。以[状态设计](../../../design/state-architecture.md#6-骨架状态与导航目标)为准。
+
 ```text
 app/lib/state/skeleton/
 ├── share_state.dart                     # ShareState：共享状态（所有屏幕、平台共有）
@@ -309,7 +313,7 @@ app/lib/state/skeleton/
 
 ### 迁移步骤
 
-1. 在 `state/skeleton/` 建立 `share_state.dart`、`screen/`（`screen_base_state.dart` + 宽/中/窄三个屏幕状态）、`platform/`（`platform_base_state.dart` + 六个平台状态）、`layout_shell_state.dart`，以及共享导航动作（含一级 id → 路径映射）；保留现有 `navigationProvider` 为单一写入方。
+1. 状态收敛按[骨架状态与导航目标](../../../design/state-architecture.md#6-骨架状态与导航目标)执行：保留六端平台类及仍有用途的布局状态，移除 `LayoutShellState`；共享导航动作解析一级菜单默认页，`navigationProvider` 继续作为唯一写入入口。
 2. 在 `layout/menu/`、`layout/submenu/` 落地布局侧菜单组件；现有 `MenuColumns` 可在迁移完成后删除，避免两份两列排版。
 3. 收敛 `Layout` 入参为 `mainArea`，逐个改造 `WideLayout`、`MediumLayout`、`NarrowLayout` 自建壳并删除 `title`、`submenuTitle`、`groupId`、`narrowPage`、`menu`、`submenu`、回调参数；`wide.dart` 的 `select()` 映射移入共享导航动作。
 4. `skeleton.dart` 改为只传 `mainArea` 并把 `AppUpdateHost` / `StarPromptHost` 移到 `Layout` 外层；删除窄屏页面枚举透传。
@@ -374,7 +378,7 @@ Skeleton._MainFrame ─> Layout(menu, submenu, mainArea, callbacks)
 
 1. 启动/恢复：`SettingsController` 从现有 `ui.theme_mode` 记录恢复 `AppSettings`，缺省为 `left`；`Layout` 只按 `WindowLayout` 比例选择宽/中/窄，`WideLayout` 自己读取并应用宽屏模式。
 2. 用户切模式：`AppearancePage` 的 `SettingsTile` → `SettingsController.setWideMenuPlacement` → `settingsProvider` 更新 → `WideLayout` 重建；业务路由、`navigationProvider.active`、二级菜单选择、草稿均不重置。`AppSettings` 新增字段时所有复制构造（包括 `setThemeMode`、`setGlassRenderMode`、`setPageTransitionStyle`）必须保留它，不能只在设置宽屏模式时保留、其他写入时丢失。
-3. 顶部横排渲染：`WideLayout` 仍使用 `AppTitleBar`，保留左侧展开按钮和 logo，删除 `OASX · XXX` 标题文字字段；在 logo 右侧放 `WideTopNavigation`，宽度按内容取合适值，高度适配固定 AppBar，不占满整行也不撑高 AppBar。`menuProvider` 在顶部按“主页、设置、实例X”排序，将前两项构造成仅 icon 的 tab，实例使用带 icon 与右侧实例名的自定义 `GlassTab.icon`；库模板胶囊给出玻璃与滑动指示器；横向滚动只移动可视窗口，不改变网格/单行；点击触发原 `browse(id)`，业务路由仍由 `Skeleton`/`auto_route` 同步。`pinned` 在顶部胶囊不使用 `trailing` 逻辑，避免沿用左侧竖排的设置置底行为。
+3. 顶部横排渲染：`WideLayout` 仍使用 `AppTitleBar`，保留左侧展开按钮和 logo，删除 `OASX · XXX` 标题文字字段；在 logo 右侧放 `WideTopNavigation`，宽度按内容取合适值，高度适配固定 AppBar，不占满整行也不撑高 AppBar。`menuProvider` 在顶部按“主页、设置、实例X”排序，将前两项构造成仅 icon 的 tab，实例使用带 icon 与右侧实例名的自定义 `GlassTab.icon`；库模板胶囊给出玻璃与滑动指示器；横向滚动只移动可视窗口，不改变网格/单行；点击一级菜单用与左侧竖排相同的 `openMenuDefault(id)`，由统一导航状态驱动 `MainArea`，详见 [navigator](../navigator/design.md)。`pinned` 在顶部胶囊不使用 `trailing` 逻辑，避免沿用左侧竖排的设置置底行为。
 4. 左侧竖排/中屏：现有 `WideLayout` 左侧分支、`MediumLayout` 的抽屉与 `AppTitleBar` 不换实现；宽屏左侧保留展开/收起按钮和 logo，中屏不读取宽屏顶部模式。`Menu(compact: true)` 的 `pinned`/`trailing` 固定设置于 rail 底部，保持设置可见、可点击、选中态正确；左侧主页/实例标签保持在图标下方。
 5. 窄屏：`NarrowLayout` 从当前路由派生页态：主视图页对应 tab 0，`/app/menu` 或 `/app/menu/<分组>` 对应 tab 3；`GlassTabBar.bottom` 的点击通过共享导航动作执行：0→`returnToMain`，2 个空 tab 仅更新本地视觉选中、不发路由，3→`openMenu`；`/app/menu` 路由、`AppTitleBar` 返回和 `returnPath` 保留。进入菜单页后，视觉选中应落到 tab 3；回到业务页后回到 tab 0。
 6. 窗口比例变化：`Layout` 依 `WindowLayout` 切到对应布局，宽屏模式偏好保留；从顶部横排切中/窄屏时中/窄结构不使用该模式；回到宽屏恢复原模式。

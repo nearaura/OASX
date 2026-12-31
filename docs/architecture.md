@@ -16,7 +16,7 @@ OASX 是 OAS 的跨平台 Flutter 客户端。**OAS 是服务端，OASX 是客�
 │                                                                          │
 │   ui/            界面：页面、布局、组件、主题                              │
 │        │ 读数据视图、发动作                                               │
-│   state/         跨域运行时状态：当前主机、连接状态、布局模式              │
+│   state/         应用与业务状态：当前主机、连接状态、导航、设置            │
 │        │                                                                 │
 │   ws/            连接：主题订阅、数据镜像、动作、画面流                    │
 │   host/          宿主：安装、启动、探活、守护                              │
@@ -112,9 +112,9 @@ main.dart (ProviderScope)
 | 分组 | 目录 | 说明 |
 |---|---|---|
 | 骨架与布局 | `skeleton/` `skeleton/gate/` `skeleton/layout/` `onboarding/` | 启动壳与判定、导航与抽屉、窗口与系统栏、跨端布局 |
-| 子菜单导航 | `submenu/` | 二级菜单的树、图标、选中态、展开/收起、尾部信息、子菜单样式展示页、数据与分支展开状态（`state/submenu/`）；一级菜单、共享选择状态和 `MainDestination` 路由元数据契约留在原位置 |
+| 子菜单导航 | `submenu/` | 二级菜单的树、图标、选中态、展开/收起、尾部信息、子菜单样式展示页、数据与分支展开状态（`ui/ui_state/submenu/`）；一级菜单、共享选择状态和 `MainDestination` 路由元数据契约留在原位置 |
 | 安装与接入 | `install/` `update/` `connection/` `hosts/` `engine/` `devices/` `remote/` | 安装与更新、登录与连接、主机切换、后端管理与救援、设备探测、远程配对与备份 |
-| 任务与执行 | `overview/` `tasks/` `config/` | 总览负责当前运行、任务启停、队列调整、优先级、中断与续跑、实时画面和日志。任务与实例管理归 `tasks/`，包含任务配置页 `TaskConfigView`（`/instances/:instanceId/taskconfigview`）；参数与计划归 `config/`。 |
+| 任务与执行 | `overview/` `tasks/` `config/` | 总览负责当前运行、任务启停、队列调整、优先级、中断与续跑、实时画面和日志。任务与实例管理归 `tasks/`，包含任务配置页 `TaskConfigView`（`/app/instances/:instanceId/taskconfigview`）；参数与计划归 `config/`。 |
 | 运行观测 | `statistics/` `audit/` `monitor/` | 运行统计、审计时间线、设备与环境状态 |
 | 会话与回放 | `sessions/` `replay/` | 会话列表、详情与产物、归档导出、运行回放与续跑 |
 | AI 与桌宠 | `chat/` `assistant/` `pets/` | AI 对话、全局助手、媒体与语音、桌宠与悬浮窗 |
@@ -131,22 +131,22 @@ main.dart (ProviderScope)
 - 先找用户从哪里进入、要完成什么，归到已有的 `ui/<域>/`。一个域可以有多个页面，面板、弹层和专用控件也跟着所属页面。形成独立使用场景时再新增一级目录，并更新上表。
 - 新增总览的执行控制、实时画面或日志时，放 `ui/overview/`。手机上的画面全屏页也放这里。文件增多时再在域内加子目录。
 - `ui/` 下的业务子域各自维护页面、组件和逻辑，禁止直接导入其他业务子域的实现。跨域共用的组件、数据类型、窗口断点和独立页布局放在 `ui/common/`，骨架自身的布局留在 `ui/skeleton/layout/`。各端专属界面按上表归入 `ui/platform/`。
-- 主视图导航负责切换主视区的业务目的地。`/menu` 和 `/menu/<分组>` 是窄屏专用路由。一级菜单无左上角返回按钮，二级菜单左上角返回 `/menu`，底栏左侧回到最近选中的业务目的地。独立页通过整页跳转打开，完成后回到发起跳转的目的地，主界面按当前窗口宽高比排布。采用 `auto_route`，详见 [骨架设计 · 路由方案](openspec/changes/skeleton/design.md#21-路由方案auto_route)。
-- 二级菜单、树组件、子菜单数据、子菜单样式展示页放在 `ui/submenu/`；子菜单的行为、尺寸、颜色和设置契约由 [submenu OpenSpec](openspec/changes/submenu/design.md) 维护；分支展开/收起状态放在 `state/submenu/submenu_state.dart`。一级菜单、窄屏一级菜单页和 `MainDestination` 等共享导航契约留在 `ui/common/navigator/`；选择状态继续由根级 `state/navigation_state.dart` 提供，不搬进子菜单域。子菜单样式展示页挂在主页的「组件」分组下，但页面归子菜单域，直接复用本域树与行组件。每个主视图在自己的文件声明菜单分组、菜单文案和可选标题。总路由表引用该页的 `routeMeta`，骨架决定菜单的呈现位置。选择与返回规则见 [navigator](openspec/changes/navigator/design.md)。
-- 任务定义卡片与任务配置页共用 `state/tasks/` 的任务实例、显示方案和分组状态；`ui/submenu/` 不导入 `ui/tasks/`，`ui/tasks/` 也不反向依赖其他业务 UI 域。任务配置页是 `/instances/:instanceId/taskconfigview` 的页面级主视图，从左侧任务定义卡片进入，返回 `/instances/:instanceId/overview` 时恢复原调度器、运行队列和日志。
-- 页面组件、`@RoutePage()`、路径和该页的路由入口放在同一个源文件。先有页面，再登记路由。`ui/skeleton/router/app_router.dart` 负责导入、注册和组织路由层级。表单、按钮以及页面专属的返回处理归页面文件。共享跳转规则归路由层，页面用生成的类型化入口或回调衔接。
-- 应用内跳转优先使用已登记的路径。当前页可以被替换时优先用 `replacePath`。目标页完成后需要返回原页时用 `pushPath`。
+- 主视图导航负责切换主视区的业务目的地。`/app/menu` 和 `/app/menu/:section` 是窄屏专用路由。一级菜单无左上角返回按钮，二级菜单左上角返回 `/app/menu`，底栏左侧回到最近选中的业务目的地。独立页通过整页跳转打开，完成后回到发起跳转的目的地，主界面按当前窗口宽高比排布。采用 `auto_route`，详见 [骨架设计 · 路由方案](openspec/changes/skeleton/design.md#21-路由方案auto_route)。
+- 二级菜单、树组件、子菜单数据、子菜单样式展示页放在 `ui/submenu/`；子菜单的行为、尺寸、颜色和设置契约由 [submenu OpenSpec](openspec/changes/submenu/design.md) 维护；分支展开/收起状态放在 `ui/ui_state/submenu/submenu_state.dart`。一级菜单展示组件、菜单数据和 `MainDestination` 留在 `ui/common/navigator/`；窄屏 `/app/menu` 的页面放在 `ui/skeleton/layout/menu/menu_page.dart`，`/app/menu/:section` 的页面及主视区切页适配器留在 `ui/skeleton/router/`；选择状态继续由根级 `state/navigation_state.dart` 提供，不搬进子菜单域。子菜单样式展示页挂在主页的「组件」分组下，但页面归子菜单域，直接复用本域树与行组件。每个主视图在自己的文件声明菜单分组、菜单文案和可选标题。总路由表引用该页的 `routeMeta`，骨架决定菜单的呈现位置。选择与返回规则见 [navigator](openspec/changes/navigator/design.md)。
+- 任务定义卡片与任务配置页共用 `state/tasks/` 的任务实例、显示方案和分组状态；`ui/submenu/` 不导入 `ui/tasks/`，`ui/tasks/` 也不反向依赖其他业务 UI 域。任务配置页是 `/app/instances/:instanceId/taskconfigview` 的页面级主视图，从左侧任务定义卡片进入，返回 `/app/instances/:instanceId/overview` 时恢复原调度器、运行队列和日志。
+- 页面组件、`@RoutePage()`、路径和该页的路由入口放在同一个源文件。先有页面，再登记路由。`ui/skeleton/router/app_router.dart` 负责导入、注册和组织路由层级。表单、按钮以及页面专属的返回处理归页面文件。页面通过导航状态的公开动作提交已登记的绝对路径，不调用路由库。
+- 导航状态是内存中唯一的写入入口。路由适配器消费动作，调用后缀为 `Path` 的库 API；传入以 `/` 开头的绝对路径。替换和入栈由动作语义决定。
 - 挂载到 `main_area` 的业务主视图，组件类名以 `View` 结尾，文件名以 `_view.dart` 结尾，路由路径末段直接拼接 `view`，无需连字符。业务名已以 `view` 结尾时沿用原名，例如 `/overview`。菜单页、独立页、骨架和面板沿用各自的命名。例如 `OverviewView` 对应 `overview_view.dart` 和 `/overview`。
 
-### 2.3 `state/` 状态约定
+### 2.3 状态归属与订阅
 
-- 新增状态时，先看有哪些页面要读。只有一个页面用的状态留在对应的 `ui/` 目录，多个页面共用的 Riverpod provider 放到 `state/`。
-- `state/` 按业务域建子目录，与 `ui/` 的域一一对应：`state/<域>/` 放该域的 provider 与状态类，文件名用 `<域>_state.dart`。
-- `state/` 各域之间禁止相互 import；跨域共用的状态、provider 和类型放到 `state/common/`，由各域引用。这条与 `ui/` 的"业务域之间不直接互引、跨域复用放 `ui/common/`"一致，由 §2.5 的依赖守卫覆盖。
-- 同一份状态只有一个写入方。界面订阅状态，修改时调用所属 provider 的公开方法。
-- 展示同一份数据的页面共用同一来源。已有状态直接订阅，派生值按需计算，避免另存副本。
-- `no_provider_state_mirror` 检查 `app/lib/state/`：禁止在 `ref.listen` 的内联回调中，将收到的新值或其属性直接赋给自身 `state`，或通过构造对象、`state.copyWith` 原样写入。只把监听值当作触发条件（例如断开连接后清理选中项）不报错；跨函数或间接复制由代码审查把关。
-- `state/skeleton/` 放骨架状态：`share_state.dart`（`ShareState`，所有屏幕/平台共用的派生状态）、`screen/`（`screen_base_state.dart` 基类与宽/中/窄三个屏幕状态）、`platform/`（`platform_base_state.dart` 基类与六个平台状态实现，`platform_state_resolver.dart` 是当前平台判定的唯一入口）、`layout_shell_state.dart`（`LayoutShellState` 组合 `ShareState` + 屏幕状态 + 平台状态）。标题栏高度（50dp / `kToolbarHeight`）是组件常量，不进平台状态。
+- **按职责分，不按页面数量分。** 应用和业务状态归 `state/`；独立管理的界面状态和派生展示值归 `ui/ui_state/<域>/`；悬停、焦点等局部交互留在 Widget。`ui_state/` 只放状态与派生逻辑，不定义、构建或返回 Widget。
+- **同一份状态只有一个写入方。** 已有状态直接订阅，不用 `ref.listen` 把其他 Provider 的值复制进自身 state（现有 `no_provider_state_mirror` lint 检查 `state/`）。
+- **组件不 `watch` 用不到的字段。** 在 Provider 层提供细粒度值，`watch` 放进实际使用该值的独立 `Consumer` 或 `ConsumerWidget`，不放在只负责装配的外层。
+
+骨架状态不聚合成 `LayoutShellState`：布局按窗口选择，各端只订阅自己的平台状态，AppBar 按需读 `AppBarState` 的对应部分。宽屏顶部横排和左侧竖排共用同一菜单导航规则，详见[骨架状态与导航](design/state-architecture.md#6-骨架状态与导航目标)。
+
+归属示例、Riverpod 写法和守卫验收见[状态设计](design/state-architecture.md)；设计或审查时用[状态设计要避免的问题](design/state-architecture.md#23-状态设计要避免的问题)核对循环、反向依赖、过宽订阅、多份可写状态和职责混杂。
 
 ### 2.4 其余业务目录（app/lib）
 
@@ -166,9 +166,12 @@ main.dart (ProviderScope)
 | `main.dart`、`app.dart` | 任何目录（App 装配入口） |
 | `ui/skeleton/` | ui 内任意层，以及 `ui/` 外的目录 |
 | `ui/<域>/` | 本域、`ui/common/`、`ui/themes/`，以及 `ui/` 外的目录 |
+| `ui/ui_state/<域>/` | `ui_state/` 内符合所属域分层的文件，以及 `ui/` 外的目录；不引用其他 `ui/` 文件 |
 | `ui/common/` | 本目录、`ui/themes/`，以及 `ui/` 外的目录 |
 | `ui/themes/` | 本目录及 `ui/` 外的目录，不引用 `common/` 或业务部件 |
 | `ui/` 以外 | 只能引 `ui/` 以外的目录；`main.dart`、`app.dart` 例外 |
+
+`ui_state/` 的依赖是单向的：其他 UI 文件可按所属域的分层规则依赖 `ui_state/`，`ui_state/` 不得反向依赖任何其他 UI 文件。由 `import_direction_test.dart` 检查依赖、`ui_state_widget_boundary_test.dart` 检查 Widget 边界，详见[状态设计 · 依赖方向](design/state-architecture.md#3-依赖方向)。
 
 禁止用只有 `export` 语句的转发文件充当一个目录层：实现放在最终目录，调用方直接 import 实现文件。
 
@@ -187,9 +190,9 @@ main.dart (ProviderScope)
 
 - 写法守卫由 packages/style_lints 的 prefer_exui_chain 在 `dart run style_lints`、CI 的 `flutter analyze` 与 IDE 中执行（本地 `flutter analyze` 一律带 `--no-plugins`），结合实际元素身份、参数类型和支持范围要求使用链式写法。插件测试验证报告与合法原生输入放行。app/test/arch/style_boundary_test.dart 负责样式扩展定义位置和依赖边界，具体规则见 style-system 设计的「代码质量管理体系」。
 - 生成物（`*.gr.dart`、`*.g.dart`、`*.freezed.dart`）不参与分层判断：`app_router.gr.dart` 需要引用所有页面。
-- `ui/` 的一级目录就是层。新增业务域自动纳入规则，不用登记清单；`ui/` 根下的散文件不参与分层。
+- 一般用 `ui/` 下的一级目录识别域；`ui/ui_state/<域>/` 改用 `<域>` 识别。新增业务域自动纳入规则，不用登记清单。`ui/` 根下的散文件不参与域分层，但仍属于 `ui/`，不能被 `ui_state/` 依赖。
 - `_allowedExternal` 只记录已经存在的反向边，只减不增。import 消失后要同步删掉，否则测试会报"这条边已经不存在"。
-- 现状：`skeleton/`、`common/` 和 `config/`、`connection/`、`home/`、`onboarding/`、`overview/`、`settings/`、`submenu/`、`tasks/` 已落地；[navigator 变更](openspec/changes/navigator/tasks.md) 已将二级菜单从 `menu/` 迁到 `submenu/`，共享选择状态在根级 `state/navigation_state.dart`，分支展开状态在 `state/submenu/`，任务与实例数据在根级 `state/tasks/`。主题模型与分平台存储在 `lib/themes/`，ZIP 校验依赖放在 `lib/pets/`，主题文案放在 `lib/l10n/`。状态层所需的强调色及其计算依赖直接放在 `lib/themes/`。`lib/workshop/` 保留从 dsh-go 搬入的导出、包模型与安装收据代码。`ui/themes/` 装配 ThemeData、语义色和渲染部件。
+- 现状：`skeleton/`、`common/` 和 `config/`、`connection/`、`home/`、`onboarding/`、`overview/`、`settings/`、`submenu/`、`tasks/` 已落地；[navigator 变更](openspec/changes/navigator/tasks.md) 已将二级菜单从 `menu/` 迁到 `submenu/`，共享选择状态在根级 `state/navigation_state.dart`，分支展开状态在 `ui/ui_state/submenu/`，任务与实例数据在根级 `state/tasks/`。主题模型与分平台存储在 `lib/themes/`，ZIP 校验依赖放在 `lib/pets/`，主题文案放在 `lib/l10n/`。状态层所需的强调色及其计算依赖直接放在 `lib/themes/`。`lib/workshop/` 保留从 dsh-go 搬入的导出、包模型与安装收据代码。`ui/themes/` 装配 ThemeData、语义色和渲染部件。
 
 #### `store/` 门面
 
@@ -425,7 +428,8 @@ Dart 侧 `xxx_bridge.dart` 对应原生侧同名类，通道名 `oasx/platform/x
 | 要改什么 | 先读 | 主要文件 | 检查 |
 |---|---|---|---|
 | 新增一个页面 | §2.2、§2.5 | `ui/<域>/<域>_page.dart` | 本域测试覆盖该页面行为；依赖守卫与静态分析由 CI 的 `analyze` job 跑 |
-| 新增一个界面域 | §2.2、§2.5 | `ui/<域>/`、本节表格 | 一级目录即层，守卫自动纳入；本表格与守卫规则保持一致 |
+| 新增一个界面域 | §2.2、§2.5 | `ui/<域>/`、本节表格 | 按所属域检查依赖；本表格与守卫规则保持一致 |
+| 新增界面状态或订阅 | §2.3、§2.5 | `state/<域>/`、`ui/ui_state/<域>/`、实际订阅的 Widget | 按职责定归属，Provider 提供细粒度值，消费组件局部监听；界面状态目录由依赖与 Widget 边界守卫约束 |
 | 新增一个订阅 | §5.2 | `ws/event.dart`、`ws/topic.dart` | 主题名与后端注册名逐字一致；单测用后端夹具 |
 | 新增一个动作 | §5.3 | `ws/rpc.dart` | 单测覆盖成功、超时、服务端错误三种结果 |
 | 重连 / 断线行为 | §5.5 | `ws/client.dart` | 手动断网、重启后端各一次 |
@@ -450,6 +454,7 @@ docs/
 ├─ changelog.md                 按版本记录改动，发版时取对应版本正文
 ├─ release.md                    发版与应用内更新约定
 ├─ roadmap.md                    空占位，排期前补
+├─ design/                      专题设计（如状态架构）
 ├─ testing/                     人工平台验证记录，一平台一份
 ├─ research/                    调研与复盘，随仓库入库
 └─ openspec/                    OpenSpec 文件本体（根目录 openspec 是它的软链接）
@@ -461,6 +466,7 @@ docs/
 
 | 位置 | 什么时候读 |
 |---|---|
+| `docs/design/` | 查专题设计，如[状态归属、Riverpod 写法与依赖守卫](design/state-architecture.md) |
 | `docs/testing/` | 查哪个提交在哪个设备验过、做了什么、哪些没验和原因 |
 | `docs/research/` | 查临时调研；正式结论归入本文或相应规范 |
 | `docs/openspec/规划/` | 从《开发方式》了解改动流程，从功能树与能力清单查归属 |

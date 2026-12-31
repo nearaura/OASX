@@ -10,7 +10,7 @@
 
 ### Requirement: 两级菜单导航
 
-一级和二级菜单 SHALL 提供主视图业务目的地的选择。一级菜单 SHALL 显示主页、各 OAS 实例以及固定在底部的设置。主页 SHALL 提供主页、路由层级、OAS 更新、工具、通知测试、通知和组件分组；组件分组 SHALL 包含[子菜单样式展示页](../../../submenu/showcase.md)。每个 OAS 实例 SHALL 提供自己的总览和任务树，设置 SHALL 提供常规、外观、连接和关于。一级菜单的图标和颜色 SHALL 保持现状。宽屏左侧和中屏点击一级菜单分组 SHALL 只切换所展示的二级菜单并保留当前业务目的地，SHALL NOT 自动进入该组首个目的地。宽屏顶部点击一级菜单 SHALL 直接选中该组预先指定的默认二级项并打开对应主视区页面，不等待第二次点击。主页组 SHALL 默认进入 `/app/homeview`，设置组 SHALL 默认进入 `/app/settings/generalview`，每个实例组 SHALL 默认进入 `/app/instances/:instanceId/overview`。默认项 SHALL NOT 依赖二级菜单顺序或上次访问页面；切换 SHALL NOT 替换 `/app` 或让顶部 AppBar 参与主视区转场。二级菜单的详细树、颜色、尺寸、任务定义卡片和设置入口要求见 [submenu 规范](../../../submenu/specs/submenu-navigation/spec.md)。
+一级和二级菜单 SHALL 提供主视图业务目的地的选择。一级菜单 SHALL 显示主页、各 OAS 实例以及固定在底部的设置。主页 SHALL 提供主页、路由层级、OAS 更新、工具、通知测试、通知和组件分组；组件分组 SHALL 包含[子菜单样式展示页](../../../submenu/showcase.md)。每个 OAS 实例 SHALL 提供自己的总览和任务树，设置 SHALL 提供常规、外观、连接和关于。一级菜单的图标和颜色 SHALL 保持现状。中屏点击一级菜单分组 SHALL 只切换所展示的二级菜单并保留当前业务目的地。宽屏顶部横排与左侧竖排点击一级菜单 SHALL 直接选中该组预先指定的默认二级项并打开对应主视区页面，不等待第二次点击。主页组 SHALL 默认进入 `/app/homeview`，设置组 SHALL 默认进入 `/app/settings/generalview`，每个实例组 SHALL 默认进入 `/app/instances/:instanceId/overview`。默认项 SHALL NOT 依赖二级菜单顺序或上次访问页面；切换 SHALL NOT 替换 `/app` 或让顶部 AppBar 参与主视区转场。二级菜单的详细树、颜色、尺寸、任务定义卡片和设置入口要求见 [submenu 规范](../../../submenu/specs/submenu-navigation/spec.md)。
 
 点击二级菜单有子结点的分支行 SHALL 只切换展开/收起，SHALL NOT 进入首个叶结点或产生路径跳转；点击无子结点的叶结点行 SHALL 进入该叶结点自身的路径。宽屏点击分支行 SHALL 保持当前路由；中屏点击分支行 SHALL 保持抽屉打开，点击叶结点 SHALL 关闭抽屉；窄屏点击分支行 SHALL 保持当前路由，点击带路径的叶结点行或该行的 `>` 进入指示 SHALL 进入并回主视图。分支行 SHALL NOT 显示 `>`；窄屏只有带路径的叶结点行显示 `>`，宽屏和中屏的叶结点 SHALL NOT 显示。分支行内指示和窄屏叶结点 `>` SHALL 都属于整行，按到它们时 SHALL 与按到行其他位置一样处理。
 
@@ -21,10 +21,10 @@ Dart 中一级菜单 SHALL 使用 `menu` / `Menu` 命名，二级菜单 SHALL �
 - **WHEN** 用户浏览另一 OAS 实例的二级菜单并选择与当前 OAS 实例同名的任务实例
 - **THEN** 应用 SHALL 在选择后同时更新 OAS 实例和任务实例选择，并在 `/app/instances/:instanceId/argsview/:taskId` 显示新 OAS 实例的该任务实例内容
 
-#### Scenario: 宽屏左侧点击一级菜单只切换子菜单
+#### Scenario: 宽屏左侧点击一级菜单直达默认页
 
 - **WHEN** 用户在宽屏打开 `oas1` 的任务实例参数，然后点击左侧的一级菜单 `oas2`
-- **THEN** 二级菜单切换到 `oas2`，主视图 SHALL 保持 `/app/instances/oas1/argsview/:taskId`，SHALL NOT 自动进入 `/app/instances/oas2/overview`
+- **THEN** 应用 SHALL 选中 `oas2` 和其「总览」，并将主视区切换到 `/app/instances/oas2/overview`，根栈 SHALL 保持 `[/app]`
 
 #### Scenario: 宽屏浏览二级菜单保留当前目的地
 
@@ -114,10 +114,10 @@ Dart 中一级菜单 SHALL 使用 `menu` / `Menu` 命名，二级菜单 SHALL �
 
 启动页挂载后根栈 SHALL 始终只有一条记录，跨根切换和转场也不例外。`/app` 的子栈 SHALL 支持需要返回的多条历史。运行中收到有效通知目标时 SHALL 保留当前子页供返回，目标已是当前页时 SHALL NOT 重复入栈；冷启动 SHALL 在启动和进入条件满足后直接打开有效目标，不先垫主页。无效目标 SHALL NOT 绕过登录或引导。
 
-#### Scenario: 顶部切换只更新一次导航状态
+#### Scenario: 宽屏点击一级菜单只更新一次导航状态
 
-- **WHEN** 用户在宽屏顶部从 `/app/homeview` 切换到设置
-- **THEN** 一次状态更新 SHALL 同时选中设置和其「常规」二级项，并将主视区切换到 `/app/settings/generalview`；同步后的路由通知 SHALL NOT 再写一次导航状态，根栈 SHALL 保持 `[/app]`，AppBar SHALL NOT 被重新挂载或参与页面转场
+- **WHEN** 用户在宽屏顶部横排或左侧竖排从 `/app/homeview` 点击设置
+- **THEN** 一次状态更新 SHALL 同时选中设置和其「常规」二级项，并将主视区切换到 `/app/settings/generalview`；同步后的路由通知 SHALL NOT 再写一次导航状态，根栈 SHALL 保持 `[/app]`，切页 SHALL NOT 触发整个 `Scaffold` 或 AppBar 重建，只有主视区参与页面转场
 
 #### Scenario: 窄屏子栈保留一级菜单以便返回
 
