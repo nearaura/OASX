@@ -65,11 +65,11 @@
 
 修改页面声明后，在 `app/` 运行 `dart run build_runner build` 生成类型化入口。
 
-迁移目标：应用内页面切换由全局内存导航状态驱动；只有适配层可调用 `auto_route` 的 `...Path` 跳转 API，且只传已登记的绝对路径。主界面位于 `/app`，跨根切换替换根栈唯一记录。骨架使用一个路由出口装配当前主视图，不缓存多个主视图。参见 [导航路径和状态约定](../navigator/design.md#路径与路由栈迁移目标)。
+迁移目标：应用内页面切换由全局内存导航状态驱动；只有适配层可调用 `auto_route` 的 `...Path` 跳转 API，且只传已登记的绝对路径。主界面位于 `/app`，跨根切换替换根栈唯一记录。骨架使用一个路由出口装配当前主视图，不缓存多个主视图。参见 [导航路径和状态约定](../navigator/design.md#路径与路由栈)。
 
 **主视图命名**
 
-挂载到 `main_area` 的业务主视图，组件类名以 `View` 结尾，文件名以 `_view.dart` 结尾，路由路径末段直接拼接 `view`，无需连字符；设置组统一带 `settings/` 前缀，例如 `/app/settings/generalview`。独立命名的总览页使用 `/app/instances/:instanceId/overview`。任务参数的 `view` 后缀放在页面段，例如 `/app/instances/:instanceId/argsview/:taskId`。菜单页、独立页、骨架和面板沿用各自的命名。迁移后的窄屏菜单路由使用 `/app/menu` 和 `/app/menu/:section`。
+挂载到 `main_area` 的业务主视图，组件类名以 `View` 结尾，文件名以 `_view.dart` 结尾，路由路径末段直接拼接 `view`，无需连字符；设置组统一带 `settings/` 前缀，例如 `/app/settings/generalview`。独立命名的总览页使用 `/app/instances/:instanceId/overview`。任务参数的 `view` 后缀放在页面段，例如 `/app/instances/:instanceId/argsview/:taskId`。菜单页、独立页、骨架和面板沿用各自的命名。窄屏菜单路由使用 `/app/menu` 和 `/app/menu/:section`。
 
 登录使用独立路由 `/login`，替换原有 `/disconnected` 入口。`/onboarding` 继续用于首次配置。登录沿用旧版居中表单的布局，以服务器地址、用户名、密码和登录按钮为参照，使用现有独立页骨架，无主菜单、底栏或左上角返回按钮。连接与登录凭据由表单处理，URL 只记录页面位置。[旧版登录页](../../../../app/lib-bak/views/login/login_view.dart)
 
@@ -77,6 +77,7 @@
 |---|---|---|---|
 | 设置 | `SettingsView` | `settings_view.dart` | `/app/settings/generalview` |
 | 首页 | `HomeView` | `home_view.dart` | `/app/homeview` |
+| 路由层级和实际栈 | `RouteTreeView` | `route_tree_view.dart` | `/app/routetreeview` |
 | 单实例总览 | `OverviewView` | `overview_view.dart` | `/app/instances/:instanceId/overview` |
 | 任务配置 | `TaskConfigView` | `task_config_view.dart` | `/app/instances/:instanceId/taskconfigview` |
 | 实例管理 | `InstancesView` | `instances_view.dart` | `/app/instancesview` |

@@ -35,7 +35,7 @@
 
 ## 5. 测试与验收
 
-- [x] 5.1 widget 测试：壳先出现；引导未完成 → `/onboarding`；无凭据 → `/login`；有凭据 → `/homeview`。
+- [x] 5.1 widget 测试：壳先出现；引导未完成 → `/onboarding`；无凭据 → `/login`；有凭据 → `/app/homeview`。
 - [x] 5.2 管线测试：深链与显式入口等待初始化；存储失败重试保留目标和参数；文案缺失或失败走内置表；引导恢复延迟与读取失败回归。
 - [x] 5.3 `app/test/arch`：`app.dart` 不得出现 `RootGate.resolve` 或入口 `switch`；`gate/` 之外引用 `StorageGate`/`L10nGate` 为 0；`app_router.dart` 不得出现 `redirectTo: 'instances/`。
 - [x] 5.4 `cd app && flutter analyze && flutter test`。

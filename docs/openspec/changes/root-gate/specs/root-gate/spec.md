@@ -93,11 +93,11 @@
 5. 显式入口或编译期入口 → 指定页。
 6. 引导未完成 → `/onboarding`。
 7. 没有本地凭据 → `/login`。
-8. 其余 → `/homeview`。
+8. 其余 → `/app/homeview`。
 
 #### Scenario: 冷启动深链
 
-- **WHEN** 冷启动链接指向 `/instances/X/overview?tab=log`
+- **WHEN** 冷启动链接指向 `/app/instances/X/overview?tab=log`
 - **THEN** 先显示启动壳并完成本地初始化，再进入原目标并保留查询参数
 
 #### Scenario: 深链初始化失败后重试
@@ -136,7 +136,7 @@
 
 ### Requirement: 首页落点
 
-判定为“有凭据”时，落点 SHALL 是 `/homeview`。MUST NOT 落 `/instances/<id>/overview`，也 MUST NOT 读取“上次实例”来决定首屏。
+判定为“有凭据”时，落点 SHALL 是 `/app/homeview`。MUST NOT 落 `/app/instances/<id>/overview`，也 MUST NOT 读取“上次实例”来决定首屏。
 
 #### Scenario: 上次实例
 

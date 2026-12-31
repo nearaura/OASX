@@ -13,9 +13,9 @@
 | 场景 | 现在的实际行为 | 期望 |
 |---|---|---|
 | 全新安装、无实例 | 落到 `instances/oas1/overview`，实例不存在 | `/onboarding` |
-| 老用户 | 落到 `oas1` | `/homeview` |
+| 老用户 | 落到 `oas1` | `/app/homeview` |
 | 存储打不开 | 路由外层的整屏错误 | `/storage-error` |
-| 深链 `/instances/X/...` | 正常进入 X | 同 |
+| 深链 `/app/instances/X/...` | 正常进入 X | 同 |
 | 显式 `initialScreen`（测试） | 生效 | 同 |
 
 ## 2. 根门的位置
@@ -44,10 +44,10 @@ app/lib/ui/skeleton/gate/
 | 1 | 存储 | 打开、迁移、过期清理、恢复引导标记与读取凭据，任一步失败 | `/storage-error`，保留目标与显式入口 | `storage:failed` |
 | 2 | 文案 | 恢复语言偏好并读取本地缓存 | 缺失或读取失败用内置表继续；网络同步在后台执行 | — |
 | 3 | 深链 | 有可解析的业务目标 URI | 进入原目标，保留查询参数和 fragment | `link:<path>` |
-| 4 | 显式入口 | `initialScreen` 或编译期 `OASX_LAYOUT_ENTRY` 指定入口 | 进入指定页；`main` 为 `/homeview` | `explicit:main/onboarding/login` |
+| 4 | 显式入口 | `initialScreen` 或编译期 `OASX_LAYOUT_ENTRY` 指定入口 | 进入指定页；`main` 为 `/app/homeview` | `explicit:main/onboarding/login` |
 | 5 | 判定 | 引导未完成 | `/onboarding` | `onboarding:first-run` |
 | 6 | 判定 | 没有本地凭据 | `/login` | `login:no-credentials` |
-| 7 | 判定 | 其余 | `/homeview` | `home:ready` |
+| 7 | 判定 | 其余 | `/app/homeview` | `home:ready` |
 | 8 | 预热 | 持久化档位为「最高」且 Windows / Linux、shader filter 可用 | 右下角提示卡上屏后等首帧光栅化，再进入目标；超时/失败记录后继续 | `glassWarmUpStarted` / `glassWarmUpFinished` |
 
 - 深链优先决定最终落点，存储与文案初始化在进入目标前完成。
@@ -90,7 +90,7 @@ Windows 上 premium 多通道 shader 的首次光栅化会占住 raster 线程�
 - 只读本地，不发起网络；
 - 凭据只判“存在”，不判“有效”——失效由后续 401 处理；两项都不另存第二份镜像。
 
-> 现状：引导标记已接通读写；登录域凭据键与写入点尚未实现。完成引导当次进入 `/homeview`，下次普通启动落 `/login`。实例缓存及 OAS 同步由首页与连接域后续接入。
+> 现状：引导标记已接通读写；登录域凭据键与写入点尚未实现。完成引导当次进入 `/app/homeview`，下次普通启动落 `/login`。实例缓存及 OAS 同步由首页与连接域后续接入。
 
 ## 5. 文件依赖与主要接口
 
@@ -148,9 +148,9 @@ final gateGlassWarmUpProvider = Provider<GlassWarmUp>(...);
 
 `GatePage` 首帧显示壳，在首帧后启动一次异步管线。依次读取事实（成功时顺带读取持久化玻璃档位）、恢复本地文案，检查页面仍 mounted 后判定。深链与显式入口也执行这条管线。文案失败由文案阶段降级，存储或事实失败记录后导航错误页。两个启动 provider 禁用 Riverpod 自动重试，存储失败由用户显式重试，文案失败立即降级。
 
-判定后、`replaceAll` 前，Windows / Linux 的「最高」档位执行预热（§3.1）；标准档与其他平台直接导航。预热超时 90 秒，日志事件为 `glassWarmUpStarted` / `glassWarmUpFinished`，后者 reason 为耗时毫秒或 `timeout`。
+判定后、提交导航状态前，Windows / Linux 的「最高」档位执行预热（§3.1）；标准档与其他平台直接导航。预热超时 90 秒，日志事件为 `glassWarmUpStarted` / `glassWarmUpFinished`，后者 reason 为耗时毫秒或 `timeout`。
 
-成功后记录落点与 reason，根路由 `replaceAll` 到匹配的目标路由，避免保留 `/gate` 返回栈。reason 只含 URI 的 path，日志不写 query、fragment 或凭据。
+成功后记录落点与 reason，向 `navigationProvider` 提交绝对地址，由适配层 `replacePath` 替换根页，避免保留 `/gate` 返回栈。reason 只含 URI 的 path，日志不写 query、fragment 或凭据。
 
 ### 5.5 依赖方向
 
@@ -163,21 +163,21 @@ final gateGlassWarmUpProvider = Provider<GlassWarmUp>(...);
 
 ## 6. 首页与实例总览
 
-- 首页 `/homeview` 是显式 main 或第 7 步的落点，见 `home` 域。
-- 实例总览 `/instances/:instanceId/overview` 是二级页面，从首页或实例列表进入。
+- 首页 `/app/homeview` 是显式 main 或第 7 步的落点，见 `home` 域。
+- 实例总览 `/app/instances/:instanceId/overview` 是二级页面，从首页或实例列表进入。
 - 上次实例不进判定：它不是启动落点，首页需要时自己读。
 
 ## 7. 路由接线
 
 - `deepLinkBuilder` 委托根门，冷启动传入完整 URI，已完成启动后原样放行。`/gate` 与 `/storage-error` 自身不作为业务目标。
 - 删除 `Skeleton` 下的 `RedirectRoute(path: '', redirectTo: 'instances/oas1/overview')`，不保留任何业务默认子路由。
-- `/onboarding` 完成后跳 `/homeview`（`OnboardingPage._complete` 的 `replacePath('/')` 一并改掉）。
+- `/onboarding` 完成后跳 `/app/homeview`；从连接设置进入时归还原地址，不在根栈保留旧页面。
 - `/storage-error` 是顶层路由，重试回 `/gate`，保留原始目标与显式入口。
 - `app.dart` 不保留入口 `switch`。
 
 ## 8. 代码质量管理体系
 
-- **测试边界**：§3 每条判定分支一条（字面量输入，断言 `(落点, reason)`）；管线（存储失败 → `/storage-error`、重试成功 → 回 `/gate`、文案缺失 → 内置表）；预热（Windows + premium 等待、standard/非桌面不调用、抛错仍导航）；四条 `testWidgets`（壳先出现、引导未完成 → `/onboarding`、无凭据 → `/login`、有凭据 → `/homeview`）。测试位置：`test/ui/skeleton`、`test/page_skeleton_test.dart`。
+- **测试边界**：§3 每条判定分支一条（字面量输入，断言 `(落点, reason)`）；管线（存储失败 → `/storage-error`、重试成功 → 回 `/gate`、文案缺失 → 内置表）；预热（Windows + premium 等待、standard/非桌面不调用、抛错仍导航）；四条 `testWidgets`（壳先出现、引导未完成 → `/onboarding`、无凭据 → `/login`、有凭据 → `/app/homeview`）。测试位置：`test/ui/skeleton`、`test/page_skeleton_test.dart`。
 - **守卫**（`test/arch`）：`app_router.dart` 不得出现 `redirectTo: 'instances/`；`app.dart` 不得出现 `RootGate.resolve` 或入口 `switch`；`gate/` 之外引用 `StorageGate`/`L10nGate` 为 0；`gate.dart` 不得 import `store/`。
 - **平台验证**：桌面 / 移动端 / Web 各走一次全新安装、老用户、深链、存储失败重试；Web 另看 `#/`。
 
@@ -191,7 +191,7 @@ final gateGlassWarmUpProvider = Provider<GlassWarmUp>(...);
 | 门的位置 | 没有路由，逻辑寄居在 `app.dart` | 自己的路由 `/gate` 与目录 `skeleton/gate/` |
 | 存储 / 文案 | 包在路由外层的两堵墙 | 门内按顺序走的两个阶段 |
 | 存储失败 | 门内错误重试 | `/storage-error` 路由，可重试 / 清理后回门 |
-| 落点 | main 落实例总览 | 首页 `/homeview` |
+| 落点 | main 落实例总览 | 首页 `/app/homeview` |
 
 一句话：v1 的“门”是一个藏在装配层里的 `switch`；这一版它有门牌（`/gate`）、有客厅（插画壳）、有门厅（存储 / 文案）。
 

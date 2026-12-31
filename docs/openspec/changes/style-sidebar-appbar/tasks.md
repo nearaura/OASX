@@ -23,10 +23,10 @@
 ## 3. 窄屏液态玻璃底栏
 
 - [ ] 3.1 窄屏底栏由 `NavigationBar` 换成 `GlassTabBar.bottom`，使用与宽屏顶部胶囊相同的液态玻璃胶囊模板：视觉、玻璃、圆角、间距、指示器、按压和切换动效与库 demo 一模一样，不使用自制近似实现。
-- [ ] 3.2 窄屏底栏改为四个等宽 tab，顺序固定为：主视图 → 空 tab → 空 tab → `/menu`；“主视图”回到原有主视图目的地，`/menu` 打开原一级菜单路由。
+- [ ] 3.2 窄屏底栏改为四个等宽 tab，顺序固定为：主视图 → 空 tab → 空 tab → `/app/menu`；“主视图”回到原有主视图目的地，`/app/menu` 打开原一级菜单路由。
 - [ ] 3.3 空 tab 可点击并显示选中态，但不改变业务路由、当前实例或任务；空 tab 不注册业务路由，不设计图标、名称和未来用途。
-- [ ] 3.4 窄屏 `NarrowLayout` 增加本地视觉选中态（空 tab 选中不导航）；菜单页/二级菜单页返回按钮及 `/menu` 路由语义保持不变；进入菜单页时底栏视觉选中项与路由匹配；`AppTitleBar` 在窄屏保持不变（含次级菜单返回按钮）。
-- [ ] 3.5 补充窄屏四 tab、空 tab 不导航、`/menu` 最右侧返回行为的 widget 测试。
+- [ ] 3.4 窄屏 `NarrowLayout` 增加本地视觉选中态（空 tab 选中不导航）；菜单页/二级菜单页返回按钮及 `/app/menu` 路由语义保持不变；进入菜单页时底栏视觉选中项与路由匹配；`AppTitleBar` 在窄屏保持不变（含次级菜单返回按钮）。
+- [ ] 3.5 补充窄屏四 tab、空 tab 不导航、`/app/menu` 最右侧返回行为的 widget 测试。
 
 ## 4. 文档、覆盖关系与验证
 
@@ -38,8 +38,8 @@
 ## 5. 布局架构重构
 
 - [ ] 5.1 在 `state/skeleton/` 建立三组状态与组合状态：`share_state.dart`（`ShareState`，共享派生状态）、`screen/`（`screen_base_state.dart` 基类 + `wide_screen_state.dart` / `medium_screen_state.dart` / `narrow_screen_state.dart` 三个屏幕状态）、`platform/`（`platform_base_state.dart` 基类 + `windows`/`macos`/`linux`/`android`/`ios`/`web` 六个平台状态实现）、`layout_shell_state.dart`（`LayoutShellState` 组合 `ShareState` + `ScreenBaseState` + `PlatformBaseState`）；标题栏高度（50dp / `kToolbarHeight`）保留为 `AppTitleBar` 常量，不进平台状态。另提供共享导航动作入口（建议 `ShellNavigation` / `shellNavigationProvider`），承载 `open(path)`、`browse(primaryId)`、`openMenu()`、`returnToMain()` 及「一级 id → 业务路径」映射；保留 `navigationProvider` 为单一写入方。
-- [x] 5.2 在 `layout/menu/`、`layout/submenu/` 落地布局侧菜单组件：`menu.dart`/`submenu.dart` 分别是唯一入口，按屏幕返回 `WideMenu`/`MediumMenu`/`NarrowMenu` 与 `WideSubmenu`/`MediumSubmenu`/`NarrowSubmenu`；组件自行读取状态与菜单数据、调用 `ShellNavigation`，不接收回调透传；两目录互不引用，守卫继续使用 `app/test/arch/menu_boundary_test.dart`、`submenu_boundary_test.dart`；`ui/common/navigator/menu_view.dart` 的 `PrimaryMenu` 保留为展示组件供窄屏 `/menu` 路由页使用。
+- [x] 5.2 在 `layout/menu/`、`layout/submenu/` 落地布局侧菜单组件：`menu.dart`/`submenu.dart` 分别是唯一入口，按屏幕返回 `WideMenu`/`MediumMenu`/`NarrowMenu` 与 `WideSubmenu`/`MediumSubmenu`/`NarrowSubmenu`；组件自行读取状态与菜单数据、调用 `ShellNavigation`，不接收回调透传；两目录互不引用，守卫继续使用 `app/test/arch/menu_boundary_test.dart`、`submenu_boundary_test.dart`；`ui/common/navigator/menu_view.dart` 的 `Menu` 保留为展示组件供窄屏 `/app/menu` 路由页使用。
 - [ ] 5.3 收敛 `Layout` 入参为唯一 `mainArea`，删除 `title`、`submenuTitle`、`groupId`、`narrowPage`、`menu`、`submenu`、`openMenu`、`returnToMain` 透传；`Layout` 不再读 `settingsProvider`、不再持有 `_menusVisible`。
 - [ ] 5.4 改造 `WideLayout`、`MediumLayout`、`NarrowLayout`：各自构建 `AppTitleBar`、一级/二级菜单壳与窄屏底栏，只摆放 `mainArea`；`WideLayout` 自读 `wideMenuPlacement` 与选中态并持有 `_menusVisible`、`_submenuWidth`，其 `select()` 路径映射移入共享导航动作；`MediumLayout` 选完用局部 `afterSelect` 关抽屉；`NarrowLayout` 从路由派生页态并保留本地 `_emptyTab`。
-- [ ] 5.5 `skeleton.dart` 只提供路由出口 `mainArea`：不再构造 `PrimaryMenu`/`SecondaryMenu`、不拼标题文案；`AppUpdateHost`、`StarPromptHost` 移到 `Layout` 外层，`menuOpen` 改为按当前路由是否属于 `/menu*` 派生。
+- [ ] 5.5 `skeleton.dart` 只提供路由出口 `mainArea`：不再构造 `Menu`/`SubMenu`、不拼标题文案；`AppUpdateHost`、`StarPromptHost` 移到 `Layout` 外层，`menuOpen` 改为按当前路由是否属于 `/app/menu*` 派生。
 - [ ] 5.6 迁移相关测试（`page_skeleton_test.dart`、`sidebar_appbar_windows_test.dart` 及菜单断言）并确认 `test/arch` 守卫通过；同步 `docs/openspec/changes/skeleton/design.md` 与 `docs/architecture.md` 的布局职责描述。

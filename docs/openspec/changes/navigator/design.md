@@ -48,7 +48,9 @@ Dart 标识符统一用 `menu` / `Menu` 表示一级菜单，用 `subMenu` / `Su
 |---|---|---|
 | 主页 | 主页 | `/app/homeview` |
 | 设置 | 通用设置（菜单文案「常规」） | `/app/settings/generalview` |
-| OAS 实例 | 总览 | `/app/instances/:instanceId/overview` |窄屏点击分组则进入 `/app/menu/:section`。
+| OAS 实例 | 总览 | `/app/instances/:instanceId/overview` |
+
+窄屏点击分组则进入 `/app/menu/:section`。
 
 窄屏从 `/app/instances/oas1/overview` 打开 `/app/menu`，点 `oas2` 进入 `/app/menu/oas2`。此时仍可从底栏左侧回到 `oas1` 的总览。选「总览」后进入 `/app/instances/oas2/overview`，选任务实例 `daily` 后进入 `/app/instances/oas2/argsview/daily`。设置同理，从 `/app/menu/settings` 选择「外观」后进入 `/app/settings/appearanceview`。
 
@@ -66,7 +68,7 @@ Dart 标识符统一用 `menu` / `Menu` 表示一级菜单，用 `subMenu` / `Su
 - **`/app` 内允许多条子栈记录。** 窄屏从 `/app/menu` 点进 `/app/menu/xxx` 时，根栈仍是 `[/app]`，MainArea 子栈为 `[/app/menu, /app/menu/xxx]`，返回先在状态中移除最后一条，再由适配层按 `/app/menu` 同步实际栈。顶部一级菜单切换替换子栈栈顶，不增加历史。地址表示到哪里，导航动作决定如何改变历史；直接打开 `/app/menu/xxx` 不会自动把 `/app/menu` 压栈。
 - **通知也走同一个绝对路径入口。** 应用内通知、系统通知和托盘不直接操作根栈。已有 `/app` 时，在子栈打开有效的通知目标，保留当前页供返回；目标就是当前页时不重复入栈。冷启动时，只有解析出有效目标的点击才交给启动流程，等启动和进入条件满足后直接打开目标，不先垫一页主页；无目标或失效目标保持原流程，不绕过登录或引导。验证运行中点击、重复点击和冷启动分别只保留一个根页。
 
-本文所列 `/app/...` 和标识符是迁移目标。宽屏顶部先迁移为状态驱动，使用现有绝对地址 `/homeview`、`/settings/generalview`、`/instances/:instanceId/overview`。适配层用 `navigatePath` 复用现有外壳，再清理残留的旧子页以保持替换语义；路由通知不重复提交导航状态。其他页面入口仍待迁移。常驻通知保存的是目标类型和标识，恢复后由当前代码生成新路径；旧外部深链是否兼容仍需单独决定。
+`/` 是默认启动地址，不是主界面路由。`/app` 入口落到 `/app/homeview`。路由表在 `/app` 节点下使用相对模板；状态和跳页 API 始终接收完整绝对地址。适配层用 `navigatePath` 复用外壳；替换时只在转场结束后清理不属于新历史的旧子页。路由通知不反写状态。常驻通知恢复后由当前代码生成新路径；不再匹配旧的无 `/app` 前缀业务地址。主页的「路由层级」页 `/app/routetreeview` 分别列出注册树、根栈、MainArea 子栈，逐行先显示绝对路径，再显示路由名称。
 
 ### 实例和窄屏菜单路由
 

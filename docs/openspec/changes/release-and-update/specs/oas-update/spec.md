@@ -8,7 +8,7 @@
 
 ### Requirement: OAS 本体更新使用独立页面与状态
 
-OAS 本体更新 SHALL 拥有独立页面、入口和状态，入口固定在 Home 菜单，路由为 `/updaterview`；整个客户端只有一份 OAS 本体更新。MUST NOT 与 OASX 前端更新共用页面、面板、进度、失败信息或操作；MUST NOT 按实例或主机拆分；OAS 更新页面的路由、状态和通知 MUST NOT 接收 `instanceId` 或 `hostId` 作为更新目标。
+OAS 本体更新 SHALL 拥有独立页面、入口和状态，入口固定在 Home 菜单，路由为 `/app/updaterview`；整个客户端只有一份 OAS 本体更新。MUST NOT 与 OASX 前端更新共用页面、面板、进度、失败信息或操作；MUST NOT 按实例或主机拆分；OAS 更新页面的路由、状态和通知 MUST NOT 接收 `instanceId` 或 `hostId` 作为更新目标。
 
 #### Scenario: 两个更新界面互不聚合
 
@@ -18,7 +18,7 @@ OAS 本体更新 SHALL 拥有独立页面、入口和状态，入口固定在 Ho
 #### Scenario: OAS 更新入口固定在 Home
 
 - **WHEN** 用户打开 Home 菜单
-- **THEN** 只有一个 OAS 本体更新入口，地址为 `/updaterview`；实例菜单不提供单独的 OAS 更新入口
+- **THEN** 只有一个 OAS 本体更新入口，地址为 `/app/updaterview`；实例菜单不提供单独的 OAS 更新入口
 
 #### Scenario: 切换实例或主机不改变 OAS 更新对象
 
@@ -74,7 +74,7 @@ OAS 本体更新失败、连接断开或当前部署不支持更新时，SHALL �
 
 ### Requirement: 更新提示带对象与目标
 
-OAS 本体更新产生的应用内提示、未读或徽章 SHALL 标明更新对象是 OAS 本体；MUST NOT 与 OASX 前端更新合并成无法区分对象的一条提示。发现可用 OAS 本体更新时，通知域 SHALL 把该更新信息同步写入通知中心的更新类别，不依赖通知开关是否允许弹出横幅或系统通知；记录 OAS 本体对象、版本、构建（OAS 提供时）、发行说明和通知时间，并按通知域的半年规则持久化，到期删除整条记录；点击只进入 OAS 本体更新页面 `/updaterview`，不直接执行更新或重启。
+OAS 本体更新产生的应用内提示、未读或徽章 SHALL 标明更新对象是 OAS 本体；MUST NOT 与 OASX 前端更新合并成无法区分对象的一条提示。发现可用 OAS 本体更新时，通知域 SHALL 把该更新信息同步写入通知中心的更新类别，不依赖通知开关是否允许弹出横幅或系统通知；记录 OAS 本体对象、版本、构建（OAS 提供时）、发行说明和通知时间，并按通知域的半年规则持久化，到期删除整条记录；点击只进入 OAS 本体更新页面 `/app/updaterview`，不直接执行更新或重启。
 
 #### Scenario: OAS 本体发现新版本
 
@@ -89,7 +89,7 @@ OAS 本体更新产生的应用内提示、未读或徽章 SHALL 标明更新对
 #### Scenario: OAS 更新通知不带实例或主机目标
 
 - **WHEN** 通知域写入一条 OAS 本体更新
-- **THEN** 记录不带实例或主机字段；点击固定进入 `/updaterview`，不因当前实例或主机不同而生成不同目标
+- **THEN** 记录不带实例或主机字段；点击固定进入 `/app/updaterview`，不因当前实例或主机不同而生成不同目标
 
 #### Scenario: 两类更新同时可用
 
@@ -99,4 +99,4 @@ OAS 本体更新产生的应用内提示、未读或徽章 SHALL 标明更新对
 #### Scenario: 同一个 OAS 更新重复返回
 
 - **WHEN** OAS 反复返回同一版本更新
-- **THEN** 通知中心保留一条按稳定身份去重的 OAS 本体更新记录，不按实例或主机拆分；点击进入同一个 `/updaterview` 页面
+- **THEN** 通知中心保留一条按稳定身份去重的 OAS 本体更新记录，不按实例或主机拆分；点击进入同一个 `/app/updaterview` 页面
