@@ -244,7 +244,7 @@ app/lib/ui/
 | `state/navigation_state.dart` | `navigationProvider` | 增加 `isMenuRoute`、`menuSection` 与 `openMenuRoute`，供共享状态与标题派生使用 |
 | `state/skeleton/share_state.dart` | `ShareState` | 所有屏幕/平台共用的派生状态：`active`、`selectedGroupId`、`returnPath`、`isMenuRoute`、`menuSection`（`pageTitle` 不放这里，归 `AppBarState`） |
 | `state/skeleton/screen/screen_base_state.dart` | `ScreenBaseState` | 屏幕状态基类；宽/中/窄各写一个子类 |
-| `state/skeleton/screen/wide_screen_state.dart` | `WideScreenState` | 宽屏特有状态：`placement`、`menusVisible`、`submenuWidth`（含 `wideScreenStateProvider`） |
+| `state/skeleton/screen/wide_screen_state.dart` | `WideScreenState` | 宽屏运行时状态：`menusVisible`、`submenuWidth`（含 `wideScreenStateProvider`），不保存菜单位置。 |
 | `state/skeleton/screen/medium_screen_state.dart` | `MediumScreenState` | 中屏特有状态；当前无额外字段，仅作为屏幕类型占位 |
 | `state/skeleton/screen/narrow_screen_state.dart` | `NarrowScreenState` | 窄屏特有状态：`emptyTab`（`NarrowEmptyTab?`，空 tab 视觉选中） |
 | `state/skeleton/platform/platform_base_state.dart` | `PlatformBaseState` | 平台状态基类；声明各平台壳差异（如 `usesCustomWindowChrome`） |
@@ -274,7 +274,7 @@ Skeleton._MainFrame
 ```
 
 - `Skeleton` 不再 import/构造 `Menu`、`SubMenu`，不再拼 `OASX · xxx` 标题；只 watch 路由与必要的导航数据。
-- `Layout` 不再读 `settingsProvider`，不再持有 `_menusVisible`；宽屏模式、`_menusVisible`、`_submenuWidth` 归 `WideScreenState`（由 `WideLayout` 持有并组成 `LayoutShellState`），`_emptyTab` 归 `NarrowScreenState`；`MediumLayout` 无额外状态。
+- `Layout` 不再读 `settingsProvider`，不再持有 `_menusVisible`；菜单位置只由 `settingsProvider` 保存，宽屏布局、AppBar 和菜单直接订阅设置。`WideScreenState` 只保存宽屏菜单的显隐和宽度，切换位置不会重置这两项，`_emptyTab` 归 `NarrowScreenState`；`MediumLayout` 无额外状态。
 - `layout/menu/` 依赖：`menuProvider`、`ShareState`（`shareStateProvider`）、`ShellNavigation`、`glass_capsule.dart`、`ui/common/navigator/menu_view.dart`（复用展示项）；`wide_top_navigation.dart` 仍依赖 `liquid_glass_widgets` 公开 API。
 - `layout/submenu/` 依赖：`subMenuProvider` / `ui/submenu/menu_view.dart` 的 `SubMenu`、`ThemeSurface`、`ShellNavigation`；不依赖 `layout/menu/`。
 - 布局不 import `app_router.dart`，不调 `AutoRouter`，不拼业务路径；路由层仍由 `ui/skeleton/router/` 负责。
@@ -326,7 +326,7 @@ app/lib/state/skeleton/
 | `state/settings_state.dart` | 现有 `AppSettings`、`SettingsController`；新增枚举 `WideMenuPlacement`（建议，值 `left`、`top`） | 修改 | 在现有 `ui.theme_mode` 记录中增加宽屏模式字段，默认 `left`；用 `persist` 读回，解码未知值回落 `left`；设置页写入、`WideLayout` 读取。不新增存储键、不改 `store/` 门面 |
 | `ui/settings/appearance_page.dart` | 现有 `AppearancePage` | 修改 | 在现有“外观”分组中加入“宽屏菜单布局”设置行，使用已有 `SettingsTile` + `showAppMenu`；调用 `SettingsController` 写入模式 |
 | `ui/skeleton/layout/layout.dart` | 现有 `Layout`、`_LayoutState` | 修改 | 入参收敛为 `mainArea`；按 `WindowLayout.forSize` 分发 `WideLayout` / `MediumLayout` / `NarrowLayout`，不再读 `settingsProvider`、不再持有 `_menusVisible`；保留 `LiquidGlassScope`、`ThemeBackdrop` 与 `_mainAreaKey` 保活 |
-| `ui/skeleton/layout/wide.dart` | 现有 `WideLayout` | 修改 | 入参只有 `mainArea`；读 `WideScreenState` 的 `placement`、`menusVisible`、`submenuWidth`，自建 `SkeletonAppBar`、`SkeletonMenu`、`SkeletonSubmenu` 与拖拽手柄；`select()` 的 id→路径映射移入 `ShellNavigation.openPrimary` |
+| `ui/skeleton/layout/wide.dart` | 现有 `WideLayout` | 修改 | 入参只有 `mainArea`；从设置读取菜单位置，从 `WideScreenState` 读取 `menusVisible` 和 `submenuWidth`，自建 `SkeletonAppBar`、`SkeletonMenu`、`SkeletonSubmenu` 与拖拽手柄；`select()` 的 id→路径映射移入 `ShellNavigation.openPrimary` |
 | `ui/skeleton/layout/medium.dart` | 现有 `MediumLayout` | 修改 | 入参只有 `mainArea`；自建 `SkeletonAppBar`、`Drawer` 与 `MenuColumns(SkeletonMenu, SkeletonSubmenu)`；`MediumSubmenu` 选完关闭抽屉 |
 | `ui/skeleton/layout/narrow.dart` | 现有 `NarrowLayout` | 修改 | 入参只有 `mainArea`；自建 `SkeletonAppBar` 与四 tab `GlassTabBar.bottom`；空 tab 状态用 `NarrowScreenState`（`NarrowEmptyTab`），页态由 `ShareState` 路由字段派生 |
 | `ui/skeleton/layout/menu/` | `SkeletonMenu`、`WideMenu`、`MediumMenu`、`NarrowMenu`、`WideTopNavigation` | 新增 | `menu.dart` 为唯一入口；读 `ShareState` 与菜单数据、调 `ShellNavigation`；不得引用 `layout/submenu/` |
