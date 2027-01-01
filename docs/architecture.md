@@ -403,7 +403,7 @@ Dart 侧 `xxx_bridge.dart` 对应原生侧同名类，通道名 `oasx/platform/x
 | `app/assets/` | Flutter 打包资源，由真源同步或生成，应可完整重建。 |
 | 各端运行器的资源目录 | 平台要求的资源，由对应工具生成，例如应用图标。 |
 
-- 目前 `app/assets/` 中的真源待迁。应用图标用 `dart run flutter_launcher_icons` 生成，已跟踪的产物和输入一并提交，构建产物留在 Git 之外。
+- 应用图标以 `app/assets/images/Icon-app.png` 为母图，平台资源与输入一并提交。更新流程见 [应用 Logo 资源](app-logo.md)。
 - 生成物通过修改输入后重生成维护。资产路径检查待接入 `app/tool/check_assets.py`，已跟踪产物在 CI 重生成后用 `git diff --exit-code` 校验。
 
 ## 7. 关键约束速查
