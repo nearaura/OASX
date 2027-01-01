@@ -199,7 +199,7 @@ void main() {
     expect(find.byTooltip('收起菜单'), findsOneWidget);
     tester.view.physicalSize = const Size(500, 500);
     await tester.pumpAndSettle();
-    expect(find.byTooltip('打开菜单抽屉'), findsOneWidget);
+    expect(find.byTooltip('展开菜单'), findsOneWidget);
     tester.view.physicalSize = const Size(720, 1000);
     await tester.pumpAndSettle();
     expect(find.byType(GlassTabBar), findsOneWidget);
@@ -254,7 +254,7 @@ void main() {
     tester,
   ) async {
     await openApp(tester, const Size(820, 900));
-    await tester.tap(find.byTooltip('打开菜单抽屉'));
+    await tester.tap(find.byTooltip('展开菜单'));
     await tester.pumpAndSettle();
     expect(
       tester.widget<Drawer>(find.byType(Drawer)).backgroundColor,
@@ -293,7 +293,7 @@ void main() {
       const Size(820, 900),
       initialPath: '/app/settings/appearanceview',
     );
-    await tester.tap(find.byTooltip('打开菜单抽屉'));
+    await tester.tap(find.byTooltip('展开菜单'));
     await tester.pumpAndSettle();
     final settings = find.descendant(
       of: find.byKey(const ValueKey('primary-menu')),

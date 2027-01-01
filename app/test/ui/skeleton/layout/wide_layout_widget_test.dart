@@ -15,7 +15,12 @@ import 'package:oasx/ui/ui_state/skeleton/wide_screen_state.dart';
 import '../../../store/support/storage_test_support.dart';
 
 final _toggle = find.byKey(const ValueKey('wide-menu-toggle'));
-final _logoFrame = find.byKey(const ValueKey('wide-menu-logo-frame'));
+final _logoFrame = find
+    .ancestor(
+      of: find.byKey(const ValueKey('menu-logo-frame')),
+      matching: find.byType(Positioned),
+    )
+    .first;
 
 double? _logoOffset(WidgetTester tester) =>
     tester.widget<Positioned>(_logoFrame).left;
@@ -89,13 +94,27 @@ void main() {
 
     expect(_toggle, findsOneWidget);
     expect(_logoOffset(tester), -330);
-    expect(tester.widget<IconButton>(_toggle).tooltip, 'menuCollapse'.tr());
+    expect(
+      tester
+          .widget<IconButton>(
+            find.descendant(of: _toggle, matching: find.byType(IconButton)),
+          )
+          .tooltip,
+      'menuCollapse'.tr(),
+    );
     await tester.tap(_toggle);
     await tester.pumpAndSettle();
 
     expect(find.byKey(const ValueKey('secondary-menu')), findsNothing);
     expect(_logoOffset(tester), -690);
-    expect(tester.widget<IconButton>(_toggle).tooltip, 'menuExpand'.tr());
+    expect(
+      tester
+          .widget<IconButton>(
+            find.descendant(of: _toggle, matching: find.byType(IconButton)),
+          )
+          .tooltip,
+      'menuExpand'.tr(),
+    );
     expect(find.byKey(const ValueKey('main-area')), findsOneWidget);
     expect(find.byKey(const ValueKey('wide-top-navigation')), findsOneWidget);
 
@@ -118,7 +137,7 @@ void main() {
         .getRect(find.byKey(const ValueKey('secondary-menu')))
         .left;
     expect(submenuLeft - scaffoldLeft, 10);
-    final logo = find.byKey(const ValueKey('wide-menu-logo'));
+    final logo = find.byKey(const ValueKey('menu-logo'));
     expect(tester.getRect(logo).left, submenuLeft);
     expect(tester.getSize(logo), const Size.square(30));
 
@@ -139,6 +158,46 @@ void main() {
     expect(tester.getSize(sidebar).width, initialWidth + 20);
     expect(tester.widget(find.byType(Scaffold)), same(scaffold));
     expect(tester.widget(find.byType(AppTitleBar)), same(appBar));
+  });
+
+  testWidgets('竖排 Logo 与一级菜单图标共用中心线', (tester) async {
+    await _pumpWideLayout(tester);
+    final logo = find.byKey(const ValueKey('menu-logo'));
+    final railIcon = find
+        .descendant(
+          of: find.byKey(const ValueKey('primary-menu')),
+          matching: find.byType(Icon),
+        )
+        .first;
+    final center = tester.getCenter(railIcon).dx;
+    expect(tester.getCenter(logo).dx, center);
+
+    await tester.tap(_toggle);
+    await tester.pumpAndSettle();
+    expect(tester.getCenter(logo).dx, center);
+  });
+
+  testWidgets('顶部 Logo 到首项在不同宽度下都留 12 dp', (tester) async {
+    final container = await _pumpWideLayout(tester);
+    await container
+        .read(settingsProvider.notifier)
+        .setWideMenuPlacement(WideMenuPlacement.top);
+    await tester.pumpAndSettle();
+
+    final logo = find.byKey(const ValueKey('menu-logo'));
+    final homeIcon = find.descendant(
+      of: find.byKey(const ValueKey('wide-top-home')),
+      matching: find.byType(Icon),
+    );
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    for (final width in [800.0, 360.0]) {
+      await tester.binding.setSurfaceSize(Size(width, 600));
+      await tester.pumpAndSettle();
+      expect(
+        tester.getRect(homeIcon).left - tester.getRect(logo).right,
+        closeTo(12, .5),
+      );
+    }
   });
 
   testWidgets('换菜单位置时保留二级菜单的收起状态和宽度', (tester) async {

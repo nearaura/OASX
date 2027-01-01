@@ -245,7 +245,7 @@ void main() {
         const Size(820, 900),
         initialPath: '/app/instances/oas1/overview',
       );
-      await tester.tap(find.byTooltip('打开菜单抽屉'));
+      await tester.tap(find.byTooltip('展开菜单'));
       await tester.pumpAndSettle();
       final container = ProviderScope.containerOf(
         tester.element(find.byType(OasxApp)),
