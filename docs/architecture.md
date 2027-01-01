@@ -181,12 +181,14 @@ main.dart (ProviderScope)
 
 仓库资产守卫：`app/test/arch/repo_assets_guard_test.dart`。两条规则：
 
-- `docs/` 不收 `.png/.jpg/.jpeg/.gif/.webp/.bmp` 等位图；UI 截图作为 PR 附件上传，不进 git 历史，人工验证记录只写文字。
-- 被 git 跟踪的单文件不超过 512 KB；超限文件须显式登记在 `_allowedLargeFiles`，该清单只减不增，体积降下来或删除后同步删掉。
+- `docs/` 不收 PNG、GIF、WebP 等位图，扩展名以 `app/tool/repo_asset_policy.json` 为准；UI 截图作为 PR 附件上传，不进 git 历史，人工验证记录只写文字。
+- 被 git 跟踪的单文件不超过 512 KB；超限文件须显式登记在 `allowedLargeFiles`，该清单定义在 `app/tool/repo_asset_policy.json`，只减不增，体积降下来或删除后同步删掉。
 
 守卫用 `git ls-files -z` 取跟踪文件，因此未跟踪的临时文件不会误报，一旦 `git add` 了违规文件就会在本地和 CI 报红并列出路径。
 
-运行命令见 [CONTRIBUTING.md 的「常用检查」](../CONTRIBUTING.md#常用检查) 的架构守卫行。
+CI 的 `Check asset history` 检查 PR 和集成分支推送所新增的每个提交。它从 Git 读取当时写入的文件路径和 Blob 大小，后续删除违规文件也会报告最初的提交。仅修改文档的 PR 同样执行此检查。
+
+运行命令见 [CONTRIBUTING.md 的「常用检查」](../CONTRIBUTING.md#常用检查)。
 
 - 写法守卫由 packages/style_lints 的 prefer_exui_chain 在 `dart run style_lints`、CI 的 `flutter analyze` 与 IDE 中执行（本地 `flutter analyze` 一律带 `--no-plugins`），结合实际元素身份、参数类型和支持范围要求使用链式写法。插件测试验证报告与合法原生输入放行。app/test/arch/style_boundary_test.dart 负责样式扩展定义位置和依赖边界，具体规则见 style-system 设计的「代码质量管理体系」。
 - 生成物（`*.gr.dart`、`*.g.dart`、`*.freezed.dart`）不参与分层判断：`app_router.gr.dart` 需要引用所有页面。
