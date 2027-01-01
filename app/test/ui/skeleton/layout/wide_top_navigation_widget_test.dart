@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
+import 'package:liquid_glass_widgets/widgets/shared/glass_effect.dart';
 import 'package:oasx/platform/desktop/window_chrome.dart';
 import 'package:oasx/ui/common/layout/app_title_bar.dart';
 import 'package:oasx/ui/common/navigator/menu_data.dart';
@@ -131,22 +132,26 @@ Future<void> _pumpStrip(
   ValueNotifier<int> selection, {
   List<GlassTab> tabs = _tabs,
   ValueChanged<int>? onSelect,
+  GlassQuality quality = GlassQuality.premium,
 }) async {
   await tester.pumpWidget(
-    MaterialApp(
-      home: Align(
-        alignment: Alignment.topLeft,
-        child: DefaultTextStyle(
-          style: const TextStyle(fontFamily: 'AppBar font'),
-          child: ValueListenableBuilder<int>(
-            valueListenable: selection,
-            builder: (context, index, _) => TopGlassTabStrip(
-              tabs: tabs,
-              selectedIndex: index,
-              onTabSelected: (index) {
-                selection.value = index;
-                onSelect?.call(index);
-              },
+    GlassTheme(
+      data: GlassThemeData(light: GlassThemeVariant(quality: quality)),
+      child: MaterialApp(
+        home: Align(
+          alignment: Alignment.topLeft,
+          child: DefaultTextStyle(
+            style: const TextStyle(fontFamily: 'AppBar font'),
+            child: ValueListenableBuilder<int>(
+              valueListenable: selection,
+              builder: (context, index, _) => TopGlassTabStrip(
+                tabs: tabs,
+                selectedIndex: index,
+                onTabSelected: (index) {
+                  selection.value = index;
+                  onSelect?.call(index);
+                },
+              ),
             ),
           ),
         ),
@@ -272,6 +277,50 @@ void main() {
       _expectLensCovers(tester, _tab('inst0'));
       expect(tester.takeException(), isNull);
     });
+  }
+
+  for (final (quality, overflow) in [
+    (GlassQuality.standard, false),
+    (GlassQuality.standard, true),
+    (GlassQuality.premium, false),
+    (GlassQuality.premium, true),
+  ]) {
+    testWidgets(
+      'Lifted glass stays inside the top bar: $quality, overflow: $overflow',
+      (tester) async {
+        if (overflow) {
+          await tester.binding.setSurfaceSize(const Size(360, 300));
+          addTearDown(() => tester.binding.setSurfaceSize(null));
+        }
+        final selection = ValueNotifier(0);
+        addTearDown(selection.dispose);
+        await _pumpStrip(tester, selection, quality: quality);
+        expect(_position(tester).maxScrollExtent > 0, overflow);
+        final bar = tester.getRect(_bar);
+        final glass = find.descendant(
+          of: _lens,
+          matching: find.byType(GlassEffect),
+        );
+        final restHeight = tester.getRect(glass).height;
+        final gesture = await tester.startGesture(
+          tester.getCenter(_tab('home')),
+        );
+        await gesture.moveTo(tester.getCenter(_tab('inst0')));
+        await tester.pump();
+        await gesture.moveBy(const Offset(4, -12));
+        for (var i = 0; i < 20; i++) {
+          await tester.pump(const Duration(milliseconds: 16));
+          final rect = tester.getRect(glass);
+          expect(rect.top, greaterThan(bar.top));
+          expect(rect.bottom, lessThan(bar.bottom));
+        }
+        expect(tester.getRect(glass).height, greaterThan(restHeight));
+        await gesture.up();
+        await tester.pumpAndSettle();
+        expect(selection.value, 2);
+        expect(tester.getRect(glass).center.dy, closeTo(bar.center.dy, .01));
+      },
+    );
   }
 
   testWidgets('初始选中项滚入视野，从非选中项滑动只滚动，缩放窗口不跳回', (tester) async {

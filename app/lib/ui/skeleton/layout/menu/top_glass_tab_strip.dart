@@ -36,7 +36,8 @@ const _labelSize = 11.0;
 const _tabInset = 4.0;
 const _radius = GlassDefaults.capsuleRadius;
 const _height = OasxGlassCapsule.topBarHeight;
-const _lensBleed = 24.0;
+const _horizontalLensBleed = 24.0;
+const _lensEdgeClearance = 1.0;
 
 final _pressSpring = GlassSpring.snappy(
   duration: const Duration(milliseconds: 320),
@@ -259,7 +260,7 @@ class _TopGlassTabStripState extends State<TopGlassTabStrip> {
     });
   }
 
-  Widget _withPressFeedback({required Widget child}) {
+  Widget _withPressFeedback(Widget Function(double) buildContent) {
     final pressed = _pressOffset != null;
     final offset = _pressOffset ?? Offset.zero;
     final magnitude = offset.distance;
@@ -288,24 +289,28 @@ class _TopGlassTabStripState extends State<TopGlassTabStrip> {
             final volume = math.sqrt(
               (1 + math.sqrt(x * x + y * y) * 0.5) / ((1 + x) * (1 + y)),
             );
+            final pressScale = press == 1 ? 1.00001 : press;
+            final stretchY = (1 + y) * volume;
+            final halfHeight =
+                (OasxGlassCapsule.topCapsuleHeight / 2 - _lensEdgeClearance) /
+                pressScale;
+            final dy = offset.dy.clamp(1 - halfHeight, halfHeight - 1);
             return Transform.scale(
-              scale: press == 1 ? 1.00001 : press,
+              scale: pressScale,
               transformHitTests: false,
               child: Transform.translate(
-                offset: offset,
+                offset: Offset(offset.dx, dy),
                 transformHitTests: false,
                 child: Transform.scale(
                   scaleX: (1 + x) * volume,
-                  scaleY: (1 + y) * volume,
+                  scaleY: stretchY,
                   transformHitTests: false,
-                  child: child,
+                  child: buildContent((halfHeight - dy.abs()) / stretchY),
                 ),
               ),
             );
           },
-          child: child,
         ),
-        child: child,
       ),
     );
   }
@@ -344,7 +349,8 @@ class _TopGlassTabStripState extends State<TopGlassTabStrip> {
     );
     final target = _geometry.alignment(widget.selectedIndex);
     final dragging = _dragAlignment != null;
-    final content = VelocitySpringBuilder(
+    final tabs = _tabs(iconSize: iconSize, gap: gap, color: label);
+    Widget content(double lensHalfHeight) => VelocitySpringBuilder(
       value: _dragAlignment ?? target,
       springWhenActive: GlassSpring.interactive(),
       springWhenReleased: GlassSpring.snappy(
@@ -378,6 +384,7 @@ class _TopGlassTabStripState extends State<TopGlassTabStrip> {
             nativeLens: nativeLens,
             quality: quality,
             expansion: expansion,
+            lensHalfHeight: lensHalfHeight,
             indicatorColor:
                 (dark ? CupertinoColors.white : CupertinoColors.black)
                     .withValues(alpha: .1),
@@ -396,7 +403,7 @@ class _TopGlassTabStripState extends State<TopGlassTabStrip> {
         ),
         child: child,
       ),
-      child: _tabs(iconSize: iconSize, gap: gap, color: label),
+      child: tabs,
     );
 
     return LayoutBuilder(
@@ -438,7 +445,7 @@ class _TopGlassTabStripState extends State<TopGlassTabStrip> {
                   },
                 ),
           },
-          child: content,
+          child: _withPressFeedback(content),
         );
         final bar = Listener(
           behavior: HitTestBehavior.opaque,
@@ -446,7 +453,7 @@ class _TopGlassTabStripState extends State<TopGlassTabStrip> {
           onPointerMove: _movePress,
           onPointerUp: _endPress,
           onPointerCancel: _endPress,
-          child: _withPressFeedback(child: track),
+          child: track,
         ).sizedBox(key: _trackKey, width: width, height: _height);
         return ScrollConfiguration(
           behavior: ScrollConfiguration.of(context).copyWith(
@@ -562,10 +569,28 @@ class _TopGlassTabStripState extends State<TopGlassTabStrip> {
     required IndicatorLensOptics? nativeLens,
     required GlassQuality quality,
     required EdgeInsets expansion,
+    required double lensHalfHeight,
     required Color indicatorColor,
     required Widget unselectedContent,
     required Widget selectedContent,
   }) {
+    final availableHalfHeight = lensHalfHeight / jelly.scaleY;
+    final indicatorPadding = EdgeInsets.symmetric(
+      vertical: math.max(
+        _indicatorPadding.top,
+        _height / 2 - availableHalfHeight,
+      ),
+    );
+    final fittedExpansion = lift > 0
+        ? EdgeInsets.symmetric(
+            horizontal: expansion.left,
+            vertical: math.min(
+              expansion.top,
+              (availableHalfHeight - (_height / 2 - indicatorPadding.top)) /
+                  lift,
+            ),
+          )
+        : expansion;
     final clipBehavior = isResting
         ? Clip.antiAlias
         : Clip.antiAliasWithSaveLayer;
@@ -573,16 +598,20 @@ class _TopGlassTabStripState extends State<TopGlassTabStrip> {
       itemCount: widget.tabs.length,
       alignment: alignment,
       thickness: lift,
-      expansion: expansion,
+      expansion: fittedExpansion,
       transform: Matrix4.identity(),
       jelly: jelly,
       borderRadius: _radius,
       exactWidth: geometry.width,
       exactOffset: geometry.left,
-      indicatorPadding: _indicatorPadding,
+      indicatorPadding: indicatorPadding,
       inverse: inverse,
     );
     final selectedClipper = clipper();
+    final filterBleed = Offset(
+      _horizontalLensBleed,
+      lensHalfHeight - _height / 2,
+    );
     final selected = IgnorePointer(
       child: ExcludeFocus(child: ExcludeSemantics(child: selectedContent)),
     );
@@ -604,8 +633,8 @@ class _TopGlassTabStripState extends State<TopGlassTabStrip> {
       paintGlass: glass,
       paintInnerShadow: shadow,
       lensOptics: glass ? nativeLens : null,
-      padding: _indicatorPadding,
-      expansion: glass ? expansion * lift : expansion,
+      padding: indicatorPadding,
+      expansion: glass ? fittedExpansion * lift : fittedExpansion,
       borderRadius: _radius,
       exactWidth: geometry.width,
       exactOffset: geometry.left,
@@ -646,21 +675,32 @@ class _TopGlassTabStripState extends State<TopGlassTabStrip> {
               : const Color(0xFFF5F5F7),
           lensGeometry: (size) {
             final lens = selectedClipper.lensGeometry(
-              Size(size.width - 2 * _lensBleed, size.height - 2 * _lensBleed),
+              Size(
+                size.width - 2 * filterBleed.dx,
+                size.height - 2 * filterBleed.dy,
+              ),
             );
             return (
-              rrect: lens.rrect.shift(const Offset(_lensBleed, _lensBleed)),
-              transform: Matrix4.translationValues(_lensBleed, _lensBleed, 0)
-                ..multiply(lens.transform)
-                ..translateByDouble(-_lensBleed, -_lensBleed, 0, 1),
+              rrect: lens.rrect.shift(filterBleed),
+              transform:
+                  Matrix4.translationValues(filterBleed.dx, filterBleed.dy, 0)
+                    ..multiply(lens.transform)
+                    ..translateByDouble(-filterBleed.dx, -filterBleed.dy, 0, 1),
             );
           },
-          child: selected.padding(const EdgeInsets.all(_lensBleed)),
+          child: [
+            selected.positioned(
+              left: filterBleed.dx,
+              top: filterBleed.dy,
+              right: filterBleed.dx,
+              bottom: filterBleed.dy,
+            ),
+          ].stack(clipBehavior: Clip.none, fit: StackFit.expand),
         ).positioned(
-          left: -_lensBleed,
-          top: -_lensBleed,
-          right: -_lensBleed,
-          bottom: -_lensBleed,
+          left: -filterBleed.dx,
+          top: -filterBleed.dy,
+          right: -filterBleed.dx,
+          bottom: -filterBleed.dy,
         ),
         if (lift > 0.05) indicator(glass: false, shadow: true),
       ],
