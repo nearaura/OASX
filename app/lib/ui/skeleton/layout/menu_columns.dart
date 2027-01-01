@@ -49,6 +49,7 @@ class MenuColumns extends StatelessWidget {
           margin: submenuBottomInset
               ? const EdgeInsets.only(bottom: 10)
               : EdgeInsets.zero,
+          tier: GlassTier.submenu,
           child: Material(
             type: MaterialType.transparency,
             child: submenu.align(alignment: Alignment.topLeft),

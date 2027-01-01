@@ -4,6 +4,7 @@ import 'package:exui/exui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:oasx/state/settings_state.dart';
+import 'package:oasx/themes/surfaces.dart';
 import 'package:oasx/ui/common/surfaces/theme_surface.dart';
 import 'package:oasx/ui/skeleton/layout/appbar/wide_appbar.dart';
 import 'package:oasx/ui/skeleton/layout/menu/wide_menu.dart';
@@ -88,7 +89,7 @@ class _HorizontalSidebar extends ConsumerWidget {
     final submenuWidth = ref.watch(wideSubmenuWidthProvider);
     final width = math.min(submenuWidth + _leftInset, maxWidth / 2);
     return [
-      const ThemeSurface(child: WideSubmenu())
+      const ThemeSurface(tier: GlassTier.submenu, child: WideSubmenu())
           .paddingOnly(left: _leftInset, bottom: _bottomInset)
           .sizedBox(width: width, height: double.infinity),
       const _SubmenuWidthHandle().positioned(

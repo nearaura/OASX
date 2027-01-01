@@ -44,4 +44,30 @@ void main() {
     );
     expect(surfaceRect.bottom, safeAreaRect.bottom);
   });
+
+  testWidgets('中屏抽屉二级菜单卡片使用子菜单材质', (tester) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          ...storageOverrides(),
+          l10nReadyProvider.overrideWith((ref) async {}),
+        ],
+        child: LiquidGlassScope(
+          child: MaterialApp(
+            theme: buildLightTheme(),
+            home: const MediumLayout(
+              mainArea: SizedBox.expand(key: ValueKey('main-area')),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    tester.state<ScaffoldState>(find.byType(Scaffold).first).openDrawer();
+    await tester.pumpAndSettle();
+
+    final surface = tester.widget<ThemeSurface>(find.byType(ThemeSurface));
+    expect(surface.tier, GlassTier.submenu);
+  });
 }
