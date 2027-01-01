@@ -2,7 +2,7 @@ import 'dart:ui';
 
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
-// 顶部横排与窄屏底栏共用同一组液态玻璃参数，参数取库 demo 的默认值。 见 docs/openspec/changes/style-sidebar-appbar/design.md
+// 窄屏底栏的胶囊参数与宽屏顶部的布局尺寸。 见 docs/openspec/changes/style-sidebar-appbar/design.md
 abstract final class OasxGlassCapsule {
   static const interactionBehavior = GlassInteractionBehavior.full;
   static const iconSize = 28.0;
@@ -11,7 +11,6 @@ abstract final class OasxGlassCapsule {
   static const barHeight = 62.0;
   static const verticalPadding = 20.0;
   static const horizontalPadding = 21.0;
-  static const topTabWidth = 64.0;
   static const topBarHeight = 42.0;
   static const topVerticalPadding = 4.0;
   static const topHorizontalPadding = 12.0;
