@@ -21,18 +21,54 @@ enum GlassRenderMode {
 
 enum WideMenuPlacement { left, top }
 
+enum OverviewStyle { oasx, solana }
+
+enum OverviewRegion { pic, currentTask, gameResources, goals, logs }
+
+const overviewDefaultOrder = <OverviewRegion>[
+  OverviewRegion.pic,
+  OverviewRegion.currentTask,
+  OverviewRegion.gameResources,
+  OverviewRegion.goals,
+  OverviewRegion.logs,
+];
+
 class AppSettings {
   const AppSettings({
     this.themeMode = ThemeMode.system,
     this.glassRenderMode = GlassRenderMode.auto,
     this.pageTransitionStyle = PageTransitionStyle.fadeThrough,
     this.wideMenuPlacement = WideMenuPlacement.left,
+    this.overviewStyle = OverviewStyle.oasx,
+    this.overviewOrder = overviewDefaultOrder,
+    this.overviewHidden = const <OverviewRegion>{},
   });
 
   final ThemeMode themeMode;
   final GlassRenderMode glassRenderMode;
   final PageTransitionStyle pageTransitionStyle;
   final WideMenuPlacement wideMenuPlacement;
+  final OverviewStyle overviewStyle;
+  final List<OverviewRegion> overviewOrder;
+  final Set<OverviewRegion> overviewHidden;
+
+  AppSettings copyWith({
+    ThemeMode? themeMode,
+    GlassRenderMode? glassRenderMode,
+    PageTransitionStyle? pageTransitionStyle,
+    WideMenuPlacement? wideMenuPlacement,
+    OverviewStyle? overviewStyle,
+    List<OverviewRegion>? overviewOrder,
+    Set<OverviewRegion>? overviewHidden,
+  }) => AppSettings(
+    themeMode: themeMode ?? this.themeMode,
+    glassRenderMode: glassRenderMode ?? this.glassRenderMode,
+    pageTransitionStyle: pageTransitionStyle ?? this.pageTransitionStyle,
+    wideMenuPlacement: wideMenuPlacement ?? this.wideMenuPlacement,
+    overviewStyle: overviewStyle ?? this.overviewStyle,
+    overviewOrder: overviewOrder ?? this.overviewOrder,
+    overviewHidden: overviewHidden ?? this.overviewHidden,
+  );
 }
 
 // 明暗模式与玻璃渲染档位。持久化走 Riverpod `persist` + `kv` 表，读是异步的：首帧用默认值，恢复完成后由 `persist` 设置 state。 见 docs/openspec/changes/storage-architecture/design.md
@@ -47,6 +83,13 @@ class SettingsController extends Notifier<AppSettings> {
         'glassRenderMode': settings.glassRenderMode.name,
         'pageTransitionStyle': settings.pageTransitionStyle.name,
         'wideMenuPlacement': settings.wideMenuPlacement.name,
+        'overviewStyle': settings.overviewStyle.name,
+        'overviewOrder': [
+          for (final region in settings.overviewOrder) region.name,
+        ],
+        'overviewHidden': [
+          for (final region in settings.overviewHidden) region.name,
+        ],
       }),
       decode: _decodeSettings,
       options: const StorageOptions(destroyKey: AppearancePreferences.version),
@@ -55,39 +98,38 @@ class SettingsController extends Notifier<AppSettings> {
   }
 
   Future<void> setThemeMode(ThemeMode mode) async {
-    state = AppSettings(
-      themeMode: mode,
-      glassRenderMode: state.glassRenderMode,
-      pageTransitionStyle: state.pageTransitionStyle,
-      wideMenuPlacement: state.wideMenuPlacement,
-    );
+    state = state.copyWith(themeMode: mode);
   }
 
   Future<void> setGlassRenderMode(GlassRenderMode mode) async {
-    state = AppSettings(
-      themeMode: state.themeMode,
-      glassRenderMode: mode,
-      pageTransitionStyle: state.pageTransitionStyle,
-      wideMenuPlacement: state.wideMenuPlacement,
-    );
+    state = state.copyWith(glassRenderMode: mode);
   }
 
   Future<void> setPageTransitionStyle(PageTransitionStyle style) async {
-    state = AppSettings(
-      themeMode: state.themeMode,
-      glassRenderMode: state.glassRenderMode,
-      pageTransitionStyle: style,
-      wideMenuPlacement: state.wideMenuPlacement,
-    );
+    state = state.copyWith(pageTransitionStyle: style);
   }
 
   Future<void> setWideMenuPlacement(WideMenuPlacement placement) async {
-    state = AppSettings(
-      themeMode: state.themeMode,
-      glassRenderMode: state.glassRenderMode,
-      pageTransitionStyle: state.pageTransitionStyle,
-      wideMenuPlacement: placement,
-    );
+    state = state.copyWith(wideMenuPlacement: placement);
+  }
+
+  Future<void> setOverviewStyle(OverviewStyle style) async {
+    state = state.copyWith(overviewStyle: style);
+  }
+
+  void toggleOverviewRegion(OverviewRegion region) {
+    final hidden = {...state.overviewHidden};
+    if (!hidden.remove(region)) hidden.add(region);
+    state = state.copyWith(overviewHidden: Set.unmodifiable(hidden));
+  }
+
+  void moveOverviewRegion(OverviewRegion from, OverviewRegion to) {
+    final fromIndex = state.overviewOrder.indexOf(from);
+    final toIndex = state.overviewOrder.indexOf(to);
+    if (fromIndex < 0 || toIndex < 0 || fromIndex == toIndex) return;
+    final order = [...state.overviewOrder];
+    order.insert(toIndex, order.removeAt(fromIndex));
+    state = state.copyWith(overviewOrder: List.unmodifiable(order));
   }
 }
 
@@ -114,12 +156,44 @@ AppSettings _decodeSettings(String encoded) {
         wideMenuPlacement:
             WideMenuPlacement.values.asNameMap()[raw['wideMenuPlacement']] ??
             WideMenuPlacement.left,
+        overviewStyle:
+            OverviewStyle.values.asNameMap()[raw['overviewStyle']] ??
+            OverviewStyle.oasx,
+        overviewOrder: _decodeOverviewOrder(raw['overviewOrder']),
+        overviewHidden: _decodeOverviewHidden(raw['overviewHidden']),
       );
     }
   } on FormatException {
     return const AppSettings();
   }
   return const AppSettings();
+}
+
+List<OverviewRegion> _decodeOverviewOrder(Object? encoded) {
+  final order = <OverviewRegion>[];
+  if (encoded is List) {
+    for (final value in encoded) {
+      if (value is! String) continue;
+      final region = OverviewRegion.values.asNameMap()[value];
+      if (region != null && !order.contains(region)) order.add(region);
+    }
+  }
+  for (final region in overviewDefaultOrder) {
+    if (!order.contains(region)) order.add(region);
+  }
+  return List.unmodifiable(order);
+}
+
+Set<OverviewRegion> _decodeOverviewHidden(Object? encoded) {
+  final hidden = <OverviewRegion>{};
+  if (encoded is List) {
+    for (final value in encoded) {
+      if (value is! String) continue;
+      final region = OverviewRegion.values.asNameMap()[value];
+      if (region != null) hidden.add(region);
+    }
+  }
+  return Set.unmodifiable(hidden);
 }
 
 // 根门在设置恢复完成前读取同一份记录；destroyKey 不匹配或已过期的记录视为不存在。 见 docs/openspec/changes/root-gate/design.md$3.1

@@ -6,11 +6,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:oasx/l10n/l10n.dart';
 import 'package:oasx/state/instance_state.dart';
+import 'package:oasx/state/settings_state.dart';
 import 'package:oasx/ui/common/layout/window_layout.dart';
 import 'package:oasx/ui/common/navigator/menu_destination.dart';
 import 'package:oasx/ui/common/surfaces/theme_surface.dart';
 import 'package:oasx/ui/overview/overview_log_panel.dart';
+import 'package:oasx/ui/overview/overview_preview.dart';
+import 'package:oasx/ui/overview/overview_solana_panel.dart';
 import 'package:oasx/ui/overview/overview_task_panel.dart';
+import 'package:oasx/ui/themes/app_icons.dart';
 
 @RoutePage(name: 'OverviewRoute')
 class OverviewView extends ConsumerWidget {
@@ -26,24 +30,49 @@ class OverviewView extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    ref.watch(l10nRevisionProvider);
     final instanceId = context.routeData.params.getString('instanceId');
-    final tasks = instanceTasks[instanceId];
-    if (tasks == null) return Text('overviewInstanceNotFound'.tr()).center();
+    if (!instanceTasks.containsKey(instanceId)) {
+      return Text('overviewInstanceNotFound'.tr()).center();
+    }
 
     final provider = instanceOverviewProvider(instanceId);
     final overview = ref.watch(provider);
     final actions = ref.read(provider.notifier);
+    final overviewSettings = ref.watch(
+      settingsProvider.select(
+        (settings) => (
+          style: settings.overviewStyle,
+          order: settings.overviewOrder,
+          hidden: settings.overviewHidden,
+        ),
+      ),
+    );
+    final showInlinePreview =
+        overviewSettings.style == OverviewStyle.solana &&
+        overviewSettings.order.isNotEmpty &&
+        overviewSettings.order.first == OverviewRegion.pic &&
+        !overviewSettings.hidden.contains(OverviewRegion.pic);
     final taskPanel = OverviewTaskPanel(
       instanceId: instanceId,
-      tasks: tasks,
       overview: overview,
       actions: actions,
+      footer: showInlinePreview
+          ? OverviewPreview(instanceId: instanceId)
+          : null,
     );
-    final logs = OverviewLogPanel(
-      instanceId: instanceId,
-      overview: overview,
-      actions: actions,
-    );
+    final rightPanel = switch (overviewSettings.style) {
+      OverviewStyle.oasx => OverviewLogPanel(
+        instanceId: instanceId,
+        overview: overview,
+        actions: actions,
+      ),
+      OverviewStyle.solana => OverviewSolanaPanel(
+        instanceId: instanceId,
+        overview: overview,
+        actions: actions,
+      ),
+    };
     if (WindowLayout.forSize(MediaQuery.sizeOf(context)) ==
         WindowLayout.narrow) {
       return _PanelPager(
@@ -56,13 +85,13 @@ class OverviewView extends ConsumerWidget {
             child: [
               Text('overviewLiveView'.tr()).paddingAll(8),
               <Widget>[
-                const Icon(Icons.videocam_off_outlined, size: 32),
+                const Icon(AppIcons.imageBroken, size: 32),
                 const SizedBox(height: 8),
                 Text('overviewNoSignal'.tr()),
               ].column(mainAxisSize: MainAxisSize.min).center().expandedFlex(),
             ].column(),
           ),
-          logs,
+          rightPanel,
         ],
       );
     }
@@ -77,7 +106,7 @@ class OverviewView extends ConsumerWidget {
                 ),
               ),
               const SizedBox(width: 10),
-              logs.expandedFlex(),
+              rightPanel.expandedFlex(),
             ]
             .row(crossAxisAlignment: CrossAxisAlignment.stretch)
             .padding(const EdgeInsets.fromLTRB(10, 0, 10, 10));
@@ -126,12 +155,15 @@ class _PanelPagerState extends State<_PanelPager> {
                   .replaceAll('{index}', '${i + 1}')
                   .replaceAll('{total}', '${widget.panels.length}'),
               onPressed: () => _controller.jumpToPage(i),
-              icon: Icon(
-                Icons.circle,
-                size: 8,
-                color: i == widget.initialPanel
-                    ? colors.primary
-                    : colors.outlineVariant,
+              icon: const SizedBox.shrink().container(
+                width: 8,
+                height: 8,
+                decoration: BoxDecoration(
+                  color: i == widget.initialPanel
+                      ? colors.primary
+                      : colors.outlineVariant,
+                  shape: BoxShape.circle,
+                ),
               ),
             ),
           ),

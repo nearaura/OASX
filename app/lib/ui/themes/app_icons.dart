@@ -30,6 +30,7 @@ abstract final class AppIcons {
   static const scrollToTop = OasxGlyphs.arrowUp;
   static const sidebar = OasxGlyphs.sidebarSimpleRight;
   static const dragHandle = OasxGlyphs.dotsSixVertical;
+  static const reorder = OasxGlyphs.arrowsDownUp;
   static const swap = OasxGlyphs.arrowsLeftRight;
 
   // 终端方向键、补全面板里的回车提示。 见 docs/openspec/changes/theme/design.md
@@ -329,6 +330,7 @@ abstract final class AppIcons {
   static const workflow = OasxGlyphs.flowArrow;
   static const todo = OasxGlyphs.listChecks;
   static const goal = OasxGlyphs.flag;
+  static const gameResources = OasxGlyphs.package;
 
   // 创意工坊: the place itself, and reporting an item there (ui/workshop). 见 docs/openspec/changes/theme/design.md
   static const workshop = OasxGlyphs.package;

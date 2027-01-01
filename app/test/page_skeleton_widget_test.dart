@@ -456,24 +456,22 @@ void main() {
     expect(find.text('原主题已不可用，请重新选择或导入。'), findsNothing);
   });
 
-  testWidgets('overview filter survives leaving its instance view', (
+  testWidgets('overview scheduler state survives leaving its instance view', (
     tester,
   ) async {
     await openApp(tester, const Size(1440, 900));
     final router = appRouter(tester);
-    final filter = find.byWidgetPredicate(
-      (widget) => widget is IconButton && widget.tooltip == '只看等待中的任务',
-    );
-    await tester.tap(filter);
+    await tester.tap(find.byTooltip('停止'));
     await tester.pumpAndSettle();
+    expect(find.byTooltip('启动'), findsOneWidget);
     await tester.tap(find.text('oas2'));
     await tester.pumpAndSettle();
     expect(router.currentPath, '/app/instances/oas2/overview');
-    expect(tester.widget<IconButton>(filter).isSelected, isFalse);
+    expect(find.byTooltip('停止'), findsOneWidget);
     await tester.tap(find.text('oas1'));
     await tester.pumpAndSettle();
     expect(router.currentPath, '/app/instances/oas1/overview');
-    expect(tester.widget<IconButton>(filter).isSelected, isTrue);
+    expect(find.byTooltip('启动'), findsOneWidget);
   });
 }
 

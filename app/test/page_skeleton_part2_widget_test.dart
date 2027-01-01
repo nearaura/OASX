@@ -6,6 +6,7 @@ import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:oasx/app.dart';
 import 'package:oasx/l10n/locale_provider.dart';
 import 'package:oasx/state/appearance_state.dart';
+import 'package:oasx/state/settings_state.dart';
 import 'package:oasx/store/store.dart';
 import 'package:oasx/themes/legacy_preferences.dart';
 import 'package:oasx/themes/theme_library.dart';
@@ -493,6 +494,35 @@ void main() {
     tester.view.physicalSize = const Size(390, 844);
     await tester.pumpAndSettle();
     expect(dot, findsOneWidget);
+  });
+
+  testWidgets('overview right panel follows the selected preset', (
+    tester,
+  ) async {
+    await openApp(
+      tester,
+      const Size(1440, 900),
+      initialPath: '/app/instances/oas1/overview',
+    );
+    expect(find.byKey(const ValueKey('overview-solana')), findsNothing);
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(OasxApp)),
+    );
+    await container
+        .read(settingsProvider.notifier)
+        .setOverviewStyle(OverviewStyle.solana);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('overview-solana')), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('overview-solana-metrics')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const ValueKey('overview-solana-resources')),
+      findsOneWidget,
+    );
+    expect(find.byKey(const ValueKey('overview-solana-goals')), findsOneWidget);
+    expect(find.byKey(const ValueKey('overview-solana-logs')), findsOneWidget);
   });
 
   testWidgets('resizing keeps the current destination and edited setting', (
