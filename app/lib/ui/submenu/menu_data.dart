@@ -48,7 +48,7 @@ final subMenuProvider = Provider.autoDispose
               items: [
                 SubMenuItem(
                   id: 'home',
-                  label: 'menuHome'.tr(),
+                  label: 'menuConsole'.tr(),
                   path: '/app/homeview',
                   icon: AppIcons.home,
                 ),

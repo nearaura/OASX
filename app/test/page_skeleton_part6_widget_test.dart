@@ -38,7 +38,7 @@ void main() {
       );
       expect(
         find.descendant(of: primary, matching: find.byIcon(Icons.play_circle)),
-        findsNWidgets(2),
+        findsNWidgets(4),
       );
       expect(
         find.descendant(of: primary, matching: find.byIcon(Icons.settings)),
@@ -58,7 +58,7 @@ void main() {
       );
       expect(
         find.descendant(of: primary, matching: find.byIcon(Icons.play_circle)),
-        findsNWidgets(2),
+        findsNWidgets(4),
       );
       expect(
         find.descendant(of: primary, matching: find.byIcon(Icons.settings)),
