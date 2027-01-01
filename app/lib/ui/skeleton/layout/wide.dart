@@ -78,23 +78,19 @@ class _VerticalSidebar extends ConsumerWidget {
 class _HorizontalSidebar extends ConsumerWidget {
   const _HorizontalSidebar({required this.maxWidth});
 
-  static const EdgeInsets _cardMargin = EdgeInsets.only(
-    left: 10,
-    right: 10,
-    bottom: 10,
-  );
+  static const double _leftInset = 10;
+  static const double _bottomInset = 10;
 
   final double maxWidth;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final submenuWidth = ref.watch(wideSubmenuWidthProvider);
-    final width = math.min(submenuWidth + _cardMargin.horizontal, maxWidth / 2);
+    final width = math.min(submenuWidth + _leftInset, maxWidth / 2);
     return [
-      const ThemeSurface(
-        margin: _cardMargin,
-        child: WideSubmenu(),
-      ).sizedBox(width: width, height: double.infinity),
+      const ThemeSurface(child: WideSubmenu())
+          .paddingOnly(left: _leftInset, bottom: _bottomInset)
+          .sizedBox(width: width, height: double.infinity),
       const _SubmenuWidthHandle().positioned(
         top: 0,
         bottom: 0,

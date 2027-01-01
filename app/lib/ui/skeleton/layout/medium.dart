@@ -25,6 +25,7 @@ class MediumLayout extends StatelessWidget {
             builder: (context) => const MenuColumns(
               menu: MediumMenu(),
               submenu: MediumSubmenu(),
+              submenuBottomInset: false,
             ).safeArea(),
           ),
         ),

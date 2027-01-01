@@ -11,6 +11,7 @@ class MenuColumns extends StatelessWidget {
     required this.submenu,
     this.compact = false,
     this.submenuWidth = WideScreenState.defaultSubmenuWidth,
+    this.submenuBottomInset = true,
   });
 
   static const double preferredWidth = 320;
@@ -20,6 +21,7 @@ class MenuColumns extends StatelessWidget {
   final Widget submenu;
   final bool compact;
   final double submenuWidth;
+  final bool submenuBottomInset;
 
   @override
   Widget build(BuildContext context) {
@@ -27,7 +29,9 @@ class MenuColumns extends StatelessWidget {
       return [
         menu.sizedBox(width: 72),
         ThemeSurface(
-          margin: const EdgeInsets.only(bottom: 10),
+          margin: submenuBottomInset
+              ? const EdgeInsets.only(bottom: 10)
+              : EdgeInsets.zero,
           tier: GlassTier.submenu,
           child: Material(
             type: MaterialType.transparency,
@@ -42,7 +46,9 @@ class MenuColumns extends StatelessWidget {
         menu.expandedFlex(2),
         const VerticalDivider(width: 1),
         ThemeSurface(
-          margin: const EdgeInsets.only(bottom: 10),
+          margin: submenuBottomInset
+              ? const EdgeInsets.only(bottom: 10)
+              : EdgeInsets.zero,
           child: Material(
             type: MaterialType.transparency,
             child: submenu.align(alignment: Alignment.topLeft),

@@ -82,14 +82,15 @@ void main() {
     final mainRect = tester.getRect(find.byKey(const ValueKey('main-area')));
     final surfaceRect = tester.getRect(find.byType(ThemeSurface));
     expect(surfaceRect.top, mainRect.top);
-    expect(surfaceRect.bottom, mainRect.bottom);
+    expect(surfaceRect.bottom, mainRect.bottom - 10);
+    expect(surfaceRect.right, mainRect.left);
 
     final resizer = find.byKey(const ValueKey('submenu-width-resizer'));
     final sidebar = find
         .ancestor(of: resizer, matching: find.byType(Stack))
         .first;
     final initialWidth = tester.getSize(sidebar).width;
-    expect(initialWidth, 200);
+    expect(initialWidth, 190);
     await tester.drag(resizer, const Offset(20, 0));
     await tester.pumpAndSettle();
     expect(tester.getSize(sidebar).width, initialWidth + 20);
