@@ -1,6 +1,6 @@
 # Design
 
-> 左上角开合入口按 [动态 Logo 规范](../animated-logo/specs/animated-logo/spec.md) 执行。原展开或收起按钮的位置由一枚双态 Logo 承接。宽屏顶部横排 Logo 到首项的净距与相邻导航项一致。下文记载当前布局方案的演进。
+> 左上角开合入口按 [动态 Logo 规范](../animated-logo/specs/animated-logo/spec.md) 执行。原展开或收起按钮的位置由一枚双态 Logo 承接。下文记载当前布局方案的演进。
 
 ## Context
 
