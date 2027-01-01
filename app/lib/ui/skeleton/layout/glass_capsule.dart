@@ -14,6 +14,7 @@ abstract final class OasxGlassCapsule {
   static const topBarHeight = 42.0;
   static const topVerticalPadding = 4.0;
   static const topHorizontalPadding = 12.0;
+  static const topTabInset = 4.0;
   static const topCapsuleHeight = topBarHeight + topVerticalPadding * 2;
   static const settings = LiquidGlassSettings(
     glassColor: Color.fromRGBO(255, 255, 255, 0.08),

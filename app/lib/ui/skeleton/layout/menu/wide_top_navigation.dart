@@ -7,7 +7,9 @@ import 'package:oasx/ui/skeleton/layout/menu/top_glass_tab_strip.dart';
 import 'package:oasx/ui/skeleton/shell_navigation.dart';
 
 class WideTopNavigation extends ConsumerWidget {
-  const WideTopNavigation({super.key});
+  const WideTopNavigation({super.key, this.flushLeading = false});
+
+  final bool flushLeading;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -23,6 +25,7 @@ class WideTopNavigation extends ConsumerWidget {
     if (ordered.isEmpty) return const SizedBox.shrink();
     final index = ordered.indexWhere((item) => item.id == selection);
     return TopGlassTabStrip(
+      flushLeading: flushLeading,
       selectedIndex: index < 0 ? 0 : index,
       onTabSelected: (index) =>
           ref.read(shellNavigationProvider).openMenuDefault(ordered[index].id),
@@ -30,9 +33,7 @@ class WideTopNavigation extends ConsumerWidget {
         for (final item in ordered)
           GlassTab(
             icon: Icon(item.icon),
-            label: item.id == 'home' || item.id == 'settings'
-                ? null
-                : item.label,
+            label: item.label,
             semanticLabel: item.label,
             semanticsIdentifier: 'wide-top-${item.id}',
           ),
