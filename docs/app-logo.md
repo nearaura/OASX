@@ -5,9 +5,9 @@
 | 用途 | 路径 |
 | --- | --- |
 | 统一品牌图和菜单展开态 | [`app/assets/images/Icon-app.png`](../app/assets/images/Icon-app.png) |
-| 菜单折叠态 | [`app/assets/images/menu_ali/collapsed.png`](../app/assets/images/menu_ali/collapsed.png) |
+| 菜单折叠态 | [`app/assets/images/menu_ali/collapsed.webp`](../app/assets/images/menu_ali/collapsed.webp) |
 
-两张都是 1024 × 1024 的透明 PNG。应用内的静态品牌图、桌面托盘和 MSIX 读取展开图。Linux GTK 窗口读取 Flutter 资源包里的同一张展开图。左上角菜单使用双态动画，展开和收起后的静止画面分别对应两张母图。
+两张母图均为 1024 × 1024，保留透明通道。展开态用 PNG，折叠态用无损 WebP。更新折叠母图时将文件控制在 512 KiB 以内。应用内的静态品牌图、桌面托盘和 MSIX 读取展开图。Linux GTK 窗口读取 Flutter 资源包里的同一张展开图。左上角菜单使用双态动画，展开和收起后的静止画面分别对应两张母图。
 
 ## 更换流程
 

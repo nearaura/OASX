@@ -52,7 +52,7 @@ def render_icons(master):
 
 def animation_matches(master):
     menu = MASTER.parent / 'menu_ali'
-    with Image.open(menu / 'closeup_moon_fan.webp') as atlas, Image.open(menu / 'collapsed.png') as collapsed:
+    with Image.open(menu / 'closeup_moon_fan.webp') as atlas, Image.open(menu / 'collapsed.webp') as collapsed:
         size = atlas.height
         if atlas.width != size * 24:
             return False
