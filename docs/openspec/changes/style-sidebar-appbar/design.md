@@ -1,5 +1,7 @@
 # Design
 
+> 左上角开合入口按 [动态 Logo 规范](../animated-logo/specs/animated-logo/spec.md) 执行。原展开或收起按钮的位置由一枚双态 Logo 承接。宽屏顶部横排 Logo 到首项的净距与相邻导航项一致。下文记载当前布局方案的演进。
+
 ## Context
 
 宽屏当前由 `WideLayout` 在左侧并排渲染两级菜单：`Menu` 的 `compact` 输出 72dp 的 `NavigationRail`，`MenuColumns` 再并排放 `ThemeSurface` 中的二级树。`WideLayout`、`MediumLayout`、`NarrowLayout` 和 `IndependentLayout` 都通过 `AppTitleBar` 显示顶部栏；`AppTitleBar` 接收调用方传入的 `title`、`leading`、`actions`，并在 Windows 下使用 50dp 的自绘标题栏，其他平台使用 `AppBar`。窄屏当前由 `NarrowLayout` 使用 `LiquidSurface.bottomBar` 包裹 Flutter `NavigationBar`，只有“主视图”和“菜单”两个 tab。中屏 `MediumLayout` 用抽屉装两级菜单。
