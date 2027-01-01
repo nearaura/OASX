@@ -27,7 +27,7 @@ class MenuColumns extends StatelessWidget {
   Widget build(BuildContext context) {
     if (compact) {
       return [
-        menu.sizedBox(width: 72),
+        menu.sizedBox(width: menuWidth),
         ThemeSurface(
           margin: submenuBottomInset
               ? const EdgeInsets.only(bottom: 10)

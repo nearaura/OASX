@@ -150,7 +150,7 @@ void main() {
         initialPath: '/app/instances/oas1/overview',
       );
       final router = appRouter(tester);
-      await tester.tap(find.byTooltip('打开菜单抽屉'));
+      await tester.tap(find.byTooltip('展开菜单'));
       await tester.pumpAndSettle();
       var scaffold = tester.state<ScaffoldState>(find.byType(Scaffold));
       expect(scaffold.isDrawerOpen, isTrue);
@@ -182,7 +182,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(router.currentPath, '/app/instances/oas1/argsview/restart');
       expect(scaffold.isDrawerOpen, isFalse);
-      await tester.tap(find.byTooltip('打开菜单抽屉'));
+      await tester.tap(find.byTooltip('展开菜单'));
       await tester.pumpAndSettle();
       scaffold = tester.state<ScaffoldState>(find.byType(Scaffold));
       expect(scaffold.isDrawerOpen, isTrue);
@@ -511,7 +511,7 @@ void main() {
     expect(find.text('深色'), findsOneWidget);
     tester.view.physicalSize = const Size(820, 900);
     await tester.pumpAndSettle();
-    expect(find.byTooltip('打开菜单抽屉'), findsOneWidget);
+    expect(find.byTooltip('展开菜单'), findsOneWidget);
     expect(find.text('OASX · 外观'), findsOneWidget);
     expect(find.text('深色'), findsOneWidget);
     tester.view.physicalSize = const Size(390, 844);

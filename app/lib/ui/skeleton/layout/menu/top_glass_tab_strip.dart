@@ -20,8 +20,10 @@ class TopGlassTabStrip extends StatefulWidget {
     required this.selectedIndex,
     required this.onTabSelected,
     super.key,
+    this.flushLeading = false,
   });
 
+  final bool flushLeading;
   final List<GlassTab> tabs;
   final int selectedIndex;
   final ValueChanged<int> onTabSelected;
@@ -33,7 +35,7 @@ class TopGlassTabStrip extends StatefulWidget {
 const _sideInset = OasxGlassCapsule.topHorizontalPadding;
 const _indicatorPadding = EdgeInsets.symmetric(vertical: 4);
 const _labelSize = 11.0;
-const _tabInset = 4.0;
+const _tabInset = OasxGlassCapsule.topTabInset;
 const _radius = GlassDefaults.capsuleRadius;
 const _height = OasxGlassCapsule.topBarHeight;
 const _horizontalLensBleed = 24.0;
@@ -244,13 +246,15 @@ class _TopGlassTabStripState extends State<TopGlassTabStrip> {
     });
   }
 
+  double get _leadingInset => widget.flushLeading ? 0 : _sideInset;
+
   void _revealInitialSelection() {
     if (!_initialRevealPending) return;
     _initialRevealPending = false;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || !_scroll.hasClients) return;
       final index = widget.selectedIndex;
-      final left = _sideInset + _geometry.offsets[index];
+      final left = _leadingInset + _geometry.offsets[index];
       final right = left + _geometry.widths[index];
       final position = _scroll.position;
       final target = math.min(left, right - position.viewportDimension);
@@ -408,7 +412,8 @@ class _TopGlassTabStripState extends State<TopGlassTabStrip> {
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final overflow = width + 2 * _sideInset > constraints.maxWidth;
+        final overflow =
+            width + _leadingInset + _sideInset > constraints.maxWidth;
         final track = RawGestureDetector(
           behavior: HitTestBehavior.opaque,
           excludeFromSemantics: true,
@@ -469,9 +474,11 @@ class _TopGlassTabStripState extends State<TopGlassTabStrip> {
             clipBehavior: overflow ? Clip.hardEdge : Clip.none,
             child: bar
                 .padding(
-                  const EdgeInsets.symmetric(
-                    horizontal: _sideInset,
-                    vertical: OasxGlassCapsule.topVerticalPadding,
+                  EdgeInsets.fromLTRB(
+                    _leadingInset,
+                    OasxGlassCapsule.topVerticalPadding,
+                    _sideInset,
+                    OasxGlassCapsule.topVerticalPadding,
                   ),
                 )
                 .sizedBox(

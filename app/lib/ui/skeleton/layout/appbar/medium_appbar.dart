@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
-import 'package:oasx/l10n/l10n.dart';
 import 'package:oasx/ui/common/layout/app_title_bar.dart';
 import 'package:oasx/ui/skeleton/layout/appbar/appbar.dart';
+import 'package:oasx/ui/skeleton/layout/appbar/menu_logo_button.dart';
 
 class MediumAppBar extends StatelessWidget implements PreferredSizeWidget {
   const MediumAppBar({
     super.key,
     this.title,
     this.leading,
+    this.drawerOpen = false,
     this.actions,
     this.content,
     this.toolbarHeight,
@@ -17,6 +18,7 @@ class MediumAppBar extends StatelessWidget implements PreferredSizeWidget {
 
   final String? title;
   final Widget? leading;
+  final bool drawerOpen;
   final Widget? actions;
   final Widget? content;
   final double? toolbarHeight;
@@ -40,14 +42,19 @@ class MediumAppBar extends StatelessWidget implements PreferredSizeWidget {
             )
           : null,
       content: content,
+      showAppIcon: leading != null,
       leading:
           leading ??
           Builder(
-            builder: (context) => IconButton(
-              tooltip: 'layoutOpenMenuDrawer'.tr(),
-              icon: const Icon(Icons.menu),
-              onPressed: () => Scaffold.of(context).openDrawer(),
-            ),
+            builder: (context) {
+              final scaffold = Scaffold.of(context);
+              return MenuLogoButton(
+                menusVisible: drawerOpen,
+                onPressed: drawerOpen
+                    ? scaffold.closeDrawer
+                    : scaffold.openDrawer,
+              );
+            },
           ),
       actions: actions,
     );

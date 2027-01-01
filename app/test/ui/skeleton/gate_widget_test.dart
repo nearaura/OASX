@@ -11,6 +11,7 @@ import 'package:oasx/store/store.dart';
 import 'package:oasx/ui/skeleton/gate/gate.dart';
 import 'package:oasx/ui/skeleton/gate/gate_facts.dart';
 import 'package:oasx/ui/skeleton/gate/gate_page.dart';
+import 'package:oasx/ui/skeleton/layout/appbar/menu_logo_button.dart';
 import 'package:oasx/ui/skeleton/router/app_router.dart';
 
 import 'gate_test_support.dart';
@@ -94,6 +95,12 @@ void main() {
     expect(find.text('OASX'), findsOneWidget);
     expect(find.byType(CircularProgressIndicator), findsNothing);
     expect(l10nStarted, isFalse);
+    final logoStatus = await MenuLogoButton.imageProvider.obtainCacheStatus(
+      configuration: createLocalImageConfiguration(
+        tester.element(find.byType(GatePage)),
+      ),
+    );
+    expect(logoStatus?.tracked, isTrue);
     storage.complete(store);
     await tester.pumpAndSettle();
     expect(l10nStarted, isTrue);

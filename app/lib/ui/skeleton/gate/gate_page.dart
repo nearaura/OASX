@@ -20,6 +20,7 @@ import 'package:oasx/ui/skeleton/gate/gate.dart';
 import 'package:oasx/ui/skeleton/gate/gate_facts.dart';
 import 'package:oasx/ui/skeleton/gate/l10n_gate.dart';
 import 'package:oasx/ui/skeleton/gate/storage_gate.dart';
+import 'package:oasx/ui/skeleton/layout/appbar/menu_logo_button.dart';
 import 'package:oasx/ui/skeleton/router/app_router.dart';
 import 'package:oasx/ui/themes/theme_style.dart';
 
@@ -62,7 +63,9 @@ class _GatePageState extends ConsumerState<GatePage> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) unawaited(_run());
+      if (!mounted) return;
+      unawaited(precacheImage(MenuLogoButton.imageProvider, context));
+      unawaited(_run());
     });
   }
 
