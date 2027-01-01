@@ -8,9 +8,19 @@ import 'package:oasx/ui/ui_state/skeleton/appbar_state.dart';
 import 'package:oasx/ui/ui_state/skeleton/wide_screen_state.dart';
 
 // 修改这里切换顶栏阿离的动作。
-const _menuLogoMotion = _MenuLogoMotion.playful;
+const _menuLogoMotion = _MenuLogoMotion.closeupMoonFan;
 
 enum _MenuLogoMotion {
+  closeupMoonFan(_fanOpen, _fanClose, assetName: 'closeup_moon_fan'),
+  closeupSweepingFan(_fanOpen, _fanClose, assetName: 'closeup_sweeping_fan'),
+  closeupSideWink(_closeupOpen, _closeupClose, assetName: 'closeup_side_wink'),
+  closeupHybrid(
+    [0, 20, 40, 60, 70, 90, 100, 130, 170, 210, 250, 340],
+    [0, 30, 60, 90, 120, 150, 180, 210, 230, 250, 270, 300],
+    assetName: 'closeup_hybrid',
+  ),
+  closeupMirror(_closeupOpen, _closeupClose, assetName: 'closeup_mirror'),
+  closeupWink(_closeupOpen, _closeupClose, assetName: 'closeup_wink'),
   playful(
     [0, 30, 45, 70, 100, 130, 160, 190, 220, 260, 300, 340],
     [0, 35, 60, 90, 120, 145, 170, 190, 215, 240, 270, 300],
@@ -24,10 +34,71 @@ enum _MenuLogoMotion {
     [0, 25, 50, 75, 100, 125, 150, 175, 200, 225, 250, 300],
   );
 
-  const _MenuLogoMotion(this.open, this.close);
+  const _MenuLogoMotion(this.open, this.close, {this.assetName});
+
+  static const _fanOpen = [
+    0,
+    25,
+    50,
+    75,
+    100,
+    130,
+    165,
+    195,
+    225,
+    255,
+    300,
+    360,
+  ];
+  static const _fanClose = [
+    0,
+    20,
+    42,
+    65,
+    95,
+    125,
+    155,
+    185,
+    215,
+    245,
+    280,
+    320,
+  ];
+
+  static const _closeupOpen = [
+    0,
+    30,
+    60,
+    90,
+    120,
+    150,
+    180,
+    210,
+    240,
+    270,
+    310,
+    340,
+  ];
+  static const _closeupClose = [
+    0,
+    30,
+    50,
+    80,
+    110,
+    140,
+    170,
+    200,
+    230,
+    250,
+    270,
+    300,
+  ];
 
   final List<int> open;
   final List<int> close;
+  final String? assetName;
+
+  String get assetPath => 'assets/images/menu_ali/${assetName ?? name}.webp';
 }
 
 class WideAppBar extends ConsumerWidget implements PreferredSizeWidget {
@@ -165,7 +236,7 @@ class _MenuLogoState extends State<_MenuLogo>
     child: AnimatedBuilder(
       animation: _progress,
       child: Image.asset(
-        'assets/images/menu_ali/${_menuLogoMotion.name}.webp',
+        _menuLogoMotion.assetPath,
         width: _MenuLogo.size * _framesPerDirection * 2,
         height: _MenuLogo.size,
         excludeFromSemantics: true,
