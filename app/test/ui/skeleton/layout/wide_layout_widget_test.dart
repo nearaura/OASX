@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
+import 'package:oasx/l10n/l10n.dart';
 import 'package:oasx/l10n/locale_provider.dart';
 import 'package:oasx/state/settings_state.dart';
 import 'package:oasx/ui/common/layout/app_title_bar.dart';
@@ -13,7 +14,16 @@ import 'package:oasx/ui/ui_state/skeleton/wide_screen_state.dart';
 
 import '../../../store/support/storage_test_support.dart';
 
-Future<ProviderContainer> _pumpWideLayout(WidgetTester tester) async {
+final _toggle = find.byKey(const ValueKey('wide-menu-toggle'));
+final _logoFrame = find.byKey(const ValueKey('wide-menu-logo-frame'));
+
+double? _logoOffset(WidgetTester tester) =>
+    tester.widget<Positioned>(_logoFrame).left;
+
+Future<ProviderContainer> _pumpWideLayout(
+  WidgetTester tester, {
+  bool disableAnimations = false,
+}) async {
   debugDefaultTargetPlatformOverride = TargetPlatform.windows;
   addTearDown(() => debugDefaultTargetPlatformOverride = null);
   await tester.pumpWidget(
@@ -25,6 +35,11 @@ Future<ProviderContainer> _pumpWideLayout(WidgetTester tester) async {
       child: LiquidGlassScope(
         child: MaterialApp(
           theme: buildLightTheme(),
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(context)
+                .copyWith(disableAnimations: disableAnimations),
+            child: child!,
+          ),
           home: const WideLayout(
             mainArea: SizedBox.expand(key: ValueKey('main-area')),
           ),
@@ -37,6 +52,31 @@ Future<ProviderContainer> _pumpWideLayout(WidgetTester tester) async {
 }
 
 void main() {
+  testWidgets('竖排菜单快速切换时 Logo 改播目标状态独立序列', (tester) async {
+    await _pumpWideLayout(tester);
+    expect(_logoOffset(tester), -330);
+
+    await tester.tap(_toggle);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 80));
+    final inProgress = _logoOffset(tester);
+    expect(inProgress, allOf(lessThan(-360), greaterThan(-690)));
+
+    await tester.tap(_toggle);
+    await tester.pump();
+    expect(_logoOffset(tester), -30);
+    await tester.pumpAndSettle();
+    expect(_logoOffset(tester), -330);
+  });
+
+  testWidgets('减少动画时菜单收起后直接显示侧脸终态', (tester) async {
+    await _pumpWideLayout(tester, disableAnimations: true);
+    await tester.tap(_toggle);
+    await tester.pump();
+    expect(_logoOffset(tester), -690);
+    await tester.pumpAndSettle();
+  });
+
   testWidgets('顶部横排的收起按钮会收起并恢复二级菜单', (tester) async {
     final container = await _pumpWideLayout(tester);
     await container
@@ -47,19 +87,19 @@ void main() {
     expect(find.byKey(const ValueKey('wide-top-navigation')), findsOneWidget);
     expect(find.byKey(const ValueKey('secondary-menu')), findsOneWidget);
 
-    final toggle = find.descendant(
-      of: find.byType(Scaffold),
-      matching: find.byIcon(Icons.menu),
-    );
-    expect(toggle, findsOneWidget);
-    await tester.tap(toggle);
+    expect(_toggle, findsOneWidget);
+    expect(_logoOffset(tester), -330);
+    expect(tester.widget<IconButton>(_toggle).tooltip, 'menuCollapse'.tr());
+    await tester.tap(_toggle);
     await tester.pumpAndSettle();
 
     expect(find.byKey(const ValueKey('secondary-menu')), findsNothing);
+    expect(_logoOffset(tester), -690);
+    expect(tester.widget<IconButton>(_toggle).tooltip, 'menuExpand'.tr());
     expect(find.byKey(const ValueKey('main-area')), findsOneWidget);
     expect(find.byKey(const ValueKey('wide-top-navigation')), findsOneWidget);
 
-    await tester.tap(toggle);
+    await tester.tap(_toggle);
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('secondary-menu')), findsOneWidget);
   });
@@ -78,6 +118,9 @@ void main() {
         .getRect(find.byKey(const ValueKey('secondary-menu')))
         .left;
     expect(submenuLeft - scaffoldLeft, 10);
+    final logo = find.byKey(const ValueKey('wide-menu-logo'));
+    expect(tester.getRect(logo).left, submenuLeft);
+    expect(tester.getSize(logo), const Size.square(30));
 
     final mainRect = tester.getRect(find.byKey(const ValueKey('main-area')));
     final surfaceRect = tester.getRect(find.byType(ThemeSurface));
@@ -103,7 +146,6 @@ void main() {
     final settings = container.read(settingsProvider.notifier);
     final topMenu = find.byKey(const ValueKey('wide-top-navigation'));
     final submenu = find.byKey(const ValueKey('secondary-menu'));
-    final toggle = find.byIcon(Icons.menu);
     final resizer = find.byKey(const ValueKey('submenu-width-resizer'));
     final sidebar = find
         .ancestor(of: resizer, matching: find.byType(Stack))
@@ -115,7 +157,7 @@ void main() {
     await tester.drag(resizer, const Offset(20, 0));
     await tester.pumpAndSettle();
     expect(tester.getSize(sidebar).width, initialWidth + 20);
-    await tester.tap(toggle);
+    await tester.tap(_toggle);
     await tester.pumpAndSettle();
     expect(submenu, findsNothing);
     final wideState = container.read(wideScreenStateProvider);
@@ -130,7 +172,7 @@ void main() {
     expect(topMenu, findsOneWidget);
     expect(submenu, findsNothing);
     expect(container.read(wideScreenStateProvider), same(wideState));
-    await tester.tap(toggle);
+    await tester.tap(_toggle);
     await tester.pumpAndSettle();
     expect(submenu, findsOneWidget);
     expect(tester.getSize(sidebar).width, initialWidth + 20);

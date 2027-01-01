@@ -54,6 +54,7 @@ class AppTitleBar extends StatelessWidget implements PreferredSizeWidget {
     this.titleSpacing,
     this.transparent = false,
     this.customWindowChrome,
+    this.showAppIcon = true,
   });
 
   final String title;
@@ -65,6 +66,7 @@ class AppTitleBar extends StatelessWidget implements PreferredSizeWidget {
   final double? titleSpacing;
   final bool transparent;
   final bool? customWindowChrome;
+  final bool showAppIcon;
 
   static Size sizeFor(double toolbarHeight, {bool? customWindowChrome}) =>
       Size.fromHeight(
@@ -108,6 +110,11 @@ class AppTitleBar extends StatelessWidget implements PreferredSizeWidget {
         actions: actions == null ? null : [actions!],
       );
     }
+    final appIcon = Image.asset(
+      'assets/images/Icon-app.png',
+      width: 30,
+      height: 30,
+    );
     return Material(
       color: Colors.transparent,
       child: [
@@ -119,12 +126,7 @@ class AppTitleBar extends StatelessWidget implements PreferredSizeWidget {
               child: SizedBox.expand(),
             ),
             [
-                  const SizedBox(width: 12),
-                  Image.asset(
-                    'assets/images/Icon-app.png',
-                    width: 30,
-                    height: 30,
-                  ),
+                  if (showAppIcon) ...[const SizedBox(width: 12), appIcon],
                   const SizedBox(width: 8),
                   content!.flex(),
                 ]
@@ -135,8 +137,7 @@ class AppTitleBar extends StatelessWidget implements PreferredSizeWidget {
           WindowDragArea(
             child: [
               const SizedBox(width: 12),
-              Image.asset('assets/images/Icon-app.png', width: 30, height: 30),
-              const SizedBox(width: 8),
+              if (showAppIcon) ...[appIcon, const SizedBox(width: 8)],
               titleChild.expandedFlex(),
             ].row(),
           ).expandedFlex(),

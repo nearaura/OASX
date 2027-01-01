@@ -138,6 +138,7 @@ flutter:
   assets:
     - assets/release.txt
     - assets/images/Icon-app.png
+    - assets/images/menu_ali/
     - assets/images/hero-shiranui-chibi.png
     - assets/images/default-background.jpg
     - assets/item_icons/
