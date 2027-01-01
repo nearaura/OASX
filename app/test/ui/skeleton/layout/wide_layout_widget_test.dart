@@ -135,4 +135,19 @@ void main() {
     expect(submenu, findsOneWidget);
     expect(tester.getSize(sidebar).width, initialWidth + 20);
   });
+
+  testWidgets('二级菜单卡片在两个菜单位置都使用子菜单材质', (tester) async {
+    final container = await _pumpWideLayout(tester);
+    final settings = container.read(settingsProvider.notifier);
+    GlassTier tier() =>
+        tester.widget<ThemeSurface>(find.byType(ThemeSurface)).tier;
+
+    await settings.setWideMenuPlacement(WideMenuPlacement.left);
+    await tester.pumpAndSettle();
+    expect(tier(), GlassTier.submenu);
+
+    await settings.setWideMenuPlacement(WideMenuPlacement.top);
+    await tester.pumpAndSettle();
+    expect(tier(), GlassTier.submenu);
+  });
 }
