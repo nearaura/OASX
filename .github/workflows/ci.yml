@@ -48,6 +48,24 @@ jobs:
             ci:
               - '.github/workflows/ci.yml'
 
+  asset-history:
+    name: Check asset history
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Scan new commits for repository asset violations
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          if [[ -n "$BASE_SHA" && ! "$BASE_SHA" =~ ^0+$ ]]; then
+            python3 app/tool/check_repo_asset_history.py --base "$BASE_SHA" --head "$HEAD_SHA"
+          fi
+
   analyze:
     name: Flutter analyze
     needs: changes
@@ -165,19 +183,21 @@ jobs:
   ci-ok:
     name: CI OK
     if: always()
-    needs: [changes, analyze, test]
+    needs: [changes, asset-history, analyze, test]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - name: Check required job results
         env:
           CHANGES_RESULT: ${{ needs.changes.result }}
+          ASSET_HISTORY_RESULT: ${{ needs.asset-history.result }}
           APP_REQUIRED: ${{ needs.changes.outputs.app }}
           ANALYZE_RESULT: ${{ needs.analyze.result }}
           TEST_RESULT: ${{ needs.test.result }}
         run: |
           echo "changes=$CHANGES_RESULT app=$APP_REQUIRED analyze=$ANALYZE_RESULT test=$TEST_RESULT"
           test "$CHANGES_RESULT" = success || exit 1
+          test "$ASSET_HISTORY_RESULT" = success || exit 1
           case "$APP_REQUIRED" in
             true) test "$ANALYZE_RESULT" = success && test "$TEST_RESULT" = success ;;
             false) test "$ANALYZE_RESULT" = skipped && test "$TEST_RESULT" = skipped ;;
