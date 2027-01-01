@@ -193,8 +193,14 @@ void main() {
       tester.getCenter(_tab('settings')).dx,
       lessThan(tester.getCenter(_tab('inst0')).dx),
     );
-    expect(find.text('主页'), findsNothing);
-    expect(find.text('设置'), findsNothing);
+    expect(
+      find.descendant(of: _tab('home'), matching: find.text('主页')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: _tab('settings'), matching: find.text('设置')),
+      findsOneWidget,
+    );
     await tester.tap(_tab('inst0'));
     await tester.pumpAndSettle();
     expect(navigation.selected, ['inst0']);
