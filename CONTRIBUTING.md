@@ -53,6 +53,7 @@ flutter pub get
 | 静态 lint（提 Dart PR 前） | 在受影响的 Flutter 工程目录运行 `flutter analyze --no-plugins`；不使用 `dart analyze` |
 | 样式守卫（自定义 lint，提 Dart PR 前） | `cd app && dart run style_lints [路径...]`（默认扫 `lib` 和 `test`；热单查约 9.5s、热全量约 24s，首次约 53s） |
 | 只改文档 / 截图 | 不需要跑测试，说明即可 |
+| 仓库资产提交历史 | 根目录运行 `python app/tool/check_repo_asset_history.py --base origin/solana --head HEAD`，省略 `--base` 可审计完整可达历史 |
 | 应用脚本（`app/tool/`） | 改动涉及的命令直接跑一次 |
 | 桌面构建 | `cd app && flutter build windows`（另 macos / linux） |
 | 移动构建 | `cd app && flutter build apk --release`（iOS 需 macOS） |

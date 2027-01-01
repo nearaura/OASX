@@ -5,30 +5,17 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 
-const _maxBytes = 512 * 1024;
-
-// 历史遗留的大文件。只减不增；体积降下来或删除后同步删掉这里。 见 docs/architecture.md$2.5
-const _allowedLargeFiles = <String>{
-  'app/assets/fonts/Lato-Bold.ttf',
-  'app/assets/images/Icon-app.png',
-  'app/assets/images/hero-shiranui-chibi.png',
-  'app/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-1024x1024@1x.png',
-  'app/macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_1024.png',
-  'docs/assets/figma/dark_mode.svg',
-  'docs/assets/figma/light_mode.svg',
-  'docs/assets/figma/light_mode_glass.svg',
-};
-
-const _imageExtensions = <String>{
-  '.png',
-  '.jpg',
-  '.jpeg',
-  '.gif',
-  '.webp',
-  '.bmp',
-};
-
 void main() {
+  final policy = jsonDecode(
+    File('tool/repo_asset_policy.json').readAsStringSync(),
+  ) as Map<String, Object?>;
+  final maxBytes = policy['maxBytes']! as int;
+  final allowedLargeFiles = (policy['allowedLargeFiles']! as List)
+      .cast<String>()
+      .toSet();
+  final imageExtensions = (policy['docsImageExtensions']! as List)
+      .cast<String>()
+      .toSet();
   final repoRoot = Directory.current.parent;
   final result = Process.runSync(
     'git',
@@ -49,7 +36,7 @@ void main() {
         .where(
           (path) =>
               path.startsWith('docs/') &&
-              _imageExtensions.contains(p.extension(path).toLowerCase()),
+              imageExtensions.contains(p.extension(path).toLowerCase()),
         )
         .toSet();
 
@@ -68,18 +55,18 @@ void main() {
           FileSystemEntityType.file) {
         continue; // 跳过 website 等 submodule gitlink。 见 docs/architecture.md$2.5
       }
-      if (File(full).lengthSync() > _maxBytes) actual.add(relative);
+      if (File(full).lengthSync() > maxBytes) actual.add(relative);
     }
 
     expect(
-      actual.difference(_allowedLargeFiles).toList()..sort(),
+      actual.difference(allowedLargeFiles).toList()..sort(),
       isEmpty,
       reason: '超过 512 KB 的文件会撑大仓库和 PR diff；压缩、拆分或作为附件，不要直接提交。',
     );
     expect(
-      _allowedLargeFiles.difference(actual).toList()..sort(),
+      allowedLargeFiles.difference(actual).toList()..sort(),
       isEmpty,
-      reason: '这些大文件已不存在或已缩小，从 _allowedLargeFiles 里删掉。',
+      reason: '这些大文件已不存在或已缩小，从 allowedLargeFiles 里删掉。',
     );
   });
 }
