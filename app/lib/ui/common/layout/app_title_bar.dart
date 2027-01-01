@@ -48,6 +48,8 @@ class AppTitleBar extends StatelessWidget implements PreferredSizeWidget {
     required this.title,
     this.titleWidget,
     this.leading,
+    this.leadingWidth,
+    this.contentSpacing = 8,
     this.content,
     this.actions,
     this.toolbarHeight = kToolbarHeight,
@@ -60,6 +62,8 @@ class AppTitleBar extends StatelessWidget implements PreferredSizeWidget {
   final String title;
   final Widget? titleWidget;
   final Widget? leading;
+  final double? leadingWidth;
+  final double contentSpacing;
   final Widget? content;
   final Widget? actions;
   final double toolbarHeight;
@@ -107,6 +111,7 @@ class AppTitleBar extends StatelessWidget implements PreferredSizeWidget {
         title: content ?? titleChild,
         automaticallyImplyLeading: false,
         leading: leading,
+        leadingWidth: leadingWidth,
         actions: actions == null ? null : [actions!],
       );
     }
@@ -127,7 +132,7 @@ class AppTitleBar extends StatelessWidget implements PreferredSizeWidget {
             ),
             [
                   if (showAppIcon) ...[const SizedBox(width: 12), appIcon],
-                  const SizedBox(width: 8),
+                  SizedBox(width: contentSpacing),
                   content!.flex(),
                 ]
                 .row(mainAxisSize: MainAxisSize.min)
