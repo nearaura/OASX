@@ -10,6 +10,7 @@ import 'package:oasx/ui/common/style/style_gap.dart';
 import 'package:oasx/ui/common/surfaces/theme_surface.dart';
 import 'package:oasx/ui/overview/overview_log_panel.dart';
 import 'package:oasx/ui/overview/overview_preview.dart';
+import 'package:oasx/ui/overview/overview_toolbar_style.dart';
 import 'package:oasx/ui/themes/semantic_colors.dart';
 
 class OverviewSolanaPanel extends ConsumerWidget {
@@ -163,26 +164,37 @@ class _SolanaToolbar extends StatelessWidget {
     return ThemeSurface(
       key: const ValueKey('overview-solana-toolbar'),
       margin: EdgeInsets.zero,
-      child: [
-        [
-              for (final region in order)
-                _RegionIcon(
-                  region: region,
-                  hidden: hidden.contains(region),
-                  order: order,
-                  onToggle: onToggle,
-                  onMove: onMove,
-                ),
-            ]
-            .row()
-            .fittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft)
-            .expandedFlex(),
-        OverviewLogActions(
-          entries: entries,
-          overview: overview,
-          actions: actions,
-        ),
-      ].row().paddingSymmetric(horizontal: 8).sizedBox(height: 50),
+      child:
+          [
+                [
+                      for (final region in order)
+                        _RegionIcon(
+                          region: region,
+                          hidden: hidden.contains(region),
+                          order: order,
+                          onToggle: onToggle,
+                          onMove: onMove,
+                        ),
+                    ]
+                    .row(mainAxisSize: MainAxisSize.min)
+                    .fittedBox(fit: BoxFit.scaleDown)
+                    .flex(flex: order.length),
+                OverviewLogActions(
+                  entries: entries,
+                  overview: overview,
+                  actions: actions,
+                  followIcons: (
+                    on: Icons.pause_circle_outline_rounded,
+                    off: Icons.play_circle_outline_rounded,
+                  ),
+                ).fittedBox(fit: BoxFit.scaleDown).flex(flex: 3),
+              ]
+              .row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                spacing: 8,
+              )
+              .paddingSymmetric(horizontal: 8)
+              .sizedBox(height: 50),
     );
   }
 }
@@ -205,12 +217,18 @@ class _RegionIcon extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final label = _regionLabel(region);
+    final icon = switch (region) {
+      OverviewRegion.pic => Icons.screenshot_monitor_outlined,
+      OverviewRegion.currentTask => Icons.pending_actions_outlined,
+      OverviewRegion.gameResources => Icons.inventory_2_outlined,
+      OverviewRegion.goals => Icons.track_changes_outlined,
+      OverviewRegion.logs => Icons.feed_outlined,
+    };
     final shown = !hidden;
     final state = (shown ? 'overviewRegionShown' : 'overviewRegionHidden').tr();
     final tooltip = '$label · $state';
-    final color = shown
-        ? Theme.of(context).colorScheme.primary
-        : OasxColors.of(context).textTertiary;
+    final colorScheme = Theme.of(context).colorScheme;
+    final color = overviewToolbarToggleColor(context, on: shown);
     final index = order.indexOf(region);
     final previous = index > 0 ? order[index - 1] : null;
     final next = index >= 0 && index < order.length - 1
@@ -230,15 +248,13 @@ class _RegionIcon extends StatelessWidget {
             CustomSemanticsAction(label: 'overviewMoveRegionDown'.tr()): () =>
                 onMove(region, next),
         },
-        child: InkWell(
+        child: IconButton(
           key: ValueKey('overview-region-${region.name}'),
-          borderRadius: BorderRadius.circular(10),
-          onTap: () => onToggle(region),
-          child: Icon(
-            _regionIcon(region),
-            size: 20,
-            color: color,
-          ).sizedBox(width: 36, height: 36),
+          style: overviewToolbarButtonStyle,
+          color: color,
+          isSelected: shown,
+          onPressed: () => onToggle(region),
+          icon: Icon(icon),
         ),
       ),
     );
@@ -257,21 +273,26 @@ class _RegionIcon extends StatelessWidget {
           data: region,
           feedback: Material(
             color: Colors.transparent,
-            child: Icon(_regionIcon(region), size: 22, color: color)
-                .sizedBox(width: 40, height: 40)
-                .decoratedBox(
-                  decoration: BoxDecoration(
-                    color: Theme.of(context).colorScheme.surface,
-                    shape: BoxShape.circle,
-                    boxShadow: const [
-                      BoxShadow(
-                        color: Color.fromRGBO(0, 0, 0, .18),
-                        blurRadius: 12,
-                        offset: Offset(0, 4),
+            child:
+                IconTheme(
+                      data: IconThemeData(size: 22, color: color),
+                      child: Icon(icon),
+                    )
+                    .center()
+                    .sizedBox(width: 40, height: 40)
+                    .decoratedBox(
+                      decoration: BoxDecoration(
+                        color: colorScheme.surface,
+                        shape: BoxShape.circle,
+                        boxShadow: const [
+                          BoxShadow(
+                            color: Color.fromRGBO(0, 0, 0, .18),
+                            blurRadius: 12,
+                            offset: Offset(0, 4),
+                          ),
+                        ],
                       ),
-                    ],
-                  ),
-                ),
+                    ),
           ),
           childWhenDragging: tile.opacity(.35),
           child: tile,
@@ -287,14 +308,6 @@ String _regionLabel(OverviewRegion region) => switch (region) {
   OverviewRegion.gameResources => 'overviewResources'.tr(),
   OverviewRegion.goals => 'overviewGoals'.tr(),
   OverviewRegion.logs => 'overviewLogs'.tr(),
-};
-
-IconData _regionIcon(OverviewRegion region) => switch (region) {
-  OverviewRegion.pic => Icons.image_rounded,
-  OverviewRegion.currentTask => Icons.assignment_rounded,
-  OverviewRegion.gameResources => Icons.inventory_2_rounded,
-  OverviewRegion.goals => Icons.flag_rounded,
-  OverviewRegion.logs => Icons.article_rounded,
 };
 
 class _MetricSection extends StatelessWidget {

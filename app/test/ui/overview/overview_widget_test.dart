@@ -332,30 +332,38 @@ void main() {
     expect(find.byType(SpinKitChasingDots), findsOneWidget);
   });
 
-  testWidgets('overview uses Material rounded icons', (tester) async {
+  testWidgets('Solana toolbar uses matching region icons and uniform spacing', (
+    tester,
+  ) async {
     await openOverview(tester);
     final container = ProviderScope.containerOf(
       tester.element(find.byType(OasxApp)),
+    );
+    final follow = find.byTooltip('自动滚动');
+    expect(
+      find.descendant(
+        of: follow,
+        matching: find.byIcon(Icons.flash_on_rounded),
+      ),
+      findsOneWidget,
     );
     await container
         .read(settingsProvider.notifier)
         .setOverviewStyle(OverviewStyle.solana);
     await tester.pumpAndSettle();
-    const regionIcons = {
-      OverviewRegion.pic: Icons.image_rounded,
-      OverviewRegion.currentTask: Icons.assignment_rounded,
-      OverviewRegion.gameResources: Icons.inventory_2_rounded,
-      OverviewRegion.goals: Icons.flag_rounded,
-      OverviewRegion.logs: Icons.article_rounded,
+    const regions = {
+      OverviewRegion.pic: Icons.screenshot_monitor_outlined,
+      OverviewRegion.currentTask: Icons.pending_actions_outlined,
+      OverviewRegion.gameResources: Icons.inventory_2_outlined,
+      OverviewRegion.goals: Icons.track_changes_outlined,
+      OverviewRegion.logs: Icons.feed_outlined,
     };
-    for (final entry in regionIcons.entries) {
-      expect(
-        find.descendant(
-          of: find.byKey(ValueKey('overview-region-${entry.key.name}')),
-          matching: find.byIcon(entry.value),
-        ),
-        findsOneWidget,
+    for (final MapEntry(key: region, value: icon) in regions.entries) {
+      final glyph = find.descendant(
+        of: find.byKey(ValueKey('overview-region-${region.name}')),
+        matching: find.byIcon(icon),
       );
+      expect(tester.getSize(glyph), const Size.square(20));
     }
     expect(
       find.descendant(
@@ -364,11 +372,10 @@ void main() {
       ),
       findsOneWidget,
     );
-    final follow = find.byTooltip('自动滚动');
     expect(
       find.descendant(
         of: follow,
-        matching: find.byIcon(Icons.flash_on_rounded),
+        matching: find.byIcon(Icons.pause_circle_outline_rounded),
       ),
       findsOneWidget,
     );
@@ -391,7 +398,7 @@ void main() {
     expect(
       find.descendant(
         of: follow,
-        matching: find.byIcon(Icons.flash_off_rounded),
+        matching: find.byIcon(Icons.play_circle_outline_rounded),
       ),
       findsOneWidget,
     );
@@ -400,10 +407,99 @@ void main() {
     expect(
       find.descendant(
         of: follow,
-        matching: find.byIcon(Icons.flash_on_rounded),
+        matching: find.byIcon(Icons.pause_circle_outline_rounded),
       ),
       findsOneWidget,
     );
+
+    final groups = [
+      [
+        for (final region in OverviewRegion.values)
+          find.byKey(ValueKey('overview-region-${region.name}')),
+      ],
+      [find.byTooltip('自动滚动'), find.byTooltip('复制日志'), find.byTooltip('清空日志')],
+    ];
+    void expectUniformSpacing(double step) {
+      for (final group in groups) {
+        for (var i = 0; i < group.length; i++) {
+          final button = group[i];
+          final icon = find.descendant(of: button, matching: find.byType(Icon));
+          expect(tester.getRect(icon).width, closeTo(20 * step / 36, .01));
+          if (i == 0) continue;
+          final delta =
+              tester.getCenter(button) - tester.getCenter(group[i - 1]);
+          expect(delta.dx, closeTo(step, .01));
+          expect(delta.dy, closeTo(0, .01));
+        }
+      }
+    }
+
+    expectUniformSpacing(36);
+    final toolbar = find.byKey(const ValueKey('overview-solana-toolbar'));
+    tester.binding.platformDispatcher.clearDefaultRouteNameTestValue();
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: Theme.of(tester.element(toolbar)),
+        home: Scaffold(
+          body: Center(
+            child: SizedBox(width: 280, child: tester.widget(toolbar)),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final narrowStep =
+        tester.getCenter(groups.first[1]).dx -
+        tester.getCenter(groups.first[0]).dx;
+    expect(narrowStep, lessThan(36));
+    expectUniformSpacing(narrowStep);
+  });
+
+  testWidgets('Solana toolbar switches share light and dark state colors', (
+    tester,
+  ) async {
+    await openOverview(tester);
+    final settings = ProviderScope.containerOf(
+      tester.element(find.byType(OasxApp)),
+    ).read(settingsProvider.notifier);
+    await settings.setOverviewStyle(OverviewStyle.solana);
+    final region = find.byKey(const ValueKey('overview-region-currentTask'));
+    final follow = find.byTooltip('自动滚动');
+
+    Color iconColor(Finder button) {
+      final element = tester.element(
+        find.descendant(of: button, matching: find.byType(Icon)),
+      );
+      return IconTheme.of(element).color!;
+    }
+
+    for (final mode in [ThemeMode.light, ThemeMode.dark]) {
+      await settings.setThemeMode(mode);
+      await tester.pumpAndSettle();
+      final scheme = Theme.of(tester.element(region)).colorScheme;
+      final isLight = mode == ThemeMode.light;
+      expect(scheme.brightness, isLight ? Brightness.light : Brightness.dark);
+      expect(iconColor(region), scheme.onSurface);
+      expect(iconColor(follow), iconColor(region));
+
+      await tester.tap(region);
+      await tester.tap(follow);
+      await tester.pumpAndSettle();
+      final off = iconColor(region);
+      expect(iconColor(follow), off);
+      expect(
+        off.computeLuminance(),
+        isLight
+            ? greaterThan(scheme.onSurface.computeLuminance())
+            : lessThan(scheme.onSurface.computeLuminance()),
+      );
+
+      await tester.tap(region);
+      await tester.tap(follow);
+      await tester.pumpAndSettle();
+      expect(iconColor(region), scheme.onSurface);
+      expect(iconColor(follow), scheme.onSurface);
+    }
   });
 
   testWidgets('Solana log fills the remaining height when it is last', (
@@ -516,10 +612,16 @@ void main() {
     final picCenter = tester.getCenter(
       find.byKey(const ValueKey('overview-region-pic')),
     );
-    await tester.drag(
-      find.byKey(const ValueKey('overview-region-logs')),
-      picCenter - logsCenter,
+    final drag = await tester.startGesture(logsCenter);
+    await drag.moveBy(picCenter - logsCenter);
+    await tester.pump();
+    final logsGlyphs = find.byIcon(Icons.feed_outlined);
+    expect(logsGlyphs, findsNWidgets(2));
+    expect(
+      logsGlyphs.evaluate().map((element) => element.size),
+      containsAll([const Size.square(20), const Size.square(22)]),
     );
+    await drag.up();
     await tester.pumpAndSettle();
     expect(container.read(settingsProvider).overviewOrder, [
       OverviewRegion.logs,
@@ -563,19 +665,6 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('overview-region-pic')));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('overview-preview')), findsNothing);
-    final hiddenIcon = tester.widget<Icon>(
-      find.descendant(
-        of: find.byKey(const ValueKey('overview-region-pic')),
-        matching: find.byType(Icon),
-      ),
-    );
-    expect(
-      hiddenIcon.color,
-      OasxColors.of(
-        tester.element(find.byKey(const ValueKey('overview-region-pic'))),
-      ).textTertiary,
-    );
-
     for (final region in [
       OverviewRegion.currentTask,
       OverviewRegion.gameResources,

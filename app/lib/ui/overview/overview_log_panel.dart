@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:oasx/l10n/l10n.dart';
 import 'package:oasx/state/instance_state.dart';
 import 'package:oasx/ui/common/surfaces/theme_surface.dart';
+import 'package:oasx/ui/overview/overview_toolbar_style.dart';
 import 'package:oasx/ui/themes/semantic_colors.dart';
 
 typedef OverviewLogEntry = ({String level, String time, String message});
@@ -64,9 +65,14 @@ class OverviewLogActions extends StatelessWidget {
     required this.entries,
     required this.overview,
     required this.actions,
+    this.followIcons = (
+      on: Icons.flash_on_rounded,
+      off: Icons.flash_off_rounded,
+    ),
   });
 
   final List<OverviewLogEntry> entries;
+  final ({IconData on, IconData off}) followIcons;
   final OverviewState overview;
   final InstanceOverview actions;
 
@@ -75,21 +81,16 @@ class OverviewLogActions extends StatelessWidget {
     return [
       IconButton(
         tooltip: 'logAutoScroll'.tr(),
-        iconSize: 20,
-        visualDensity: VisualDensity.compact,
-        constraints: const BoxConstraints.tightFor(width: 36, height: 36),
-        padding: EdgeInsets.zero,
+        style: overviewToolbarButtonStyle,
+        color: overviewToolbarToggleColor(context, on: overview.followLogs),
         isSelected: overview.followLogs,
-        icon: const Icon(Icons.flash_off_rounded),
-        selectedIcon: const Icon(Icons.flash_on_rounded),
+        icon: Icon(followIcons.off),
+        selectedIcon: Icon(followIcons.on),
         onPressed: actions.toggleFollowLogs,
       ),
       IconButton(
         tooltip: 'logCopy'.tr(),
-        iconSize: 18,
-        visualDensity: VisualDensity.compact,
-        constraints: const BoxConstraints.tightFor(width: 36, height: 36),
-        padding: EdgeInsets.zero,
+        style: overviewToolbarButtonStyle,
         icon: const Icon(Icons.content_copy_rounded),
         onPressed: entries.isEmpty
             ? null
@@ -99,10 +100,7 @@ class OverviewLogActions extends StatelessWidget {
       ),
       IconButton(
         tooltip: 'logClear'.tr(),
-        iconSize: 20,
-        visualDensity: VisualDensity.compact,
-        constraints: const BoxConstraints.tightFor(width: 36, height: 36),
-        padding: EdgeInsets.zero,
+        style: overviewToolbarButtonStyle,
         icon: const Icon(Icons.delete_outline_rounded),
         onPressed: entries.isEmpty ? null : actions.clearLogs,
       ),
