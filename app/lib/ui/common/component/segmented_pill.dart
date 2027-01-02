@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0
 // 迁入自 dsh-go 的 ui/common/segmented_pill.dart，见 THIRD_PARTY_NOTICES.md。
 
-// The capsule segmented control used across the app (settings, the model sheet, page tabs) in place of Material's SegmentedButton, whose equal flex segments wrap CJK labels one character per line on narrow phones or with large system text. 见 docs/openspec/changes/component-system/design.md
+// The capsule segmented control used across the app (settings, the model sheet, page tabs) in place of Material's SegmentedButton, whose equal flex segments wrap CJK labels one character per line on narrow phones or with large system text. A segment may show an icon instead of its label; the label remains its semantics and tooltip text. 见 docs/openspec/changes/component-system/design.md
 
 import 'dart:async';
 import 'dart:math' as math;
@@ -14,9 +14,11 @@ import 'package:oasx/ui/themes/theme.dart';
 
 // One option of a [SegmentedPill]. 见 docs/openspec/changes/component-system/design.md
 class PillSegment<T> {
-  const PillSegment(this.value, this.label);
+  const PillSegment(this.value, this.label, {this.icon, this.key});
   final T value;
   final String label;
+  final IconData? icon;
+  final Key? key;
 }
 
 // 胶囊分段控件:一条胶囊底槽,选中项是一颗会滑动的胶囊。 ``` (( 跟随系统 )  浅色    深色  ) ``` - 各段**等宽**,滑块与底槽四周留同样的 [inset],两端同心; - 文字永远一行,放不下时整体缩小,不会折成竖排; - 点一段直接选中;按住滑块左右拖,松手吸附到最近的一段; - [expand] 为 false 时按最长的一段算宽度(给行内放置用,见 [SegmentedPill.naturalWidth])。 dsh-go 版本在 fluid 档用 Gooey 的液态滑块;OASX 没有那套 fx,这里只有 普通滑块(设计 §9 已记:不引 gooey)。 见 docs/openspec/changes/component-system/design.md
@@ -45,20 +47,30 @@ class SegmentedPill<T> extends StatefulWidget {
   final double height;
 
   static const inset = 3.0;
+  static const iconSize = 18.0;
   static const _labelPadding = 14.0;
 
   static TextStyle labelStyle(BuildContext context) =>
       Theme.of(context).textTheme.labelLarge!.copyWith(height: 1.2);
 
-  // The width of a non-expanded pill with [labels], at the current text size. 见 docs/openspec/changes/component-system/design.md
-  static double naturalWidth(BuildContext context, List<String> labels) {
+  // The width of a non-expanded pill with [labels], at the current text size; an [icon] replaces the label's width. 见 docs/openspec/changes/component-system/design.md
+  static double naturalWidth(
+    BuildContext context,
+    List<String> labels, {
+    List<IconData?>? icons,
+  }) {
+    assert(icons == null || icons.length == labels.length);
     // The selected weight is widest. 见 docs/openspec/changes/component-system/design.md
     final style = labelStyle(context).copyWith(fontWeight: FontWeight.w700);
     final scaler = MediaQuery.textScalerOf(context);
     var widest = 0.0;
-    for (final label in labels) {
+    for (var i = 0; i < labels.length; i++) {
+      if (icons?[i] != null) {
+        if (iconSize > widest) widest = iconSize;
+        continue;
+      }
       final painter = TextPainter(
-        text: TextSpan(text: label, style: style),
+        text: TextSpan(text: labels[i], style: style),
         textScaler: scaler,
         maxLines: 1,
         textDirection: TextDirection.ltr,
@@ -161,6 +173,7 @@ class _SegmentedPillState<T> extends State<SegmentedPill<T>> {
             [
               for (var i = 0; i < n; i++)
                 Semantics(
+                  key: widget.segments[i].key,
                   button: true,
                   enabled: enabled,
                   onTap: enabled ? () => _tap(i) : null,
@@ -169,22 +182,34 @@ class _SegmentedPillState<T> extends State<SegmentedPill<T>> {
                   label: widget.segments[i].label,
                   excludeSemantics: true,
                   child:
-                      AnimatedDefaultTextStyle(
-                            duration: AppMotion.of(context, AppMotion.quick),
-                            style: style.copyWith(
-                              fontWeight: i == current
-                                  ? FontWeight.w700
-                                  : FontWeight.w400,
-                              color: i == current
-                                  ? colors.onSurface
-                                  : colors.onSurfaceVariant,
+                      switch (widget.segments[i].icon) {
+                            final icon? => Tooltip(
+                              message: widget.segments[i].label,
+                              child: Icon(
+                                icon,
+                                size: SegmentedPill.iconSize,
+                                color: i == current
+                                    ? colors.onSurface
+                                    : colors.onSurfaceVariant,
+                              ),
                             ),
-                            child: Text(
-                              widget.segments[i].label,
-                              maxLines: 1,
-                              softWrap: false,
+                            null => AnimatedDefaultTextStyle(
+                              duration: AppMotion.of(context, AppMotion.quick),
+                              style: style.copyWith(
+                                fontWeight: i == current
+                                    ? FontWeight.w700
+                                    : FontWeight.w400,
+                                color: i == current
+                                    ? colors.onSurface
+                                    : colors.onSurfaceVariant,
+                              ),
+                              child: Text(
+                                widget.segments[i].label,
+                                maxLines: 1,
+                                softWrap: false,
+                              ),
                             ),
-                          )
+                          }
                           .fittedBox(fit: BoxFit.scaleDown)
                           .paddingSymmetric(horizontal: 6)
                           .center()
@@ -238,9 +263,11 @@ class _SegmentedPillState<T> extends State<SegmentedPill<T>> {
 
     if (!widget.expand) {
       return pill(
-        SegmentedPill.naturalWidth(context, [
-          for (final s in widget.segments) s.label,
-        ]),
+        SegmentedPill.naturalWidth(
+          context,
+          [for (final s in widget.segments) s.label],
+          icons: [for (final s in widget.segments) s.icon],
+        ),
       );
     }
     return LayoutBuilder(builder: (context, c) => pill(c.maxWidth));

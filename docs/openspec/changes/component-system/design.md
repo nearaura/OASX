@@ -134,7 +134,7 @@ app/lib/ui/common/
 | `EmptyView` | 空态/加载失败/“还没有”的统一形态（图形、标题、说明、至多一个按钮） | 业务域传 `icon`、`title`、`message`、`action`；不内嵌业务判断 |
 | `StatusTone`、`StatusDot`、`StatusChip`、`AnimatedStatusDot` | 状态语义枚举、状态圆点、带色点的小胶囊；换状态渐变 | 业务域把自身枚举映射成 `StatusTone` 后传给 `StatusDot`/`StatusChip` |
 | `ProgressHalo`、`SmoothSize`、`readListStatusText` / `readListHeading` | 首装进度环、可关动画的尺寸过渡、刷新时不占行的状态文字 | 只依赖 `AppMotion`；不读业务状态 |
-| `CapsuleChoiceChip`、`SegmentedPill`、`SearchCapsule`、`SearchCapsuleButton` | 筛选胶囊、分段控件、搜索胶囊（输入/跳转两版） | 受控组件：`value`/`selected` 由调用方持有，变更回调返回 |
+| `CapsuleChoiceChip`、`SegmentedPill`、`SearchCapsule`、`SearchCapsuleButton` | 筛选胶囊、分段控件（文字或 icon 段；icon 段的 label 作语义/tooltip）、搜索胶囊（输入/跳转两版） | 受控组件：`value`/`selected` 由调用方持有，变更回调返回 |
 | `ListPageRow`、`ListPageCard`、`RowCheck`、`RowExpandArrow` | 列表页统一行与卡片；行尾对勾与展开箭头（光学对齐右缘） | `leading`/`trailing` 接受任意 Widget；dsh-Go 的 `spot` 入参去掉（见 §8），标题与锚点由调用方传 |
 | `OptionHoverSurface` | 卡片内单选项的悬停覆盖：只铺满当前选项槽位，其他选项保持底色 | 包在卡片裁剪 `Material` 内，按选项包裹并分配该选项的上下内边距/半行间隙；卡内 `InkWell` 用 `OptionHoverSurface.disablesRowHoverOf(context)` 关闭行级 hover；设置分组、列表卡复用 |
 | `BreadcrumbRow`、`BreadcrumbCapsule` | 面包屑横向滚动行，自动滚到当前项 | 调用方传 `items` 与当前下标 |

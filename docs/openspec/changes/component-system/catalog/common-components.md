@@ -45,7 +45,7 @@
 | `overview_card.dart` | `OverviewCard`、`OverviewFooter`、`OverviewGlyph`、`OverviewChevron` | 枢纽页概览卡外壳：头像位、标题、副标题、可选分隔线与状态脚注行 | **迁入** `ui/common/component/overview_card.dart` |
 | `page_hero.dart` | `PageHero`、`HeroStat` | 详情页页头：图形、标题、一行状态、2–3 个指标 | **迁入** `ui/common/component/page_hero.dart` |
 | `search_capsule.dart` | `SearchCapsule`、`SearchCapsuleButton` | iOS 风格搜索胶囊（填充底、无描边，清除键占 44 位）与“点了去别处搜索”的按钮版 | **迁入** `ui/common/component/search_capsule.dart` |
-| `segmented_pill.dart` | `SegmentedPill`、`PillSegment` | 胶囊分段控件：等宽分段、滑块跟随、可拖动吸附，文字永远一行 | **迁入** `ui/common/component/segmented_pill.dart`（去掉 dsh-Go `fx/gooey` 依赖，流体高光退化为主题动效） |
+| `segmented_pill.dart` | `SegmentedPill`、`PillSegment` | 胶囊分段控件：等宽分段、滑块跟随、可拖动吸附，文字永远一行；`PillSegment` 可选 icon，icon 段以 label 作语义/tooltip | **迁入** `ui/common/component/segmented_pill.dart`（去掉 dsh-Go `fx/gooey` 依赖，流体高光退化为主题动效） |
 | `capsule_chip.dart` | `CapsuleChoiceChip` | 筛选胶囊：未选淡底、选中墨色实心，横向排列间距 8 | **迁入** `ui/common/component/capsule_chip.dart` |
 
 ## C. 状态与反馈（9）
@@ -74,7 +74,7 @@
 | `side_insets.dart` | `sideInsetOf`、`sideInsetFor`、`SideSafeArea`、`MirroredSideInsets` | 左右系统安全区对称处理（取左右较大值），横屏/挖孔下内容仍居中 | **迁入** `ui/common/component/side_insets.dart`；删掉 `import 'dart:io'` 与 `Platform.operatingSystem == 'ohos'` 分支（OASX 不支持鸿蒙，`import_direction_test` 规则 4 禁止 `ui/` 引 `dart:io`） |
 | `expand_reveal.dart` | `ExpandReveal` | 展开/收起：高度从上往下长＋内容淡入，收起先淡出再收高，完全收起才移除子树 | **迁入** `ui/common/component/expand_reveal.dart` |
 | `fade_in.dart` | `FadeSlideIn`、`FadeInList` | 首次出现淡入并上移 8，兄弟项按 30ms 错开（最多 8 项），每组只播一次 | **迁入** `ui/common/component/fade_in.dart` |
-| `fluid_bits.dart` | `HoldLift`、`DrawnCheck`、`FluidTextSwap`、`FluidFadeIn`、`RollingCount`、`QuietArc` | 灵动档小动效：长按抬起、描线对勾、文字交叉淡变、数字滚动、安静弧线；标准档退化为普通 Widget | **迁入** `ui/common/component/fluid_bits.dart` |
+| `fluid_bits.dart` | `HoldLift`、`DrawnCheck`、`FluidTextSwap`、`FluidFadeIn`、`RollingCount`、`QuietArc` | 灵动档小动效：长按抬起、描线对勾、文字交叉淡变、数字滚动（支持 `%` 后缀）、安静弧线；标准档退化为普通 Widget | **迁入** `ui/common/component/fluid_bits.dart` |
 | `keyboard_motion.dart` | `EasedKeyboardInset` | 键盘弹出/收起的过渡内边距 | **迁入** `ui/common/component/keyboard_motion.dart` |
 
 ## E. 图片、图形与系统（8）

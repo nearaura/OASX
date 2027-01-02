@@ -17,6 +17,8 @@ Map<String, Map<String, String>> get instanceTasks => {
     'explore': 'taskExplore'.tr(),
   },
   'oas2': {'daily': 'taskDaily'.tr(), 'dispatch': 'taskDispatch'.tr()},
+  'oas3': {'daily': 'taskDaily'.tr(), 'explore': 'taskExplore'.tr()},
+  'oas4': {'daily': 'taskDaily'.tr()},
 };
 
 class OverviewState {
