@@ -56,14 +56,20 @@ class OverviewSolanaPanel extends ConsumerWidget {
               ).center(),
             ),
           )
-        : SingleChildScrollView(
+        : CustomScrollView(
             key: const ValueKey('overview-solana-dashboard'),
-            child: [
+            slivers: [
               for (var index = 0; index < rightRegions.length; index++) ...[
-                if (index > 0) const SizedBox(height: 10),
-                _section(context, rightRegions[index], details),
+                if (index > 0)
+                  const SliverToBoxAdapter(child: SizedBox(height: 10)),
+                _regionSliver(
+                  context,
+                  rightRegions[index],
+                  details,
+                  fillLog: index == rightRegions.length - 1,
+                ),
               ],
-            ].column(crossAxisAlignment: CrossAxisAlignment.stretch),
+            ],
           );
     return [
       _SolanaToolbar(
@@ -100,9 +106,39 @@ class OverviewSolanaPanel extends ConsumerWidget {
       overview: overview,
       actions: actions,
       showHeader: false,
-    ).sizedBox(height: 260),
+    ),
   };
+
+  Widget _regionSliver(
+    BuildContext context,
+    OverviewRegion region,
+    OverviewDetailsData details, {
+    required bool fillLog,
+  }) {
+    if (region != OverviewRegion.logs) {
+      return SliverToBoxAdapter(child: _section(context, region, details));
+    }
+    final logs = _section(context, region, details);
+    if (!fillLog) {
+      return SliverToBoxAdapter(
+        child: logs.sizedBox(height: _solanaLogMinHeight),
+      );
+    }
+    return SliverLayoutBuilder(
+      builder: (context, constraints) {
+        final remaining =
+            constraints.viewportMainAxisExtent -
+            constraints.precedingScrollExtent;
+        final height = remaining > _solanaLogMinHeight
+            ? remaining
+            : _solanaLogMinHeight;
+        return SliverToBoxAdapter(child: logs.sizedBox(height: height));
+      },
+    );
+  }
 }
+
+const _solanaLogMinHeight = 260.0;
 
 class _SolanaToolbar extends StatelessWidget {
   const _SolanaToolbar({

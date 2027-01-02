@@ -1,6 +1,7 @@
 import 'package:exui/exui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_spinkit/flutter_spinkit.dart';
 import 'package:oasx/l10n/l10n.dart';
 import 'package:oasx/state/instance_state.dart';
 import 'package:oasx/state/navigation_state.dart';
@@ -43,7 +44,6 @@ class OverviewTaskPanel extends ConsumerWidget {
           task,
     ];
     final tertiary = OasxColors.of(context).textTertiary;
-    final success = OasxColors.of(context).success;
     return [
       ThemeSurface(
         key: const ValueKey('overview-scheduler'),
@@ -60,11 +60,15 @@ class OverviewTaskPanel extends ConsumerWidget {
                         : 'overviewSchedulerStopped')
                     .tr()
                     .replaceAll('{instance}', instanceId),
-            child: Icon(
-              overview.running ? AppIcons.inProgress : AppIcons.pending,
-              size: overview.running ? 22 : 26,
-              color: overview.running ? success : tertiary,
-            ),
+            child: overview.running
+                ? TickerMode(
+                    enabled: !MediaQuery.disableAnimationsOf(context),
+                    child: const SpinKitChasingDots(
+                      color: Colors.green,
+                      size: 22,
+                    ),
+                  )
+                : const Icon(Icons.donut_large, size: 26, color: Colors.grey),
           ),
           IconButton(
             tooltip: overview.running
@@ -72,7 +76,7 @@ class OverviewTaskPanel extends ConsumerWidget {
                 : 'overviewStart'.tr(),
             isSelected: overview.running,
             onPressed: actions.toggleRunning,
-            icon: const Icon(AppIcons.power),
+            icon: const Icon(Icons.power_settings_new_rounded),
           ),
         ].row().paddingSymmetric(horizontal: 8).sizedBox(height: 48),
       ),

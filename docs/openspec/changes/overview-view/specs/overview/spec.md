@@ -91,17 +91,22 @@
 
 ### Requirement: 调度器卡片头采用老版 OASX 样式
 
-两个预设的左侧调度器卡片 SHALL 沿用老版 OASX 卡片头：左侧标题，右侧状态图标和电源键，保留 48 高布局和现有启停行为；MUST NOT 使用单个状态圆点。运行中 SHALL 显示 `AppIcons.inProgress` 状态图标，停止 SHALL 显示 `AppIcons.pending` 灰色环形图标；状态图标提示保留实例名，电源键保留启动/停止提示。
+两个预设的左侧调度器卡片 SHALL 直接沿用老版 OASX 的原始呈现：左侧标题，右侧状态指示和电源键，保留 48 高布局和现有启停行为；MUST NOT 使用单个状态圆点，也 MUST NOT 用自绘状态图标或 `AppIcons` 状态角色替代。运行中 SHALL 使用绿色 `SpinKitChasingDots`（22）；停止 SHALL 使用灰色 `Icons.donut_large`（26）；电源键 SHALL 使用 `Icons.power_settings_new_rounded`，并以 `isSelected` 表示运行状态。状态提示 SHALL 保留实例名，电源键 SHALL 保留启动/停止提示；当前数据只有运行/停止两态，MUST NOT 伪造旧版 warning/updating 状态。
 
-#### Scenario: 调度器状态图标
+#### Scenario: 调度器状态指示
 
 - **WHEN** 用户查看左侧调度器卡片且实例处于运行或停止状态
-- **THEN** 右侧显示对应的状态图标，而不是单独的小圆点；停止时为灰色环形，运行时使用成功色
+- **THEN** 运行中显示绿色 `SpinKitChasingDots`，停止时显示灰色环形 `Icons.donut_large`；不再使用成功色单图标或自绘状态图标
+
+#### Scenario: 减少动画
+
+- **WHEN** 系统要求减少动画
+- **THEN** 运行中仍显示 `SpinKitChasingDots` 组件，但暂停旋转和缩放动画，不持续调度帧
 
 #### Scenario: 调度器启停
 
 - **WHEN** 用户点击调度器卡片右侧的电源键
-- **THEN** 实例调度器按现有行为启停，电源键提示和状态图标随之更新
+- **THEN** 实例调度器按现有行为启停，电源键提示和状态指示随之更新
 
 ### Requirement: 左栏固定区与合并卡内部滚动
 
@@ -180,6 +185,25 @@
 
 - **WHEN** 用户把日志图标拖到当前任务之前
 - **THEN** 日志区域立即移动到右栏内容顶部，工具栏仍固定在顶部，日志操作仍作用于当前实例日志
+
+### Requirement: Solana 右栏日志高度
+
+当 Solana 右栏的日志是最后一个可见区域时，日志面板 SHALL 撑满工具栏以下的剩余高度；日志 SHALL 保留 260 的最小高度，内容超出可用高度时由右侧内容区整体滚动。日志不在最后一个时 SHALL 保持 260 高度，MUST NOT 挤压后续区域。日志内部滚动 MUST NOT 被外层滚动取代，工具栏右侧的日志操作 SHALL 保持可用。
+
+#### Scenario: 日志撑满剩余高度
+
+- **WHEN** Solana 右栏的日志是最后一个可见区域且上方内容未占满可用高度
+- **THEN** 日志面板底边与右栏内容区底边对齐，底部不再留下空白
+
+#### Scenario: 日志不在最后
+
+- **WHEN** 用户把日志图标移到其他可见区域之前
+- **THEN** 日志保持 260 高度，后续区域仍按编排顺序显示并可滚动
+
+#### Scenario: 内容超出高度
+
+- **WHEN** 右侧内容总高度超过可用高度
+- **THEN** 日志至少保留 260 高度，右侧内容区整体滚动，日志列表仍可独立滚动
 
 ### Requirement: 区域显示状态与拖动排序
 

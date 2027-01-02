@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_spinkit/flutter_spinkit.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oasx/app.dart';
 import 'package:oasx/l10n/locale_provider.dart';
@@ -254,23 +255,30 @@ void main() {
     expect(tester.getRect(merged), mergedRect);
   });
 
-  testWidgets('scheduler header uses the OASX state icon and power control', (
+  testWidgets('scheduler uses the original OASX indicator and power control', (
     tester,
   ) async {
     await openOverview(tester);
     final scheduler = find.byKey(const ValueKey('overview-scheduler'));
-    final colors = OasxColors.of(tester.element(scheduler));
 
     expect(find.byTooltip('运行中 · oas1'), findsOneWidget);
     expect(find.byTooltip('停止'), findsOneWidget);
-    final runningIcon = tester.widget<Icon>(
-      find.descendant(
-        of: scheduler,
-        matching: find.byIcon(AppIcons.inProgress),
-      ),
+    final runningIndicator = tester.widget<SpinKitChasingDots>(
+      find.byType(SpinKitChasingDots),
     );
-    expect(runningIcon.size, 22);
-    expect(runningIcon.color, colors.success);
+    expect(runningIndicator.color, Colors.green);
+    expect(runningIndicator.size, 22);
+    expect(
+      tester
+          .widget<TickerMode>(
+            find.byWidgetPredicate(
+              (widget) =>
+                  widget is TickerMode && widget.child is SpinKitChasingDots,
+            ),
+          )
+          .enabled,
+      isFalse,
+    );
     expect(
       tester
           .widget<IconButton>(
@@ -279,16 +287,24 @@ void main() {
           .isSelected,
       isTrue,
     );
+    expect(
+      find.descendant(
+        of: scheduler,
+        matching: find.byIcon(Icons.power_settings_new_rounded),
+      ),
+      findsOneWidget,
+    );
 
     await tester.tap(find.byTooltip('停止'));
     await tester.pumpAndSettle();
     expect(find.byTooltip('已停止 · oas1'), findsOneWidget);
     expect(find.byTooltip('启动'), findsOneWidget);
-    final stoppedIcon = tester.widget<Icon>(
-      find.descendant(of: scheduler, matching: find.byIcon(AppIcons.pending)),
+    expect(find.byType(SpinKitChasingDots), findsNothing);
+    final stoppedIndicator = tester.widget<Icon>(
+      find.descendant(of: scheduler, matching: find.byIcon(Icons.donut_large)),
     );
-    expect(stoppedIcon.size, 26);
-    expect(stoppedIcon.color, colors.textTertiary);
+    expect(stoppedIndicator.size, 26);
+    expect(stoppedIndicator.color, Colors.grey);
     expect(
       tester
           .widget<IconButton>(
@@ -302,6 +318,39 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byTooltip('运行中 · oas1'), findsOneWidget);
     expect(find.byTooltip('停止'), findsOneWidget);
+    expect(find.byType(SpinKitChasingDots), findsOneWidget);
+  });
+
+  testWidgets('Solana log fills the remaining height when it is last', (
+    tester,
+  ) async {
+    await openOverview(tester, size: const Size(1600, 1200));
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(OasxApp)),
+    );
+    await container
+        .read(settingsProvider.notifier)
+        .setOverviewStyle(OverviewStyle.solana);
+    await tester.pumpAndSettle();
+    final dashboard = find.byKey(const ValueKey('overview-solana-dashboard'));
+    final logs = find.byKey(const ValueKey('overview-solana-logs'));
+    expect(dashboard, findsOneWidget);
+    expect(logs, findsOneWidget);
+    expect(tester.getRect(logs).height, greaterThanOrEqualTo(260));
+    expect(
+      tester.getRect(logs).bottom,
+      closeTo(tester.getRect(dashboard).bottom, 0.5),
+    );
+    expect(
+      find.descendant(of: logs, matching: find.byType(Scrollable)),
+      findsOneWidget,
+    );
+
+    container
+        .read(settingsProvider.notifier)
+        .moveOverviewRegion(OverviewRegion.logs, OverviewRegion.currentTask);
+    await tester.pumpAndSettle();
+    expect(tester.getRect(logs).height, closeTo(260, 0.5));
   });
 
   testWidgets('Solana organizer reorders, hides, and keeps region icons', (
