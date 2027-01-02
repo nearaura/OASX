@@ -1,0 +1,817 @@
+{
+  "description": "UI fixture Task containing one Group per component type.",
+  "properties": {
+    "input": {
+      "description": "Input 组件示例组",
+      "icon": "text",
+      "properties": {
+        "input_int": {
+          "default": 18,
+          "description": "整数输入",
+          "hide": false,
+          "icon": "number",
+          "input": "int",
+          "maximum": 150,
+          "minimum": 0,
+          "title": "整数输入",
+          "type": "Input"
+        },
+        "input_int_exclusive": {
+          "default": 0,
+          "description": "排他上下界和步进",
+          "exclusiveMaximum": 5,
+          "exclusiveMinimum": -5,
+          "hide": false,
+          "icon": "number",
+          "input": "int",
+          "multipleOf": 2,
+          "title": "整数排他区间",
+          "type": "Input"
+        },
+        "input_int_readonly": {
+          "default": 7,
+          "description": "只读整数输入",
+          "hide": false,
+          "icon": "lock",
+          "input": "int",
+          "maximum": 10,
+          "minimum": 0,
+          "readOnly": true,
+          "title": "只读整数",
+          "type": "Input"
+        },
+        "input_float": {
+          "default": 3.14,
+          "description": "浮点输入",
+          "hide": true,
+          "icon": "decimal",
+          "input": "float",
+          "minimum": 0.0,
+          "title": "浮点输入",
+          "type": "Input"
+        },
+        "input_float_exclusive": {
+          "default": 0.5,
+          "description": "排他上下界和小数步进",
+          "exclusiveMaximum": 1.5,
+          "exclusiveMinimum": -1.5,
+          "hide": false,
+          "icon": "decimal",
+          "input": "float",
+          "multipleOf": 0.25,
+          "title": "浮点排他区间",
+          "type": "Input"
+        },
+        "input_str": {
+          "default": "hello",
+          "description": "小写字母、数字和下划线",
+          "hide": false,
+          "icon": "text",
+          "input": "str",
+          "maxLength": 64,
+          "minLength": 2,
+          "pattern": "^[a-z0-9_]+$",
+          "title": "单行文本",
+          "type": "Input"
+        },
+        "input_str_free": {
+          "default": "",
+          "description": "无约束，可为空",
+          "hide": false,
+          "icon": "text",
+          "input": "str",
+          "title": "自由文本",
+          "type": "Input",
+          "x-showcase": "unknown-field"
+        },
+        "input_file": {
+          "default": "config/settings.json",
+          "description": "文件选择",
+          "hide": false,
+          "icon": "file",
+          "input": "file",
+          "maxLength": 260,
+          "minLength": 1,
+          "title": "文件路径",
+          "type": "Input"
+        },
+        "input_path": {
+          "default": "config",
+          "description": "路径选择",
+          "hide": false,
+          "icon": "folder",
+          "input": "path",
+          "maxLength": 260,
+          "minLength": 1,
+          "title": "目录路径",
+          "type": "Input"
+        },
+        "input_secret": {
+          "default": "secret",
+          "description": "密码输入",
+          "hide": false,
+          "icon": "lock",
+          "input": "secret_str",
+          "maxLength": 64,
+          "minLength": 6,
+          "pattern": "^[A-Za-z0-9_]+$",
+          "title": "密码输入",
+          "type": "Input",
+          "writeOnly": true
+        }
+      },
+      "title": "输入",
+      "type": "object"
+    },
+    "input_area": {
+      "description": "InputArea 组件示例组",
+      "icon": "align-left",
+      "properties": {
+        "input_area": {
+          "default": "第一行\n第二行",
+          "description": "这是一段用于验证字段说明折叠行为的长文本：当可用的横向空间不足时，说明默认只显示两行，超出部分以省略号结尾；用户点击说明后可以展开全部内容，再次点击后收回。该文本同时用于检查中文、英文标点、数字 12345 和较长连续内容在窄屏与宽屏下的排版，不应被控件的宽度变化挤掉或覆盖。",
+          "hide": false,
+          "icon": "align-left",
+          "input": "str",
+          "maxLength": 2000,
+          "minLength": 2,
+          "title": "多行文本",
+          "type": "InputArea"
+        },
+        "input_area_secret": {
+          "default": "private\ntext",
+          "description": "多行密码",
+          "hide": true,
+          "icon": "lock",
+          "input": "secret_str",
+          "maxLength": 1000,
+          "minLength": 8,
+          "title": "多行密码",
+          "type": "InputArea",
+          "writeOnly": true
+        }
+      },
+      "title": "多行输入",
+      "type": "object"
+    },
+    "slider": {
+      "description": "Slider 组件示例组",
+      "icon": "sliders",
+      "properties": {
+        "slider_int": {
+          "default": 5,
+          "description": "整数滑块",
+          "hide": false,
+          "icon": "sliders",
+          "input": "int",
+          "maximum": 10,
+          "minimum": 0,
+          "multipleOf": 1,
+          "title": "整数滑块",
+          "type": "Slider"
+        },
+        "slider_int_open": {
+          "default": 25,
+          "description": "排他上下界，步进 5",
+          "exclusiveMaximum": 100,
+          "exclusiveMinimum": 0,
+          "hide": false,
+          "icon": "sliders",
+          "input": "int",
+          "multipleOf": 5,
+          "title": "整数排他滑块",
+          "type": "Slider"
+        },
+        "slider_int_negative": {
+          "default": -5,
+          "description": "包含负数的整数滑块",
+          "hide": false,
+          "icon": "sliders",
+          "input": "int",
+          "maximum": 10,
+          "minimum": -10,
+          "multipleOf": 1,
+          "title": "负整数滑块",
+          "type": "Slider"
+        },
+        "slider_int_readonly": {
+          "default": 5,
+          "description": "只读整数滑块",
+          "hide": false,
+          "icon": "sliders",
+          "input": "int",
+          "maximum": 10,
+          "minimum": 0,
+          "multipleOf": 1,
+          "readOnly": true,
+          "title": "只读滑块",
+          "type": "Slider"
+        },
+        "slider_float": {
+          "default": 0.5,
+          "description": "浮点滑块",
+          "hide": false,
+          "icon": "sliders",
+          "input": "float",
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "multipleOf": 0.1,
+          "title": "浮点滑块",
+          "type": "Slider"
+        },
+        "slider_float_open": {
+          "default": -0.5,
+          "description": "排他上下界，步进 0.25",
+          "exclusiveMaximum": 1.0,
+          "exclusiveMinimum": -1.0,
+          "hide": false,
+          "icon": "sliders",
+          "input": "float",
+          "multipleOf": 0.25,
+          "title": "浮点排他滑块",
+          "type": "Slider"
+        }
+      },
+      "title": "滑块",
+      "type": "object"
+    },
+    "time": {
+      "description": "Time 组件示例组",
+      "icon": "clock",
+      "properties": {
+        "time": {
+          "default": "09:30:00",
+          "description": "时间",
+          "hide": false,
+          "icon": "clock",
+          "title": "时间",
+          "type": "Time"
+        },
+        "time_midnight": {
+          "default": "00:00:00",
+          "description": "一天开始",
+          "hide": false,
+          "icon": "clock",
+          "title": "午夜时间",
+          "type": "Time"
+        },
+        "time_end": {
+          "default": "23:59:59",
+          "description": "一天结束",
+          "hide": false,
+          "icon": "clock",
+          "title": "一天末尾",
+          "type": "Time"
+        }
+      },
+      "title": "时间",
+      "type": "object"
+    },
+    "time_delta": {
+      "description": "TimeDelta 组件示例组",
+      "icon": "timer",
+      "properties": {
+        "time_delta": {
+          "default": "00 01:00:00",
+          "description": "时间间隔",
+          "hide": false,
+          "icon": "timer",
+          "title": "时间间隔",
+          "type": "TimeDelta"
+        },
+        "time_delta_negative": {
+          "default": "-01 02:03:04",
+          "description": "负数时间间隔",
+          "hide": false,
+          "icon": "timer",
+          "title": "负时间间隔",
+          "type": "TimeDelta"
+        },
+        "time_delta_zero": {
+          "default": "00 00:00:00",
+          "description": "零时间间隔",
+          "hide": false,
+          "icon": "timer",
+          "title": "零时间间隔",
+          "type": "TimeDelta"
+        }
+      },
+      "title": "时间间隔",
+      "type": "object"
+    },
+    "date_time": {
+      "description": "DateTime 组件示例组",
+      "icon": "calendar",
+      "properties": {
+        "date_time": {
+          "default": "2026-10-08 09:00:00",
+          "description": "日期时间",
+          "hide": false,
+          "icon": "calendar",
+          "title": "日期时间",
+          "type": "DateTime"
+        },
+        "date_time_end": {
+          "default": "2099-12-31 23:59:59",
+          "description": "较远的日期时间",
+          "hide": false,
+          "icon": "calendar",
+          "title": "日期时间上限",
+          "type": "DateTime"
+        }
+      },
+      "title": "日期时间",
+      "type": "object"
+    },
+    "cron": {
+      "description": "Cron 组件示例组",
+      "icon": "calendar-clock",
+      "properties": {
+        "cron": {
+          "default": "*/5 * * * *",
+          "description": "Cron 表达式",
+          "hide": false,
+          "icon": "calendar-clock",
+          "title": "Cron 表达式",
+          "type": "Cron"
+        },
+        "cron_range": {
+          "default": "*/15 8-18 1,15 * 1-5",
+          "description": "带范围和列表的 Cron 表达式",
+          "hide": false,
+          "icon": "calendar-clock",
+          "title": "Cron 范围",
+          "type": "Cron"
+        }
+      },
+      "title": "Cron",
+      "type": "object"
+    },
+    "switch": {
+      "description": "Switch 组件示例组",
+      "icon": "toggle",
+      "properties": {
+        "switch": {
+          "default": true,
+          "description": "Task 专属的开关说明",
+          "hide": false,
+          "icon": "toggle",
+          "title": "开关",
+          "type": "Switch"
+        },
+        "switch_readonly": {
+          "default": true,
+          "description": "只读开关",
+          "hide": false,
+          "icon": "toggle",
+          "readOnly": true,
+          "title": "只读开关",
+          "type": "Switch"
+        },
+        "switch_depends": {
+          "default": false,
+          "depends": [
+            {
+              "field": "switch",
+              "op": "eq",
+              "value": true
+            }
+          ],
+          "description": "整数输入等于 18 时显示",
+          "hide": false,
+          "icon": "toggle",
+          "title": "带依赖的开关",
+          "type": "Switch"
+        }
+      },
+      "title": "开关",
+      "type": "object"
+    },
+    "button": {
+      "description": "Button 组件示例组",
+      "icon": "hand-pointer",
+      "properties": {
+        "button": {
+          "default": false,
+          "description": "按钮状态",
+          "hide": false,
+          "icon": "hand-pointer",
+          "title": "按钮状态",
+          "type": "Button"
+        },
+        "button_readonly": {
+          "default": false,
+          "description": "只读按钮状态",
+          "hide": false,
+          "icon": "hand-pointer",
+          "readOnly": true,
+          "title": "只读按钮",
+          "type": "Button"
+        }
+      },
+      "title": "按钮",
+      "type": "object"
+    },
+    "option": {
+      "description": "Option 组件示例组",
+      "icon": "list",
+      "properties": {
+        "option": {
+          "default": "medium",
+          "description": "单选",
+          "hide": false,
+          "icon": "list",
+          "oneOf": [
+            {
+              "alias": "priority_high",
+              "const": "high",
+              "default": "high",
+              "description": "最紧急",
+              "hide": false,
+              "icon": "fire",
+              "readOnly": true,
+              "title": "高优先级",
+              "type": "string"
+            },
+            {
+              "const": "medium",
+              "default": "medium",
+              "description": "隐藏的默认优先级",
+              "hide": true,
+              "readOnly": true,
+              "title": "中优先级",
+              "type": "string"
+            },
+            {
+              "const": "low",
+              "default": "low",
+              "description": "最低优先级",
+              "hide": false,
+              "readOnly": true,
+              "title": "低优先级",
+              "type": "string"
+            }
+          ],
+          "title": "单选",
+          "type": "Option"
+        },
+        "option_depends": {
+          "default": "low",
+          "depends": [
+            {
+              "field": "option",
+              "op": "eq",
+              "value": "medium"
+            }
+          ],
+          "description": "示例依赖表达式与隐藏",
+          "hide": true,
+          "icon": "priority",
+          "oneOf": [
+            {
+              "alias": "priority_high",
+              "const": "high",
+              "default": "high",
+              "description": "最紧急",
+              "hide": false,
+              "icon": "fire",
+              "readOnly": true,
+              "title": "高优先级",
+              "type": "string"
+            },
+            {
+              "const": "medium",
+              "default": "medium",
+              "description": "隐藏的默认优先级",
+              "hide": true,
+              "readOnly": true,
+              "title": "中优先级",
+              "type": "string"
+            },
+            {
+              "const": "low",
+              "default": "low",
+              "description": "最低优先级",
+              "hide": false,
+              "readOnly": true,
+              "title": "低优先级",
+              "type": "string"
+            }
+          ],
+          "title": "带依赖选项",
+          "type": "Option"
+        },
+        "option_int": {
+          "default": 1,
+          "description": "整数单选",
+          "hide": false,
+          "icon": "list",
+          "oneOf": [
+            {
+              "alias": "one",
+              "const": 1,
+              "default": 1,
+              "description": "最小值",
+              "hide": false,
+              "icon": "number",
+              "readOnly": true,
+              "title": "一",
+              "type": "integer"
+            },
+            {
+              "const": 2,
+              "default": 2,
+              "description": "隐藏的中间值",
+              "hide": true,
+              "readOnly": true,
+              "title": "二",
+              "type": "integer"
+            },
+            {
+              "const": 3,
+              "default": 3,
+              "description": "最大值",
+              "hide": false,
+              "icon": "number",
+              "readOnly": true,
+              "title": "三",
+              "type": "integer",
+              "x-showcase": "option-member"
+            }
+          ],
+          "title": "整数选项",
+          "type": "Option"
+        },
+        "option_float": {
+          "default": 0.5,
+          "description": "浮点单选",
+          "hide": false,
+          "icon": "list",
+          "oneOf": [
+            {
+              "const": 0.0,
+              "default": 0.0,
+              "description": "起点",
+              "hide": false,
+              "readOnly": true,
+              "title": "零",
+              "type": "number"
+            },
+            {
+              "alias": "half",
+              "const": 0.5,
+              "default": 0.5,
+              "description": "中点",
+              "hide": false,
+              "icon": "decimal",
+              "readOnly": true,
+              "title": "半",
+              "type": "number"
+            },
+            {
+              "const": 1.0,
+              "default": 1.0,
+              "description": "终点",
+              "hide": true,
+              "readOnly": true,
+              "title": "一",
+              "type": "number"
+            }
+          ],
+          "title": "浮点选项",
+          "type": "Option"
+        },
+        "option_bool": {
+          "default": true,
+          "description": "布尔单选",
+          "hide": false,
+          "icon": "list",
+          "oneOf": [
+            {
+              "const": false,
+              "default": false,
+              "description": "关闭状态",
+              "hide": false,
+              "readOnly": true,
+              "title": "关",
+              "type": "boolean"
+            },
+            {
+              "alias": "on",
+              "const": true,
+              "default": true,
+              "description": "开启状态",
+              "hide": false,
+              "icon": "toggle",
+              "readOnly": true,
+              "title": "开",
+              "type": "boolean"
+            }
+          ],
+          "title": "布尔选项",
+          "type": "Option"
+        },
+        "option_readonly": {
+          "default": "high",
+          "description": "只读单选",
+          "hide": false,
+          "icon": "list",
+          "oneOf": [
+            {
+              "alias": "priority_high",
+              "const": "high",
+              "default": "high",
+              "description": "最紧急",
+              "hide": false,
+              "icon": "fire",
+              "readOnly": true,
+              "title": "高优先级",
+              "type": "string"
+            },
+            {
+              "const": "medium",
+              "default": "medium",
+              "description": "隐藏的默认优先级",
+              "hide": true,
+              "readOnly": true,
+              "title": "中优先级",
+              "type": "string"
+            },
+            {
+              "const": "low",
+              "default": "low",
+              "description": "最低优先级",
+              "hide": false,
+              "readOnly": true,
+              "title": "低优先级",
+              "type": "string"
+            }
+          ],
+          "readOnly": true,
+          "title": "只读选项",
+          "type": "Option"
+        }
+      },
+      "title": "单选",
+      "type": "object"
+    },
+    "options": {
+      "description": "Options 组件示例组",
+      "icon": "list-check",
+      "properties": {
+        "options": {
+          "default": [
+            "first"
+          ],
+          "description": "多选",
+          "hide": false,
+          "icon": "list-check",
+          "items": {
+            "oneOf": [
+              {
+                "const": "first",
+                "default": "first",
+                "description": "第一项说明",
+                "hide": false,
+                "readOnly": true,
+                "title": "第一项",
+                "type": "string"
+              },
+              {
+                "const": "second",
+                "default": "second",
+                "description": "第二项说明",
+                "hide": false,
+                "readOnly": true,
+                "title": "第二项",
+                "type": "string"
+              },
+              {
+                "const": "third",
+                "default": "third",
+                "description": "隐藏的第三项",
+                "hide": true,
+                "readOnly": true,
+                "title": "第三项",
+                "type": "string"
+              }
+            ],
+            "type": "Option"
+          },
+          "title": "多选",
+          "type": "Options"
+        },
+        "options_int": {
+          "default": [
+            1
+          ],
+          "description": "整数多选",
+          "hide": false,
+          "icon": "list-check",
+          "items": {
+            "oneOf": [
+              {
+                "const": 1,
+                "default": 1,
+                "description": "第一项",
+                "hide": false,
+                "readOnly": true,
+                "title": "一",
+                "type": "integer"
+              },
+              {
+                "const": 2,
+                "default": 2,
+                "description": "隐藏的第二项",
+                "hide": true,
+                "readOnly": true,
+                "title": "二",
+                "type": "integer"
+              }
+            ],
+            "type": "Option"
+          },
+          "title": "整数多选",
+          "type": "Options"
+        },
+        "options_float": {
+          "default": [
+            0.5
+          ],
+          "description": "浮点多选",
+          "hide": false,
+          "icon": "list-check",
+          "items": {
+            "oneOf": [
+              {
+                "const": 0.25,
+                "default": 0.25,
+                "description": "第一项",
+                "hide": false,
+                "readOnly": true,
+                "title": "四分之一",
+                "type": "number"
+              },
+              {
+                "const": 0.5,
+                "default": 0.5,
+                "description": "中间项",
+                "hide": false,
+                "readOnly": true,
+                "title": "二分之一",
+                "type": "number"
+              },
+              {
+                "const": 0.75,
+                "default": 0.75,
+                "description": "隐藏的最后一项",
+                "hide": true,
+                "readOnly": true,
+                "title": "四分之三",
+                "type": "number"
+              }
+            ],
+            "type": "Option"
+          },
+          "title": "浮点多选",
+          "type": "Options"
+        },
+        "options_bool": {
+          "default": [],
+          "description": "空选择的布尔多选",
+          "hide": false,
+          "icon": "list-check",
+          "items": {
+            "oneOf": [
+              {
+                "const": false,
+                "default": false,
+                "description": "关闭状态",
+                "hide": false,
+                "readOnly": true,
+                "title": "关",
+                "type": "boolean"
+              },
+              {
+                "const": true,
+                "default": true,
+                "description": "开启状态",
+                "hide": false,
+                "readOnly": true,
+                "title": "开",
+                "type": "boolean"
+              }
+            ],
+            "type": "Option"
+          },
+          "title": "布尔多选",
+          "type": "Options"
+        }
+      },
+      "title": "多选",
+      "type": "object"
+    }
+  },
+  "title": "DebugTask",
+  "type": "object"
+}

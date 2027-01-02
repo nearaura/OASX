@@ -1,0 +1,60 @@
+{
+  "Group1": [
+    {
+      "name": "enable",
+      "title": "Enable",
+      "icon": "toggle",
+      "value": false,
+      "description": "enable_help",
+      "defaultValue": false,
+      "type": "boolean"
+    },
+    {
+      "name": "priority",
+      "title": "Priority",
+      "value": 6,
+      "description": "priority_help",
+      "defaultValue": 5,
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 10
+    }
+  ],
+  "group2": [
+    {
+      "name": "serial",
+      "title": "Serial",
+      "icon": "tag",
+      "value": "auto",
+      "description": "serial_help",
+      "defaultValue": "auto",
+      "type": "string"
+    },
+    {
+      "name": "control_method",
+      "title": "ControlMethod",
+      "value": "adb",
+      "description": "An enumeration.",
+      "defaultValue": "uiautomator2",
+      "enumEnum": [
+        "adb",
+        "uiautomator2",
+        "minitouch",
+        "window_message"
+      ],
+      "type": "enum"
+    }
+  ],
+  "numbers": [
+    {
+      "name": "number",
+      "title": "Number",
+      "value": 6.0,
+      "description": "priority_help",
+      "defaultValue": 5.0,
+      "type": "number",
+      "minimum": 0.0,
+      "maximum": 10.0
+    }
+  ]
+}
