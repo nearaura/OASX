@@ -2,7 +2,7 @@ import 'package:auto_route/auto_route.dart';
 import 'package:flutter/widgets.dart';
 
 import 'package:oasx/ui/common/navigator/menu_destination.dart';
-import 'package:oasx/ui/home/liquid_glass_showcase.dart';
+import 'package:oasx/ui/home/console/console_board.dart';
 
 @RoutePage(name: 'HomeRoute')
 class HomeView extends StatelessWidget {
@@ -13,10 +13,10 @@ class HomeView extends StatelessWidget {
     MainDestination.metaKey: MainDestination(
       menuId: 'home',
       id: 'home',
-      label: 'menuHome',
+      label: 'menuConsole',
     ),
   };
 
   @override
-  Widget build(BuildContext context) => const LiquidGlassShowcase();
+  Widget build(BuildContext context) => const ConsoleBoard();
 }

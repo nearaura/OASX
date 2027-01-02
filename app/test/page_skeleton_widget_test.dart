@@ -152,12 +152,14 @@ void main() {
       final secondary = find.byKey(const ValueKey('secondary-menu'));
       final selectedButton = find.descendant(
         of: secondary,
-        matching: find.widgetWithText(TextButton, '主页'),
+        matching: find.widgetWithText(TextButton, '中控台'),
       );
       expect(selectedButton, findsOneWidget);
+      expect(find.text('主页'), findsOneWidget);
+      expect(find.text('中控台'), findsOneWidget);
       expect(tester.getSize(selectedButton).height, 32);
       final selectedText = tester.widget<Text>(
-        find.descendant(of: selectedButton, matching: find.text('主页')),
+        find.descendant(of: selectedButton, matching: find.text('中控台')),
       );
       expect(selectedText.style?.fontWeight, FontWeight.w700);
       expect(selectedText.style?.fontSize, 14);

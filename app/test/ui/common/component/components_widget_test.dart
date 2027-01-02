@@ -95,6 +95,51 @@ void main() {
       await tester.pumpAndSettle();
       expect(value, 2);
     });
+
+    testWidgets('图标段保留标签语义与提示', (tester) async {
+      var value = 1;
+      await tester.pumpWidget(
+        _host(
+          StatefulBuilder(
+            builder: (context, setState) => SegmentedPill<int>(
+              segments: const [
+                PillSegment(
+                  0,
+                  '左对齐',
+                  icon: Icons.format_align_left,
+                  key: ValueKey('left'),
+                ),
+                PillSegment(
+                  1,
+                  '居中',
+                  icon: Icons.format_align_center,
+                  key: ValueKey('center'),
+                ),
+                PillSegment(
+                  2,
+                  '右对齐',
+                  icon: Icons.format_align_right,
+                  key: ValueKey('right'),
+                ),
+              ],
+              selected: value,
+              onChanged: (next) => setState(() => value = next),
+            ).sizedBox(width: 120),
+          ),
+        ),
+      );
+      expect(find.text('居中'), findsNothing);
+      expect(find.byIcon(Icons.format_align_center), findsOneWidget);
+      expect(find.byTooltip('居中'), findsOneWidget);
+      expect(
+        tester.getSemantics(find.byKey(const ValueKey('center'))),
+        containsSemantics(label: '居中', isSelected: true, isButton: true),
+      );
+
+      await tester.tap(find.byIcon(Icons.format_align_right));
+      await tester.pumpAndSettle();
+      expect(value, 2);
+    });
   });
 
   group('SearchCapsule', () {

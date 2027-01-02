@@ -194,7 +194,7 @@ CI 的 `Check asset history` 检查 PR 和集成分支推送所新增的每个�
 - 生成物（`*.gr.dart`、`*.g.dart`、`*.freezed.dart`）不参与分层判断：`app_router.gr.dart` 需要引用所有页面。
 - 一般用 `ui/` 下的一级目录识别域；`ui/ui_state/<域>/` 改用 `<域>` 识别。新增业务域自动纳入规则，不用登记清单。`ui/` 根下的散文件不参与域分层，但仍属于 `ui/`，不能被 `ui_state/` 依赖。
 - `_allowedExternal` 只记录已经存在的反向边，只减不增。import 消失后要同步删掉，否则测试会报"这条边已经不存在"。
-- 现状：`skeleton/`、`common/` 和 `config/`、`connection/`、`home/`、`onboarding/`、`overview/`、`settings/`、`submenu/`、`tasks/` 已落地；[navigator 变更](openspec/changes/navigator/tasks.md) 已将二级菜单从 `menu/` 迁到 `submenu/`，共享选择状态在根级 `state/navigation_state.dart`，分支展开状态在 `ui/ui_state/submenu/`，任务与实例数据在根级 `state/tasks/`。主题模型与分平台存储在 `lib/themes/`，ZIP 校验依赖放在 `lib/pets/`，主题文案放在 `lib/l10n/`。状态层所需的强调色及其计算依赖直接放在 `lib/themes/`。`lib/workshop/` 保留从 dsh-go 搬入的导出、包模型与安装收据代码。`ui/themes/` 装配 ThemeData、语义色和渲染部件。
+- 现状：`skeleton/`、`common/` 和 `config/`、`connection/`、`home/`、`onboarding/`、`overview/`、`settings/`、`submenu/`、`tasks/` 已落地；[navigator 变更](openspec/changes/navigator/tasks.md) 已将二级菜单从 `menu/` 迁到 `submenu/`，共享选择状态在根级 `state/navigation_state.dart`，分支展开状态在 `ui/ui_state/submenu/`，任务与实例数据在根级 `state/tasks/`。中控台的实例夹具和只读 Provider 在 `state/console/`，布局/缩放状态在 `ui/ui_state/home/`，页面拆分在 `ui/home/console/`。主题模型与分平台存储在 `lib/themes/`，ZIP 校验依赖放在 `lib/pets/`，主题文案放在 `lib/l10n/`。状态层所需的强调色及其计算依赖直接放在 `lib/themes/`。`lib/workshop/` 保留从 dsh-go 搬入的导出、包模型与安装收据代码。`ui/themes/` 装配 ThemeData、语义色和渲染部件。
 
 #### `store/` 门面
 
