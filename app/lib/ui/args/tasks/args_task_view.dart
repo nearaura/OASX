@@ -44,10 +44,9 @@ class _ArgsTaskViewState extends ConsumerState<ArgsTaskView> {
   final Map<ArgsFieldKey, Timer> _debounces = {};
   final Map<String, GlobalKey> _groupKeys = {};
   final ScrollController _scrollController = ScrollController();
-  String? _activeGroupId;
+  final ValueNotifier<String?> _activeGroup = ValueNotifier(null);
   String? _scrollTargetGroupId;
   int _selectionVersion = 0;
-  double? _lastLayoutWidth;
 
   @override
   void initState() {
@@ -63,7 +62,7 @@ class _ArgsTaskViewState extends ConsumerState<ArgsTaskView> {
   void didUpdateWidget(ArgsTaskView oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.taskKey != widget.taskKey) {
-      _activeGroupId = null;
+      _activeGroup.value = null;
       _scrollTargetGroupId = null;
       _selectionVersion++;
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -77,6 +76,7 @@ class _ArgsTaskViewState extends ConsumerState<ArgsTaskView> {
   void dispose() {
     _scrollController.removeListener(_onMainScroll);
     _scrollController.dispose();
+    _activeGroup.dispose();
     _cancelDebounces();
     super.dispose();
   }
@@ -88,22 +88,7 @@ class _ArgsTaskViewState extends ConsumerState<ArgsTaskView> {
       _scheduleActiveGroupSync();
     });
     final theme = Theme.of(context);
-    final width = MediaQuery.sizeOf(context).width;
     final ready = state.phase == ArgsTaskPhase.ready && state.groups.isNotEmpty;
-    final activeGroupId = ready
-        ? (_activeGroupId != null &&
-                  state.groups.any((group) => group.schema.id == _activeGroupId)
-              ? _activeGroupId
-              : state.groups.first.schema.id)
-        : null;
-    final showOutline = ready && width >= kArgsGroupNavMinScreenWidth;
-    if (_lastLayoutWidth != width) {
-      _lastLayoutWidth = width;
-      _scheduleActiveGroupSync();
-    }
-    if (showOutline && activeGroupId != _activeGroupId) {
-      _scheduleActiveGroupSync();
-    }
     final header = [
       Text(
         widget.title,
@@ -138,15 +123,28 @@ class _ArgsTaskViewState extends ConsumerState<ArgsTaskView> {
               .constrained(maxWidth: kArgsGroupCardMaxWidth)
               .align(alignment: Alignment.topCenter),
     );
-    if (!showOutline) return mainContent;
-    return [
-      mainContent.expandedFlex(),
-      ArgsGroupOutline(
-        groups: state.groups,
-        activeGroupId: activeGroupId,
-        onSelected: (group) => unawaited(_selectGroup(group)),
-      ).sizedBox(width: kArgsGroupOutlineWidth),
-    ].row(crossAxisAlignment: CrossAxisAlignment.stretch);
+    return _ArgsTaskLayout(
+      mainContent: mainContent,
+      onWidthChanged: _scheduleActiveGroupSync,
+      outline: ready
+          ? ValueListenableBuilder<String?>(
+              valueListenable: _activeGroup,
+              builder: (context, activeGroupId, _) => ArgsGroupOutline(
+                groups: state.groups,
+                activeGroupId: _resolveActiveGroupId(state, activeGroupId),
+                onSelected: (group) => unawaited(_selectGroup(group)),
+              ),
+            )
+          : null,
+    );
+  }
+
+  String _resolveActiveGroupId(ArgsTaskState state, String? activeGroupId) {
+    if (activeGroupId != null &&
+        state.groups.any((group) => group.schema.id == activeGroupId)) {
+      return activeGroupId;
+    }
+    return state.groups.first.schema.id;
   }
 
   Widget _stateView(ArgsTaskState state) {
@@ -309,9 +307,7 @@ class _ArgsTaskViewState extends ConsumerState<ArgsTaskView> {
     if (!state.groups.any((group) => group.schema.id == groupId)) return;
     final selection = ++_selectionVersion;
     _scrollTargetGroupId = groupId;
-    if (_activeGroupId != groupId) {
-      setState(() => _activeGroupId = groupId);
-    }
+    _activeGroup.value = groupId;
     ref
         .read(argsTaskProvider(widget.taskKey).notifier)
         .setGroupCollapsed(groupId, false);
@@ -341,9 +337,7 @@ class _ArgsTaskViewState extends ConsumerState<ArgsTaskView> {
     if (!mounted || _scrollTargetGroupId != null) return;
     final state = ref.read(argsTaskProvider(widget.taskKey));
     if (state.phase != ArgsTaskPhase.ready || state.groups.isEmpty) {
-      if (_activeGroupId != null) {
-        setState(() => _activeGroupId = null);
-      }
+      _activeGroup.value = null;
       return;
     }
     final threshold = _scrollController.hasClients
@@ -364,15 +358,13 @@ class _ArgsTaskViewState extends ConsumerState<ArgsTaskView> {
         _scrollController.position.extentAfter <= 1.0) {
       candidate = state.groups.last.schema.id;
     }
+    final activeId = _activeGroup.value;
     final activeExists =
-        _activeGroupId != null &&
-        state.groups.any((group) => group.schema.id == _activeGroupId);
+        activeId != null &&
+        state.groups.any((group) => group.schema.id == activeId);
     final next =
-        candidate ??
-        (activeExists ? _activeGroupId! : state.groups.first.schema.id);
-    if (next != _activeGroupId) {
-      setState(() => _activeGroupId = next);
-    }
+        candidate ?? (activeExists ? activeId : state.groups.first.schema.id);
+    _activeGroup.value = next;
   }
 
   void _scheduleActiveGroupSync() {
@@ -395,5 +387,43 @@ class _ArgsTaskViewState extends ConsumerState<ArgsTaskView> {
       ('Input' || 'InputArea', _) => true,
       _ => false,
     };
+  }
+}
+
+class _ArgsTaskLayout extends StatefulWidget {
+  const _ArgsTaskLayout({
+    required this.mainContent,
+    required this.outline,
+    required this.onWidthChanged,
+  });
+
+  final Widget mainContent;
+  final Widget? outline;
+  final VoidCallback onWidthChanged;
+
+  @override
+  State<_ArgsTaskLayout> createState() => _ArgsTaskLayoutState();
+}
+
+class _ArgsTaskLayoutState extends State<_ArgsTaskLayout> {
+  double? _width;
+
+  @override
+  Widget build(BuildContext context) {
+    final width = MediaQuery.sizeOf(context).width;
+    if (_width != width) {
+      _width = width;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) widget.onWidthChanged();
+      });
+    }
+    final outline = widget.outline;
+    if (outline == null || width < kArgsGroupNavMinScreenWidth) {
+      return widget.mainContent;
+    }
+    return [
+      widget.mainContent.expandedFlex(),
+      outline.sizedBox(width: kArgsGroupOutlineWidth),
+    ].row(crossAxisAlignment: CrossAxisAlignment.stretch);
   }
 }
