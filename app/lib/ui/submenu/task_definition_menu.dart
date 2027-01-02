@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:oasx/l10n/l10n.dart';
 import 'package:oasx/state/appearance_state.dart';
 import 'package:oasx/state/tasks/tasks_state.dart';
+import 'package:oasx/ui/common/component/sidebar_reveal.dart';
 import 'package:oasx/ui/common/task_icons.dart';
 import 'package:oasx/ui/submenu/tree_node.dart';
 import 'package:oasx/ui/submenu/tree_view.dart';
@@ -168,34 +169,46 @@ class _TaskDefinitionMenuState extends ConsumerState<TaskDefinitionMenu> {
           ref.read(subMenuExpansionProvider(widget.menuId).notifier).toggle(id);
         },
         showLeafDisclosure: widget.showLeafDisclosure,
+        revealOffset: 2,
       ).expandedFlex();
     }
 
     return Material(
       type: MaterialType.transparency,
       child: [
-        _DeviceHeader(device: state.device),
-        const Divider(indent: 12, endIndent: 12, height: 1),
-        TreeNode(
-          key: const ValueKey('task-definition-overview'),
-          node: overview,
-          selectedId: widget.selectedId,
-          expandedIds: const {},
-          iconStyle: iconStyle,
-          onLeafTap: _onLeafTap,
-          onBranchTap: (_) {},
-          showLeafDisclosure: widget.showLeafDisclosure,
+        MenuRevealGroup(
+          index: 0,
+          child: [
+            _DeviceHeader(device: state.device),
+            const Divider(indent: 12, endIndent: 12, height: 1),
+          ].column(crossAxisAlignment: CrossAxisAlignment.stretch),
+        ),
+        MenuRevealGroup(
+          index: 1,
+          child: TreeNode(
+            key: const ValueKey('task-definition-overview'),
+            node: overview,
+            selectedId: widget.selectedId,
+            expandedIds: const {},
+            iconStyle: iconStyle,
+            onLeafTap: _onLeafTap,
+            onBranchTap: (_) {},
+            showLeafDisclosure: widget.showLeafDisclosure,
+          ),
         ),
         tree,
-        _TaskToolbar(
-          controller: _search,
-          query: _query,
-          onChanged: (value) => setState(() => _query = value),
-          onClear: () {
-            _search.clear();
-            setState(() => _query = '');
-          },
-          onConfig: () => widget.onLeafTap('$base/taskconfigview'),
+        MenuRevealGroup(
+          index: 2 + groups.length,
+          child: _TaskToolbar(
+            controller: _search,
+            query: _query,
+            onChanged: (value) => setState(() => _query = value),
+            onClear: () {
+              _search.clear();
+              setState(() => _query = '');
+            },
+            onConfig: () => widget.onLeafTap('$base/taskconfigview'),
+          ),
         ),
       ].column(crossAxisAlignment: CrossAxisAlignment.stretch),
     );
