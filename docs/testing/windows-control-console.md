@@ -1,8 +1,10 @@
 # Windows · 中控台卡片看板
 
 - 日期：2027-01-02
-- 版本 / 提交：`feat/control-console` 分支，基线 `69e2a0a`，本轮改动未提交。
+- 版本 / 提交：`feat/control-console` 分支，基线 `69e2a0a`；人工检查完成于卡片密度档位退役之前。
 - 设备与环境：Windows 10.0.26300.10251（Windows 11 内核），Flutter 3.50.1 stable，Dart 3.14.0，Windows desktop debug 构建。
+
+> 说明：第 3 步和结果中的紧凑/标准档、3/4 列属于旧密度实现。布局切换现已改为左/居中/右对齐，窄屏下布局切换、缩放和刷新率等宽平分；这些最终行为由 widget 测试覆盖，未重新进行完整的三档人工检查。
 
 ## 做了什么
 
@@ -24,15 +26,17 @@
 
 | 命令与目录 | 结果 |
 | --- | --- |
-| `app/` 下 `dart run testrun` | 125 项通过（25 个受影响测试文件，其余命中缓存；含状态拆分后的 Provider 注入与空实例用例） |
-| `app/` 下 `dart run style_lints` | 通过，461 个文件无问题 |
+| `app/` 下 `dart run testrun` | 126 项通过（25 个受影响测试文件，其余命中缓存） |
+| `app/` 下 `dart run testrun -- --name "下层不引用上层"` | 全量 834 项中 833 项通过；`ui_state_widget_boundary_test` 首跑超时、同轮重试通过，`import_direction_test` 的导入方向守卫通过 |
+| `app/` 下 `dart run style_lints` | 通过，7 个改动文件无问题 |
 | `app/` 下 `flutter analyze --no-plugins` | 通过，无问题 |
 | 仓库根目录 `npx --yes @fission-ai/openspec@latest validate control-console` | 通过 |
+| 仓库根目录 `npx --yes @fission-ai/openspec@latest validate component-system` | 通过（既有长需求 warning） |
 | `app/` 下 `flutter devices` | 发现 Windows、Chrome、Edge 和 Android 设备；本轮只使用 Windows |
 
 ## 没覆盖
 
-- 状态层与文件拆分后没有重复 Windows 人工视觉检查；拆分不改变视觉和交互，相关行为由 widget 测试覆盖。
+- 布局切换改为对齐方式、窄屏三项等宽以及状态文件迁入 `ui/ui_state/home/` 后没有重复完整 Windows 人工视觉检查；相关行为由 widget 测试覆盖。
 - 其他平台的实际视觉检查留待后续或 CI。
 - 整卡点击进入实例总览和悬停动画由 widget 测试覆盖，本轮窗口内只手动检查了悬停，没有逐个实例点击跳转。
 - 不涉及真实刷新、后端请求、登录账号、配置层级或持久化；这些不在本轮范围内。

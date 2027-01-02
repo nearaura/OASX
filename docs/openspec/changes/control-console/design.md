@@ -79,7 +79,7 @@
 
 ### 状态归属与实现拆分
 
-临时 mock 夹具、实例模型和实例/计数 Provider 放 `state/console/`；卡片网格对齐方式和缩放作为页面显示状态放 `ui/ui_state/console/`，使用 `autoDispose`，离开页面即重置，不写存储，也不跨页共享。悬停等局部交互仍留在卡片 Widget。
+临时 mock 夹具、实例模型和实例/计数 Provider 放 `state/console/`；卡片网格对齐方式和缩放作为页面显示状态放 `ui/ui_state/home/`，使用 `autoDispose`，离开页面即重置，不写存储，也不跨页共享。悬停等局部交互仍留在卡片 Widget。
 
 `ConsoleBoard` 只负责读取 Provider、计算卡片布局和组合页面；工具栏、显示控制、卡片和预览各自拆文件。工具栏订阅实例摘要，控制区订阅显示状态，卡片只接收实例和打开回调。该拆分不改变 UI-only mock 的边界：Provider 只是当前夹具的读取入口，后续真实数据源仍在外层替换。
 
