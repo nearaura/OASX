@@ -1,3 +1,4 @@
+import 'package:exui/exui.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -105,38 +106,38 @@ class _ArgsManualPathDialogState extends State<_ArgsManualPathDialog> {
 
   @override
   Widget build(BuildContext context) => SingleChildScrollView(
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
-      children: [
-        Text(widget.title, style: Theme.of(context).textTheme.titleLarge),
-        if (widget.pickerUnavailable) Text('argsPathPickerUnavailable'.tr()),
-        TextFormField(
-          autofocus: true,
-          autocorrect: false,
-          enableSuggestions: false,
-          initialValue: _path,
-          decoration: InputDecoration(labelText: 'argsPathInput'.tr()),
-          onChanged: (value) => _path = value,
-          onFieldSubmitted: (value) => Navigator.pop(context, value),
+    child:
+        [
+          Text(widget.title, style: Theme.of(context).textTheme.titleLarge),
+          if (widget.pickerUnavailable) Text('argsPathPickerUnavailable'.tr()),
+          TextFormField(
+            autofocus: true,
+            autocorrect: false,
+            enableSuggestions: false,
+            initialValue: _path,
+            decoration: InputDecoration(labelText: 'argsPathInput'.tr()),
+            onChanged: (value) => _path = value,
+            onFieldSubmitted: (value) => Navigator.pop(context, value),
+          ),
+          OverflowBar(
+            alignment: MainAxisAlignment.end,
+            spacing: 8,
+            children: [
+              TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: Text('commonCancel'.tr()),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.pop(context, _path),
+                child: Text('commonConfirm'.tr()),
+              ),
+            ],
+          ),
+        ].column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 14,
         ),
-        OverflowBar(
-          alignment: MainAxisAlignment.end,
-          spacing: 8,
-          children: [
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: Text('commonCancel'.tr()),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.pop(context, _path),
-              child: Text('commonConfirm'.tr()),
-            ),
-          ],
-        ),
-      ],
-    ),
   );
 }
 

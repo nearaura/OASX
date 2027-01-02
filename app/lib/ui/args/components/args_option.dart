@@ -1,3 +1,4 @@
+import 'package:exui/exui.dart';
 import 'package:flutter/material.dart';
 import 'package:oasx/l10n/l10n.dart';
 import 'package:oasx/state/args/args/args_schema.dart';
@@ -92,40 +93,28 @@ class _ArgsOptionControlState extends State<ArgsOptionControl> {
               ),
             ),
         ],
-        builder: (context, controller, _) => DecoratedBox(
-          decoration: BoxDecoration(
-            border: Border(
-              bottom: BorderSide(
-                color: controller.isOpen
-                    ? colors.primary
-                    : colors.outlineVariant,
+        builder: (context, controller, _) =>
+            TextButton(
+              focusNode: _focus,
+              onPressed: widget.enabled
+                  ? () => controller.isOpen
+                        ? controller.close()
+                        : controller.open()
+                  : null,
+              style: TextButton.styleFrom(
+                foregroundColor: colors.onSurface,
+                textStyle: theme.textTheme.bodyMedium,
+                padding: const EdgeInsetsDirectional.only(end: 2),
+                minimumSize: const Size(0, 36),
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
               ),
-            ),
-          ),
-          child: TextButton(
-            focusNode: _focus,
-            onPressed: widget.enabled
-                ? () =>
-                      controller.isOpen ? controller.close() : controller.open()
-                : null,
-            style: TextButton.styleFrom(
-              foregroundColor: colors.onSurface,
-              textStyle: theme.textTheme.bodyMedium,
-              padding: const EdgeInsetsDirectional.only(end: 2),
-              minimumSize: const Size(0, 36),
-              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-            ),
-            child: Row(
-              spacing: 6,
-              children: [
+              child: [
                 if (currentIcon != null) currentIcon,
-                Expanded(
-                  child: Text(
-                    current?.title ?? 'argsFieldNoSelection'.tr(),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
+                Text(
+                  current?.title ?? 'argsFieldNoSelection'.tr(),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ).expandedFlex(),
                 Icon(
                   controller.isOpen
                       ? Icons.expand_less_rounded
@@ -133,10 +122,18 @@ class _ArgsOptionControlState extends State<ArgsOptionControl> {
                   size: 18,
                   color: widget.enabled ? colors.onSurfaceVariant : null,
                 ),
-              ],
+              ].row(spacing: 6),
+            ).decoratedBox(
+              decoration: BoxDecoration(
+                border: Border(
+                  bottom: BorderSide(
+                    color: controller.isOpen
+                        ? colors.primary
+                        : colors.outlineVariant,
+                  ),
+                ),
+              ),
             ),
-          ),
-        ),
       ),
     );
   }

@@ -164,6 +164,21 @@ final baseMessages = <Locale, Map<String, String>>{
     'argsFixtureIntro': '基于 OAS 生成的参数夹具，另加多行文本和选项图标样例。',
     'argsFixtureLoadError': '参数夹具加载失败：{error}',
     'argsFixtureLoading': '正在加载参数夹具…',
+    'argsFixtureMultilineHelp':
+        '可输入多行内容。文字过长时会自动换行，编辑框随内容增高。'
+        '右侧样例包含九条记录，可直接查看和编辑全部内容，无需在输入框里单独滚动。'
+        '收窄窗口后可以展开这段说明，并查看样例里的自动换行。',
+    'argsFixtureMultilineSample': '''
+01 · 先检查当前任务状态
+02 · 确认运行环境
+03 · 查看可用选项
+04 · 保存需要保留的设置
+05 · 这是一条用来演示自动换行的长记录，继续输入时编辑框会跟随文字增加高度，不需要在输入框内部滚动来查看或修改后续内容。
+06 · 选择运行时段
+07 · 完成后查看日志
+08 · 记录结果
+09 · 多行示例结束''',
+    'argsFixtureOptionAuto': '自动',
     'argsFixtureSummary': '{groups} 个分组 · {fields} 个字段',
     'argsFixtureTask': '任务：{task}',
     'argsFixtureTitle': '参数夹具',
@@ -1103,6 +1118,21 @@ final baseMessages = <Locale, Map<String, String>>{
     'argsFixtureIntro': 'Based on the OAS args fixture, with additional multiline text and option icon examples.',
     'argsFixtureLoadError': 'Failed to load args fixture: {error}',
     'argsFixtureLoading': 'Loading args fixture…',
+    'argsFixtureMultilineHelp':
+        'Long text wraps automatically and the editor grows with it. '
+        'The sample contains nine entries that can all be edited without scrolling inside the field. '
+        'Narrow the window to try expanding this description and to see the sample wrap.',
+    'argsFixtureMultilineSample': '''
+01 · Check the current task status
+02 · Confirm the runtime environment
+03 · Review available options
+04 · Save the settings to keep
+05 · This longer entry demonstrates automatic wrapping. The editor grows as you type so you can read and edit the remaining entries without scrolling inside the field.
+06 · Choose a run window
+07 · Check the log after the run
+08 · Record the result
+09 · End of the sample''',
+    'argsFixtureOptionAuto': 'Auto',
     'argsFixtureSummary': '{groups} groups · {fields} fields',
     'argsFixtureTask': 'Task: {task}',
     'argsFixtureTitle': 'Args fixture',

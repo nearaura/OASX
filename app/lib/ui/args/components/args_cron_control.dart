@@ -1,11 +1,13 @@
 import 'dart:ui' show PointerDeviceKind;
 
+import 'package:exui/exui.dart';
 import 'package:flutter/material.dart';
 import 'package:oasx/l10n/l10n.dart';
 import 'package:oasx/state/args/args/args_cron_expression.dart';
 import 'package:oasx/state/args/args/args_schema.dart';
 import 'package:oasx/ui/args/components/args_time_control.dart';
 import 'package:oasx/ui/common/app_overlay.dart';
+import 'package:oasx/ui/common/style/style_gap.dart';
 
 class ArgsCronControl extends StatelessWidget {
   const ArgsCronControl({
@@ -37,32 +39,26 @@ class ArgsCronControl extends StatelessWidget {
     final current = value?.toString() ?? '';
     final plan = ArgsCronExpression.tryParse(current);
     final theme = Theme.of(context);
-    return DecoratedBox(
+    return TextButton(
+      onPressed: enabled ? () => _open(context, current) : null,
+      style: TextButton.styleFrom(
+        foregroundColor: theme.colorScheme.onSurface,
+        padding: const EdgeInsetsDirectional.only(end: 2),
+        minimumSize: const Size(0, 36),
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      ),
+      child: [
+        Text(
+          current.isEmpty ? 'argsCronUnset'.tr() : _summarize(plan),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ).expandedFlex(),
+        const Icon(Icons.expand_more_rounded, size: 18),
+      ].row(spacing: 6),
+    ).decoratedBox(
       decoration: BoxDecoration(
         border: Border(
           bottom: BorderSide(color: theme.colorScheme.outlineVariant),
-        ),
-      ),
-      child: TextButton(
-        onPressed: enabled ? () => _open(context, current) : null,
-        style: TextButton.styleFrom(
-          foregroundColor: theme.colorScheme.onSurface,
-          padding: const EdgeInsetsDirectional.only(end: 2),
-          minimumSize: const Size(0, 36),
-          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-        ),
-        child: Row(
-          spacing: 6,
-          children: [
-            Expanded(
-              child: Text(
-                current.isEmpty ? 'argsCronUnset'.tr() : _summarize(plan),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-            const Icon(Icons.expand_more_rounded, size: 18),
-          ],
         ),
       ),
     );
@@ -158,35 +154,32 @@ class _ArgsCronDialogState extends State<_ArgsCronDialog> {
       explicitChildNodes: true,
       namesRoute: true,
       child: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 14,
-          children: [
-            Semantics(
-              liveRegion: true,
-              header: true,
-              child: Text(summary, style: theme.textTheme.titleLarge),
-            ),
-            if (plan?.basicRepeat == ArgsCronRepeat.monthly &&
-                plan!.fields[2].single > 28)
-              Text('argsCronSkipMonth'.tr(), style: theme.textTheme.bodySmall),
-            if (_advanced)
-              TextFormField(
-                initialValue: _raw,
-                autocorrect: false,
-                enableSuggestions: false,
-                decoration: const InputDecoration(labelText: 'Cron'),
-                onChanged: (value) => setState(() {
-                  _raw = value;
-                  _parsed = ArgsCronExpression.tryParse(value);
-                }),
-              )
-            else ...[
-              Wrap(
-                spacing: 8,
-                runSpacing: 6,
-                children: [
+        child:
+            [
+              Semantics(
+                liveRegion: true,
+                header: true,
+                child: Text(summary, style: theme.textTheme.titleLarge),
+              ),
+              if (plan?.basicRepeat == ArgsCronRepeat.monthly &&
+                  plan!.fields[2].single > 28)
+                Text(
+                  'argsCronSkipMonth'.tr(),
+                  style: theme.textTheme.bodySmall,
+                ),
+              if (_advanced)
+                TextFormField(
+                  initialValue: _raw,
+                  autocorrect: false,
+                  enableSuggestions: false,
+                  decoration: const InputDecoration(labelText: 'Cron'),
+                  onChanged: (value) => setState(() {
+                    _raw = value;
+                    _parsed = ArgsCronExpression.tryParse(value);
+                  }),
+                )
+              else ...[
+                [
                   for (final repeat in const [
                     ArgsCronRepeat.daily,
                     ArgsCronRepeat.weekly,
@@ -198,37 +191,33 @@ class _ArgsCronDialogState extends State<_ArgsCronDialog> {
                       showCheckmark: false,
                       onSelected: (_) => setState(() => _repeat = repeat),
                     ),
-                ],
-              ),
-              InputDecorator(
-                decoration: InputDecoration(labelText: 'argsCronRepeat'.tr()),
-                child: DropdownButtonHideUnderline(
-                  child: DropdownButton<ArgsCronRepeat>(
-                    value: _repeat,
-                    isExpanded: true,
-                    isDense: true,
-                    icon: const Icon(Icons.expand_more_rounded),
-                    borderRadius: BorderRadius.circular(10),
-                    items: [
-                      for (final repeat in ArgsCronRepeat.values)
-                        DropdownMenuItem(
-                          value: repeat,
-                          child: Text(_repeatLabel(repeat)),
-                        ),
-                    ],
-                    onChanged: (repeat) => setState(() => _repeat = repeat!),
+                ].toWrap(spacing: 8, runSpacing: 6),
+                InputDecorator(
+                  decoration: InputDecoration(labelText: 'argsCronRepeat'.tr()),
+                  child: DropdownButtonHideUnderline(
+                    child: DropdownButton<ArgsCronRepeat>(
+                      value: _repeat,
+                      isExpanded: true,
+                      isDense: true,
+                      icon: const Icon(Icons.expand_more_rounded),
+                      borderRadius: BorderRadius.circular(10),
+                      items: [
+                        for (final repeat in ArgsCronRepeat.values)
+                          DropdownMenuItem(
+                            value: repeat,
+                            child: Text(_repeatLabel(repeat)),
+                          ),
+                      ],
+                      onChanged: (repeat) => setState(() => _repeat = repeat!),
+                    ),
                   ),
                 ),
-              ),
-              if (_repeat == ArgsCronRepeat.weekly) ...[
-                Text(
-                  'argsCronWeekdays'.tr(),
-                  style: theme.textTheme.labelLarge,
-                ),
-                Wrap(
-                  spacing: 6,
-                  runSpacing: 6,
-                  children: [
+                if (_repeat == ArgsCronRepeat.weekly) ...[
+                  Text(
+                    'argsCronWeekdays'.tr(),
+                    style: theme.textTheme.labelLarge,
+                  ),
+                  [
                     for (final day in _weekOrder)
                       Tooltip(
                         message: _weekdaysFull[day],
@@ -245,19 +234,16 @@ class _ArgsCronDialogState extends State<_ArgsCronDialog> {
                           }),
                         ),
                       ),
-                  ],
-                ),
-              ],
-              ScrollConfiguration(
-                behavior: ScrollConfiguration.of(context).copyWith(
-                  dragDevices: {
-                    ...ScrollConfiguration.of(context).dragDevices,
-                    PointerDeviceKind.mouse,
-                  },
-                ),
-                child: Row(
-                  spacing: 4,
-                  children: [
+                  ].toWrap(spacing: 6, runSpacing: 6),
+                ],
+                ScrollConfiguration(
+                  behavior: ScrollConfiguration.of(context).copyWith(
+                    dragDevices: {
+                      ...ScrollConfiguration.of(context).dragDevices,
+                      PointerDeviceKind.mouse,
+                    },
+                  ),
+                  child: [
                     if (_repeat == ArgsCronRepeat.monthly)
                       _ArgsCronWheel(
                         key: const ValueKey('cron-day'),
@@ -282,35 +268,37 @@ class _ArgsCronDialogState extends State<_ArgsCronDialog> {
                       count: 60,
                       onChanged: (minute) => setState(() => _minute = minute),
                     ),
-                  ],
-                ),
-              ),
-            ],
-            OverflowBar(
-              spacing: 8,
-              overflowSpacing: 8,
-              alignment: MainAxisAlignment.end,
-              children: [
-                TextButton(
-                  onPressed: _switchMode,
-                  child: Text(
-                    (_advanced ? 'argsCronBasic' : 'argsCronAdvanced').tr(),
-                  ),
-                ),
-                TextButton(
-                  onPressed: () => Navigator.pop(context),
-                  child: Text('commonCancel'.tr()),
-                ),
-                FilledButton(
-                  onPressed: plan == null
-                      ? null
-                      : () => Navigator.pop(context, result),
-                  child: Text('commonConfirm'.tr()),
+                  ].row(spacing: 4),
                 ),
               ],
+              OverflowBar(
+                spacing: 8,
+                overflowSpacing: 8,
+                alignment: MainAxisAlignment.end,
+                children: [
+                  TextButton(
+                    onPressed: _switchMode,
+                    child: Text(
+                      (_advanced ? 'argsCronBasic' : 'argsCronAdvanced').tr(),
+                    ),
+                  ),
+                  TextButton(
+                    onPressed: () => Navigator.pop(context),
+                    child: Text('commonCancel'.tr()),
+                  ),
+                  FilledButton(
+                    onPressed: plan == null
+                        ? null
+                        : () => Navigator.pop(context, result),
+                    child: Text('commonConfirm'.tr()),
+                  ),
+                ],
+              ),
+            ].column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 14,
             ),
-          ],
-        ),
       ),
     );
   }

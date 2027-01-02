@@ -65,13 +65,6 @@ class ArgsOptionsControl extends StatelessWidget {
     final icon = argsOptionIcon(option.icon);
     final text = Text(option.title, overflow: TextOverflow.ellipsis);
     if (icon == null) return text;
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      spacing: 6,
-      children: [
-        icon,
-        Flexible(child: text),
-      ],
-    );
+    return [icon, text.flex()].row(mainAxisSize: MainAxisSize.min, spacing: 6);
   }
 }

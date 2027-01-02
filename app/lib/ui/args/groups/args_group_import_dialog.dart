@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:exui/exui.dart';
 import 'package:flutter/material.dart';
 import 'package:oasx/l10n/l10n.dart';
 import 'package:oasx/state/args/args/args_operation_result.dart';
@@ -67,50 +68,52 @@ class _ArgsGroupImportDialogState extends State<_ArgsGroupImportDialog> {
     return PopScope(
       canPop: !_submitting,
       child: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(widget.title, style: theme.textTheme.headlineSmall),
-            const SizedBox(height: 16),
-            TextField(
-              autofocus: true,
-              minLines: 4,
-              maxLines: 7,
-              readOnly: _submitting,
-              autocorrect: false,
-              keyboardType: TextInputType.multiline,
-              decoration: InputDecoration(
-                labelText: 'JSON',
-                hintText: 'argsGroupImportHint'.tr(),
-                errorText: _error,
-                errorMaxLines: 2,
-                alignLabelWithHint: true,
+        child:
+            [
+              Text(widget.title, style: theme.textTheme.headlineSmall),
+              const SizedBox(height: 16),
+              TextField(
+                autofocus: true,
+                minLines: 4,
+                maxLines: 7,
+                readOnly: _submitting,
+                autocorrect: false,
+                keyboardType: TextInputType.multiline,
+                decoration: InputDecoration(
+                  labelText: 'JSON',
+                  hintText: 'argsGroupImportHint'.tr(),
+                  errorText: _error,
+                  errorMaxLines: 2,
+                  alignLabelWithHint: true,
+                ),
+                onChanged: (text) => setState(() {
+                  _text = text;
+                  _error = null;
+                }),
               ),
-              onChanged: (text) => setState(() {
-                _text = text;
-                _error = null;
-              }),
+              const SizedBox(height: 16),
+              OverflowBar(
+                alignment: MainAxisAlignment.end,
+                spacing: 8,
+                children: [
+                  TextButton(
+                    onPressed: _submitting
+                        ? null
+                        : () => Navigator.pop(context),
+                    child: Text('commonCancel'.tr()),
+                  ),
+                  FilledButton(
+                    onPressed: _submitting || _text.trim().isEmpty
+                        ? null
+                        : _submit,
+                    child: Text('commonConfirm'.tr()),
+                  ),
+                ],
+              ),
+            ].column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
             ),
-            const SizedBox(height: 16),
-            OverflowBar(
-              alignment: MainAxisAlignment.end,
-              spacing: 8,
-              children: [
-                TextButton(
-                  onPressed: _submitting ? null : () => Navigator.pop(context),
-                  child: Text('commonCancel'.tr()),
-                ),
-                FilledButton(
-                  onPressed: _submitting || _text.trim().isEmpty
-                      ? null
-                      : _submit,
-                  child: Text('commonConfirm'.tr()),
-                ),
-              ],
-            ),
-          ],
-        ),
       ),
     );
   }

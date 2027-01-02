@@ -1,9 +1,9 @@
 import 'dart:math' as math;
 
+import 'package:exui/exui.dart';
 import 'package:flutter/material.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:oasx/state/args/args/args_schema.dart';
-import 'package:oasx/state/args/args/args_validator.dart';
 import 'package:oasx/ui/common/component/fluid_bits.dart';
 import 'package:oasx/ui/themes/motion.dart';
 import 'package:oasx/ui/themes/typography.dart';
@@ -57,88 +57,72 @@ class _ArgsSliderState extends State<ArgsSlider> {
       fontWeight: FontWeight.w600,
       color: enabled ? colors.onSurface : colors.onSurfaceVariant,
     );
-    return Row(
-      spacing: 10,
-      children: [
-        Expanded(
-          child: Stack(
-            clipBehavior: Clip.none,
-            children: [
-              LayoutBuilder(
-                builder: (context, constraints) => Listener(
-                  onPointerCancel: (_) {
-                    if (!_dragging) return;
-                    setState(() {
-                      _dragging = false;
-                      _draft = _initialValue(widget.value, bounds);
-                    });
-                  },
-                  child: GestureDetector(
-                    excludeFromSemantics: true,
-                    onTapUp: enabled
-                        ? (details) {
-                            final width =
-                                constraints.maxWidth - 2 * _thumbRadius;
-                            final fraction =
-                                ((details.localPosition.dx - _thumbRadius) /
-                                        width)
-                                    .clamp(0.0, 1.0);
-                            final rtl =
-                                Directionality.of(context) == TextDirection.rtl;
-                            _commit(
-                              bounds.atFraction(rtl ? 1 - fraction : fraction),
-                            );
-                          }
-                        : null,
-                    child: GlassSlider(
-                      label: widget.field.title,
-                      value: hasRange ? current : 0,
-                      min: hasRange ? bounds.min : 0,
-                      max: hasRange ? bounds.max : 1,
-                      divisions: bounds.divisions,
-                      thumbRadius: _thumbRadius,
-                      activeColor: colors.primary,
-                      inactiveColor: colors.outlineVariant,
-                      thumbColor: colors.surfaceContainerLowest,
-                      semanticFormatterCallback: (value) =>
-                          _displayValue(hasRange ? value : bounds.min),
-                      onChanged: enabled
-                          ? (value) => setState(() {
-                              _draft = value;
-                              _dragging = true;
-                            })
-                          : null,
-                      onChangeEnd: enabled ? _commit : null,
-                    ),
-                  ),
+    return [
+      [
+        LayoutBuilder(
+          builder: (context, constraints) => Listener(
+            onPointerCancel: (_) {
+              if (!_dragging) return;
+              setState(() {
+                _dragging = false;
+                _draft = _initialValue(widget.value, bounds);
+              });
+            },
+            child:
+                GlassSlider(
+                  label: widget.field.title,
+                  value: hasRange ? current : 0,
+                  min: hasRange ? bounds.min : 0,
+                  max: hasRange ? bounds.max : 1,
+                  divisions: bounds.divisions,
+                  thumbRadius: _thumbRadius,
+                  activeColor: colors.primary,
+                  inactiveColor: colors.outlineVariant,
+                  thumbColor: colors.surfaceContainerLowest,
+                  semanticFormatterCallback: (value) =>
+                      _displayValue(hasRange ? value : bounds.min),
+                  onChanged: enabled
+                      ? (value) => setState(() {
+                          _draft = value;
+                          _dragging = true;
+                        })
+                      : null,
+                  onChangeEnd: enabled ? _commit : null,
+                ).gestureDetector(
+                  excludeFromSemantics: true,
+                  onTapUp: enabled
+                      ? (details) {
+                          final width = constraints.maxWidth - 2 * _thumbRadius;
+                          final fraction =
+                              ((details.localPosition.dx - _thumbRadius) /
+                                      width)
+                                  .clamp(0.0, 1.0);
+                          final rtl =
+                              Directionality.of(context) == TextDirection.rtl;
+                          _commit(
+                            bounds.atFraction(rtl ? 1 - fraction : fraction),
+                          );
+                        }
+                      : null,
                 ),
-              ),
-              if (enabled && _dragging)
-                Positioned(
-                  bottom: 2 * _thumbRadius + 16,
-                  left: 0,
-                  right: 0,
-                  child: _SliderBoundsBubbles(
-                    min: _displayValue(bounds.min),
-                    max: _displayValue(bounds.max),
-                    tailInset: _thumbRadius,
-                  ),
-                ),
-            ],
           ),
         ),
-        SizedBox(
-          width: 64,
-          child: FittedBox(
+        if (enabled && _dragging)
+          _SliderBoundsBubbles(
+            min: _displayValue(bounds.min),
+            max: _displayValue(bounds.max),
+            tailInset: _thumbRadius,
+          ).positioned(bottom: 2 * _thumbRadius + 16, left: 0, right: 0),
+      ].stack(clipBehavior: Clip.none).expandedFlex(),
+      ExcludeSemantics(
+            child: RollingCount(_displayValue(current), style: readoutStyle),
+          )
+          .fittedBox(
             fit: BoxFit.scaleDown,
             alignment: AlignmentDirectional.centerEnd,
-            child: ExcludeSemantics(
-              child: RollingCount(_displayValue(current), style: readoutStyle),
-            ),
-          ),
-        ),
-      ],
-    );
+          )
+          .sizedBox(width: 64),
+    ].row(spacing: 10);
   }
 
   double _initialValue(Object? value, _SliderBounds bounds) {
@@ -196,35 +180,31 @@ class _SliderBoundsBubbles extends StatelessWidget {
       color: colors.onPrimaryContainer,
     );
 
-    Widget bubble(String text, {required bool start}) => Flexible(
-      child: ClipPath(
-        key: ValueKey(
-          start ? 'args-slider-min-bubble' : 'args-slider-max-bubble',
-        ),
-        clipper: _SliderBubbleClipper(
-          tailOnLeft: start == ltr,
-          inset: tailInset,
-        ),
-        child: ColoredBox(
-          color: colors.primaryContainer.withValues(alpha: 0.82),
-          child: ConstrainedBox(
-            constraints: BoxConstraints(minWidth: 2 * tailInset + 4),
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(
+    Widget bubble(String text, {required bool start}) =>
+        Text(text, style: textStyle, maxLines: 1)
+            .fittedBox(fit: BoxFit.scaleDown)
+            .padding(
+              const EdgeInsets.fromLTRB(
                 10,
                 4,
                 10,
                 4 + _SliderBubbleClipper.tailHeight,
               ),
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(text, style: textStyle, maxLines: 1),
+            )
+            .constrainedBox(
+              constraints: BoxConstraints(minWidth: 2 * tailInset + 4),
+            )
+            .coloredBox(colors.primaryContainer.withValues(alpha: 0.82))
+            .clipPath(
+              key: ValueKey(
+                start ? 'args-slider-min-bubble' : 'args-slider-max-bubble',
               ),
-            ),
-          ),
-        ),
-      ),
-    );
+              clipper: _SliderBubbleClipper(
+                tailOnLeft: start == ltr,
+                inset: tailInset,
+              ),
+            )
+            .flex();
 
     return IgnorePointer(
       child: ExcludeSemantics(
@@ -236,11 +216,10 @@ class _SliderBoundsBubbles extends StatelessWidget {
             offset: Offset(0, 5 * (1 - progress)),
             child: Opacity(opacity: progress, child: child),
           ),
-          child: Row(
+          child: [bubble(min, start: true), bubble(max, start: false)].row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             crossAxisAlignment: CrossAxisAlignment.end,
             spacing: 8,
-            children: [bubble(min, start: true), bubble(max, start: false)],
           ),
         ),
       ),

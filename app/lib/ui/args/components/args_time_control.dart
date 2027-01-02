@@ -1,5 +1,6 @@
 import 'dart:ui' show PointerDeviceKind;
 
+import 'package:exui/exui.dart';
 import 'package:flutter/cupertino.dart' show CupertinoPicker;
 import 'package:flutter/material.dart';
 import 'package:oasx/l10n/l10n.dart';
@@ -179,14 +180,9 @@ class _ArgsTimeDialogState extends State<_ArgsTimeDialog> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: 360),
-      child: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 12,
-          children: [
+    return SingleChildScrollView(
+      child:
+          [
             Text(widget.title, style: theme.textTheme.headlineSmall),
             ScrollConfiguration(
               behavior: ScrollConfiguration.of(context).copyWith(
@@ -195,45 +191,42 @@ class _ArgsTimeDialogState extends State<_ArgsTimeDialog> {
                   PointerDeviceKind.mouse,
                 },
               ),
-              child: Row(
-                spacing: 4,
-                children: [
-                  if (_date case final date?) ...[
-                    ArgsTimeWheel(
-                      'argsTimeYear'.tr(),
-                      date.year,
-                      count: 9999,
-                      format: (index) => (index + 1).toString().padLeft(4, '0'),
-                      onChanged: (_) => _updateDays(),
-                    ),
-                    ArgsTimeWheel(
-                      'argsTimeMonth'.tr(),
-                      date.month,
-                      count: 12,
-                      format: (index) => _pad(index + 1),
-                      onChanged: (_) => _updateDays(),
-                    ),
-                    ArgsTimeWheel(
-                      'argsTimeDay'.tr(),
-                      _days,
-                      count: _dayCount,
-                      format: (index) => _pad(index + 1),
-                    ),
-                  ],
-                  if (widget.isDuration) ...[
-                    ArgsTimeWheel(
-                      'argsTimeSign'.tr(),
-                      _sign,
-                      count: 2,
-                      format: (index) => index == 0 ? '+' : '\u2212',
-                    ),
-                    ArgsTimeWheel('argsTimeDays'.tr(), _days),
-                  ],
-                  ArgsTimeWheel('argsTimeHours'.tr(), _hours, count: 24),
-                  ArgsTimeWheel('argsTimeMinutes'.tr(), _minutes, count: 60),
-                  ArgsTimeWheel('argsTimeSeconds'.tr(), _seconds, count: 60),
+              child: [
+                if (_date case final date?) ...[
+                  ArgsTimeWheel(
+                    'argsTimeYear'.tr(),
+                    date.year,
+                    count: 9999,
+                    format: (index) => (index + 1).toString().padLeft(4, '0'),
+                    onChanged: (_) => _updateDays(),
+                  ),
+                  ArgsTimeWheel(
+                    'argsTimeMonth'.tr(),
+                    date.month,
+                    count: 12,
+                    format: (index) => _pad(index + 1),
+                    onChanged: (_) => _updateDays(),
+                  ),
+                  ArgsTimeWheel(
+                    'argsTimeDay'.tr(),
+                    _days,
+                    count: _dayCount,
+                    format: (index) => _pad(index + 1),
+                  ),
                 ],
-              ),
+                if (widget.isDuration) ...[
+                  ArgsTimeWheel(
+                    'argsTimeSign'.tr(),
+                    _sign,
+                    count: 2,
+                    format: (index) => index == 0 ? '+' : '\u2212',
+                  ),
+                  ArgsTimeWheel('argsTimeDays'.tr(), _days),
+                ],
+                ArgsTimeWheel('argsTimeHours'.tr(), _hours, count: 24),
+                ArgsTimeWheel('argsTimeMinutes'.tr(), _minutes, count: 60),
+                ArgsTimeWheel('argsTimeSeconds'.tr(), _seconds, count: 60),
+              ].row(spacing: 4),
             ),
             OverflowBar(
               alignment: MainAxisAlignment.end,
@@ -254,10 +247,12 @@ class _ArgsTimeDialogState extends State<_ArgsTimeDialog> {
                 ),
               ],
             ),
-          ],
-        ),
-      ),
-    );
+          ].column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 12,
+          ),
+    ).constrainedBox(constraints: const BoxConstraints(maxWidth: 360));
   }
 }
 
@@ -280,46 +275,32 @@ class ArgsTimeWheel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Expanded(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        spacing: 4,
-        children: [
-          Text(title, style: theme.textTheme.bodySmall),
-          SizedBox(
-            height: 132,
-            child: Semantics(
-              label: title,
-              child: CupertinoPicker.builder(
-                scrollController: controller,
-                itemExtent: 33,
-                childCount: count,
-                onSelectedItemChanged: onChanged,
-                selectionOverlay: DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: theme.colorScheme.primary.withValues(alpha: 0.10),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                ),
-                itemBuilder: (context, index) {
-                  if (index < 0) return null;
-                  return Center(
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(
-                        format(index),
-                        style: AppType.tabular(theme.textTheme.titleMedium!),
-                        maxLines: 1,
-                      ),
-                    ),
-                  );
-                },
-              ),
+    return [
+      Text(title, style: theme.textTheme.bodySmall),
+      Semantics(
+        label: title,
+        child: CupertinoPicker.builder(
+          scrollController: controller,
+          itemExtent: 33,
+          childCount: count,
+          onSelectedItemChanged: onChanged,
+          selectionOverlay: DecoratedBox(
+            decoration: BoxDecoration(
+              color: theme.colorScheme.primary.withValues(alpha: 0.10),
+              borderRadius: BorderRadius.circular(8),
             ),
           ),
-        ],
-      ),
-    );
+          itemBuilder: (context, index) {
+            if (index < 0) return null;
+            return Text(
+              format(index),
+              style: AppType.tabular(theme.textTheme.titleMedium!),
+              maxLines: 1,
+            ).fittedBox(fit: BoxFit.scaleDown).center();
+          },
+        ),
+      ).sizedBox(height: 132),
+    ].column(mainAxisSize: MainAxisSize.min, spacing: 4).expandedFlex();
   }
 }
 

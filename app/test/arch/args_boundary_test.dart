@@ -1,4 +1,4 @@
-// args UI 域内目录依赖守卫。见 docs/architecture.md §2.5
+// args UI 域内目录依赖守卫。 见 docs/architecture.md$2.5
 import 'dart:io';
 
 import 'package:analyzer/dart/analysis/utilities.dart';

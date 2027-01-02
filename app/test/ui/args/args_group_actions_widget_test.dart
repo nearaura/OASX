@@ -102,8 +102,7 @@ void main() {
     expect(_value(tester, 'input_int'), '22');
     expect(_value(tester, 'input_int_exclusive'), '2');
     expect(find.text('已导入分组'), findsOneWidget);
-    await tester.pump(const Duration(seconds: 3));
-    await tester.pumpAndSettle();
+    await tester.pumpWidget(const SizedBox.shrink());
   });
 
   testWidgets('group export copies only transferable fields as JSON', (
@@ -133,7 +132,6 @@ void main() {
     expect(clipboard, isNot(contains('input_int_readonly')));
     expect(find.text('已复制'), findsOneWidget);
     expect(_input('input_int'), findsOneWidget);
-    await tester.pump(const Duration(seconds: 3));
-    await tester.pumpAndSettle();
+    await tester.pumpWidget(const SizedBox.shrink());
   });
 }

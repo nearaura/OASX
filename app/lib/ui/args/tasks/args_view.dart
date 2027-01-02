@@ -1,4 +1,5 @@
 import 'package:auto_route/auto_route.dart';
+import 'package:exui/exui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:oasx/l10n/l10n.dart';
@@ -34,7 +35,7 @@ class ArgsView extends ConsumerWidget {
     final title = instance == null || template == null
         ? taskLabel
         : instance.displayName(template.labelKey.tr());
-    if (title == null) return Center(child: Text('argsTaskNotFound'.tr()));
+    if (title == null) return Text('argsTaskNotFound'.tr()).center();
     return ArgsTaskView(
       taskKey: ArgsTaskKey(task.instanceId, task.taskId),
       title: '${task.instanceId} · $title',

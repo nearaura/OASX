@@ -24,7 +24,7 @@ class ArgsTaskController extends Notifier<ArgsTaskState> {
       final snapshot = await _dataSource.load(key);
       if (!ref.mounted) return;
       _applySnapshot(snapshot, 0);
-    } catch (error) {
+    } on Object catch (error) {
       if (!ref.mounted) return;
       state = ArgsTaskState.failed(key: key, error: error);
     }
@@ -76,7 +76,7 @@ class ArgsTaskController extends Notifier<ArgsTaskState> {
       if (result.ok) {
         final snapshot = result.snapshot;
         if (snapshot == null) {
-          final failed = const ArgsOperationResult.failure();
+          const failed = ArgsOperationResult.failure();
           _completeFailure(fieldKey, version, failed);
           return failed;
         }
@@ -90,7 +90,7 @@ class ArgsTaskController extends Notifier<ArgsTaskState> {
         _completeFailure(fieldKey, version, result);
       }
       return result;
-    } catch (_) {
+    } on Object catch (_) {
       if (!ref.mounted) return const ArgsOperationResult.failure();
       const failed = ArgsOperationResult.failure();
       _completeFailure(fieldKey, version, failed);
@@ -105,7 +105,7 @@ class ArgsTaskController extends Notifier<ArgsTaskState> {
       if (!ref.mounted) return result;
       _applyResult(result, version);
       return result;
-    } catch (_) {
+    } on Object catch (_) {
       return const ArgsOperationResult.failure();
     }
   }
@@ -166,7 +166,7 @@ class ArgsTaskController extends Notifier<ArgsTaskState> {
         },
       );
       return result;
-    } catch (_) {
+    } on Object catch (_) {
       return const ArgsOperationResult.failure();
     }
   }
@@ -179,7 +179,7 @@ class ArgsTaskController extends Notifier<ArgsTaskState> {
       if (!ref.mounted) return result;
       _applyResult(result, version, affectedFields: fields);
       return result;
-    } catch (_) {
+    } on Object catch (_) {
       return const ArgsOperationResult.failure();
     }
   }

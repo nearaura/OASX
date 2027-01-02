@@ -20,11 +20,10 @@ class ArgsTaskSnapshot {
 class ArgsOperationResult {
   const ArgsOperationResult.success({
     required ArgsTaskSnapshot this.snapshot,
-    Map<ArgsFieldKey, Object?> postEdit = const {},
+    this.postEdit = const {},
   }) : outcome = ArgsOperationOutcome.success,
        error = null,
-       messageKey = null,
-       postEdit = postEdit;
+       messageKey = null;
 
   const ArgsOperationResult.validationFailure(ArgsValidationError this.error)
     : outcome = ArgsOperationOutcome.validationFailure,

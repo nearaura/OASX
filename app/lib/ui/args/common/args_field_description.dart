@@ -1,3 +1,4 @@
+import 'package:exui/exui.dart';
 import 'package:flutter/material.dart';
 import 'package:oasx/l10n/l10n.dart';
 
@@ -50,25 +51,20 @@ class _ArgsFieldDescriptionState extends State<ArgsFieldDescription> {
           style: style,
         );
         if (!overflowing) return text;
-        final content = Stack(
-          children: [
-            Padding(
-              padding: const EdgeInsetsDirectional.only(end: 22),
-              child: SizedBox(width: double.infinity, child: text),
+        final content = [
+          text
+              .sizedBox(width: double.infinity)
+              .padding(const EdgeInsetsDirectional.only(end: 22)),
+          PositionedDirectional(
+            end: 0,
+            bottom: 0,
+            child: Icon(
+              _expanded ? Icons.expand_less_rounded : Icons.expand_more_rounded,
+              size: 16,
+              color: theme.colorScheme.onSurfaceVariant,
             ),
-            PositionedDirectional(
-              end: 0,
-              bottom: 0,
-              child: Icon(
-                _expanded
-                    ? Icons.expand_less_rounded
-                    : Icons.expand_more_rounded,
-                size: 16,
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
-            ),
-          ],
-        );
+          ),
+        ].stack();
         return Semantics(
           button: true,
           hint:

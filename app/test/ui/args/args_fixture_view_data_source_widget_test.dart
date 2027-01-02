@@ -4,14 +4,11 @@ import 'package:oasx/state/args/args/args_data_source.dart';
 import 'package:oasx/state/args/args/args_fake_data_source.dart';
 import 'package:oasx/state/args/args/args_operation_result.dart';
 import 'package:oasx/state/args/args/args_schema.dart';
+import 'package:oasx/ui/args/common/args_timing.dart';
 import 'package:oasx/ui/args/groups/args_group_outline.dart';
+import 'package:oasx/ui/common/feedback.dart';
 
 import 'args_fixture_view_test_support.dart';
-
-Future<void> _settleFeedback(WidgetTester tester) async {
-  await tester.pump(const Duration(seconds: 3));
-  await tester.pump();
-}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -49,7 +46,8 @@ void main() {
         tester.widget<TextField>(find.byType(TextField).first).controller?.text,
         '18',
       );
-      await _settleFeedback(tester);
+      await tester.pump(feedbackDurationMax);
+      await tester.pumpAndSettle();
     },
   );
 
@@ -73,7 +71,8 @@ void main() {
       tester.widget<TextField>(find.byType(TextField).first).controller?.text,
       '18',
     );
-    await _settleFeedback(tester);
+    await tester.pump(feedbackDurationMax);
+    await tester.pumpAndSettle();
   });
 
   testWidgets('invalid values show errors and are not written back', (
@@ -94,22 +93,23 @@ void main() {
     await tester.pump();
     expect(find.text('不能小于 0'), findsOneWidget);
     expect(find.byType(CircularProgressIndicator), findsNothing);
-    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(kArgsTextDebounce);
     expect(source.setCalls, 0);
 
     await tester.enterText(field, '200');
     await tester.pump();
     expect(find.text('不能大于 150'), findsOneWidget);
-    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(kArgsTextDebounce);
     expect(source.setCalls, 0);
 
     await tester.enterText(field, '20');
     await tester.pump();
     expect(find.text('不能大于 150'), findsNothing);
-    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(kArgsTextDebounce);
     await tester.pump();
     expect(source.setCalls, 1);
-    await _settleFeedback(tester);
+    await tester.pump(feedbackDurationMax);
+    await tester.pumpAndSettle();
   });
 
   testWidgets('pending writes show no progress indicator', (tester) async {
@@ -126,7 +126,7 @@ void main() {
     await tester.pump();
     expect(find.byType(CircularProgressIndicator), findsNothing);
 
-    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(kArgsTextDebounce);
     await tester.pump();
     expect(find.byType(CircularProgressIndicator), findsNothing);
 
@@ -137,7 +137,8 @@ void main() {
       tester.widget<TextField>(find.byType(TextField).first).controller?.text,
       '20',
     );
-    await _settleFeedback(tester);
+    await tester.pump(feedbackDurationMax);
+    await tester.pumpAndSettle();
   });
 
   testWidgets('success refreshes the control from the returned snapshot', (
@@ -155,14 +156,15 @@ void main() {
     final field = find.byType(TextField).first;
     await tester.enterText(field, '20');
     await tester.pump();
-    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(kArgsTextDebounce);
     await tester.pump();
     await tester.pump();
     expect(
       tester.widget<TextField>(find.byType(TextField).first).controller?.text,
       '25',
     );
-    await _settleFeedback(tester);
+    await tester.pump(feedbackDurationMax);
+    await tester.pumpAndSettle();
   });
 
   testWidgets(
@@ -179,12 +181,13 @@ void main() {
       await tester.pump();
       expect(tester.widget<TextField>(field).controller?.text, 'newsecret');
 
-      await tester.pump(const Duration(seconds: 1));
+      await tester.pump(kArgsTextDebounce);
       await tester.pump();
       await tester.pump();
       expect(tester.widget<TextField>(field).controller?.text, isEmpty);
       expect(tester.widget<TextField>(field).obscureText, isFalse);
-      await _settleFeedback(tester);
+      await tester.pump(feedbackDurationMax);
+      await tester.pumpAndSettle();
     },
   );
 

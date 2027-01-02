@@ -319,7 +319,7 @@ class _ArgsTaskViewState extends ConsumerState<ArgsTaskView> {
     if (!mounted) return;
     final groupContext = _groupKeys[groupId]?.currentContext;
     try {
-      if (groupContext != null) {
+      if (groupContext != null && groupContext.mounted) {
         await Scrollable.ensureVisible(
           groupContext,
           duration: const Duration(milliseconds: 300),
