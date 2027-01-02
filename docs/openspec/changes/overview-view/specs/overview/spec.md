@@ -108,19 +108,38 @@
 - **WHEN** 用户点击调度器卡片右侧的电源键
 - **THEN** 实例调度器按现有行为启停，电源键提示和状态指示随之更新
 
-### Requirement: 总览图标统一使用 Material Rounded
+### Requirement: 总览使用 Flutter Material Icons
 
-总览页面（`OASX 经典` 与 `Solana 总览`）的界面图标 SHALL 统一使用 Flutter Material Icons 的 Rounded 变体（`Icons.*_rounded`），包括调度器停止/电源、任务行上下移动、日志跟随/复制/清空、设备预览空态和顶部五区域图标；游戏资源素材图标继续使用现有 `assets/item_icons/`。MUST NOT 使用 `AppIcons` 自定义字体图标、Figma 图形或非 Rounded 的 Material 图标；运行中的 `SpinKitChasingDots` 是加载动画，保持老版 OASX 原样。图标颜色 SHALL 继续使用现有主题语义色/老 OASX 状态色，不新增图片资源。
+Solana 顶部工具栏的八个按钮 SHALL 使用 Flutter Material Icons，MUST NOT 显示文字标签。总览页面的调度器停止/电源、任务行上下移动、设备预览空态和经典日志操作图标 SHALL 继续使用 Flutter Material Icons 的 Rounded 变体（`Icons.*_rounded`）。不使用 Figma 图形；运行中的 `SpinKitChasingDots` 是加载动画，保持老版 OASX 原样。游戏资源素材图标继续使用现有 `assets/item_icons/`；不新增图片资源。
 
-#### Scenario: Solana 区域图标使用 Rounded
+#### Scenario: Solana 工具栏使用 Material 图标
 
-- **WHEN** 用户查看 Solana 顶部五区域图标
-- **THEN** 图标分别使用 `Icons.image_rounded`、`Icons.assignment_rounded`、`Icons.inventory_2_rounded`、`Icons.flag_rounded`、`Icons.article_rounded`，不使用 `AppIcons` 或非 Rounded 的 Material 图标
+- **WHEN** 用户查看 Solana 顶部工具栏
+- **THEN** 五个区域分别使用 Material 的屏幕、任务时钟、库存箱、靶心和方形带边框的日志文档图标；日志跟随开启时显示圆框暂停，关闭时显示圆框继续；复制和清空保留原有图标
 
 #### Scenario: 总览其余图标使用 Rounded
 
 - **WHEN** 用户查看调度器、任务行、日志工具栏或设备预览空态
-- **THEN** 停止指示使用 `Icons.donut_large_rounded`，电源使用 `Icons.power_settings_new_rounded`，任务行上下移动使用 `Icons.swap_vert_rounded`，日志跟随/复制/清空使用 `Icons.flash_off_rounded`/`Icons.flash_on_rounded`、`Icons.content_copy_rounded`、`Icons.delete_outline_rounded`，设备预览空态使用 `Icons.image_rounded`，窄屏无信号使用 `Icons.broken_image_rounded`
+- **THEN** 停止指示使用 `Icons.donut_large_rounded`，电源使用 `Icons.power_settings_new_rounded`，任务行上下移动使用 `Icons.swap_vert_rounded`，经典日志跟随使用 `Icons.flash_off_rounded`/`Icons.flash_on_rounded`，两个预设的复制/清空使用 `Icons.content_copy_rounded`、`Icons.delete_outline_rounded`，设备预览空态使用 `Icons.image_rounded`，窄屏无信号使用 `Icons.broken_image_rounded`
+
+### Requirement: 工具栏布局与开关配色统一
+
+Solana 工具栏两组按钮 SHALL 使用相同的占位、图标尺寸和组内中心距，宽度不足时两组等比例缩小。区域显隐与日志自动跟随 SHALL 共用状态配色：开启使用 `colorScheme.onSurface`，关闭使用向 `colorScheme.surface` 弱化的中性色；MUST NOT 使用 `colorScheme.primary` 表示开关状态。显隐同时通过区域内容和提示说明，日志跟随仍以不同图形表示状态。复制和清空不使用开关配色，无日志时禁用。
+
+#### Scenario: 亮色主题下的开关
+
+- **WHEN** 用户在亮色主题下查看区域显隐或日志自动跟随
+- **THEN** 开启图标近黑，关闭图标浅灰；关闭的开关仍可操作
+
+#### Scenario: 深色主题下的开关
+
+- **WHEN** 用户在深色主题下查看区域显隐或日志自动跟随
+- **THEN** 开启图标近白，关闭图标深灰；关闭的开关仍可操作
+
+#### Scenario: 工具栏宽度不足
+
+- **WHEN** 工具栏宽度不足以容纳两组默认尺寸的按钮
+- **THEN** 两组图标同比缩小，组内中心距保持一致
 
 ### Requirement: 左栏固定区与合并卡内部滚动
 
@@ -176,7 +195,7 @@
 
 ### Requirement: Solana 五区域编排器
 
-`Solana 总览` 顶部 SHALL 显示五个区域图标：`pic`（设备浏览图）、`current_task`（当前任务）、`game_resources`（游戏资源）、`goals`（Goal）、`logs`（日志）。图标 SHALL 使用 Flutter Material Icons 的 Rounded 变体，MUST NOT 使用 `AppIcons` 自定义字体图标、Figma 图形或非 Rounded 的 Material 图标，也不新增图片资源。默认顺序 SHALL 为 `pic → current_task → game_resources → goals → logs`，默认五项全部可见。
+`Solana 总览` 顶部 SHALL 显示五个区域图标：`pic`（设备浏览图）、`current_task`（当前任务）、`game_resources`（游戏资源）、`goals`（Goal）、`logs`（日志）。五个图标 SHALL 使用 Flutter Material Icons，不新增图片资源。默认顺序 SHALL 为 `pic → current_task → game_resources → goals → logs`，默认五项全部可见。
 
 右侧内容 SHALL 按图标顺序显示可见区域；默认 pic 在第一位并固定在调度器列底部，右侧显示当前任务、游戏资源、Goal、日志四张卡片。日志 MUST NOT 固定在最底部，SHALL 随排序移动。顶部工具栏 SHALL 固定，右侧内容区整体滚动；日志保留自身滚动。工具栏右侧的日志跟随、复制、清空入口 SHALL 继续存在。
 
@@ -193,7 +212,7 @@
 #### Scenario: 图标语义
 
 - **WHEN** 用户查看 Solana 顶部图标
-- **THEN** 五个图标分别使用 `Icons.image_rounded`、`Icons.assignment_rounded`、`Icons.inventory_2_rounded`、`Icons.flag_rounded`、`Icons.article_rounded`，不使用 `AppIcons`、Figma 图形或非 Rounded 的 Material 图标，也不新增图片资源
+- **THEN** 五个图标分别是屏幕、任务时钟、库存箱、靶心和方形日志文档；按原图形提供拖拽反馈，不新增图片资源
 
 #### Scenario: 日志随排序移动
 
@@ -221,19 +240,19 @@
 
 ### Requirement: 区域显示状态与拖动排序
 
-点击 Solana 顶部图标 SHALL 切换对应区域显示状态：显示状态的图标保持正常主题色，隐藏状态的图标 SHALL 灰化；隐藏区域 SHALL 从内容和布局中移除，其他可见区域按顺序补位。再次点击 SHALL 恢复显示，并回到其排序位置。隐藏区域 MUST NOT 丢失排序位置，拖动排序 SHALL 同时作用于隐藏和显示的区域。
+点击 Solana 顶部图标 SHALL 切换对应区域显示状态；隐藏区域 SHALL 从内容和布局中移除，其他可见区域按顺序补位。再次点击 SHALL 恢复显示，并回到其排序位置。隐藏区域 MUST NOT 丢失排序位置，拖动排序 SHALL 同时作用于隐藏和显示的区域。
 
 拖动图标 SHALL 改变五区域的顺序，右侧内容或 pic 的位置 SHALL 按新顺序立即重排。排序除拖动外 SHALL 提供键盘或辅助操作可用的等价上移/下移入口，并与拖动使用同一排序语义。五项全部隐藏时 SHALL 保留顶部图标行并显示轻量空态；MUST NOT 显示成加载失败。
 
 #### Scenario: 点击隐藏
 
 - **WHEN** 用户点击当前任务图标
-- **THEN** 图标灰化，当前任务卡片从右侧内容移除，其他可见区域向上补位
+- **THEN** 图标变浅，当前任务卡片从右侧内容移除，其他可见区域向上补位
 
 #### Scenario: 再次点击恢复
 
-- **WHEN** 当前任务被隐藏后，用户再次点击灰化的当前任务图标
-- **THEN** 图标恢复正常主题色，当前任务卡片回到原来的排序位置
+- **WHEN** 当前任务被隐藏后，用户再次点击关闭态的当前任务图标
+- **THEN** 图标恢复正常中性色，当前任务卡片回到原来的排序位置
 
 #### Scenario: 拖动排序
 
@@ -248,7 +267,7 @@
 #### Scenario: 全部隐藏
 
 - **WHEN** 用户把五个区域全部隐藏
-- **THEN** 顶部五个图标仍显示为灰化状态，内容区显示空态，不显示加载失败
+- **THEN** 顶部五个图标仍显示为关闭态，内容区显示空态，不显示加载失败
 
 #### Scenario: 非拖动排序入口
 
@@ -288,7 +307,7 @@ Solana 五区域的顺序和显隐 SHALL 作为 UI 偏好持久化，重开应�
 #### Scenario: pic 隐藏
 
 - **WHEN** 用户点击 pic 图标使其隐藏
-- **THEN** 调度器列和右栏都不显示设备浏览图，pic 图标保持灰化并保留排序位置
+- **THEN** 调度器列和右栏都不显示设备浏览图，pic 图标显示为关闭态并保留排序位置
 
 #### Scenario: pic 在第一位但隐藏
 
