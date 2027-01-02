@@ -70,7 +70,7 @@ class ConsoleBoard extends ConsumerWidget {
         ].column(crossAxisAlignment: CrossAxisAlignment.stretch);
 
         return SingleChildScrollView(
-          padding: EdgeInsets.fromLTRB(edge, 16, edge, 24),
+          padding: EdgeInsets.fromLTRB(edge, 0, edge, 24),
           child: content
               .sizedBox(width: contentWidth)
               .align(alignment: Alignment.topCenter, heightFactor: 1),

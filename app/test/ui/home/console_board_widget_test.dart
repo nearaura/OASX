@@ -65,6 +65,7 @@ void main() {
 
     final toolbar = find.byKey(const ValueKey('console-toolbar'));
     expect(toolbar, findsOneWidget);
+    expect(tester.getTopLeft(toolbar).dy, 0);
     expect(tester.getSize(toolbar).height, lessThan(90));
 
     final total = find.byKey(const ValueKey('console-summary-total'));
@@ -126,7 +127,18 @@ void main() {
     expect(find.text('1920 × 1080'), findsNothing);
 
     expect(find.text('MuMu Player 12'), findsWidgets);
-    expect(find.text(' · 127.0.0.1:16384 · CN'), findsOneWidget);
+    final address = find.byKey(const ValueKey('console-meta-address-oas1'));
+    final region = find.byKey(const ValueKey('console-meta-region-oas1'));
+    expect(address, findsOneWidget);
+    expect(region, findsOneWidget);
+    expect(find.text('127.0.0.1:16384'), findsOneWidget);
+    expect(tester.widget<Text>(address).overflow, TextOverflow.ellipsis);
+    expect(tester.widget<Text>(region).textAlign, TextAlign.right);
+    final card = find.byKey(const ValueKey('console-card-oas1'));
+    expect(
+      tester.getRect(region).right,
+      moreOrLessEquals(tester.getRect(card).right - 12, epsilon: 1),
+    );
     expect(
       tester.getTopLeft(find.text('日常任务')).dy,
       greaterThan(tester.getTopLeft(find.text('oas1')).dy),

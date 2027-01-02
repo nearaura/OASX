@@ -187,23 +187,32 @@ class _ConsoleMeta extends StatelessWidget {
     final style = theme.textTheme.bodySmall!.copyWith(
       color: scheme.onSurfaceVariant,
     );
-    return LayoutBuilder(
-      builder: (context, constraints) => [
+    return [
+      [
         Text(
           instance.device,
+          key: ValueKey('console-meta-device-${instance.id}'),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: style,
         ).flex(),
+        Text(' · ', style: style),
         Text(
-          ' · ${instance.deviceAddress} · ${instance.region}',
+          instance.deviceAddress,
+          key: ValueKey('console-meta-address-${instance.id}'),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: style,
-        ).constrainedBox(
-          constraints: BoxConstraints(maxWidth: constraints.maxWidth * 0.75),
-        ),
-      ].row(crossAxisAlignment: CrossAxisAlignment.center),
-    );
+        ).flex(),
+      ].row(mainAxisSize: MainAxisSize.min).expandedFlex(),
+      Text(
+        ' · ${instance.region}',
+        key: ValueKey('console-meta-region-${instance.id}'),
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        textAlign: TextAlign.right,
+        style: style,
+      ),
+    ].row(crossAxisAlignment: CrossAxisAlignment.center);
   }
 }

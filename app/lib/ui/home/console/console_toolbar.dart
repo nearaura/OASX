@@ -100,13 +100,13 @@ class _ConsoleStat extends StatelessWidget {
       Text(
         '$value',
         style: AppType.tabular(
-          theme.textTheme.titleSmall!.copyWith(fontWeight: FontWeight.w700),
+          theme.textTheme.titleMedium!.copyWith(fontWeight: FontWeight.w700),
         ),
       ),
       const SizedBox(width: 4),
       Text(
         label,
-        style: theme.textTheme.labelSmall!.copyWith(
+        style: theme.textTheme.labelMedium!.copyWith(
           color: scheme.onSurfaceVariant,
         ),
       ),
