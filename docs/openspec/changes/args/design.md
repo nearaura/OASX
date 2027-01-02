@@ -236,6 +236,7 @@ Dart 侧用一个不可变的字段描述模型承接上述 schema，不在每�
 | 任务主区与两个 mainarea | 生产视图、OAS 夹具页、旧版兼容页共用同一个 `ArgsTaskView`；分组顺序来自 schema；隐藏字段按生产语义不显示；加载/空/失败状态可重试 | 已实现；`tasks/args_view.dart`、域根 `args_fixture_view.dart` 和 `args_legacy_fixture_view.dart` 共用 `ArgsTaskView` |
 | 旧版兼容 | 旧类型/旧值/旧动作转换到新 schema、values、动作；旧 `boolean` 变成 `Switch`；新核心不识别旧类型；本地旧夹具能独立渲染 | 兼容层已迁到 `ui/args/args_legacy_compat.dart`；旧版夹具页读取本地旧夹具，兼容测试读取真实夹具文件 |
 | 分组折叠与宽屏大纲 | 默认展开、整行分组头折叠/展开、Group 重置不误触折叠；宽度达到 1200 才显示右侧大纲，大纲显示分组数量和标题列表；主内容滚动时跟随当前分组并高亮，点击大纲展开/滚动到目标并同步高亮，大纲自身保证当前项可见；窄屏不显示大纲；分组列表不硬编码 | 折叠、重置区分离、1199/1200 边界、整行分组头点击、右侧大纲数量、滚动同步高亮、点击跳转同步和比例与缩放已覆盖 |
+| 重建范围（性能守卫） | 滚动跨分组只重建大纲，不重建字段行/分组卡/字段内容；宽度在不跨 1200 断点时缩放不重建字段行/分组卡/字段内容；点击大纲跳转不重建字段行；标记写在 `ArgsTaskView` 状态外，不因滚动同步触发整页 `setState` | `app/test/ui/args/args_task_view_rebuild_widget_test.dart` 用 `debugOnRebuildDirtyWidget` 数重建次数守护（不设时间阈值，widget 测试是假时钟） |
 | 目录与依赖守卫 | `ui/args/` 不引其他业务域；四个子目录只按 `tasks → groups → components → common` 向下引用；兼容层不被核心子目录引用 | `app/test/arch/args_boundary_test.dart` 已覆盖根页面、向下/同层引用、所有反向边和兼容层约束 |
 | l10n 与可访问性 | 新增菜单/分组大纲/重置/旧版夹具文案的 key 对齐；按钮有可读标签，折叠状态可被辅助技术读出 | 文案 key zh/en 对齐；折叠和说明展开有辅助语义，现有 key 对齐测试继续复用 |
 
@@ -245,6 +246,7 @@ Dart 侧用一个不可变的字段描述模型承接上述 schema，不在每�
 - 任务级与卡片级重置明确不在 OASX 的功能范围内。
 - OAS 展示夹具已拆为 schema/data 两文件，`DebugTask` 已只保留 11 个组件类型分组；`list[Time]`、嵌套对象、动态分组和 `depends` 结构覆盖在 `DebugSecondTask` 中由 OAS 测试验证，OASX 不消费第二份覆盖夹具，结构解析使用合成 fixture 验证。
 - 生产参数页已迁到 `ui/args/tasks/args_view.dart`；真实 WS/RPC/`ConfigArg` 回显仍未验证，后续再验证。
+- 参数主区仍是 `SingleChildScrollView` 全量构建：滚动普通帧与缩放帧仍会布局/重绘全部字段（屏外字段也在树里），懒加载列表与按组 `RepaintBoundary` 尚未实现；字段编辑触发 provider 状态变化时仍会重建整个 `ArgsTaskView`。
 - 当前环境的 analyzer/build_runner 版本不兼容导致 `build_runner` 未能重新生成路由；`app_router.gr.dart` 的 args 路由 import 已按生成结果手工同步，待环境修复后重新生成核对。
 
 ### 8.3 平台与人工验证
