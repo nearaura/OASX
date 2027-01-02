@@ -2,7 +2,10 @@ import 'package:exui/exui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:oasx/l10n/l10n.dart';
+import 'package:oasx/ui/common/component/fluid_bits.dart';
+import 'package:oasx/ui/common/component/segmented_pill.dart';
 import 'package:oasx/ui/common/style/style_gap.dart';
+import 'package:oasx/ui/themes/theme.dart';
 import 'package:oasx/ui/ui_state/console/console_view_state.dart';
 
 class ConsoleControls extends ConsumerWidget {
@@ -41,31 +44,30 @@ class _ConsoleLayoutSwitch extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return _ConsoleTrack(
-      children: [
-        _ConsoleIconButton(
-          key: const ValueKey('console-layout-compact'),
-          tooltip: 'consoleLayoutCompact'.tr(),
+    return SegmentedPill<ConsoleDensity>(
+      segments: [
+        PillSegment(
+          ConsoleDensity.compact,
+          'consoleLayoutCompact'.tr(),
           icon: Icons.density_small,
-          selected: density == ConsoleDensity.compact,
-          onPressed: () => onChanged(ConsoleDensity.compact),
+          key: const ValueKey('console-layout-compact'),
         ),
-        _ConsoleIconButton(
-          key: const ValueKey('console-layout-standard'),
-          tooltip: 'consoleLayoutStandard'.tr(),
+        PillSegment(
+          ConsoleDensity.standard,
+          'consoleLayoutStandard'.tr(),
           icon: Icons.density_medium,
-          selected: density == ConsoleDensity.standard,
-          onPressed: () => onChanged(ConsoleDensity.standard),
+          key: const ValueKey('console-layout-standard'),
         ),
-        _ConsoleIconButton(
-          key: const ValueKey('console-layout-comfortable'),
-          tooltip: 'consoleLayoutComfortable'.tr(),
+        PillSegment(
+          ConsoleDensity.comfortable,
+          'consoleLayoutComfortable'.tr(),
           icon: Icons.density_large,
-          selected: density == ConsoleDensity.comfortable,
-          onPressed: () => onChanged(ConsoleDensity.comfortable),
+          key: const ValueKey('console-layout-comfortable'),
         ),
       ],
-    );
+      selected: density,
+      onChanged: onChanged,
+    ).sizedBox(width: 94);
   }
 }
 
@@ -107,11 +109,15 @@ class _ConsoleZoomControl extends StatelessWidget {
               tapTargetSize: MaterialTapTargetSize.shrinkWrap,
               shape: const StadiumBorder(),
               foregroundColor: scheme.onSurface,
-              textStyle: theme.textTheme.labelSmall!.copyWith(
-                fontWeight: FontWeight.w700,
+            ),
+            child: RollingCount(
+              '$zoomPercent%',
+              style: AppType.tabular(
+                theme.textTheme.labelSmall!.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ),
-            child: Text('$zoomPercent%'),
           ),
         ),
         _ConsoleIconButton(
@@ -178,20 +184,17 @@ class _ConsoleIconButton extends StatelessWidget {
     required this.tooltip,
     required this.icon,
     required this.onPressed,
-    this.selected = false,
   });
 
   final String tooltip;
   final IconData icon;
   final VoidCallback? onPressed;
-  final bool selected;
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return IconButton(
       tooltip: tooltip,
-      isSelected: selected,
       onPressed: onPressed,
       icon: Icon(icon, size: 18),
       style:
@@ -203,18 +206,9 @@ class _ConsoleIconButton extends StatelessWidget {
             tapTargetSize: MaterialTapTargetSize.shrinkWrap,
             shape: const CircleBorder(),
           ).copyWith(
-            backgroundColor: WidgetStateProperty.resolveWith((states) {
-              if (states.contains(WidgetState.selected)) {
-                return scheme.primary;
-              }
-              return Colors.transparent;
-            }),
             foregroundColor: WidgetStateProperty.resolveWith((states) {
               if (states.contains(WidgetState.disabled)) {
                 return scheme.onSurface.withValues(alpha: 0.38);
-              }
-              if (states.contains(WidgetState.selected)) {
-                return scheme.onPrimary;
               }
               return scheme.onSurfaceVariant;
             }),

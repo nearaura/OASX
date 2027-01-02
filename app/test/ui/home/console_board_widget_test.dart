@@ -7,9 +7,12 @@ import 'package:oasx/l10n/translation_map.dart';
 import 'package:oasx/state/console/console_instance.dart';
 import 'package:oasx/state/console/console_state.dart';
 import 'package:oasx/state/navigation_state.dart';
+import 'package:oasx/ui/common/component/fluid_bits.dart';
+import 'package:oasx/ui/common/component/segmented_pill.dart';
 import 'package:oasx/ui/common/component/status_chip.dart';
 import 'package:oasx/ui/home/console/console_board.dart';
 import 'package:oasx/ui/themes/app_theme.dart';
+import 'package:oasx/ui/ui_state/console/console_view_state.dart';
 
 Future<ProviderContainer> pumpBoard(
   WidgetTester tester,
@@ -66,7 +69,18 @@ void main() {
     final toolbar = find.byKey(const ValueKey('console-toolbar'));
     expect(toolbar, findsOneWidget);
     expect(tester.getTopLeft(toolbar).dy, 0);
-    expect(tester.getSize(toolbar).height, lessThan(90));
+    expect(tester.getSize(toolbar).height, 48);
+    expect(
+      find.descendant(
+        of: toolbar,
+        matching: find.byType(SegmentedPill<ConsoleDensity>),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: toolbar, matching: find.byType(RollingCount)),
+      findsNWidgets(4),
+    );
 
     final total = find.byKey(const ValueKey('console-summary-total'));
     final connected = find.byKey(const ValueKey('console-summary-connected'));
@@ -106,9 +120,14 @@ void main() {
     final comfortable = find.byKey(
       const ValueKey('console-layout-comfortable'),
     );
-    expect(_iconButton(tester, compact).isSelected, isFalse);
-    expect(_iconButton(tester, standard).isSelected, isTrue);
-    expect(_iconButton(tester, comfortable).isSelected, isFalse);
+    expect(tester.getSemantics(compact), containsSemantics(isSelected: false));
+    expect(tester.getSemantics(standard), containsSemantics(isSelected: true));
+    expect(
+      tester.getSemantics(comfortable),
+      containsSemantics(isSelected: false),
+    );
+    expect(find.byTooltip('标准'), findsOneWidget);
+    expect(find.byIcon(Icons.density_medium), findsOneWidget);
     expect(
       find.descendant(
         of: find.byKey(const ValueKey('console-zoom-reset')),
@@ -286,16 +305,19 @@ void main() {
     await tester.tap(compact);
     await tester.pumpAndSettle();
     expect(_cardWidth(tester, 'oas1'), lessThan(standardWidth));
-    expect(_iconButton(tester, compact).isSelected, isTrue);
+    expect(tester.getSemantics(compact), containsSemantics(isSelected: true));
 
     await tester.tap(comfortable);
     await tester.pumpAndSettle();
     expect(_cardWidth(tester, 'oas1'), greaterThan(standardWidth));
-    expect(_iconButton(tester, comfortable).isSelected, isTrue);
+    expect(
+      tester.getSemantics(comfortable),
+      containsSemantics(isSelected: true),
+    );
 
     await tester.tap(standard);
     await tester.pumpAndSettle();
-    expect(_iconButton(tester, standard).isSelected, isTrue);
+    expect(tester.getSemantics(standard), containsSemantics(isSelected: true));
     expect(_cardWidth(tester, 'oas1'), standardWidth);
 
     final zoomOut = find.byKey(const ValueKey('console-zoom-out'));

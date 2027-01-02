@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:oasx/l10n/l10n.dart';
 import 'package:oasx/state/console/console_state.dart';
+import 'package:oasx/ui/common/component/fluid_bits.dart';
 import 'package:oasx/ui/common/component/status_chip.dart';
 import 'package:oasx/ui/common/style/style_gap.dart';
 import 'package:oasx/ui/common/surfaces/theme_surface.dart';
@@ -24,19 +25,24 @@ class ConsoleToolbar extends ConsumerWidget {
           final stats = _ConsoleStats(summary: summary);
           const controls = ConsoleControls();
           final wide = constraints.maxWidth >= 560;
-          return (wide
-                  ? [
-                      stats,
-                      const Spacer(),
-                      controls,
-                    ].row(crossAxisAlignment: CrossAxisAlignment.center)
-                  : [stats, const SizedBox(height: 6), controls].column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      mainAxisSize: MainAxisSize.min,
-                    ))
-              .padding(
-                EdgeInsets.symmetric(horizontal: wide ? 12 : 8, vertical: 10),
-              );
+          final content =
+              (wide
+                      ? [
+                          stats,
+                          const Spacer(),
+                          controls,
+                        ].row(crossAxisAlignment: CrossAxisAlignment.center)
+                      : [stats, const SizedBox(height: 6), controls].column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          mainAxisSize: MainAxisSize.min,
+                        ))
+                  .padding(
+                    EdgeInsets.symmetric(
+                      horizontal: wide ? 12 : 8,
+                      vertical: wide ? 0 : 6,
+                    ),
+                  );
+          return wide ? content.sizedBox(height: 48) : content;
         },
       ),
     );
@@ -97,7 +103,7 @@ class _ConsoleStat extends StatelessWidget {
         StatusDot(tone: tone, size: 6),
         const SizedBox(width: 5),
       ],
-      Text(
+      RollingCount(
         '$value',
         style: AppType.tabular(
           theme.textTheme.titleMedium!.copyWith(fontWeight: FontWeight.w700),
