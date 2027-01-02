@@ -28,7 +28,7 @@
 | --- | --- |
 | `app/` 下 `dart run testrun` | 126 项通过（25 个受影响测试文件，其余命中缓存） |
 | `app/` 下 `dart run testrun --name "下层不引用上层" --no-cache` | 通过，1 项（编译 145 个测试文件后只执行导入方向守卫） |
-| `app/` 下 `dart run style_lints` | 通过，7 个改动文件无问题 |
+| `app/` 下 `dart run style_lints` | 通过，461 个文件无问题 |
 | `app/` 下 `flutter analyze --no-plugins` | 通过，无问题 |
 | 仓库根目录 `npx --yes @fission-ai/openspec@latest validate control-console` | 通过 |
 | 仓库根目录 `npx --yes @fission-ai/openspec@latest validate component-system` | 通过（既有长需求 warning） |
