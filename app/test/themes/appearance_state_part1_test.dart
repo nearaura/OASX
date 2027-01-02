@@ -152,23 +152,23 @@ void main() {
   );
 
   test(
-    'wide menu placement persists and unknown values fall back left',
+    'wide menu placement persists and unknown values fall back top',
     () async {
       final first = container();
       expect(
         first.read(settingsProvider).wideMenuPlacement,
-        WideMenuPlacement.left,
+        WideMenuPlacement.top,
       );
       await first
           .read(settingsProvider.notifier)
-          .setWideMenuPlacement(WideMenuPlacement.top);
+          .setWideMenuPlacement(WideMenuPlacement.left);
       await pumpEventQueue();
       final second = container();
       second.read(settingsProvider);
       await pumpEventQueue();
       expect(
         second.read(settingsProvider).wideMenuPlacement,
-        WideMenuPlacement.top,
+        WideMenuPlacement.left,
       );
       await database.store.write(
         AppearancePreferences.themeMode,
@@ -187,7 +187,7 @@ void main() {
       await pumpEventQueue();
       expect(
         third.read(settingsProvider).wideMenuPlacement,
-        WideMenuPlacement.left,
+        WideMenuPlacement.top,
       );
     },
   );

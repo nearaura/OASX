@@ -13,6 +13,7 @@ import 'package:oasx/notices/notice_preferences.dart';
 import 'package:oasx/state/appearance_state.dart';
 import 'package:oasx/state/navigation_state.dart';
 import 'package:oasx/state/notifications/notifications_state.dart';
+import 'package:oasx/state/settings_state.dart';
 import 'package:oasx/state/wallpaper/wallpaper_state.dart';
 import 'package:oasx/store/store.dart';
 import 'package:oasx/themes/legacy_preferences.dart';
@@ -81,6 +82,13 @@ Future<void> openApp(
         : app,
   );
   await tester.pumpAndSettle(const Duration(milliseconds: 400));
+  final container = ProviderScope.containerOf(
+    tester.element(find.byType(OasxApp)),
+  );
+  await container
+      .read(settingsProvider.notifier)
+      .setWideMenuPlacement(WideMenuPlacement.left);
+  await tester.pumpAndSettle();
 }
 
 AppRouter appRouter(WidgetTester tester) {

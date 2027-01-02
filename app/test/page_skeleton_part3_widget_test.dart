@@ -74,6 +74,13 @@ Future<void> openApp(
         : app,
   );
   await tester.pumpAndSettle(const Duration(milliseconds: 400));
+  final container = ProviderScope.containerOf(
+    tester.element(find.byType(OasxApp)),
+  );
+  await container
+      .read(settingsProvider.notifier)
+      .setWideMenuPlacement(WideMenuPlacement.left);
+  await tester.pumpAndSettle();
 }
 
 AppRouter appRouter(WidgetTester tester) {

@@ -38,7 +38,7 @@ class AppSettings {
     this.themeMode = ThemeMode.system,
     this.glassRenderMode = GlassRenderMode.auto,
     this.pageTransitionStyle = PageTransitionStyle.fadeThrough,
-    this.wideMenuPlacement = WideMenuPlacement.left,
+    this.wideMenuPlacement = WideMenuPlacement.top,
     this.overviewStyle = OverviewStyle.oasx,
     this.overviewOrder = overviewDefaultOrder,
     this.overviewHidden = const <OverviewRegion>{},
@@ -155,7 +155,7 @@ AppSettings _decodeSettings(String encoded) {
             PageTransitionStyle.fadeThrough,
         wideMenuPlacement:
             WideMenuPlacement.values.asNameMap()[raw['wideMenuPlacement']] ??
-            WideMenuPlacement.left,
+            WideMenuPlacement.top,
         overviewStyle:
             OverviewStyle.values.asNameMap()[raw['overviewStyle']] ??
             OverviewStyle.oasx,

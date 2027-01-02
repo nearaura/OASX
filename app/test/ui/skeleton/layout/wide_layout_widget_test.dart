@@ -53,7 +53,14 @@ Future<ProviderContainer> _pumpWideLayout(
     ),
   );
   await tester.pumpAndSettle();
-  return ProviderScope.containerOf(tester.element(find.byType(WideLayout)));
+  final container = ProviderScope.containerOf(
+    tester.element(find.byType(WideLayout)),
+  );
+  await container
+      .read(settingsProvider.notifier)
+      .setWideMenuPlacement(WideMenuPlacement.left);
+  await tester.pumpAndSettle();
+  return container;
 }
 
 void main() {
