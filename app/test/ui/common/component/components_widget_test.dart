@@ -97,7 +97,7 @@ void main() {
     });
 
     testWidgets('图标段保留标签语义与提示', (tester) async {
-      var value = 0;
+      var value = 1;
       await tester.pumpWidget(
         _host(
           StatefulBuilder(
@@ -105,21 +105,21 @@ void main() {
               segments: const [
                 PillSegment(
                   0,
-                  '紧凑',
-                  icon: Icons.density_small,
-                  key: ValueKey('compact'),
+                  '左对齐',
+                  icon: Icons.format_align_left,
+                  key: ValueKey('left'),
                 ),
                 PillSegment(
                   1,
-                  '标准',
-                  icon: Icons.density_medium,
-                  key: ValueKey('standard'),
+                  '居中',
+                  icon: Icons.format_align_center,
+                  key: ValueKey('center'),
                 ),
                 PillSegment(
                   2,
-                  '宽松',
-                  icon: Icons.density_large,
-                  key: ValueKey('comfortable'),
+                  '右对齐',
+                  icon: Icons.format_align_right,
+                  key: ValueKey('right'),
                 ),
               ],
               selected: value,
@@ -128,15 +128,15 @@ void main() {
           ),
         ),
       );
-      expect(find.text('紧凑'), findsNothing);
-      expect(find.byIcon(Icons.density_small), findsOneWidget);
-      expect(find.byTooltip('紧凑'), findsOneWidget);
+      expect(find.text('居中'), findsNothing);
+      expect(find.byIcon(Icons.format_align_center), findsOneWidget);
+      expect(find.byTooltip('居中'), findsOneWidget);
       expect(
-        tester.getSemantics(find.byKey(const ValueKey('compact'))),
-        containsSemantics(label: '紧凑', isSelected: true, isButton: true),
+        tester.getSemantics(find.byKey(const ValueKey('center'))),
+        containsSemantics(label: '居中', isSelected: true, isButton: true),
       );
 
-      await tester.tap(find.byIcon(Icons.density_large));
+      await tester.tap(find.byIcon(Icons.format_align_right));
       await tester.pumpAndSettle();
       expect(value, 2);
     });

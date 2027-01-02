@@ -12,7 +12,7 @@ import 'package:oasx/ui/common/component/segmented_pill.dart';
 import 'package:oasx/ui/common/component/status_chip.dart';
 import 'package:oasx/ui/home/console/console_board.dart';
 import 'package:oasx/ui/themes/app_theme.dart';
-import 'package:oasx/ui/ui_state/console/console_view_state.dart';
+import 'package:oasx/ui/ui_state/home/console_view_state.dart';
 
 Future<ProviderContainer> pumpBoard(
   WidgetTester tester,
@@ -39,6 +39,10 @@ Future<ProviderContainer> pumpBoard(
 
 double _cardWidth(WidgetTester tester, String id) {
   return tester.getSize(find.byKey(ValueKey('console-card-$id'))).width;
+}
+
+double _cardLeft(WidgetTester tester, String id) {
+  return tester.getTopLeft(find.byKey(ValueKey('console-card-$id'))).dx;
 }
 
 IconButton _iconButton(WidgetTester tester, Finder finder) {
@@ -73,9 +77,13 @@ void main() {
     expect(
       find.descendant(
         of: toolbar,
-        matching: find.byType(SegmentedPill<ConsoleDensity>),
+        matching: find.byType(SegmentedPill<ConsoleAlignment>),
       ),
       findsOneWidget,
+    );
+    expect(
+      tester.getSize(find.byKey(const ValueKey('console-layout-switch'))).width,
+      greaterThan(94),
     );
     expect(
       find.descendant(of: toolbar, matching: find.byType(RollingCount)),
@@ -115,19 +123,14 @@ void main() {
       findsOneWidget,
     );
 
-    final compact = find.byKey(const ValueKey('console-layout-compact'));
-    final standard = find.byKey(const ValueKey('console-layout-standard'));
-    final comfortable = find.byKey(
-      const ValueKey('console-layout-comfortable'),
-    );
-    expect(tester.getSemantics(compact), containsSemantics(isSelected: false));
-    expect(tester.getSemantics(standard), containsSemantics(isSelected: true));
-    expect(
-      tester.getSemantics(comfortable),
-      containsSemantics(isSelected: false),
-    );
-    expect(find.byTooltip('标准'), findsOneWidget);
-    expect(find.byIcon(Icons.density_medium), findsOneWidget);
+    final left = find.byKey(const ValueKey('console-layout-left'));
+    final center = find.byKey(const ValueKey('console-layout-center'));
+    final right = find.byKey(const ValueKey('console-layout-right'));
+    expect(tester.getSemantics(left), containsSemantics(isSelected: false));
+    expect(tester.getSemantics(center), containsSemantics(isSelected: true));
+    expect(tester.getSemantics(right), containsSemantics(isSelected: false));
+    expect(find.byTooltip('居中'), findsOneWidget);
+    expect(find.byIcon(Icons.format_align_center), findsOneWidget);
     expect(
       find.descendant(
         of: find.byKey(const ValueKey('console-zoom-reset')),
@@ -290,35 +293,36 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('layout and zoom controls change local card display', (
+  testWidgets('alignment and zoom controls change local card display', (
     tester,
   ) async {
     await pumpBoard(tester, const Size(1200, 1400));
 
-    final compact = find.byKey(const ValueKey('console-layout-compact'));
-    final standard = find.byKey(const ValueKey('console-layout-standard'));
-    final comfortable = find.byKey(
-      const ValueKey('console-layout-comfortable'),
-    );
-    final standardWidth = _cardWidth(tester, 'oas1');
+    final left = find.byKey(const ValueKey('console-layout-left'));
+    final center = find.byKey(const ValueKey('console-layout-center'));
+    final right = find.byKey(const ValueKey('console-layout-right'));
+    final baseWidth = _cardWidth(tester, 'oas1');
+    final centeredLeft = _cardLeft(tester, 'oas4');
 
-    await tester.tap(compact);
+    await tester.tap(left);
     await tester.pumpAndSettle();
-    expect(_cardWidth(tester, 'oas1'), lessThan(standardWidth));
-    expect(tester.getSemantics(compact), containsSemantics(isSelected: true));
+    expect(_cardLeft(tester, 'oas4'), lessThan(centeredLeft));
+    expect(_cardWidth(tester, 'oas1'), moreOrLessEquals(baseWidth));
+    expect(tester.getSemantics(left), containsSemantics(isSelected: true));
 
-    await tester.tap(comfortable);
+    await tester.tap(right);
     await tester.pumpAndSettle();
-    expect(_cardWidth(tester, 'oas1'), greaterThan(standardWidth));
+    expect(_cardLeft(tester, 'oas4'), greaterThan(centeredLeft));
+    expect(_cardWidth(tester, 'oas1'), moreOrLessEquals(baseWidth));
+    expect(tester.getSemantics(right), containsSemantics(isSelected: true));
+
+    await tester.tap(center);
+    await tester.pumpAndSettle();
     expect(
-      tester.getSemantics(comfortable),
-      containsSemantics(isSelected: true),
+      _cardLeft(tester, 'oas4'),
+      moreOrLessEquals(centeredLeft, epsilon: 0.01),
     );
-
-    await tester.tap(standard);
-    await tester.pumpAndSettle();
-    expect(tester.getSemantics(standard), containsSemantics(isSelected: true));
-    expect(_cardWidth(tester, 'oas1'), standardWidth);
+    expect(tester.getSemantics(center), containsSemantics(isSelected: true));
 
     final zoomOut = find.byKey(const ValueKey('console-zoom-out'));
     final zoomIn = find.byKey(const ValueKey('console-zoom-in'));
@@ -330,7 +334,7 @@ void main() {
       find.descendant(of: zoomReset, matching: find.text('110%')),
       findsOneWidget,
     );
-    expect(_cardWidth(tester, 'oas1'), greaterThan(standardWidth));
+    expect(_cardWidth(tester, 'oas1'), greaterThan(baseWidth));
 
     await tester.tap(zoomReset);
     await tester.pumpAndSettle();
@@ -338,6 +342,7 @@ void main() {
       find.descendant(of: zoomReset, matching: find.text('100%')),
       findsOneWidget,
     );
+    expect(_cardWidth(tester, 'oas1'), moreOrLessEquals(baseWidth));
 
     await tester.tap(zoomOut);
     await tester.pump();
@@ -347,9 +352,50 @@ void main() {
       find.descendant(of: zoomReset, matching: find.text('80%')),
       findsOneWidget,
     );
-    expect(_cardWidth(tester, 'oas1'), lessThan(standardWidth));
+    expect(_cardWidth(tester, 'oas1'), lessThan(baseWidth));
     expect(_iconButton(tester, zoomOut).onPressed, isNull);
   });
+
+  testWidgets(
+    'narrow controls share width and keep the alignment switch capsule',
+    (tester) async {
+      await pumpBoard(tester, const Size(480, 900));
+
+      final layout = find.byKey(const ValueKey('console-layout-switch'));
+      final zoom = find.byKey(const ValueKey('console-zoom-control'));
+      final refresh = find.byKey(const ValueKey('console-refresh-rate'));
+
+      final layoutSize = tester.getSize(layout);
+      final zoomSize = tester.getSize(zoom);
+      final refreshSize = tester.getSize(refresh);
+
+      expect(zoomSize.width, moreOrLessEquals(layoutSize.width, epsilon: 0.01));
+      expect(
+        refreshSize.width,
+        moreOrLessEquals(layoutSize.width, epsilon: 0.01),
+      );
+
+      final segmentWidth = (layoutSize.width - 2 * SegmentedPill.inset) / 3;
+      final thumbHeight = layoutSize.height - 2 * SegmentedPill.inset;
+      expect(segmentWidth, greaterThan(thumbHeight * 1.2));
+
+      final zoomOut = find.byKey(const ValueKey('console-zoom-out'));
+      final zoomIn = find.byKey(const ValueKey('console-zoom-in'));
+      final zoomRect = tester.getRect(zoom);
+      expect(
+        tester.getRect(zoomOut).left - zoomRect.left,
+        moreOrLessEquals(
+          zoomRect.right - tester.getRect(zoomIn).right,
+          epsilon: 0.01,
+        ),
+      );
+      final refreshRect = tester.getRect(refresh);
+      expect(
+        tester.getCenter(find.text('每秒 1 帧')).dx,
+        moreOrLessEquals(refreshRect.center.dx, epsilon: 0.01),
+      );
+    },
+  );
 
   testWidgets('tapping the card preview opens the instance overview', (
     tester,

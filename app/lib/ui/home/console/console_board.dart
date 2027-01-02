@@ -10,12 +10,12 @@ import 'package:oasx/ui/common/style/style_gap.dart';
 import 'package:oasx/ui/common/surfaces/theme_surface.dart';
 import 'package:oasx/ui/home/console/console_card.dart';
 import 'package:oasx/ui/home/console/console_toolbar.dart';
-import 'package:oasx/ui/ui_state/console/console_view_state.dart';
+import 'package:oasx/ui/ui_state/home/console_view_state.dart';
 
 class ConsoleBoard extends ConsumerWidget {
   const ConsoleBoard({super.key});
 
-  static const _densityBaseWidths = <double>[240, 330, 440];
+  static const _baseWidth = 330.0;
   static const _gap = 16.0;
   static const _maxContentWidth = 1680.0;
 
@@ -23,8 +23,8 @@ class ConsoleBoard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     ref.watch(l10nRevisionProvider);
     final instances = ref.watch(consoleInstancesProvider);
-    final density = ref.watch(
-      consoleViewStateProvider.select((state) => state.density),
+    final alignment = ref.watch(
+      consoleViewStateProvider.select((state) => state.alignment),
     );
     final zoomPercent = ref.watch(
       consoleViewStateProvider.select((state) => state.zoomPercent),
@@ -36,14 +36,18 @@ class ConsoleBoard extends ConsumerWidget {
         final available = math.max(0.0, constraints.maxWidth - edge * 2);
         final contentWidth = math.min(available, _maxContentWidth);
         final maxColumns = math.max(1, math.min(4, instances.length));
-        final baseWidth = _densityBaseWidths[density.index];
         final baseColumns = math.max(
           1,
           math.min(
             maxColumns,
-            ((contentWidth + _gap) / (baseWidth + _gap)).floor(),
+            ((contentWidth + _gap) / (_baseWidth + _gap)).floor(),
           ),
         );
+        final wrapAlignment = switch (alignment) {
+          ConsoleAlignment.left => WrapAlignment.start,
+          ConsoleAlignment.center => WrapAlignment.center,
+          ConsoleAlignment.right => WrapAlignment.end,
+        };
         final fillWidth =
             (contentWidth - _gap * (baseColumns - 1)) / baseColumns;
         final cardWidth = math.min(fillWidth * zoomPercent / 100, contentWidth);
@@ -64,7 +68,7 @@ class ConsoleBoard extends ConsumerWidget {
                 .toWrap(
                   spacing: _gap,
                   runSpacing: _gap,
-                  alignment: WrapAlignment.center,
+                  alignment: wrapAlignment,
                 )
                 .padding(const EdgeInsets.only(top: 12)),
         ].column(crossAxisAlignment: CrossAxisAlignment.stretch);

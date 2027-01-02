@@ -23,8 +23,8 @@ class ConsoleToolbar extends ConsumerWidget {
       child: LayoutBuilder(
         builder: (context, constraints) {
           final stats = _ConsoleStats(summary: summary);
-          const controls = ConsoleControls();
           final wide = constraints.maxWidth >= 560;
+          final controls = ConsoleControls(equalWidth: !wide);
           final content =
               (wide
                       ? [

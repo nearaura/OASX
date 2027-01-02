@@ -6,29 +6,40 @@ import 'package:oasx/ui/common/component/fluid_bits.dart';
 import 'package:oasx/ui/common/component/segmented_pill.dart';
 import 'package:oasx/ui/common/style/style_gap.dart';
 import 'package:oasx/ui/themes/theme.dart';
-import 'package:oasx/ui/ui_state/console/console_view_state.dart';
+import 'package:oasx/ui/ui_state/home/console_view_state.dart';
 
 class ConsoleControls extends ConsumerWidget {
-  const ConsoleControls({super.key});
+  const ConsoleControls({super.key, this.equalWidth = false});
+
+  final bool equalWidth;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     ref.watch(l10nRevisionProvider);
     final state = ref.watch(consoleViewStateProvider);
     final controller = ref.read(consoleViewStateProvider.notifier);
-    return [
-      _ConsoleLayoutSwitch(
-        density: state.density,
-        onChanged: controller.setDensity,
-      ),
-      _ConsoleZoomControl(
-        zoomPercent: state.zoomPercent,
-        onZoomOut: state.canZoomOut ? controller.zoomOut : null,
-        onZoomIn: state.canZoomIn ? controller.zoomIn : null,
-        onZoomReset: controller.resetZoom,
-      ),
-      const _ConsoleRefreshRate(),
-    ].toWrap(
+    final layoutSwitch = _ConsoleLayoutSwitch(
+      alignment: state.alignment,
+      onChanged: controller.setAlignment,
+      expand: equalWidth,
+    );
+    final zoomControl = _ConsoleZoomControl(
+      zoomPercent: state.zoomPercent,
+      onZoomOut: state.canZoomOut ? controller.zoomOut : null,
+      onZoomIn: state.canZoomIn ? controller.zoomIn : null,
+      onZoomReset: controller.resetZoom,
+    );
+    final refreshRate = _ConsoleRefreshRate(fillWidth: equalWidth);
+    if (equalWidth) {
+      return [
+        layoutSwitch.expandedFlex(),
+        const SizedBox(width: 4),
+        zoomControl.expandedFlex(),
+        const SizedBox(width: 4),
+        refreshRate.expandedFlex(),
+      ].row(crossAxisAlignment: CrossAxisAlignment.center);
+    }
+    return [layoutSwitch, zoomControl, refreshRate].toWrap(
       spacing: 4,
       runSpacing: 4,
       crossAxisAlignment: WrapCrossAlignment.center,
@@ -37,37 +48,44 @@ class ConsoleControls extends ConsumerWidget {
 }
 
 class _ConsoleLayoutSwitch extends StatelessWidget {
-  const _ConsoleLayoutSwitch({required this.density, required this.onChanged});
+  const _ConsoleLayoutSwitch({
+    required this.alignment,
+    required this.onChanged,
+    required this.expand,
+  });
 
-  final ConsoleDensity density;
-  final ValueChanged<ConsoleDensity> onChanged;
+  final ConsoleAlignment alignment;
+  final ValueChanged<ConsoleAlignment> onChanged;
+  final bool expand;
 
   @override
   Widget build(BuildContext context) {
-    return SegmentedPill<ConsoleDensity>(
+    return SegmentedPill<ConsoleAlignment>(
+      key: const ValueKey('console-layout-switch'),
       segments: [
         PillSegment(
-          ConsoleDensity.compact,
-          'consoleLayoutCompact'.tr(),
-          icon: Icons.density_small,
-          key: const ValueKey('console-layout-compact'),
+          ConsoleAlignment.left,
+          'consoleAlignLeft'.tr(),
+          icon: Icons.format_align_left,
+          key: const ValueKey('console-layout-left'),
         ),
         PillSegment(
-          ConsoleDensity.standard,
-          'consoleLayoutStandard'.tr(),
-          icon: Icons.density_medium,
-          key: const ValueKey('console-layout-standard'),
+          ConsoleAlignment.center,
+          'consoleAlignCenter'.tr(),
+          icon: Icons.format_align_center,
+          key: const ValueKey('console-layout-center'),
         ),
         PillSegment(
-          ConsoleDensity.comfortable,
-          'consoleLayoutComfortable'.tr(),
-          icon: Icons.density_large,
-          key: const ValueKey('console-layout-comfortable'),
+          ConsoleAlignment.right,
+          'consoleAlignRight'.tr(),
+          icon: Icons.format_align_right,
+          key: const ValueKey('console-layout-right'),
         ),
       ],
-      selected: density,
+      selected: alignment,
       onChanged: onChanged,
-    ).sizedBox(width: 94);
+      expand: expand,
+    );
   }
 }
 
@@ -89,6 +107,7 @@ class _ConsoleZoomControl extends StatelessWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     return _ConsoleTrack(
+      key: const ValueKey('console-zoom-control'),
       children: [
         _ConsoleIconButton(
           key: const ValueKey('console-zoom-out'),
@@ -132,7 +151,9 @@ class _ConsoleZoomControl extends StatelessWidget {
 }
 
 class _ConsoleRefreshRate extends StatelessWidget {
-  const _ConsoleRefreshRate();
+  const _ConsoleRefreshRate({this.fillWidth = false});
+
+  final bool fillWidth;
 
   @override
   Widget build(BuildContext context) {
@@ -141,6 +162,7 @@ class _ConsoleRefreshRate extends StatelessWidget {
     final label =
         Text(
               'consoleFramesPerSecond'.tr(),
+              textAlign: TextAlign.center,
               style: theme.textTheme.labelSmall!.copyWith(
                 color: scheme.onSurfaceVariant,
                 fontWeight: FontWeight.w600,
@@ -154,12 +176,15 @@ class _ConsoleRefreshRate extends StatelessWidget {
                 shape: const StadiumBorder(),
               ),
             );
-    return Tooltip(message: 'consoleRefreshRate'.tr(), child: label);
+    return Tooltip(
+      message: 'consoleRefreshRate'.tr(),
+      child: fillWidth ? label.sizedBox(width: double.infinity) : label,
+    );
   }
 }
 
 class _ConsoleTrack extends StatelessWidget {
-  const _ConsoleTrack({required this.children});
+  const _ConsoleTrack({super.key, required this.children});
 
   final List<Widget> children;
 
@@ -168,6 +193,8 @@ class _ConsoleTrack extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     return children
         .row(mainAxisSize: MainAxisSize.min)
+        .fittedBox(fit: BoxFit.scaleDown)
+        .sizedBox(height: 30)
         .padding(const EdgeInsets.all(2))
         .decoratedBox(
           decoration: ShapeDecoration(

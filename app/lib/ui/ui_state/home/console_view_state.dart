@@ -1,10 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-enum ConsoleDensity { compact, standard, comfortable }
+enum ConsoleAlignment { left, center, right }
 
 class ConsoleViewState {
   const ConsoleViewState({
-    this.density = ConsoleDensity.standard,
+    this.alignment = ConsoleAlignment.center,
     this.zoomPercent = 100,
   });
 
@@ -12,15 +12,15 @@ class ConsoleViewState {
   static const maxZoom = 120;
   static const zoomStep = 10;
 
-  final ConsoleDensity density;
+  final ConsoleAlignment alignment;
   final int zoomPercent;
 
   bool get canZoomOut => zoomPercent > minZoom;
   bool get canZoomIn => zoomPercent < maxZoom;
 
-  ConsoleViewState copyWith({ConsoleDensity? density, int? zoomPercent}) =>
+  ConsoleViewState copyWith({ConsoleAlignment? alignment, int? zoomPercent}) =>
       ConsoleViewState(
-        density: density ?? this.density,
+        alignment: alignment ?? this.alignment,
         zoomPercent: zoomPercent ?? this.zoomPercent,
       );
 }
@@ -34,9 +34,9 @@ class ConsoleViewStateController extends Notifier<ConsoleViewState> {
   @override
   ConsoleViewState build() => const ConsoleViewState();
 
-  void setDensity(ConsoleDensity density) {
-    if (density == state.density) return;
-    state = state.copyWith(density: density);
+  void setAlignment(ConsoleAlignment alignment) {
+    if (alignment == state.alignment) return;
+    state = state.copyWith(alignment: alignment);
   }
 
   void zoomOut() {
