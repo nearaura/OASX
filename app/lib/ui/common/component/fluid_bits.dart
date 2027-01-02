@@ -255,12 +255,12 @@ class FluidFadeIn extends StatelessWidget {
 
 // The number [text] stands for; a capped badge's `99+` is more than 99. 见 docs/openspec/changes/component-system/design.md
 @visibleForTesting
-int? rollingCountValue(String text) => text.endsWith('+')
+num? rollingCountValue(String text) => text.endsWith('+')
     ? switch (int.tryParse(text.substring(0, text.length - 1))) {
         final n? => n + 1,
         null => null,
       }
-    : int.tryParse(text);
+    : num.tryParse(text);
 
 // Text that holds a number: when it changes, the digits that changed roll, up for more and down for less. At rest, and on the standard tier, it is plain [Text]. 见 docs/openspec/changes/component-system/design.md
 class RollingCount extends StatefulWidget {

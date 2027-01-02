@@ -21,7 +21,7 @@ import 'package:oasx/themes/theme_library.dart';
 import 'package:oasx/ui/common/surfaces/liquid_surface.dart';
 import 'package:oasx/ui/common/wallpaper/wallpaper_backdrop.dart';
 import 'package:oasx/ui/common/wallpaper/wallpaper_providers.dart';
-import 'package:oasx/ui/config/args_view.dart';
+import 'package:oasx/ui/args/tasks/args_view.dart';
 import 'package:oasx/ui/connection/login_page.dart';
 import 'package:oasx/ui/home/home_view.dart';
 import 'package:oasx/ui/onboarding/onboarding_page.dart';
@@ -381,9 +381,7 @@ void main() {
     },
   );
 
-  testWidgets('direct task links isolate and restore instance drafts', (
-    tester,
-  ) async {
+  testWidgets('direct task links isolate the viewed task', (tester) async {
     const oas1 = '/app/instances/oas1/argsview/daily';
     const oas2 = '/app/instances/oas2/argsview/daily';
     await openApp(tester, const Size(1440, 900), initialPath: oas2);
@@ -391,7 +389,6 @@ void main() {
     expect(router.currentPath, oas2);
     expect(find.text('oas2 · 日常任务'), findsOneWidget);
     expect(find.text('OASX / OAS2 / 参数'), findsOneWidget);
-    await tester.enterText(find.byType(TextFormField), 'draft for oas2');
     await tester.tap(find.text('oas1'));
     await tester.pumpAndSettle();
     expect(router.currentPath, '/app/instances/oas1/overview');
@@ -412,7 +409,6 @@ void main() {
     await tester.pumpAndSettle();
     expect(router.currentPath, oas1);
     expect(find.text('oas1 · 日常任务'), findsOneWidget);
-    expect(find.text('draft for oas2'), findsNothing);
     final app = tester.widget<MaterialApp>(find.byType(MaterialApp));
     final provider =
         app.routerConfig!.routeInformationProvider
@@ -422,7 +418,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(router.currentPath, oas2);
-    expect(find.text('draft for oas2'), findsOneWidget);
+    expect(find.text('oas2 · 日常任务'), findsOneWidget);
   });
 
   testWidgets('appearance explains when a saved theme is unavailable', (

@@ -114,7 +114,8 @@ main.dart (ProviderScope)
 | 骨架与布局 | `skeleton/` `skeleton/gate/` `skeleton/layout/` `onboarding/` | 启动壳与判定、导航与抽屉、窗口与系统栏、跨端布局 |
 | 子菜单导航 | `submenu/` | 二级菜单的树、图标、选中态、展开/收起、尾部信息、子菜单样式展示页、数据与分支展开状态（`ui/ui_state/submenu/`）；一级菜单、共享选择状态和 `MainDestination` 路由元数据契约留在原位置 |
 | 安装与接入 | `install/` `update/` `connection/` `hosts/` `engine/` `devices/` `remote/` | 安装与更新、登录与连接、主机切换、后端管理与救援、设备探测、远程配对与备份 |
-| 任务与执行 | `overview/` `tasks/` `config/` | 总览负责当前运行、任务启停、队列调整、优先级、中断与续跑、实时画面和日志。任务与实例管理归 `tasks/`，包含任务配置页 `TaskConfigView`（`/app/instances/:instanceId/taskconfigview`）；参数与计划归 `config/`。 |
+| 任务与执行 | `overview/` `tasks/` `config/` | 总览负责当前运行、任务启停、队列调整、优先级、中断与续跑、实时画面和日志。任务与实例管理归 `tasks/`，包含任务配置页 `TaskConfigView`（`/app/instances/:instanceId/taskconfigview`）；计划与预设在 `config/`，任务参数见下方 `args/`。 |
+| 参数设置 | `args/` `args/components/` `args/groups/` `args/tasks/` `args/common/` | 参数设置域。`tasks/` 放任务级参数页与页面外壳，`groups/` 放分组卡、分组列表、字段列表和字段行，`components/` 放 OAS 字段组件、选择器和分发，`common/` 放通用字段展示件；两个夹具 mainarea 入口在域根目录，四个子目录不引用根上的旧版兼容文件。详见 [args 设计](openspec/changes/args/design.md)。 |
 | 运行观测 | `statistics/` `audit/` `monitor/` | 运行统计、审计时间线、设备与环境状态 |
 | 会话与回放 | `sessions/` `replay/` | 会话列表、详情与产物、归档导出、运行回放与续跑 |
 | AI 与桌宠 | `chat/` `assistant/` `pets/` | AI 对话、全局助手、媒体与语音、桌宠与悬浮窗 |
@@ -122,7 +123,7 @@ main.dart (ProviderScope)
 | 通知与社区 | `notifications/` `share/` `community/` | 通知与公告、分享码与托管、活动日历、社区与 Star 提醒 |
 | 设置与平台 | `settings/` `platform/` | 应用设置、搜索与关于、各操作系统专属界面 |
 | 通用界面 | `themes/` `themes/interaction/` `common/` `common/component/` | 品牌与主题、字体与动效、交互层（`Pressable` / `UiTrace`）、跨页复用的入口与写法层、通用组件（31 个自 dsh-Go 迁入的控件，见 `openspec/changes/component-system/`） |
-| 组件展示 | `home/component_gallery/` | 通用组件与交互层的验收面：六个分类页直接挂在 home 二级菜单的「组件」分组下（不设单页入口），逐组件陈列状态，外观/配色走页头的设置入口；同一分组末尾另有由 `ui/submenu/` 提供的子菜单样式展示页 |
+| 组件展示 | `home/component_gallery/` | 通用组件与交互层的验收面：六个分类页直接挂在 home 二级菜单的「组件」分组下（不设单页入口），逐组件陈列状态，外观/配色走页头的设置入口；同一分组末尾另有由 `ui/submenu/` 提供的子菜单样式展示页，以及由 `ui/args/` 提供的两个参数夹具 mainarea（OAS 夹具、旧版兼容夹具） |
 
 **链式样式**以 exui 为基础，完整覆盖 styled_widget 的 Widget、Text、TextSpan、Icon、列表、动画和手势组合能力，再补充选定的 exui 常用基础方法。优先复用 exui 的完整实现，效果、参数或属性保留存在缺口时允许最小适配或定点修正。迁移保留原配置值、key、文字全部属性及组件行为。prefer_exui_chain 依据已实现并通过等价测试的方法及参数范围约束 lib/ui/，超出当前支持范围的原生构造允许使用，必需能力缺口继续列为待办。详细要求见 [style-system 设计](openspec/changes/style-system/design.md)，能力与实现状态见 [映射表](openspec/changes/style-system/styled-widget-mapping.md)。
 
@@ -173,11 +174,23 @@ main.dart (ProviderScope)
 
 `ui_state/` 的依赖是单向的：其他 UI 文件可按所属域的分层规则依赖 `ui_state/`，`ui_state/` 不得反向依赖任何其他 UI 文件。由 `import_direction_test.dart` 检查依赖、`ui_state_widget_boundary_test.dart` 检查 Widget 边界，详见[状态设计 · 依赖方向](design/state-architecture.md#3-依赖方向)。
 
+`ui/args/` 在业务域规则内再按 OAS 对象模型分层：根页面可以引用四个子目录，子目录只允许向下引用（可跨级），同层可互引；禁止下层引用上层，也禁止子目录引用域根页面。根上的 `args_legacy_compat.dart` 是旧版兼容边界文件，只能被根页面或旧调用边界引用，四个子目录不得引用它。职责划分见 [args 设计](openspec/changes/args/design.md) §1、§3。
+
+| 调用方 | 允许引用 |
+|---|---|
+| `ui/args/*.dart` | 本域根页面，`tasks/`、`groups/`、`components/`、`common/` |
+| `ui/args/tasks/` | 本目录，`groups/`、`components/`、`common/` |
+| `ui/args/groups/` | 本目录，`components/`、`common/` |
+| `ui/args/components/` | 本目录，`common/` |
+| `ui/args/common/` | 本目录 |
+
+以上各行同时保留 `ui/<域>/` 可引用的业务域外目录（如 `state/args/`、`ui/common/`、`ui/themes/`）。由 `app/test/arch/args_boundary_test.dart` 检查域内目录依赖，正反例覆盖根页面引用、向下引用、同层引用、所有禁止边，以及子目录不引用根上的旧版兼容文件。
+
 禁止用只有 `export` 语句的转发文件充当一个目录层：实现放在最终目录，调用方直接 import 实现文件。
 
 桌面与通知的第三方插件（`window_manager`、`tray_manager`、`flutter_local_notifications`）只允许在 `lib/platform/` 下引用；`app.dart` 等装配入口通过 `platform/desktop/` 的壳和 `oas_platform` 的能力接口接入。新增插件引用时先扩这一层，不要在装配入口直接 import。
 
-守卫：`app/test/arch/import_direction_test.dart`。它扫描 `lib/` 的相对路径、`package:oasx/` 路径、条件导入和导出，覆盖 ui 分层、`ui/` 不引用 `dart:io`、`state/` 域间不互引，以及禁止纯 `export` 转发文件（统一出口白名单只减不增）。
+守卫：`app/test/arch/import_direction_test.dart`。它扫描 `lib/` 的相对路径、`package:oasx/` 路径、条件导入和导出，覆盖 ui 分层、`ui/` 不引用 `dart:io`、`state/` 域间不互引，以及禁止纯 `export` 转发文件（统一出口白名单只减不增）；`app/test/arch/args_boundary_test.dart` 另检查上一节 args 的域内目录边界。
 
 仓库资产守卫：`app/test/arch/repo_assets_guard_test.dart`。两条规则：
 
@@ -439,7 +452,7 @@ Dart 侧 `xxx_bridge.dart` 对应原生侧同名类，通道名 `oasx/platform/x
 | 新增平台能力 | §3.2 | `platform/*/xxx_bridge.dart`、`platform/channel.dart` | 四端能力表单测；不支持端抛 `CapabilityMissing` |
 | 存储门面 | §2.5 | `tool/check_store_boundary.dart`、`test/arch/store_direction_test.dart` | 存储门面那一行（见 CONTRIBUTING「常用检查」） |
 | 新增资产 | §6 | `docs/assets/`（真源）、`app/assets/`（产物） | `app/tool/check_assets.py`；真源与产物同一个提交 |
-| 依赖方向 | §2.5 | `test/arch/import_direction_test.dart`、`test/arch/update_boundary_test.dart` | 架构守卫那一行（见 CONTRIBUTING「常用检查」） |
+| 依赖方向 | §2.5 | `test/arch/import_direction_test.dart`、`test/arch/args_boundary_test.dart`、`test/arch/update_boundary_test.dart` | 架构守卫那一行（见 CONTRIBUTING「常用检查」） |
 | 仓库资产 | §2.5 | `test/arch/repo_assets_guard_test.dart` | 架构守卫那一行（见 CONTRIBUTING「常用检查」） |
 | 应用内更新 | §10 | `app/lib/update/`、`state/update/`、`platform/update/`、`ui/update/` | 更新域测试（路径见 CONTRIBUTING「常用检查」的应用代码行）；平台安装写 `docs/testing/` |
 | 发布脚本 | §10 | `app/tool/release.py`、`app/tool/tests/test_release.py` | 应用脚本那一行（见 CONTRIBUTING「常用检查」）；真实标签/密钥写「未运行」 |

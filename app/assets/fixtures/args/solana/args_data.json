@@ -1,0 +1,89 @@
+{
+  "version": 1,
+  "task": "DebugTask",
+  "values": {
+    "DebugTask": {
+      "input": {
+        "input_int": 18,
+        "input_int_exclusive": 0,
+        "input_int_readonly": 7,
+        "input_float": 3.14,
+        "input_float_exclusive": 0.5,
+        "input_str": "hello",
+        "input_str_free": "",
+        "input_file": "config/settings.json",
+        "input_path": "config",
+        "input_secret": "secret"
+      },
+      "input_area": {
+        "input_area": "第一行\n第二行",
+        "input_area_secret": "private\ntext"
+      },
+      "slider": {
+        "slider_int": 5,
+        "slider_int_open": 25,
+        "slider_int_negative": -5,
+        "slider_int_readonly": 5,
+        "slider_float": 0.5,
+        "slider_float_open": -0.5
+      },
+      "time": {
+        "time": "09:30:00",
+        "time_midnight": "00:00:00",
+        "time_end": "23:59:59"
+      },
+      "time_delta": {
+        "time_delta": "00 01:00:00",
+        "time_delta_negative": "-01 02:03:04",
+        "time_delta_zero": "00 00:00:00"
+      },
+      "date_time": {
+        "date_time": "2026-10-08 09:00:00",
+        "date_time_end": "2099-12-31 23:59:59"
+      },
+      "cron": {
+        "cron": "*/5 * * * *",
+        "cron_range": "*/15 8-18 1,15 * 1-5"
+      },
+      "switch": {
+        "switch": true,
+        "switch_readonly": true,
+        "switch_depends": false
+      },
+      "button": {
+        "button": false,
+        "button_readonly": false
+      },
+      "option": {
+        "option": "medium",
+        "option_depends": "low",
+        "option_int": 1,
+        "option_float": 0.5,
+        "option_bool": true,
+        "option_readonly": "high"
+      },
+      "options": {
+        "options": [
+          "first"
+        ],
+        "options_int": [
+          1
+        ],
+        "options_float": [
+          0.5
+        ],
+        "options_bool": []
+      }
+    }
+  },
+  "cards": {
+    "debug": {
+      "title": "调试卡片",
+      "description": "用于演示参数分组和卡片重置的调试卡片。",
+      "icon": "list",
+      "tasks": [
+        "DebugTask"
+      ]
+    }
+  }
+}

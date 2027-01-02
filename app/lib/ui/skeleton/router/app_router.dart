@@ -4,8 +4,10 @@ import 'package:auto_route/auto_route.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:oasx/state/instance_state.dart';
 import 'package:oasx/state/navigation_state.dart';
+import 'package:oasx/ui/args/args_fixture_view.dart';
+import 'package:oasx/ui/args/args_legacy_fixture_view.dart';
 import 'package:oasx/ui/common/navigator/menu_destination.dart';
-import 'package:oasx/ui/config/args_view.dart';
+import 'package:oasx/ui/args/tasks/args_view.dart';
 import 'package:oasx/ui/connection/login_page.dart';
 import 'package:oasx/ui/home/component_gallery/component_basics_view.dart';
 import 'package:oasx/ui/home/component_gallery/component_feedback_view.dart';
@@ -281,6 +283,16 @@ class AppRouter extends RootStackRouter {
           path: ComponentSubmenuView.path,
           page: ComponentSubmenuViewRoute.page,
           meta: ComponentSubmenuView.routeMeta,
+        ),
+        AutoRoute(
+          path: ArgsFixtureView.path,
+          page: ArgsFixtureRoute.page,
+          meta: ArgsFixtureView.routeMeta,
+        ),
+        AutoRoute(
+          path: ArgsLegacyFixtureView.path,
+          page: ArgsLegacyFixtureRoute.page,
+          meta: ArgsLegacyFixtureView.routeMeta,
         ),
         AutoRoute(
           path: NotificationTestView.path,
