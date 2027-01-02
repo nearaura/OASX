@@ -215,8 +215,9 @@ void main() {
       wallpaperAccent: const Color(0xff4b67b4),
     );
     expect(find.byType(GlassTabBar), findsOneWidget);
+    final accentTile = find.widgetWithText(SettingsTile, '配色').hitTestable();
     await tester.scrollUntilVisible(
-      find.widgetWithText(SettingsTile, '配色'),
+      accentTile,
       200,
       scrollable: find
           .descendant(
@@ -225,7 +226,7 @@ void main() {
           )
           .first,
     );
-    final accentTile = find.widgetWithText(SettingsTile, '配色');
+    await tester.pumpAndSettle();
     final pageContext = tester.element(accentTile);
     final source = LiquidGlassScope.of(pageContext);
     expect(source?.currentContext, isNotNull);

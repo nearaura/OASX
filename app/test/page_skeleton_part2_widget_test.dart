@@ -25,7 +25,6 @@ Future<void> openApp(
   String? initialPath,
   Color? wallpaperAccent,
   List<Override> overrides = const [],
-  bool freezeAnimations = true,
 }) async {
   final dispatcher = tester.binding.platformDispatcher;
   dispatcher.localeTestValue = const Locale('zh', 'CN');
@@ -54,13 +53,12 @@ Future<void> openApp(
     child: OasxApp(initialScreen: initialScreen),
   );
   await tester.pumpWidget(
-    freezeAnimations
-        ? MediaQuery(
-            data: MediaQueryData.fromView(tester.view)
-                .copyWith(disableAnimations: true),
-            child: app,
-          )
-        : app,
+    Builder(
+      builder: (context) => MediaQuery(
+        data: MediaQuery.of(context).copyWith(disableAnimations: true),
+        child: app,
+      ),
+    ),
   );
   await tester.pumpAndSettle(const Duration(milliseconds: 400));
 }
@@ -528,7 +526,7 @@ void main() {
   testWidgets('resizing keeps the current destination and edited setting', (
     tester,
   ) async {
-    await openApp(tester, const Size(1440, 900), freezeAnimations: false);
+    await openApp(tester, const Size(1440, 900));
     await tester.tap(find.byKey(const ValueKey('primary-menu-settings')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('外观'));
