@@ -43,101 +43,83 @@ class OverviewTaskPanel extends ConsumerWidget {
           task,
     ];
     final tertiary = OasxColors.of(context).textTertiary;
-    final warning = OasxColors.of(context).warning;
-    return ListView(
-      key: const ValueKey('overview-tasks'),
-      padding: EdgeInsets.zero,
-      children: [
-        ThemeSurface(
-          key: const ValueKey('overview-scheduler'),
-          margin: const EdgeInsets.only(bottom: 10),
-          child: [
+    final success = OasxColors.of(context).success;
+    return [
+      ThemeSurface(
+        key: const ValueKey('overview-scheduler'),
+        margin: const EdgeInsets.only(bottom: 10),
+        child: [
+          Text(
+            'overviewScheduler'.tr(),
+            style: Theme.of(context).textTheme.titleMedium,
+          ).expandedFlex(),
+          Tooltip(
+            message:
+                (overview.running
+                        ? 'overviewSchedulerRunning'
+                        : 'overviewSchedulerStopped')
+                    .tr()
+                    .replaceAll('{instance}', instanceId),
+            child: Icon(
+              overview.running ? AppIcons.inProgress : AppIcons.pending,
+              size: overview.running ? 22 : 26,
+              color: overview.running ? success : tertiary,
+            ),
+          ),
+          IconButton(
+            tooltip: overview.running
+                ? 'overviewStop'.tr()
+                : 'overviewStart'.tr(),
+            isSelected: overview.running,
+            onPressed: actions.toggleRunning,
+            icon: const Icon(AppIcons.power),
+          ),
+        ].row().paddingSymmetric(horizontal: 8).sizedBox(height: 48),
+      ),
+      _TaskCard(
+        key: const ValueKey('overview-running-tasks'),
+        title: 'overviewGroupRunning'.tr(),
+        children: [
+          if (!overview.running)
             Text(
-              'overviewScheduler'.tr(),
-              style: Theme.of(context).textTheme.titleMedium,
-            ).expandedFlex(),
-            Tooltip(
-              message:
-                  (overview.running
-                          ? 'overviewSchedulerRunning'
-                          : 'overviewSchedulerStopped')
-                      .tr()
-                      .replaceAll('{instance}', instanceId),
-              child: const SizedBox.shrink().container(
-                width: 10,
-                height: 10,
-                decoration: BoxDecoration(
-                  color: overview.running
-                      ? warning
-                      : Theme.of(context).colorScheme.outline,
-                  shape: BoxShape.circle,
-                ),
+              'overviewSchedulerStopped'.tr().replaceAll(
+                '{instance}',
+                instanceId,
               ),
-            ),
-            const SizedBox(width: 6),
-            IconButton(
-              tooltip: overview.running
-                  ? 'overviewStop'.tr()
-                  : 'overviewStart'.tr(),
-              onPressed: actions.toggleRunning,
-              icon: const Icon(AppIcons.power),
-            ),
-          ].row().paddingSymmetric(horizontal: 8).sizedBox(height: 48),
-        ),
-        _TaskCard(
-          key: const ValueKey('overview-running-tasks'),
-          title: 'overviewGroupRunning'.tr(),
-          children: [
-            if (!overview.running)
-              Text(
-                'overviewSchedulerStopped'.tr().replaceAll(
-                  '{instance}',
-                  instanceId,
-                ),
-                style: Theme.of(context).textTheme.bodySmall
-                    ?.copyWith(color: tertiary),
-              ).paddingOnly(bottom: 10)
-            else if (runningTasks.isEmpty)
-              Text(
-                'overviewNoRunningTask'.tr(),
-                style: Theme.of(context).textTheme.bodySmall
-                    ?.copyWith(color: tertiary),
-              ).paddingOnly(bottom: 10)
-            else
-              for (final task in runningTasks)
-                _taskRow(
-                  context,
-                  ref,
-                  tasks: tasks,
-                  task: task,
-                  showReorder: false,
-                ),
-          ],
-        ),
-        _MergedTaskCard(
-          queued: [
-            for (final task in queuedTasks)
+              style: Theme.of(context).textTheme.bodySmall
+                  ?.copyWith(color: tertiary),
+            ).paddingOnly(bottom: 10)
+          else if (runningTasks.isEmpty)
+            Text(
+              'overviewNoRunningTask'.tr(),
+              style: Theme.of(context).textTheme.bodySmall
+                  ?.copyWith(color: tertiary),
+            ).paddingOnly(bottom: 10)
+          else
+            for (final task in runningTasks)
               _taskRow(
                 context,
                 ref,
                 tasks: tasks,
                 task: task,
-                showReorder: true,
+                showReorder: false,
               ),
-          ],
-          waiting: [
-            for (final task in waitingTasks)
-              _taskRow(
-                context,
-                ref,
-                tasks: tasks,
-                task: task,
-                showReorder: true,
-              ),
-          ],
-        ),
-        if (footer != null) footer!,
-      ],
+        ],
+      ),
+      _MergedTaskCard(
+        queued: [
+          for (final task in queuedTasks)
+            _taskRow(context, ref, tasks: tasks, task: task, showReorder: true),
+        ],
+        waiting: [
+          for (final task in waitingTasks)
+            _taskRow(context, ref, tasks: tasks, task: task, showReorder: true),
+        ],
+      ).expandedFlex(),
+      if (footer != null) footer!.paddingOnly(top: 10),
+    ].column(
+      key: const ValueKey('overview-tasks'),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
     );
   }
 
@@ -221,37 +203,38 @@ class _MergedTaskCard extends StatelessWidget {
     final tertiary = OasxColors.of(context).textTertiary;
     return ThemeSurface(
       key: const ValueKey('overview-merged-tasks'),
-      margin: const EdgeInsets.only(bottom: 10),
-      child:
-          [
-                Text(
-                  'overviewGroupQueued'.tr(),
-                  style: text.titleMedium,
-                ).sizedBox(height: 26),
-                const Divider(height: 12),
-                if (queued.isEmpty)
-                  Text(
-                    'overviewNoQueuedTask'.tr(),
-                    style: text.bodySmall?.copyWith(color: tertiary),
-                  ).paddingOnly(bottom: 10)
-                else
-                  ...queued,
-                const SizedBox(height: 4),
-                Text(
-                  'overviewGroupWaiting'.tr(),
-                  style: text.titleMedium,
-                ).sizedBox(height: 26),
-                const Divider(height: 12),
-                if (waiting.isEmpty)
-                  Text(
-                    'overviewNoWaitingTask'.tr(),
-                    style: text.bodySmall?.copyWith(color: tertiary),
-                  ).paddingOnly(bottom: 10)
-                else
-                  ...waiting,
-              ]
-              .column(crossAxisAlignment: CrossAxisAlignment.stretch)
-              .padding(const EdgeInsets.fromLTRB(8, 8, 8, 0)),
+      margin: EdgeInsets.zero,
+      child: ListView(
+        key: const ValueKey('overview-task-list'),
+        padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
+        children: [
+          Text(
+            'overviewGroupQueued'.tr(),
+            style: text.titleMedium,
+          ).sizedBox(height: 26),
+          const Divider(height: 12),
+          if (queued.isEmpty)
+            Text(
+              'overviewNoQueuedTask'.tr(),
+              style: text.bodySmall?.copyWith(color: tertiary),
+            ).paddingOnly(bottom: 10)
+          else
+            ...queued,
+          const SizedBox(height: 4),
+          Text(
+            'overviewGroupWaiting'.tr(),
+            style: text.titleMedium,
+          ).sizedBox(height: 26),
+          const Divider(height: 12),
+          if (waiting.isEmpty)
+            Text(
+              'overviewNoWaitingTask'.tr(),
+              style: text.bodySmall?.copyWith(color: tertiary),
+            ).paddingOnly(bottom: 10)
+          else
+            ...waiting,
+        ],
+      ),
     );
   }
 }

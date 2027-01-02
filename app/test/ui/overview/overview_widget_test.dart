@@ -7,6 +7,7 @@ import 'package:oasx/l10n/locale_provider.dart';
 import 'package:oasx/state/appearance_state.dart';
 import 'package:oasx/state/overview/overview_details_state.dart';
 import 'package:oasx/state/settings_state.dart';
+import 'package:oasx/state/tasks/tasks_state.dart';
 import 'package:oasx/store/store.dart';
 import 'package:oasx/themes/legacy_preferences.dart';
 import 'package:oasx/themes/theme_library.dart';
@@ -65,9 +66,18 @@ void main() {
     await openOverview(tester);
     final running = find.byKey(const ValueKey('overview-running-tasks'));
     final merged = find.byKey(const ValueKey('overview-merged-tasks'));
+    final tasks = find.byKey(const ValueKey('overview-tasks'));
     expect(find.byKey(const ValueKey('overview-scheduler')), findsOneWidget);
     expect(running, findsOneWidget);
     expect(merged, findsOneWidget);
+    expect(
+      find.descendant(of: tasks, matching: find.byType(Scrollable)),
+      findsOneWidget,
+    );
+    expect(
+      tester.getRect(merged).bottom,
+      closeTo(tester.getRect(tasks).bottom, .01),
+    );
     expect(
       find.descendant(of: running, matching: find.text('重启')),
       findsOneWidget,
@@ -124,6 +134,103 @@ void main() {
     expect(router.currentPath, '/app/instances/oas1/argsview/restart');
   });
 
+  testWidgets('long task queue scrolls only inside the merged card', (
+    tester,
+  ) async {
+    await openOverview(tester);
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(OasxApp)),
+    );
+    final taskState = container.read(tasksInstancesProvider('oas1').notifier);
+    for (var i = 0; i < 20; i++) {
+      final created = taskState.duplicateInstance('daily_extra');
+      expect(created.ok, isTrue);
+      final enabled = taskState.setInstanceEnabled(created.createdId!, true);
+      expect(enabled.ok, isTrue);
+    }
+    await tester.pumpAndSettle();
+
+    final scheduler = find.byKey(const ValueKey('overview-scheduler'));
+    final running = find.byKey(const ValueKey('overview-running-tasks'));
+    final merged = find.byKey(const ValueKey('overview-merged-tasks'));
+    final tasksPanel = find.byKey(const ValueKey('overview-tasks'));
+    final mergedScrollable = find.descendant(
+      of: merged,
+      matching: find.byType(Scrollable),
+    );
+    expect(mergedScrollable, findsOneWidget);
+    expect(
+      find.descendant(of: tasksPanel, matching: find.byType(Scrollable)),
+      findsOneWidget,
+    );
+    final position = tester.state<ScrollableState>(mergedScrollable).position;
+    expect(position.maxScrollExtent, greaterThan(0));
+    final schedulerRect = tester.getRect(scheduler);
+    final runningRect = tester.getRect(running);
+    final mergedRect = tester.getRect(merged);
+    expect(mergedRect.bottom, closeTo(tester.getRect(tasksPanel).bottom, .01));
+
+    await tester.dragFrom(
+      tester.getTopLeft(mergedScrollable) + const Offset(20, 20),
+      const Offset(0, -320),
+    );
+    await tester.pumpAndSettle();
+    expect(position.pixels, greaterThan(0));
+    expect(tester.getRect(scheduler), schedulerRect);
+    expect(tester.getRect(running), runningRect);
+    expect(tester.getRect(merged), mergedRect);
+  });
+
+  testWidgets('scheduler header uses the OASX state icon and power control', (
+    tester,
+  ) async {
+    await openOverview(tester);
+    final scheduler = find.byKey(const ValueKey('overview-scheduler'));
+    final colors = OasxColors.of(tester.element(scheduler));
+
+    expect(find.byTooltip('运行中 · oas1'), findsOneWidget);
+    expect(find.byTooltip('停止'), findsOneWidget);
+    final runningIcon = tester.widget<Icon>(
+      find.descendant(
+        of: scheduler,
+        matching: find.byIcon(AppIcons.inProgress),
+      ),
+    );
+    expect(runningIcon.size, 22);
+    expect(runningIcon.color, colors.success);
+    expect(
+      tester
+          .widget<IconButton>(
+            find.descendant(of: scheduler, matching: find.byType(IconButton)),
+          )
+          .isSelected,
+      isTrue,
+    );
+
+    await tester.tap(find.byTooltip('停止'));
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('已停止 · oas1'), findsOneWidget);
+    expect(find.byTooltip('启动'), findsOneWidget);
+    final stoppedIcon = tester.widget<Icon>(
+      find.descendant(of: scheduler, matching: find.byIcon(AppIcons.pending)),
+    );
+    expect(stoppedIcon.size, 26);
+    expect(stoppedIcon.color, colors.textTertiary);
+    expect(
+      tester
+          .widget<IconButton>(
+            find.descendant(of: scheduler, matching: find.byType(IconButton)),
+          )
+          .isSelected,
+      isFalse,
+    );
+
+    await tester.tap(find.byTooltip('启动'));
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('运行中 · oas1'), findsOneWidget);
+    expect(find.byTooltip('停止'), findsOneWidget);
+  });
+
   testWidgets('Solana organizer reorders, hides, and keeps region icons', (
     tester,
   ) async {
@@ -146,46 +253,55 @@ void main() {
       containsAll(<String>['上移', '下移']),
     );
     semantics.dispose();
+    final tasksPanel = find.byKey(const ValueKey('overview-tasks'));
+    final merged = find.byKey(const ValueKey('overview-merged-tasks'));
+    final preview = find.byKey(const ValueKey('overview-preview'));
     expect(find.byKey(const ValueKey('overview-scheduler')), findsOneWidget);
     expect(
       find.byKey(const ValueKey('overview-running-tasks')),
       findsOneWidget,
     );
-    expect(find.byKey(const ValueKey('overview-merged-tasks')), findsOneWidget);
-    final tasksScrollable = find
-        .descendant(
-          of: find.byKey(const ValueKey('overview-tasks')),
-          matching: find.byType(Scrollable),
-        )
-        .first;
-    await tester.scrollUntilVisible(
-      find.byKey(const ValueKey('overview-preview')),
-      400,
-      scrollable: tasksScrollable,
-    );
-    expect(find.byKey(const ValueKey('overview-preview')), findsOneWidget);
+    expect(merged, findsOneWidget);
     expect(
-      find.ancestor(
-        of: find.byKey(const ValueKey('overview-preview')),
-        matching: find.byKey(const ValueKey('overview-tasks')),
-      ),
+      find.descendant(of: merged, matching: find.byType(Scrollable)),
       findsOneWidget,
     );
-    final previewSize = tester.getSize(
-      find.byKey(const ValueKey('overview-preview')),
+    expect(
+      find.descendant(of: tasksPanel, matching: find.byType(Scrollable)),
+      findsOneWidget,
     );
+    expect(preview, findsOneWidget);
+    expect(
+      find.ancestor(
+        of: preview,
+        matching: find.byKey(const ValueKey('overview-task-list')),
+      ),
+      findsNothing,
+    );
+    expect(
+      tester.getRect(preview).bottom,
+      closeTo(tester.getRect(tasksPanel).bottom, .01),
+    );
+    expect(
+      tester.getRect(preview).top - tester.getRect(merged).bottom,
+      closeTo(10, .01),
+    );
+    final previewSize = tester.getSize(preview);
     expect(previewSize.width / previewSize.height, closeTo(16 / 9, .01));
     await tester.tap(find.byKey(const ValueKey('overview-region-pic')));
     await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey('overview-preview')), findsNothing);
+    expect(preview, findsNothing);
+    expect(
+      tester.getRect(merged).bottom,
+      closeTo(tester.getRect(tasksPanel).bottom, .01),
+    );
     await tester.tap(find.byKey(const ValueKey('overview-region-pic')));
     await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(
-      find.byKey(const ValueKey('overview-preview')),
-      400,
-      scrollable: tasksScrollable,
+    expect(preview, findsOneWidget);
+    expect(
+      tester.getRect(preview).bottom,
+      closeTo(tester.getRect(tasksPanel).bottom, .01),
     );
-    expect(find.byKey(const ValueKey('overview-preview')), findsOneWidget);
 
     final logsCenter = tester.getCenter(
       find.byKey(const ValueKey('overview-region-logs')),
@@ -212,6 +328,11 @@ void main() {
         matching: find.byKey(const ValueKey('overview-solana-dashboard')),
       ),
       findsOneWidget,
+    );
+    expect(find.ancestor(of: preview, matching: tasksPanel), findsNothing);
+    expect(
+      tester.getRect(merged).bottom,
+      closeTo(tester.getRect(tasksPanel).bottom, .01),
     );
     await container
         .read(settingsProvider.notifier)
