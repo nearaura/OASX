@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:oasx/ui/common/layout/app_title_bar.dart';
 import 'package:oasx/ui/skeleton/layout/appbar/appbar.dart';
 import 'package:oasx/ui/skeleton/layout/appbar/menu_logo_button.dart';
+import 'package:oasx/ui/skeleton/layout/glass_capsule.dart';
 import 'package:oasx/ui/skeleton/layout/menu/wide_top_navigation.dart';
 import 'package:oasx/ui/skeleton/layout/menu_columns.dart';
 import 'package:oasx/ui/ui_state/skeleton/appbar_state.dart';
@@ -38,7 +39,8 @@ class WideAppBar extends ConsumerWidget implements PreferredSizeWidget {
       appBarStateProvider.select((state) => state.showTopMenu),
     );
     final alignTopMenu = top && leading == null && content == null;
-    const logoTrailingGap = 8.0;
+    // 首项内部水平内边距已占掉 topTabInset，补齐到 Logo 后 12dp。 见 docs/openspec/changes/animated-logo/specs/animated-logo/spec.md
+    const logoTrailingGap = 12.0 - OasxGlassCapsule.topTabInset;
     const topLogoWidth =
         MenuLogoButton.leftInset + MenuLogoButton.imageSize + logoTrailingGap;
     final logoWidth = alignTopMenu
