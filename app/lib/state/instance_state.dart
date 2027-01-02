@@ -25,27 +25,23 @@ class OverviewState {
   const OverviewState({
     this.running = true,
     this.panel = 0,
-    this.pendingOnly = false,
     this.logsCleared = false,
     this.followLogs = true,
   });
 
   final bool running;
   final int panel;
-  final bool pendingOnly;
   final bool logsCleared;
   final bool followLogs;
 
   OverviewState copyWith({
     bool? running,
     int? panel,
-    bool? pendingOnly,
     bool? logsCleared,
     bool? followLogs,
   }) => OverviewState(
     running: running ?? this.running,
     panel: panel ?? this.panel,
-    pendingOnly: pendingOnly ?? this.pendingOnly,
     logsCleared: logsCleared ?? this.logsCleared,
     followLogs: followLogs ?? this.followLogs,
   );
@@ -64,7 +60,6 @@ class InstanceOverview extends Notifier<OverviewState> {
 
   void toggleRunning() => state = state.copyWith(running: !state.running);
   void selectPanel(int panel) => state = state.copyWith(panel: panel);
-  void filterPending(bool value) => state = state.copyWith(pendingOnly: value);
   void clearLogs() => state = state.copyWith(logsCleared: true);
   void toggleFollowLogs() =>
       state = state.copyWith(followLogs: !state.followLogs);

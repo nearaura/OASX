@@ -7,6 +7,7 @@ import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:oasx/app.dart';
 import 'package:oasx/l10n/locale_provider.dart';
 import 'package:oasx/state/appearance_state.dart';
+import 'package:oasx/state/instance_state.dart';
 import 'package:oasx/state/settings_state.dart';
 import 'package:oasx/store/store.dart';
 import 'package:oasx/themes/legacy_preferences.dart';
@@ -52,6 +53,10 @@ Future<void> openApp(
       storageMigrationProvider.overrideWithValue(migrateLegacyPreferences),
       userThemesProvider.overrideWith((ref) async => []),
       wallpaperAccentProvider.overrideWith((ref) async => wallpaperAccent),
+      if (!freezeAnimations)
+        instanceOverviewProvider.overrideWithBuild(
+          (_, _) => const OverviewState(running: false),
+        ),
       ...overrides,
     ],
     child: OasxApp(initialScreen: initialScreen),

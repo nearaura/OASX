@@ -192,6 +192,39 @@ void main() {
     },
   );
 
+  test(
+    'overview style persists and unknown values fall back to OASX',
+    () async {
+      final first = container();
+      expect(first.read(settingsProvider).overviewStyle, OverviewStyle.oasx);
+      await first
+          .read(settingsProvider.notifier)
+          .setOverviewStyle(OverviewStyle.solana);
+      await pumpEventQueue();
+      final second = container();
+      second.read(settingsProvider);
+      await pumpEventQueue();
+      expect(second.read(settingsProvider).overviewStyle, OverviewStyle.solana);
+      await database.store.write(
+        AppearancePreferences.themeMode,
+        jsonEncode({
+          'themeMode': ThemeMode.dark.name,
+          'glassRenderMode': GlassRenderMode.standard.name,
+          'pageTransitionStyle': PageTransitionStyle.fadeThrough.name,
+          'wideMenuPlacement': WideMenuPlacement.left.name,
+          'overviewStyle': 'legacy',
+        }),
+        domain: AppearancePreferences.domain,
+        destroyKey: AppearancePreferences.version,
+      );
+      await pumpEventQueue();
+      final third = container();
+      third.read(settingsProvider);
+      await pumpEventQueue();
+      expect(third.read(settingsProvider).overviewStyle, OverviewStyle.oasx);
+    },
+  );
+
   test('removed page transition styles fall back to the default', () async {
     for (final removed in ['pageTurn', 'cube']) {
       await database.store.write(
@@ -212,5 +245,51 @@ void main() {
         PageTransitionStyle.fadeThrough,
       );
     }
+  });
+
+  test('overview organizer preferences persist and normalize', () async {
+    final first = container();
+    expect(first.read(settingsProvider).overviewOrder, overviewDefaultOrder);
+    expect(first.read(settingsProvider).overviewHidden, isEmpty);
+    final notifier = first.read(settingsProvider.notifier);
+    notifier.toggleOverviewRegion(OverviewRegion.logs);
+    notifier.moveOverviewRegion(OverviewRegion.goals, OverviewRegion.pic);
+    await pumpEventQueue();
+
+    final second = container();
+    second.read(settingsProvider);
+    await pumpEventQueue();
+    final restored = second.read(settingsProvider);
+    expect(restored.overviewHidden, {OverviewRegion.logs});
+    expect(restored.overviewOrder, [
+      OverviewRegion.goals,
+      OverviewRegion.pic,
+      OverviewRegion.currentTask,
+      OverviewRegion.gameResources,
+      OverviewRegion.logs,
+    ]);
+
+    await database.store.write(
+      AppearancePreferences.themeMode,
+      jsonEncode({
+        'overviewOrder': ['legacy', 'logs', 'logs', 'pic'],
+        'overviewHidden': ['legacy', 'goals'],
+      }),
+      domain: AppearancePreferences.domain,
+      destroyKey: AppearancePreferences.version,
+    );
+    await pumpEventQueue();
+    final third = container();
+    third.read(settingsProvider);
+    await pumpEventQueue();
+    final normalized = third.read(settingsProvider);
+    expect(normalized.overviewOrder, [
+      OverviewRegion.logs,
+      OverviewRegion.pic,
+      OverviewRegion.currentTask,
+      OverviewRegion.gameResources,
+      OverviewRegion.goals,
+    ]);
+    expect(normalized.overviewHidden, {OverviewRegion.goals});
   });
 }

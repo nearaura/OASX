@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oasx/state/appearance_state.dart';
+import 'package:oasx/state/settings_state.dart';
 import 'package:oasx/themes/submenu_icon_style.dart';
 import 'package:oasx/themes/theme_library.dart';
 import 'package:oasx/ui/settings/appearance_view.dart';
@@ -157,6 +158,61 @@ void main() {
     expect(
       container.read(appearanceProvider).submenuFillFor(Brightness.light),
       isNotNull,
+    );
+  });
+
+  testWidgets('overview preset tile switches between OASX and Solana', (
+    tester,
+  ) async {
+    final dispatcher = tester.binding.platformDispatcher;
+    dispatcher.localeTestValue = const Locale('zh', 'CN');
+    addTearDown(dispatcher.clearLocaleTestValue);
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(900, 1400);
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          ...storageOverrides(),
+          userThemesProvider.overrideWith((ref) async => []),
+          wallpaperAccentProvider.overrideWith((ref) async => null),
+        ],
+        child: MaterialApp(
+          theme: buildLightTheme(),
+          home: const Scaffold(body: AppearanceView()),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(AppearanceView)),
+    );
+    final tile = find.byKey(const ValueKey('appearance-overview-style'));
+    expect(tile, findsOneWidget);
+    expect(container.read(settingsProvider).overviewStyle, OverviewStyle.oasx);
+    expect(
+      find.descendant(of: tile, matching: find.text('OASX 经典')),
+      findsOneWidget,
+    );
+
+    await tester.ensureVisible(tile);
+    await tester.pumpAndSettle();
+    await tester.tap(tile);
+    await tester.pumpAndSettle();
+    expect(find.text('Solana 总览'), findsOneWidget);
+    await tester.tap(find.text('Solana 总览'));
+    await tester.pumpAndSettle();
+
+    expect(
+      container.read(settingsProvider).overviewStyle,
+      OverviewStyle.solana,
+    );
+    expect(
+      find.descendant(of: tile, matching: find.text('Solana 总览')),
+      findsOneWidget,
     );
   });
 }

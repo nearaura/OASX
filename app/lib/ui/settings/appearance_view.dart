@@ -39,6 +39,11 @@ String _wideMenuPlacementLabel(WideMenuPlacement placement) =>
       WideMenuPlacement.top => 'appearanceWideMenuTop'.tr(),
     };
 
+String _overviewStyleLabel(OverviewStyle style) => switch (style) {
+  OverviewStyle.oasx => 'appearanceOverviewStyleOasx'.tr(),
+  OverviewStyle.solana => 'appearanceOverviewStyleSolana'.tr(),
+};
+
 @RoutePage(name: 'AppearanceRoute')
 class AppearanceView extends ConsumerWidget {
   const AppearanceView({super.key});
@@ -77,6 +82,7 @@ class AppearanceView extends ConsumerWidget {
     final glassMode = settings.glassRenderMode;
     final pageTransition = settings.pageTransitionStyle;
     final wideMenuPlacement = settings.wideMenuPlacement;
+    final overviewStyle = settings.overviewStyle;
     final installed = ref.watch(userThemesProvider);
     final wallpaperAvailable = ref.watch(wallpaperAccentProvider).value != null;
     final selectedId = appearance.themePackId;
@@ -192,6 +198,25 @@ class AppearanceView extends ConsumerWidget {
                   await ref
                       .read(settingsProvider.notifier)
                       .setWideMenuPlacement(selected);
+                }
+              }),
+            ),
+            SettingsTile(
+              key: const ValueKey('appearance-overview-style'),
+              title: 'appearanceOverviewStyle'.tr(),
+              subtitle: _overviewStyleLabel(overviewStyle),
+              onTap: () => _run(context, () async {
+                final selected = await showAppMenu<OverviewStyle>(
+                  context: context,
+                  items: [
+                    for (final style in OverviewStyle.values)
+                      (_overviewStyleLabel(style), style),
+                  ],
+                );
+                if (selected != null) {
+                  await ref
+                      .read(settingsProvider.notifier)
+                      .setOverviewStyle(selected);
                 }
               }),
             ),
