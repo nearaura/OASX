@@ -7,7 +7,6 @@ import 'package:oasx/state/instance_state.dart';
 import 'package:oasx/state/navigation_state.dart';
 import 'package:oasx/state/tasks/tasks_state.dart';
 import 'package:oasx/ui/common/surfaces/theme_surface.dart';
-import 'package:oasx/ui/themes/app_icons.dart';
 import 'package:oasx/ui/themes/semantic_colors.dart';
 
 class OverviewTaskPanel extends ConsumerWidget {
@@ -68,7 +67,11 @@ class OverviewTaskPanel extends ConsumerWidget {
                       size: 22,
                     ),
                   )
-                : const Icon(Icons.donut_large, size: 26, color: Colors.grey),
+                : const Icon(
+                    Icons.donut_large_rounded,
+                    size: 26,
+                    color: Colors.grey,
+                  ),
           ),
           IconButton(
             tooltip: overview.running
@@ -148,7 +151,7 @@ class OverviewTaskPanel extends ConsumerWidget {
         ),
       ].column(crossAxisAlignment: CrossAxisAlignment.start).expandedFlex(),
       if (showReorder)
-        Icon(AppIcons.reorder, size: 16, color: colors.textTertiary),
+        Icon(Icons.swap_vert_rounded, size: 16, color: colors.textTertiary),
       TextButton(
         style: TextButton.styleFrom(
           foregroundColor: colors.textTertiary,

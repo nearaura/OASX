@@ -5,7 +5,6 @@ import 'package:oasx/l10n/l10n.dart';
 import 'package:oasx/state/overview/overview_details_state.dart';
 import 'package:oasx/ui/common/style/style_gap.dart';
 import 'package:oasx/ui/common/surfaces/theme_surface.dart';
-import 'package:oasx/ui/themes/app_icons.dart';
 import 'package:oasx/ui/themes/semantic_colors.dart';
 
 class OverviewPreview extends ConsumerWidget {
@@ -27,7 +26,7 @@ class OverviewPreview extends ConsumerWidget {
           (preview == null
                   ? [
                           Icon(
-                            AppIcons.image,
+                            Icons.image_rounded,
                             size: 28,
                             color: OasxColors.of(context).textTertiary,
                           ),

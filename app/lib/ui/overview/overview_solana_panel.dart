@@ -10,7 +10,6 @@ import 'package:oasx/ui/common/style/style_gap.dart';
 import 'package:oasx/ui/common/surfaces/theme_surface.dart';
 import 'package:oasx/ui/overview/overview_log_panel.dart';
 import 'package:oasx/ui/overview/overview_preview.dart';
-import 'package:oasx/ui/themes/app_icons.dart';
 import 'package:oasx/ui/themes/semantic_colors.dart';
 
 class OverviewSolanaPanel extends ConsumerWidget {
@@ -291,11 +290,11 @@ String _regionLabel(OverviewRegion region) => switch (region) {
 };
 
 IconData _regionIcon(OverviewRegion region) => switch (region) {
-  OverviewRegion.pic => AppIcons.image,
-  OverviewRegion.currentTask => AppIcons.jobs,
-  OverviewRegion.gameResources => AppIcons.gameResources,
-  OverviewRegion.goals => AppIcons.goal,
-  OverviewRegion.logs => AppIcons.article,
+  OverviewRegion.pic => Icons.image_rounded,
+  OverviewRegion.currentTask => Icons.assignment_rounded,
+  OverviewRegion.gameResources => Icons.inventory_2_rounded,
+  OverviewRegion.goals => Icons.flag_rounded,
+  OverviewRegion.logs => Icons.article_rounded,
 };
 
 class _MetricSection extends StatelessWidget {

@@ -4,7 +4,6 @@ import 'package:flutter/services.dart';
 import 'package:oasx/l10n/l10n.dart';
 import 'package:oasx/state/instance_state.dart';
 import 'package:oasx/ui/common/surfaces/theme_surface.dart';
-import 'package:oasx/ui/themes/app_icons.dart';
 import 'package:oasx/ui/themes/semantic_colors.dart';
 
 typedef OverviewLogEntry = ({String level, String time, String message});
@@ -81,8 +80,8 @@ class OverviewLogActions extends StatelessWidget {
         constraints: const BoxConstraints.tightFor(width: 36, height: 36),
         padding: EdgeInsets.zero,
         isSelected: overview.followLogs,
-        icon: const Icon(AppIcons.play),
-        selectedIcon: const Icon(AppIcons.pause),
+        icon: const Icon(Icons.flash_off_rounded),
+        selectedIcon: const Icon(Icons.flash_on_rounded),
         onPressed: actions.toggleFollowLogs,
       ),
       IconButton(
@@ -91,7 +90,7 @@ class OverviewLogActions extends StatelessWidget {
         visualDensity: VisualDensity.compact,
         constraints: const BoxConstraints.tightFor(width: 36, height: 36),
         padding: EdgeInsets.zero,
-        icon: const Icon(AppIcons.copy),
+        icon: const Icon(Icons.content_copy_rounded),
         onPressed: entries.isEmpty
             ? null
             : () => Clipboard.setData(
@@ -104,7 +103,7 @@ class OverviewLogActions extends StatelessWidget {
         visualDensity: VisualDensity.compact,
         constraints: const BoxConstraints.tightFor(width: 36, height: 36),
         padding: EdgeInsets.zero,
-        icon: const Icon(AppIcons.delete),
+        icon: const Icon(Icons.delete_outline_rounded),
         onPressed: entries.isEmpty ? null : actions.clearLogs,
       ),
     ].row(mainAxisSize: MainAxisSize.min);

@@ -14,7 +14,6 @@ import 'package:oasx/ui/overview/overview_log_panel.dart';
 import 'package:oasx/ui/overview/overview_preview.dart';
 import 'package:oasx/ui/overview/overview_solana_panel.dart';
 import 'package:oasx/ui/overview/overview_task_panel.dart';
-import 'package:oasx/ui/themes/app_icons.dart';
 
 @RoutePage(name: 'OverviewRoute')
 class OverviewView extends ConsumerWidget {
@@ -85,7 +84,7 @@ class OverviewView extends ConsumerWidget {
             child: [
               Text('overviewLiveView'.tr()).paddingAll(8),
               <Widget>[
-                const Icon(AppIcons.imageBroken, size: 32),
+                const Icon(Icons.broken_image_rounded, size: 32),
                 const SizedBox(height: 8),
                 Text('overviewNoSignal'.tr()),
               ].column(mainAxisSize: MainAxisSize.min).center().expandedFlex(),

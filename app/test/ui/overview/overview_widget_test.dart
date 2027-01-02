@@ -14,7 +14,6 @@ import 'package:oasx/themes/legacy_preferences.dart';
 import 'package:oasx/themes/theme_library.dart';
 import 'package:oasx/ui/skeleton/gate/gate.dart';
 import 'package:oasx/ui/skeleton/router/app_router.dart';
-import 'package:oasx/ui/themes/app_icons.dart';
 import 'package:oasx/ui/themes/semantic_colors.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -84,7 +83,10 @@ void main() {
       findsOneWidget,
     );
     expect(
-      find.descendant(of: running, matching: find.byIcon(AppIcons.reorder)),
+      find.descendant(
+        of: running,
+        matching: find.byIcon(Icons.swap_vert_rounded),
+      ),
       findsNothing,
     );
     expect(
@@ -107,7 +109,10 @@ void main() {
       findsOneWidget,
     );
     expect(
-      find.descendant(of: merged, matching: find.byIcon(AppIcons.reorder)),
+      find.descendant(
+        of: merged,
+        matching: find.byIcon(Icons.swap_vert_rounded),
+      ),
       findsWidgets,
     );
     expect(
@@ -149,7 +154,10 @@ void main() {
       await tester.pumpAndSettle();
       final colors = OasxColors.of(tester.element(merged));
       final reorder = find
-          .descendant(of: merged, matching: find.byIcon(AppIcons.reorder))
+          .descendant(
+            of: merged,
+            matching: find.byIcon(Icons.swap_vert_rounded),
+          )
           .first;
       expect(tester.widget<Icon>(reorder).color, colors.textTertiary);
 
@@ -301,7 +309,10 @@ void main() {
     expect(find.byTooltip('启动'), findsOneWidget);
     expect(find.byType(SpinKitChasingDots), findsNothing);
     final stoppedIndicator = tester.widget<Icon>(
-      find.descendant(of: scheduler, matching: find.byIcon(Icons.donut_large)),
+      find.descendant(
+        of: scheduler,
+        matching: find.byIcon(Icons.donut_large_rounded),
+      ),
     );
     expect(stoppedIndicator.size, 26);
     expect(stoppedIndicator.color, Colors.grey);
@@ -319,6 +330,80 @@ void main() {
     expect(find.byTooltip('运行中 · oas1'), findsOneWidget);
     expect(find.byTooltip('停止'), findsOneWidget);
     expect(find.byType(SpinKitChasingDots), findsOneWidget);
+  });
+
+  testWidgets('overview uses Material rounded icons', (tester) async {
+    await openOverview(tester);
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(OasxApp)),
+    );
+    await container
+        .read(settingsProvider.notifier)
+        .setOverviewStyle(OverviewStyle.solana);
+    await tester.pumpAndSettle();
+    const regionIcons = {
+      OverviewRegion.pic: Icons.image_rounded,
+      OverviewRegion.currentTask: Icons.assignment_rounded,
+      OverviewRegion.gameResources: Icons.inventory_2_rounded,
+      OverviewRegion.goals: Icons.flag_rounded,
+      OverviewRegion.logs: Icons.article_rounded,
+    };
+    for (final entry in regionIcons.entries) {
+      expect(
+        find.descendant(
+          of: find.byKey(ValueKey('overview-region-${entry.key.name}')),
+          matching: find.byIcon(entry.value),
+        ),
+        findsOneWidget,
+      );
+    }
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('overview-preview')),
+        matching: find.byIcon(Icons.image_rounded),
+      ),
+      findsOneWidget,
+    );
+    final follow = find.byTooltip('自动滚动');
+    expect(
+      find.descendant(
+        of: follow,
+        matching: find.byIcon(Icons.flash_on_rounded),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: find.byTooltip('复制日志'),
+        matching: find.byIcon(Icons.content_copy_rounded),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: find.byTooltip('清空日志'),
+        matching: find.byIcon(Icons.delete_outline_rounded),
+      ),
+      findsOneWidget,
+    );
+    await tester.tap(follow);
+    await tester.pumpAndSettle();
+    expect(
+      find.descendant(
+        of: follow,
+        matching: find.byIcon(Icons.flash_off_rounded),
+      ),
+      findsOneWidget,
+    );
+    await tester.tap(follow);
+    await tester.pumpAndSettle();
+    expect(
+      find.descendant(
+        of: follow,
+        matching: find.byIcon(Icons.flash_on_rounded),
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('Solana log fills the remaining height when it is last', (
