@@ -1,5 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:oasx/ui/args/args_fixture_view.dart';
+import 'package:oasx/ui/args/args_legacy_fixture_view.dart';
 import 'package:oasx/ui/common/navigator/menu_destination.dart';
 import 'package:oasx/ui/home/component_gallery/component_basics_view.dart';
 import 'package:oasx/ui/home/component_gallery/component_feedback_view.dart';
@@ -11,7 +13,7 @@ import 'package:oasx/ui/submenu/component_submenu_view.dart';
 import 'package:oasx/ui/submenu/menu_data.dart';
 
 void main() {
-  test('home 二级菜单的「组件」分支直接列出七个分类页', () {
+  test('home 二级菜单的「组件」分支直接列出九个展示页', () {
     final container = ProviderContainer();
     addTearDown(container.dispose);
     final branches = container.read(subMenuProvider('home'));
@@ -51,6 +53,16 @@ void main() {
         view: ComponentSubmenuView.path,
         label: '子菜单',
         meta: ComponentSubmenuView.routeMeta,
+      ),
+      (
+        view: ArgsFixtureView.path,
+        label: '参数夹具',
+        meta: ArgsFixtureView.routeMeta,
+      ),
+      (
+        view: ArgsLegacyFixtureView.path,
+        label: '旧版兼容夹具',
+        meta: ArgsLegacyFixtureView.routeMeta,
       ),
     ];
     expect(group.items.length, pages.length);

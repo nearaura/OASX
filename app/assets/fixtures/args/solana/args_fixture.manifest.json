@@ -1,0 +1,11 @@
+{
+  "source_schema": "oas/config/show/args_schema.json",
+  "source_data": "oas/config/show/args_data.json",
+  "task": "DebugTask",
+  "oas_commit": "372ccc3d4e12a282ab658edcd8bdf1e83a02123c",
+  "schema_sha256": "43a3fcfd5af9d9aa425d01b68bf28be4993f65a86f2303f2079544db774d52d6",
+  "data_sha256": "e0f8e4592ca11393cbf0530b7bcfaada59cd07304b3e2af07edddf649f28ea7d",
+  "values_sha256": "446552670ef7d45a5fd53c519e4a5dcd942c648054e9ba32e0054bb36c215c91",
+  "schema_bytes": 23055,
+  "data_bytes": 2106
+}

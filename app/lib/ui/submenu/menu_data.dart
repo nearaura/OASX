@@ -131,6 +131,18 @@ final subMenuProvider = Provider.autoDispose
                   path: '/app/componentsubmenuview',
                   icon: AppIcons.menu,
                 ),
+                SubMenuItem(
+                  id: 'args_fixture',
+                  label: 'menuComponentArgsFixture'.tr(),
+                  path: '/app/argsfixtureview',
+                  icon: AppIcons.todo,
+                ),
+                SubMenuItem(
+                  id: 'args_legacy_fixture',
+                  label: 'menuComponentArgsLegacyFixture'.tr(),
+                  path: '/app/argslegacyfixtureview',
+                  icon: AppIcons.replay,
+                ),
               ],
             ),
           ];
