@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:oasx/app.dart';
 import 'package:oasx/l10n/locale_provider.dart';
 import 'package:oasx/state/appearance_state.dart';
+import 'package:oasx/state/settings_state.dart';
 import 'package:oasx/store/store.dart';
 import 'package:oasx/themes/legacy_preferences.dart';
 import 'package:oasx/themes/submenu_icon_style.dart';
@@ -130,6 +131,13 @@ Future<void> openApp(
         : app,
   );
   await tester.pumpAndSettle(const Duration(milliseconds: 400));
+  final container = ProviderScope.containerOf(
+    tester.element(find.byType(OasxApp)),
+  );
+  await container
+      .read(settingsProvider.notifier)
+      .setWideMenuPlacement(WideMenuPlacement.left);
+  await tester.pumpAndSettle();
 }
 
 AppRouter appRouter(WidgetTester tester) {

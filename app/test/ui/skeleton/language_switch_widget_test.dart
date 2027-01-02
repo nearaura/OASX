@@ -5,6 +5,7 @@ import 'package:oasx/app.dart';
 import 'package:oasx/l10n/connection_probe.dart';
 import 'package:oasx/l10n/locale_provider.dart';
 import 'package:oasx/state/appearance_state.dart';
+import 'package:oasx/state/settings_state.dart';
 import 'package:oasx/store/store.dart';
 import 'package:oasx/themes/legacy_preferences.dart';
 import 'package:oasx/themes/theme_library.dart';
@@ -47,6 +48,10 @@ Future<ProviderContainer> _pumpApp(WidgetTester tester) async {
   );
   // 门闩在测试里短路，这里显式构建控制器以注册语言偏好监听。 见 docs/openspec/changes/dynamic-l10n/design.md
   container.read(localeControllerProvider);
+  await container
+      .read(settingsProvider.notifier)
+      .setWideMenuPlacement(WideMenuPlacement.left);
+  await tester.pumpAndSettle();
   return container;
 }
 

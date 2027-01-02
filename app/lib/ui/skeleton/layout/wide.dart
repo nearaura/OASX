@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:oasx/state/settings_state.dart';
 import 'package:oasx/themes/surfaces.dart';
+import 'package:oasx/ui/common/component/sidebar_reveal.dart';
 import 'package:oasx/ui/common/surfaces/theme_surface.dart';
 import 'package:oasx/ui/skeleton/layout/appbar/wide_appbar.dart';
 import 'package:oasx/ui/skeleton/layout/menu/wide_menu.dart';
@@ -35,15 +36,27 @@ class _WideBody extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final placement = ref.watch(wideMenuPlacementProvider);
     final menusVisible = ref.watch(wideMenusVisibleProvider);
+    final submenuWidth = ref.watch(wideSubmenuWidthProvider);
     return LayoutBuilder(
-      builder: (context, constraints) => [
-        if (menusVisible)
-          if (placement == WideMenuPlacement.top)
-            _HorizontalSidebar(maxWidth: constraints.maxWidth)
-          else
-            _VerticalSidebar(maxWidth: constraints.maxWidth),
-        mainArea.expandedFlex(),
-      ].row(crossAxisAlignment: CrossAxisAlignment.stretch),
+      builder: (context, constraints) {
+        final sidebarWidth = math.min(
+          placement == WideMenuPlacement.top
+              ? submenuWidth + _HorizontalSidebar._leftInset
+              : MenuColumns.menuWidth + submenuWidth,
+          constraints.maxWidth / 2,
+        );
+        return [
+          SidebarReveal(
+            visible: menusVisible,
+            width: sidebarWidth,
+            replayTrigger: placement,
+            child: placement == WideMenuPlacement.top
+                ? _HorizontalSidebar(maxWidth: constraints.maxWidth)
+                : _VerticalSidebar(maxWidth: constraints.maxWidth),
+          ),
+          mainArea.expandedFlex(),
+        ].row(crossAxisAlignment: CrossAxisAlignment.stretch);
+      },
     );
   }
 }
@@ -60,7 +73,7 @@ class _VerticalSidebar extends ConsumerWidget {
     final width = math.min(MenuColumns.menuWidth + submenuWidth, maxWidth / 2);
     return [
       MenuColumns(
-        menu: const WideMenu(),
+        menu: const MenuRevealGroup(index: 0, child: WideMenu()),
         submenu: const WideSubmenu(),
         compact: true,
         submenuWidth: submenuWidth,

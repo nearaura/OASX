@@ -20,6 +20,13 @@ import 'page_skeleton_part1_widget_test.dart' show appRouter, openApp;
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
+  testWidgets('宽屏默认一级菜单位于顶部', (tester) async {
+    await openApp(tester, const Size(1440, 900), wideMenuPlacement: null);
+    expect(find.byKey(const ValueKey('wide-top-navigation')), findsOneWidget);
+    expect(find.byKey(const ValueKey('wide-top-settings')), findsOneWidget);
+    expect(find.byKey(const ValueKey('primary-menu')), findsNothing);
+  });
+
   for (final placement in WideMenuPlacement.values) {
     testWidgets(
       'wide ${placement.name} menu selects its default page in one state update',

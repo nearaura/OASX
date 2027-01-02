@@ -30,6 +30,7 @@ Future<void> openApp(
   Color? wallpaperAccent,
   List<Override> overrides = const [],
   bool freezeAnimations = true,
+  WideMenuPlacement? wideMenuPlacement = WideMenuPlacement.left,
 }) async {
   final dispatcher = tester.binding.platformDispatcher;
   dispatcher.localeTestValue = const Locale('zh', 'CN');
@@ -71,6 +72,15 @@ Future<void> openApp(
         : app,
   );
   await tester.pumpAndSettle(const Duration(milliseconds: 400));
+  if (wideMenuPlacement != null) {
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(OasxApp)),
+    );
+    await container
+        .read(settingsProvider.notifier)
+        .setWideMenuPlacement(wideMenuPlacement);
+    await tester.pumpAndSettle();
+  }
 }
 
 AppRouter appRouter(WidgetTester tester) {
