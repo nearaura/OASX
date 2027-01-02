@@ -91,12 +91,12 @@
 
 ### Requirement: 调度器卡片头采用老版 OASX 样式
 
-两个预设的左侧调度器卡片 SHALL 直接沿用老版 OASX 的原始呈现：左侧标题，右侧状态指示和电源键，保留 48 高布局和现有启停行为；MUST NOT 使用单个状态圆点，也 MUST NOT 用自绘状态图标或 `AppIcons` 状态角色替代。运行中 SHALL 使用绿色 `SpinKitChasingDots`（22）；停止 SHALL 使用灰色 `Icons.donut_large`（26）；电源键 SHALL 使用 `Icons.power_settings_new_rounded`，并以 `isSelected` 表示运行状态。状态提示 SHALL 保留实例名，电源键 SHALL 保留启动/停止提示；当前数据只有运行/停止两态，MUST NOT 伪造旧版 warning/updating 状态。
+两个预设的左侧调度器卡片 SHALL 直接沿用老版 OASX 的原始呈现：左侧标题，右侧状态指示和电源键，保留 48 高布局和现有启停行为；MUST NOT 使用单个状态圆点，也 MUST NOT 用自绘状态图标或 `AppIcons` 状态角色替代。运行中 SHALL 使用绿色 `SpinKitChasingDots`（22）；停止 SHALL 使用灰色 `Icons.donut_large_rounded`（26）；电源键 SHALL 使用 `Icons.power_settings_new_rounded`，并以 `isSelected` 表示运行状态。状态提示 SHALL 保留实例名，电源键 SHALL 保留启动/停止提示；当前数据只有运行/停止两态，MUST NOT 伪造旧版 warning/updating 状态。
 
 #### Scenario: 调度器状态指示
 
 - **WHEN** 用户查看左侧调度器卡片且实例处于运行或停止状态
-- **THEN** 运行中显示绿色 `SpinKitChasingDots`，停止时显示灰色环形 `Icons.donut_large`；不再使用成功色单图标或自绘状态图标
+- **THEN** 运行中显示绿色 `SpinKitChasingDots`，停止时显示灰色环形 `Icons.donut_large_rounded`；不再使用成功色单图标或自绘状态图标
 
 #### Scenario: 减少动画
 
@@ -107,6 +107,20 @@
 
 - **WHEN** 用户点击调度器卡片右侧的电源键
 - **THEN** 实例调度器按现有行为启停，电源键提示和状态指示随之更新
+
+### Requirement: 总览图标统一使用 Material Rounded
+
+总览页面（`OASX 经典` 与 `Solana 总览`）的界面图标 SHALL 统一使用 Flutter Material Icons 的 Rounded 变体（`Icons.*_rounded`），包括调度器停止/电源、任务行上下移动、日志跟随/复制/清空、设备预览空态和顶部五区域图标；游戏资源素材图标继续使用现有 `assets/item_icons/`。MUST NOT 使用 `AppIcons` 自定义字体图标、Figma 图形或非 Rounded 的 Material 图标；运行中的 `SpinKitChasingDots` 是加载动画，保持老版 OASX 原样。图标颜色 SHALL 继续使用现有主题语义色/老 OASX 状态色，不新增图片资源。
+
+#### Scenario: Solana 区域图标使用 Rounded
+
+- **WHEN** 用户查看 Solana 顶部五区域图标
+- **THEN** 图标分别使用 `Icons.image_rounded`、`Icons.assignment_rounded`、`Icons.inventory_2_rounded`、`Icons.flag_rounded`、`Icons.article_rounded`，不使用 `AppIcons` 或非 Rounded 的 Material 图标
+
+#### Scenario: 总览其余图标使用 Rounded
+
+- **WHEN** 用户查看调度器、任务行、日志工具栏或设备预览空态
+- **THEN** 停止指示使用 `Icons.donut_large_rounded`，电源使用 `Icons.power_settings_new_rounded`，任务行上下移动使用 `Icons.swap_vert_rounded`，日志跟随/复制/清空使用 `Icons.flash_off_rounded`/`Icons.flash_on_rounded`、`Icons.content_copy_rounded`、`Icons.delete_outline_rounded`，设备预览空态使用 `Icons.image_rounded`，窄屏无信号使用 `Icons.broken_image_rounded`
 
 ### Requirement: 左栏固定区与合并卡内部滚动
 
@@ -162,7 +176,7 @@
 
 ### Requirement: Solana 五区域编排器
 
-`Solana 总览` 顶部 SHALL 显示五个区域图标：`pic`（设备浏览图）、`current_task`（当前任务）、`game_resources`（游戏资源）、`goals`（Goal）、`logs`（日志）。图标 SHALL 使用现有 `AppIcons` 业务语义角色，MUST NOT 使用 Figma 图形或 Material 通用图标，也不新增图片资源。默认顺序 SHALL 为 `pic → current_task → game_resources → goals → logs`，默认五项全部可见。
+`Solana 总览` 顶部 SHALL 显示五个区域图标：`pic`（设备浏览图）、`current_task`（当前任务）、`game_resources`（游戏资源）、`goals`（Goal）、`logs`（日志）。图标 SHALL 使用 Flutter Material Icons 的 Rounded 变体，MUST NOT 使用 `AppIcons` 自定义字体图标、Figma 图形或非 Rounded 的 Material 图标，也不新增图片资源。默认顺序 SHALL 为 `pic → current_task → game_resources → goals → logs`，默认五项全部可见。
 
 右侧内容 SHALL 按图标顺序显示可见区域；默认 pic 在第一位并固定在调度器列底部，右侧显示当前任务、游戏资源、Goal、日志四张卡片。日志 MUST NOT 固定在最底部，SHALL 随排序移动。顶部工具栏 SHALL 固定，右侧内容区整体滚动；日志保留自身滚动。工具栏右侧的日志跟随、复制、清空入口 SHALL 继续存在。
 
@@ -179,7 +193,7 @@
 #### Scenario: 图标语义
 
 - **WHEN** 用户查看 Solana 顶部图标
-- **THEN** 五个图标分别使用 `AppIcons` 的图片、任务、资源包、Goal 旗帜、日志文章角色，不使用 Material 通用图标或新增图片资源
+- **THEN** 五个图标分别使用 `Icons.image_rounded`、`Icons.assignment_rounded`、`Icons.inventory_2_rounded`、`Icons.flag_rounded`、`Icons.article_rounded`，不使用 `AppIcons`、Figma 图形或非 Rounded 的 Material 图标，也不新增图片资源
 
 #### Scenario: 日志随排序移动
 
