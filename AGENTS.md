@@ -14,7 +14,7 @@ CI 会在 `v*` 标签上构建 Windows、MSIX 和 Android，并从 `master` 构�
 
 集成分支是 `solana`。半年内不合并到 `master`，所有改动落在 `solana` 上，发布标签也从这里打。
 
-- 一次改动一个主题，提交直接进 `solana`。需要独立审查的大改动，从 `solana` 开 `feat/…`、`fix/…` 分支，完成后合回；merge commit 或 squash 都行，squash 时标题末尾带 `(#编号)`。
+- 一次改动一个主题，提交直接进 `solana`。需要独立审查的大改动，从 `solana` 开 `feat/…`、`fix/…` 分支，完成后合回；**一律用 Create a merge commit 合并，完整保留 PR 分支上的每一条提交**，禁用 Squash and merge 与 Rebase and merge（GitHub 仓库设置已关闭这两项）。
 - 提交信息用简短前缀（`feat:`、`fix:`、`perf:` 等），一次只做一件事，通常不超过 5 个文件；超了先拆。
 - 验证按改动面选最小充分集：先跑受影响文件/目录并确保通过，失败或风险扩大再扩。本地应用测试默认用 `cd app && dart run testrun`（增量缓存 + hottest；见 `.agents/skills/testrun`）；提包含 Dart 改动的 PR 前，相关测试和 [CONTRIBUTING.md「常用检查」](CONTRIBUTING.md#常用检查) 的本地 lint 必须通过；带插件的完整静态分析、全量测试、格式和架构守卫仍由 CI 执行。提交说明或 PR 正文写实际执行的命令与结果；没跑的写“未运行”及原因，允许写“交给 CI”。
 - 本地运行的 `flutter analyze` 必须带 `--no-plugins`；`style_lints` 的自定义规则本地不走 analyzer 插件，改用 `cd app && dart run style_lints [路径...]` 跑（命令见 CONTRIBUTING「常用检查」）。CI 保持默认带插件的 `flutter analyze`。

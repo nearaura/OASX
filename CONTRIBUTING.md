@@ -29,6 +29,7 @@ flutter pub get
 4. 只暂存明确路径，不用 `git add .` / `git add -A`。
 5. 在 `app/` 下跑 `dart format lib test`，再跑第 4 节的检查。
 6. 按 `.github/PULL_REQUEST_TEMPLATE.md` 写 PR 正文，四段都要填，验证用表格记录实际结果。
+7. 合并一律用 **Create a merge commit**，保留分支上的每一条提交与作者信息；仓库已禁用 Squash and merge 与 Rebase and merge，不要用压提交代替按第 3 条拆分提交。
 
 ## 修改范围
 
