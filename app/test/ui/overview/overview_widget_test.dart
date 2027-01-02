@@ -134,6 +134,79 @@ void main() {
     expect(router.currentPath, '/app/instances/oas1/argsview/restart');
   });
 
+  testWidgets('task row controls use muted theme colors and compact spacing', (
+    tester,
+  ) async {
+    await openOverview(tester);
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(OasxApp)),
+    );
+    final merged = find.byKey(const ValueKey('overview-merged-tasks'));
+    final running = find.byKey(const ValueKey('overview-running-tasks'));
+    for (final mode in [ThemeMode.light, ThemeMode.dark]) {
+      await container.read(settingsProvider.notifier).setThemeMode(mode);
+      await tester.pumpAndSettle();
+      final colors = OasxColors.of(tester.element(merged));
+      final reorder = find
+          .descendant(of: merged, matching: find.byIcon(AppIcons.reorder))
+          .first;
+      expect(tester.widget<Icon>(reorder).color, colors.textTertiary);
+
+      final settingsText = find
+          .descendant(of: merged, matching: find.text('设置'))
+          .first;
+      final settingsButton = find.ancestor(
+        of: settingsText,
+        matching: find.byType(TextButton),
+      );
+      expect(
+        tester
+            .widget<TextButton>(settingsButton)
+            .style
+            ?.foregroundColor
+            ?.resolve({}),
+        colors.textTertiary,
+      );
+      expect(
+        DefaultTextStyle.of(tester.element(settingsText)).style.color,
+        colors.textTertiary,
+      );
+      expect(
+        tester.widget<Text>(settingsText).style?.color,
+        colors.textTertiary,
+      );
+
+      final runningSettings = find
+          .descendant(
+            of: running,
+            matching: find.widgetWithText(TextButton, '设置'),
+          )
+          .first;
+      expect(
+        tester
+            .widget<TextButton>(runningSettings)
+            .style
+            ?.foregroundColor
+            ?.resolve({}),
+        colors.textTertiary,
+      );
+      expect(
+        tester
+            .widget<Text>(
+              find.descendant(of: runningSettings, matching: find.text('设置')),
+            )
+            .style
+            ?.color,
+        colors.textTertiary,
+      );
+
+      expect(
+        tester.getRect(settingsText).left - tester.getRect(reorder).right,
+        closeTo(6, 0.5),
+      );
+    }
+  });
+
   testWidgets('long task queue scrolls only inside the merged card', (
     tester,
   ) async {

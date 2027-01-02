@@ -131,6 +131,7 @@ class OverviewTaskPanel extends ConsumerWidget {
     required bool showReorder,
   }) {
     final text = Theme.of(context).textTheme;
+    final colors = OasxColors.of(context);
     final template = tasks.templateById(task.templateId);
     final label = task.displayName(template?.labelKey.tr() ?? task.templateId);
     final nextRun = _nextRun(task.scheduler);
@@ -142,17 +143,12 @@ class OverviewTaskPanel extends ConsumerWidget {
           style: text.labelMedium,
         ),
       ].column(crossAxisAlignment: CrossAxisAlignment.start).expandedFlex(),
-      if (showReorder) ...[
-        Icon(
-          AppIcons.reorder,
-          size: 16,
-          color: OasxColors.of(context).textTertiary,
-        ),
-        const SizedBox(width: 8),
-      ],
+      if (showReorder)
+        Icon(AppIcons.reorder, size: 16, color: colors.textTertiary),
       TextButton(
         style: TextButton.styleFrom(
-          minimumSize: const Size(40, 28),
+          foregroundColor: colors.textTertiary,
+          minimumSize: const Size(0, 28),
           visualDensity: VisualDensity.compact,
           padding: const EdgeInsets.symmetric(horizontal: 6),
           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
@@ -162,7 +158,10 @@ class OverviewTaskPanel extends ConsumerWidget {
             .open(
               '/app/instances/${Uri.encodeComponent(instanceId)}/argsview/${Uri.encodeComponent(task.id)}',
             ),
-        child: Text('menuSettings'.tr(), style: text.bodySmall),
+        child: Text(
+          'menuSettings'.tr(),
+          style: text.bodySmall?.copyWith(color: colors.textTertiary),
+        ),
       ).sizedBox(height: 30),
     ].row().paddingOnly(bottom: 10);
   }
