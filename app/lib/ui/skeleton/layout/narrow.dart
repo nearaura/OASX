@@ -19,7 +19,8 @@ class NarrowLayout extends StatelessWidget {
     backgroundColor: Colors.transparent,
     extendBody: true,
     appBar: const NarrowAppBar(),
-    body: mainArea.safeArea(),
+    // extendBody 下 Scaffold 会把底栏高度计入 MediaQuery.padding.bottom，底部不避让才能让正文延伸到玻璃底栏下。 见 docs/openspec/changes/style-sidebar-appbar/design.md
+    body: mainArea.safeArea(top: false, bottom: false),
     bottomNavigationBar: const _NarrowNavigationBar(),
   );
 }
@@ -73,7 +74,6 @@ class _NarrowNavigationBar extends ConsumerWidget {
       iconSize: OasxGlassCapsule.iconSize,
       labelFontSize: OasxGlassCapsule.labelFontSize,
       iconLabelSpacing: OasxGlassCapsule.iconLabelSpacing,
-      settings: OasxGlassCapsule.settings,
       tabs: [
         GlassTab(
           icon: const Icon(Icons.dashboard_outlined),
