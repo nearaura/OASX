@@ -1,4 +1,4 @@
-﻿// SPDX-FileCopyrightText: 2026 CikeSeven 及 dsh-go 贡献者
+// SPDX-FileCopyrightText: 2026 CikeSeven 及 dsh-go 贡献者
 // SPDX-License-Identifier: AGPL-3.0
 // 迁入自 dsh-go 的 ui/common/fluid_bits.dart，见 THIRD_PARTY_NOTICES.md。
 
@@ -253,14 +253,17 @@ class FluidFadeIn extends StatelessWidget {
   }
 }
 
-// The number [text] stands for; a capped badge's `99+` is more than 99. 见 docs/openspec/changes/component-system/design.md
+// The number [text] stands for; a capped badge's `99+` is more than 99, and a trailing `%` is ignored for direction. 见 docs/openspec/changes/component-system/design.md
 @visibleForTesting
-num? rollingCountValue(String text) => text.endsWith('+')
-    ? switch (int.tryParse(text.substring(0, text.length - 1))) {
-        final n? => n + 1,
-        null => null,
-      }
-    : num.tryParse(text);
+num? rollingCountValue(String text) {
+  final value = text.endsWith('%') ? text.substring(0, text.length - 1) : text;
+  return value.endsWith('+')
+      ? switch (int.tryParse(value.substring(0, value.length - 1))) {
+          final n? => n + 1,
+          null => null,
+        }
+      : num.tryParse(value);
+}
 
 // Text that holds a number: when it changes, the digits that changed roll, up for more and down for less. At rest, and on the standard tier, it is plain [Text]. 见 docs/openspec/changes/component-system/design.md
 class RollingCount extends StatefulWidget {

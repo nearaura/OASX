@@ -45,7 +45,6 @@ dependencies:
   get_storage: ^2.1.1 # 本地存储
   expansion_tile_group: ^1.2.3 # 多级列表
   treemenu2: ^0.0.2 # 菜单
-  flutter_launcher_icons: 0.14.4 # 自定义启动图片
   window_manager: ^0.4.2 # 自定义window窗口
   screen_retriever: ^0.2.2 # 显示器工作区
   easy_rich_text: ^2.1.0 # 富文本
@@ -87,23 +86,6 @@ dependencies:
   cryptography: ^2.9.0
   xml: ^7.2.0
 
-flutter_launcher_icons:
-  android: true
-  ios: true
-  image_path: "assets/images/Icon-app.png"
-  web:
-    generate: true
-    image_path: "assets/images/Icon-app.png"
-    # background_color: "#hexcode"
-    # theme_color: "#hexcode"
-  windows:
-    generate: true
-    image_path: "assets/images/Icon-app.png"
-    icon_size: 48 # min:48, max:256, default: 48
-  macos:
-    generate: true
-    image_path: "assets/images/Icon-app.png"
-
 dev_dependencies:
   analyzer: 14.7.0
   flutter_driver:
@@ -138,6 +120,7 @@ flutter:
   assets:
     - assets/release.txt
     - assets/images/Icon-app.png
+    - assets/images/menu_ali/
     - assets/images/hero-shiranui-chibi.png
     - assets/images/default-background.jpg
     - assets/item_icons/

@@ -6,6 +6,7 @@ import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:oasx/app.dart';
 import 'package:oasx/l10n/locale_provider.dart';
 import 'package:oasx/state/appearance_state.dart';
+import 'package:oasx/state/settings_state.dart';
 import 'package:oasx/store/store.dart';
 import 'package:oasx/themes/legacy_preferences.dart';
 import 'package:oasx/themes/theme_library.dart';
@@ -24,7 +25,6 @@ Future<void> openApp(
   String? initialPath,
   Color? wallpaperAccent,
   List<Override> overrides = const [],
-  bool freezeAnimations = true,
 }) async {
   final dispatcher = tester.binding.platformDispatcher;
   dispatcher.localeTestValue = const Locale('zh', 'CN');
@@ -53,13 +53,12 @@ Future<void> openApp(
     child: OasxApp(initialScreen: initialScreen),
   );
   await tester.pumpWidget(
-    freezeAnimations
-        ? MediaQuery(
-            data: MediaQueryData.fromView(tester.view)
-                .copyWith(disableAnimations: true),
-            child: app,
-          )
-        : app,
+    Builder(
+      builder: (context) => MediaQuery(
+        data: MediaQuery.of(context).copyWith(disableAnimations: true),
+        child: app,
+      ),
+    ),
   );
   await tester.pumpAndSettle(const Duration(milliseconds: 400));
 }
@@ -150,7 +149,7 @@ void main() {
         initialPath: '/app/instances/oas1/overview',
       );
       final router = appRouter(tester);
-      await tester.tap(find.byTooltip('打开菜单抽屉'));
+      await tester.tap(find.byTooltip('展开菜单'));
       await tester.pumpAndSettle();
       var scaffold = tester.state<ScaffoldState>(find.byType(Scaffold));
       expect(scaffold.isDrawerOpen, isTrue);
@@ -182,7 +181,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(router.currentPath, '/app/instances/oas1/argsview/restart');
       expect(scaffold.isDrawerOpen, isFalse);
-      await tester.tap(find.byTooltip('打开菜单抽屉'));
+      await tester.tap(find.byTooltip('展开菜单'));
       await tester.pumpAndSettle();
       scaffold = tester.state<ScaffoldState>(find.byType(Scaffold));
       expect(scaffold.isDrawerOpen, isTrue);
@@ -495,10 +494,39 @@ void main() {
     expect(dot, findsOneWidget);
   });
 
+  testWidgets('overview right panel follows the selected preset', (
+    tester,
+  ) async {
+    await openApp(
+      tester,
+      const Size(1440, 900),
+      initialPath: '/app/instances/oas1/overview',
+    );
+    expect(find.byKey(const ValueKey('overview-solana')), findsNothing);
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(OasxApp)),
+    );
+    await container
+        .read(settingsProvider.notifier)
+        .setOverviewStyle(OverviewStyle.solana);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('overview-solana')), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('overview-solana-metrics')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const ValueKey('overview-solana-resources')),
+      findsOneWidget,
+    );
+    expect(find.byKey(const ValueKey('overview-solana-goals')), findsOneWidget);
+    expect(find.byKey(const ValueKey('overview-solana-logs')), findsOneWidget);
+  });
+
   testWidgets('resizing keeps the current destination and edited setting', (
     tester,
   ) async {
-    await openApp(tester, const Size(1440, 900), freezeAnimations: false);
+    await openApp(tester, const Size(1440, 900));
     await tester.tap(find.byKey(const ValueKey('primary-menu-settings')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('外观'));
@@ -511,7 +539,7 @@ void main() {
     expect(find.text('深色'), findsOneWidget);
     tester.view.physicalSize = const Size(820, 900);
     await tester.pumpAndSettle();
-    expect(find.byTooltip('打开菜单抽屉'), findsOneWidget);
+    expect(find.byTooltip('展开菜单'), findsOneWidget);
     expect(find.text('OASX · 外观'), findsOneWidget);
     expect(find.text('深色'), findsOneWidget);
     tester.view.physicalSize = const Size(390, 844);

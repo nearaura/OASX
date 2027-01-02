@@ -1,0 +1,29 @@
+{
+  "maxBytes": 524288,
+  "allowedLargeFiles": [
+    "app/assets/fonts/Lato-Bold.ttf",
+    "app/assets/images/Icon-app.png",
+    "app/assets/images/hero-shiranui-chibi.png",
+    "app/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-1024x1024@1x.png",
+    "app/macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_1024.png",
+    "docs/assets/figma/dark_mode.svg",
+    "docs/assets/figma/light_mode.svg",
+    "docs/assets/figma/light_mode_glass.svg"
+  ],
+  "docsImageExtensions": [
+    ".apng",
+    ".avif",
+    ".bmp",
+    ".gif",
+    ".heic",
+    ".heif",
+    ".ico",
+    ".jpeg",
+    ".jpg",
+    ".jxl",
+    ".png",
+    ".tif",
+    ".tiff",
+    ".webp"
+  ]
+}

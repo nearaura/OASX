@@ -7,6 +7,7 @@ import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:oasx/app.dart';
 import 'package:oasx/l10n/locale_provider.dart';
 import 'package:oasx/state/appearance_state.dart';
+import 'package:oasx/state/instance_state.dart';
 import 'package:oasx/state/settings_state.dart';
 import 'package:oasx/store/store.dart';
 import 'package:oasx/themes/legacy_preferences.dart';
@@ -52,6 +53,10 @@ Future<void> openApp(
       storageMigrationProvider.overrideWithValue(migrateLegacyPreferences),
       userThemesProvider.overrideWith((ref) async => []),
       wallpaperAccentProvider.overrideWith((ref) async => wallpaperAccent),
+      if (!freezeAnimations)
+        instanceOverviewProvider.overrideWithBuild(
+          (_, _) => const OverviewState(running: false),
+        ),
       ...overrides,
     ],
     child: OasxApp(initialScreen: initialScreen),
@@ -199,7 +204,7 @@ void main() {
     expect(find.byTooltip('收起菜单'), findsOneWidget);
     tester.view.physicalSize = const Size(500, 500);
     await tester.pumpAndSettle();
-    expect(find.byTooltip('打开菜单抽屉'), findsOneWidget);
+    expect(find.byTooltip('展开菜单'), findsOneWidget);
     tester.view.physicalSize = const Size(720, 1000);
     await tester.pumpAndSettle();
     expect(find.byType(GlassTabBar), findsOneWidget);
@@ -254,7 +259,7 @@ void main() {
     tester,
   ) async {
     await openApp(tester, const Size(820, 900));
-    await tester.tap(find.byTooltip('打开菜单抽屉'));
+    await tester.tap(find.byTooltip('展开菜单'));
     await tester.pumpAndSettle();
     expect(
       tester.widget<Drawer>(find.byType(Drawer)).backgroundColor,
@@ -293,7 +298,7 @@ void main() {
       const Size(820, 900),
       initialPath: '/app/settings/appearanceview',
     );
-    await tester.tap(find.byTooltip('打开菜单抽屉'));
+    await tester.tap(find.byTooltip('展开菜单'));
     await tester.pumpAndSettle();
     final settings = find.descendant(
       of: find.byKey(const ValueKey('primary-menu')),

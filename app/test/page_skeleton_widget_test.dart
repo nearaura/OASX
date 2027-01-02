@@ -152,12 +152,14 @@ void main() {
       final secondary = find.byKey(const ValueKey('secondary-menu'));
       final selectedButton = find.descendant(
         of: secondary,
-        matching: find.widgetWithText(TextButton, '主页'),
+        matching: find.widgetWithText(TextButton, '中控台'),
       );
       expect(selectedButton, findsOneWidget);
+      expect(find.text('主页'), findsOneWidget);
+      expect(find.text('中控台'), findsOneWidget);
       expect(tester.getSize(selectedButton).height, 32);
       final selectedText = tester.widget<Text>(
-        find.descendant(of: selectedButton, matching: find.text('主页')),
+        find.descendant(of: selectedButton, matching: find.text('中控台')),
       );
       expect(selectedText.style?.fontWeight, FontWeight.w700);
       expect(selectedText.style?.fontSize, 14);
@@ -213,8 +215,9 @@ void main() {
       wallpaperAccent: const Color(0xff4b67b4),
     );
     expect(find.byType(GlassTabBar), findsOneWidget);
+    final accentTile = find.widgetWithText(SettingsTile, '配色').hitTestable();
     await tester.scrollUntilVisible(
-      find.widgetWithText(SettingsTile, '配色'),
+      accentTile,
       200,
       scrollable: find
           .descendant(
@@ -223,7 +226,7 @@ void main() {
           )
           .first,
     );
-    final accentTile = find.widgetWithText(SettingsTile, '配色');
+    await tester.pumpAndSettle();
     final pageContext = tester.element(accentTile);
     final source = LiquidGlassScope.of(pageContext);
     expect(source?.currentContext, isNotNull);
@@ -452,24 +455,22 @@ void main() {
     expect(find.text('原主题已不可用，请重新选择或导入。'), findsNothing);
   });
 
-  testWidgets('overview filter survives leaving its instance view', (
+  testWidgets('overview scheduler state survives leaving its instance view', (
     tester,
   ) async {
     await openApp(tester, const Size(1440, 900));
     final router = appRouter(tester);
-    final filter = find.byWidgetPredicate(
-      (widget) => widget is IconButton && widget.tooltip == '只看等待中的任务',
-    );
-    await tester.tap(filter);
+    await tester.tap(find.byTooltip('停止'));
     await tester.pumpAndSettle();
+    expect(find.byTooltip('启动'), findsOneWidget);
     await tester.tap(find.text('oas2'));
     await tester.pumpAndSettle();
     expect(router.currentPath, '/app/instances/oas2/overview');
-    expect(tester.widget<IconButton>(filter).isSelected, isFalse);
+    expect(find.byTooltip('停止'), findsOneWidget);
     await tester.tap(find.text('oas1'));
     await tester.pumpAndSettle();
     expect(router.currentPath, '/app/instances/oas1/overview');
-    expect(tester.widget<IconButton>(filter).isSelected, isTrue);
+    expect(find.byTooltip('启动'), findsOneWidget);
   });
 }
 

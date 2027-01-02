@@ -39,7 +39,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(appRouter(tester).currentPath, '/app/homeview');
     expect(appRouter(tester).stack, hasLength(1));
-    expect(find.byType(GlassTabBar), findsNWidgets(2));
+    expect(find.byType(GlassTabBar), findsOneWidget);
   });
 }
 

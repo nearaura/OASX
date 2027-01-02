@@ -47,10 +47,14 @@ static void my_application_activate(GApplication* application) {
     gtk_window_set_title(window, "oasx");
   }
 
+  g_autoptr(FlDartProject) project = fl_dart_project_new();
+  g_autofree gchar* icon_path = g_build_filename(
+      fl_dart_project_get_assets_path(project), "assets", "images",
+      "Icon-app.png", nullptr);
+  gtk_window_set_icon_from_file(window, icon_path, nullptr);
   gtk_window_set_default_size(window, 1280, 720);
   gtk_widget_show(GTK_WIDGET(window));
 
-  g_autoptr(FlDartProject) project = fl_dart_project_new();
   fl_dart_project_set_dart_entrypoint_arguments(project, self->dart_entrypoint_arguments);
 
   FlView* view = fl_view_new(project);
