@@ -95,6 +95,51 @@ void main() {
       await tester.pumpAndSettle();
       expect(value, 2);
     });
+
+    testWidgets('图标段保留标签语义与提示', (tester) async {
+      var value = 0;
+      await tester.pumpWidget(
+        _host(
+          StatefulBuilder(
+            builder: (context, setState) => SegmentedPill<int>(
+              segments: const [
+                PillSegment(
+                  0,
+                  '紧凑',
+                  icon: Icons.density_small,
+                  key: ValueKey('compact'),
+                ),
+                PillSegment(
+                  1,
+                  '标准',
+                  icon: Icons.density_medium,
+                  key: ValueKey('standard'),
+                ),
+                PillSegment(
+                  2,
+                  '宽松',
+                  icon: Icons.density_large,
+                  key: ValueKey('comfortable'),
+                ),
+              ],
+              selected: value,
+              onChanged: (next) => setState(() => value = next),
+            ).sizedBox(width: 120),
+          ),
+        ),
+      );
+      expect(find.text('紧凑'), findsNothing);
+      expect(find.byIcon(Icons.density_small), findsOneWidget);
+      expect(find.byTooltip('紧凑'), findsOneWidget);
+      expect(
+        tester.getSemantics(find.byKey(const ValueKey('compact'))),
+        containsSemantics(label: '紧凑', isSelected: true, isButton: true),
+      );
+
+      await tester.tap(find.byIcon(Icons.density_large));
+      await tester.pumpAndSettle();
+      expect(value, 2);
+    });
   });
 
   group('SearchCapsule', () {
